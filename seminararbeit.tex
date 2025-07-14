@@ -7,7 +7,7 @@
 \input{preambel} % Weitere Einstellungen aus einer anderen Datei lesen
 
 % Literatur einbinden
-\addbibresource{literatur.bib}
+\addbibresource{sources/literatur.bib}
 
 \begin{document}
 
@@ -44,73 +44,13 @@
 % -------------------------------------------------------
 \section{Was ist das Suika Game?}\label{suikagame}
 
-Das Suika Game ist ein Online-Browserspiel, bei dem gleichartige Früchte auf einer begrenzten Spielfläche miteinander kombiniert werden müssen, bis die größte Frucht – die Suika (Wassermelone) – entsteht. Im Folgenden werden die Spielregeln sowie die weitere Vorgehensweise unter Berücksichtigung der Metriken des Suika Games erläutert.
-
-\subsection{Regeln des Spiels}\label{rules}
-
-Zu Beginn des Spiels befindet sich die spielende Person auf einem leeren, begrenzten Spielfeld, auf dem – ähnlich wie bei Tetris – Elemente platziert werden können, um das Spielfeld zu füllen. Bei diesen Elementen handelt es sich um Früchte. Die spielende Person erhält jeweils eine Frucht und muss diese auf das Spielfeld fallen lassen. \\
-Insgesamt existieren 11 verschiedene Fruchtarten, wobei jede Fruchtart eine bestimmte Größenordnung darstellt; jede Frucht ist dabei größer als die der vorherigen Größenstufe und alle Früchte haben eine Kreisform. Treffen zwei Früchte gleicher Größe aufeinander, kombinieren sie sich zu einer Frucht der nächsthöheren Größe. \\
-Die Frucht, die platziert werden muss, wird zufällig aus den Größenstufen 1 bis 5 ausgewählt. Ziel des Spiels ist es, durch geschicktes Kombinieren eine Frucht der Größe 11 auf dem Spielfeld zu erzeugen. Die Herausforderung besteht darin, zu verhindern, dass Früchte außerhalb des Spielfelds landen. Dies wird mit zunehmender Belegung des Spielfelds und der damit einhergehenden Größe der Früchte zunehmend schwieriger.
-
-\subsection{Quantifizierung der Spielmechaniken}\label{mechanics}
-
-\subsubsection*{Randbedingungen}
-
-Um die logische Darstellung des Spiels für die folgende Analyse zu vereinfachen, sollen strikte Randbedingungen festgelegt werden. Die Game Engine des *Suika Game* integriert zusätzliche Faktoren in das Spielgeschehen, welche maßgeblich zur Komplexität des Spiels beitragen. \\
-Es wird eine Physiksimulation implementiert, durch welche sich das Verhalten der Früchte realistischer gestaltet. So prallen die Früchte beispielsweise beim Aufprall ab, was eine präzise Platzierung erschwert. Des Weiteren entsteht beim Kombinieren zweier Früchte eine \glqq{}Druckwelle\grqq{}, welche die Position umliegender Früchte verändert. Zusätzlich können Früchte langsam über das Spielfeld rollen und dabei ihre Lage verändern, bis ein stabiler Gleichgewichtszustand erreicht ist. Zudem benötigen die Früchte nach dem Loslassen eine gewisse Zeit, bis sie das Spielfeld erreichen. Dadurch ist es möglich, zwei Früchte in schneller Abfolge zu platzieren, sodass die später fallende Frucht die zuvor platzierte noch beeinflussen kann \\
-Um diese physikalischen Effekte im Modell abstrahieren zu können, werden folgende Randbedingungen definiert: 
-\begin{itemize}[topsep=0pt, partopsep=0pt, parsep=0pt, noitemsep]
-  \item Es wird lediglich berücksichtigt, auf welchen bereits vorhandenen Früchten die aktuelle Frucht abgelegt werden kann. Dadurch wird vernachlässigt, welche anderen Früchte Auswirkungen auf das Spielbrett haben können.
-  \item Es wird nicht berücksichtigt, wie schwierig es ist, eine Frucht gezielt auf eine andere fallen zu lassen. Ist eine Platzierung physikalisch möglich, wird sie als gültige Option in die Analyse einbezogen.
-  \item Nach jedem Spielzug wird angenommen, dass das Spielfeld in einen statischen Zustand übergeht, d.\,h. es wird abgewartet, bis sich keine Frucht mehr bewegt.
-\end{itemize}
-
-Dies hat zum einen zur Folge, dass potenzielle Spielszenarien, die durch die Physiksimulation begünstigt werden, im Rahmen dieses Modells nicht zugunsten der spielenden Person ausgenutzt werden können. \\
-Zum anderen verdeutlicht diese Modellierung, in welchem Ausmaß das Spiel von seiner Physiksimulation abhängig ist – insbesondere in Hinblick auf die Frage, ob es möglich ist, die Wassermelone auch ohne Berücksichtigung physikalischer Effekte zu kombinieren. Sollte sich dies bestätigen, wäre die einzige relevante Fähigkeit der spielenden Person die präzise Platzierung der Früchte beim Fallenlassen!
-
-\subsubsection*{Formalisierung}
+\input{content/introduction.tex}
 
 \pagebreak
 % -------------------------------------------------------
 \section{Komplexitätsanalyse vom Suika Game}\label{complexity}
-\subsection{Analyse der Wettbewerbsfähigkeit und Vorhersagegrenzen}\label{competitive_rate}
 
-Um mehr Aussagen über die Lösbarkeit des Konzepts vom Suika Game treffen zu können, soll eine Komplexitätsanalyse erfolgen. Wenn das Problem des Suika Game außerdem zuerst mathematisch logisch abgebildet wurde, wird dessen Modellierung in Automaten umso einfacher. \\
-\\
-Hierfür wird das Rucksackproblem näher betrachtet und auf das Konzept des Suika Games angewandt~\cite{rucksack}. \\
-Dabei lässt sich das Suika Game am Besten auf eine Variante des Rucksackproblems anwenden, nämlich dem ``Online Simple Knapsack with Bounded Predictions problem'' (OSKP)~\cite{bounded_predictions}. \\
-\\
-Das klassische Rucksackproblem wird kurz wiederholt:
-Es gibt einen Rucksack mit Kapazität $c$ in denen Gegenstände $j$ gepackt werden können. Alle Gegenstände sind nummeriert von 1 bis $n$. Jeder Gegenstand hat ein Gewicht $w_j$, der aussagt, wie viel Platz dieser Gegenstand im Rucksack einnimmt. Jeder Gegenstand hat neben dem Gewicht $w_j$ einen Wert $p_j$ oder auch Profit genannt. Daneben wird ein Vektor $x_j$ von binären Variablen übergeben, der bestimmt, ob der Gegenstand in $c$ übernommen wird oder nicht. 
-Dabei muss $x_j$ so gewählt sein, sodass die Einschränkung
-\begin{equation}
-  \sum_{j=1} ^{n} w_j x_j \leq c
-\end{equation}
-erfüllt ist und gleichzeitig folgende Funktion maximiert wird:
-\begin{equation}
-  \sum_{j=1} ^{n} p_j x_j
-  \label{eq:knapsack_max}
-\end{equation}
-Übertragen auf das Suika Game ist der Rucksack $c$ nun der Korb, in den alle Früchte fallen. Die zu packenden Gegenstände $j$ entsprechen den Früchten. Dabei ist nicht die Art der Frucht relevant, sondern die $j$-te Frucht, die in den Korb fällt. Es wird angenommen, dass insgesamt $n$ Früchte benötigt werden, um ausreichend Kombinationen zu erzielen, sodass letztlich eine Wassermelone entsteht (vgl. \autoref{winrate}). Der Wert $p_j$ steht für die Punktzahl, um die das Spiel pro Frucht erhöht wird. \\
-Beim klassischen Rucksackproblem wird jedoch angenommen, dass sowohl die zu packenden Gegenstände als auch deren Reihenfolge bereits zu Beginn des Spiels bekannt sind. Wie in \autoref{rules} erläutert, trifft dies auf das Suika Game nicht zu: Es ist lediglich bekannt, welche Handvoll an Fruchttypen auftreten können, jedoch ist deren Reihenfolge zufällig, was dazu führt, dass die Komplexität sich erhöht. \\
-Aus diesem Grund stellt die Variante des \emph{Online-Rucksackproblems} das am ehesten verwandte Konzept dar~\cite{stochastic}. Bei diesem Problem wird jeweils nur das aktuell erscheinende Element im Hinblick auf $c$ betrachtet. Es muss entschieden werden, ob das Element $j$ in  $c$ aufgenommen oder verworfen wird – ohne Kenntnis darüber, welches Element als Nächstes folgen wird. \\
-Das Ziel besteht darin einen Algorithmus so zu entwerfen, damit in \autoref{eq:knapsack_max} der größte Wert erzielt werden kann. Die Leistung vom nicht-deterministischen Algorithmus wird nach $n$ Wiederholungen mit einem deterministischen Algorithmus verglichen, bei dem die Reihenfolge aller Früchte bekannt ist. Dieser Vergleich wird auch Kompetitivitätsrate genannt~\cite{competition_rate}. Ein Algorithmus ist in der Regel umso besser, je niedriger seine Kompetitivitätsrate ist. \\
-Bei der Behandlung von OSKP-Problemen betrachten Gehnen et al.~\cite{bounded_predictions} auch eine vorgegebene Auswahl von Eingabe-Elementen an. Damit kann ihr Algorithmus annähernd vorhersehen, welche Elemente in den Rucksack ``gepackt'' werden können. Diese Annäherung variiert je nach dem Setzen einer Fehlermarge namens $\delta$. \\
-Wenn alle möglichen Eingaben für $j$ in der Menge $J = (1,...,n)$ sind und die Vorhersage aller Elemente in der Menge $P = (1^-,...,n^-)$ ist, dann kann als $j \in [j^-, min(j^+,n)]$ verwendet werden, mit $j^+ := \frac{1 + \delta}{1 - \delta} * j^-$. \\
-Gehnen et al.\ benutzen für die Werte von $\delta$ Zahlen zwischen (0,1). Mit der Anpassung von $\delta$ auf eine geeignetere Größenordnung kann die Logik auf das Konzept des Suika Game übernommen werden. Aus diesen Erkenntnissen lässt sich schließen, dass ein nicht-deterministischer Online-Algorithmus für das Suika Game mindestens halb so gut sein kann, wie ein Offline-Algorithmus~\parencite[S.5]{bounded_predictions}.
-
-\subsection{NP-Schwere}\label{np_hardness}
-
-Nun zur eigentlichen Komplexitätsanalyse. Dabei soll zuerst die NP-Schwere der Offline-Version bewiesen werden, damit aus den Schlüssen von \autoref{competitive_rate} eine Herleitung zur Online-Version stattfinden kann.
-Hierbei wird der Beweis von Martello~\parencite[S.6]{rucksack} benutzt: \\
-PARTITION: Wenn es $n$ natürliche Zahlen $w_1,...,w_n$ gibt, existiert eine Teilmenge $S \subseteq N = \{1,...,n\}$, sodass $\sum_{j \in S} w_j = \sum_{j \in N\setminus S} w_j$~\cite{Karp1972}. \\\\
-Beweis: Wenn R eine Teilmenge ist mit $n+2$ natürlichen Zahlen $w_1,...,w_n,c$ und $a$, gibt es dann eine Teilmenge $S \subseteq N = \{1,...,n\}$, sodass $\sum_{j \in S} w_j \leq c$ und $\sum_{j \in S} w_j \geq  a$ gilt? \\
-
-WIP
-
-\pagebreak
-
-\subsection{Automaten-Modellierung}\label{automata}
+\input{content/complexity.tex}
 
 % -------------------------------------------------------
 \section{Rationalität des Spiels}\label{rationality}

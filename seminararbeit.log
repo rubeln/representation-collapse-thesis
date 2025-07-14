@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.15)  14 JUL 2025 17:16
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.15)  14 JUL 2025 17:23
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1680,14 +1680,14 @@ LaTeX Font Info:    External font `cmex7' loaded for size
 \tf@toc=\write6
 \openout6 = `seminararbeit.toc'.
 
+ (./content/introduction.tex
 
 
-
-Underfull \hbox (badness 1412) in paragraph at lines 63--64
+Underfull \hbox (badness 1412) in paragraph at lines 17--18
 \OT1/ptm/m/n/9.03374 han-de-nen Fr[]uchten die ak-tu-el-le Frucht ab-ge-legt wer-
  []
 
-
+)
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
@@ -1695,65 +1695,65 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 [1{/usr/local/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 
-]
-Underfull \hbox (badness 2486) in paragraph at lines 78--86
+] (./content/complexity.tex
+Underfull \hbox (badness 2486) in paragraph at lines 3--11
 \OT1/ptm/m/n/9.03374 er-fol-gen. Wenn das Pro-blem des Sui-ka Ga-me au-^^Yer-dem
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 78--86
+Underfull \hbox (badness 10000) in paragraph at lines 3--11
 
  []
 
 
-Underfull \hbox (badness 3612) in paragraph at lines 78--86
+Underfull \hbox (badness 3612) in paragraph at lines 3--11
 \OT1/ptm/m/n/9.03374 Hierf[]ur wird das Ruck-sack-pro-blem n[]aher be-trach-tet und
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 78--86
+Underfull \hbox (badness 10000) in paragraph at lines 3--11
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 78--86
+Underfull \hbox (badness 10000) in paragraph at lines 3--11
 \OT1/ptm/m/n/9.03374 Das klas-si-sche Ruck-sack-pro-blem wird kurz wie-der-holt:
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 93--101
+Underfull \hbox (badness 10000) in paragraph at lines 18--26
 \OT1/ptm/m/n/9.03374 Aus die-sem Grund stellt die Va-ri-an-te des \OT1/ptm/m/it/9.03374 Online-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 93--101
+Underfull \hbox (badness 10000) in paragraph at lines 18--26
 \OT1/ptm/m/it/9.03374 Rucksackproblems \OT1/ptm/m/n/9.03374 das am ehe-s-ten ver-wand-te Kon-zept
  []
 
 
-Underfull \hbox (badness 3746) in paragraph at lines 93--101
+Underfull \hbox (badness 3746) in paragraph at lines 18--26
 \OT1/ptm/m/n/9.03374 sind und die Vor-her-sa-ge al-ler Ele-men-te in der Men-ge
  []
 
 
-Underfull \hbox (badness 4967) in paragraph at lines 93--101
+Underfull \hbox (badness 4967) in paragraph at lines 18--26
 \OT1/ptm/m/n/9.03374 (0,1). Mit der An-pas-sung von $\OML/cmm/m/it/9 ^^N$ \OT1/ptm/m/n/9.03374 auf ei-ne ge-eig-ne-te-re
  []
 
 
 
 
-Underfull \hbox (badness 1701) in paragraph at lines 104--108
+Underfull \hbox (badness 1701) in paragraph at lines 29--33
 \OT1/ptm/m/n/9.03374 exis-tiert ei-ne Teil-men-ge $\OML/cmm/m/it/9 S \OMS/cmsy/m/n/9 ^^R \OML/cmm/m/it/9 N \OT1/cmr/m/n/9 = \OMS/cmsy/m/n/9 f\OT1/cmr/m/n/9 1\OML/cmm/m/it/9 ; :::; n\OMS/cmsy/m/n/9 g$\OT1/ptm/m/n/9.03374 , so-dass
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 104--108
+Underfull \hbox (badness 10000) in paragraph at lines 29--33
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 104--108
+Underfull \hbox (badness 10000) in paragraph at lines 29--33
 
  []
 
@@ -1762,7 +1762,7 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
 
-[2]
+[2])
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -1792,13 +1792,13 @@ Package logreq Info: Writing requests to 'seminararbeit.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 25699 strings out of 473190
- 442585 string characters out of 5715806
- 1348029 words of memory out of 5000000
- 48596 multiletter control sequences out of 15000+600000
+ 25712 strings out of 473190
+ 442939 string characters out of 5715806
+ 1348069 words of memory out of 5000000
+ 48602 multiletter control sequences out of 15000+600000
  596376 words of font info for 100 fonts, out of 8000000 for 9000
  1143 hyphenation exceptions out of 8191
- 72i,8n,84p,849b,2385s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 72i,8n,84p,882b,2385s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
 Output written on seminararbeit.pdf (3 pages, 131029 bytes).
 PDF statistics:

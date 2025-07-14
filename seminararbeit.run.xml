@@ -84,7 +84,7 @@
       <file>seminararbeit.bcf</file>
     </requires>
     <requires type="editable">
-      <file>literatur.bib</file>
+      <file>sources/literatur.bib</file>
     </requires>
   </external>
 </requests>
