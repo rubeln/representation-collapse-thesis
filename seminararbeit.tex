@@ -43,8 +43,32 @@
 
 % -------------------------------------------------------
 \section{Was ist das Suika Game?}\label{suikagame}
+
+Das Suika Game ist ein Online-Browserspiel, bei dem gleichartige Früchte auf einer begrenzten Spielfläche miteinander kombiniert werden müssen, bis die größte Frucht – die Suika (Wassermelone) – entsteht. Im Folgenden werden die Spielregeln sowie die weitere Vorgehensweise unter Berücksichtigung der Metriken des Suika Games erläutert.
+
 \subsection{Regeln des Spiels}\label{rules}
+
+Zu Beginn des Spiels befindet sich die spielende Person auf einem leeren, begrenzten Spielfeld, auf dem – ähnlich wie bei Tetris – Elemente platziert werden können, um das Spielfeld zu füllen. Bei diesen Elementen handelt es sich um Früchte. Die spielende Person erhält jeweils eine Frucht und muss diese auf das Spielfeld fallen lassen. \\
+Insgesamt existieren 11 verschiedene Fruchtarten, wobei jede Fruchtart eine bestimmte Größenordnung darstellt; jede Frucht ist dabei größer als die der vorherigen Größenstufe und alle Früchte haben eine Kreisform. Treffen zwei Früchte gleicher Größe aufeinander, kombinieren sie sich zu einer Frucht der nächsthöheren Größe. \\
+Die Frucht, die platziert werden muss, wird zufällig aus den Größenstufen 1 bis 5 ausgewählt. Ziel des Spiels ist es, durch geschicktes Kombinieren eine Frucht der Größe 11 auf dem Spielfeld zu erzeugen. Die Herausforderung besteht darin, zu verhindern, dass Früchte außerhalb des Spielfelds landen. Dies wird mit zunehmender Belegung des Spielfelds und der damit einhergehenden Größe der Früchte zunehmend schwieriger.
+
 \subsection{Quantifizierung der Spielmechaniken}\label{mechanics}
+
+\subsubsection*{Randbedingungen}
+
+Um die logische Darstellung des Spiels für die folgende Analyse zu vereinfachen, sollen strikte Randbedingungen festgelegt werden. Die Game Engine des *Suika Game* integriert zusätzliche Faktoren in das Spielgeschehen, welche maßgeblich zur Komplexität des Spiels beitragen. \\
+Es wird eine Physiksimulation implementiert, durch welche sich das Verhalten der Früchte realistischer gestaltet. So prallen die Früchte beispielsweise beim Aufprall ab, was eine präzise Platzierung erschwert. Des Weiteren entsteht beim Kombinieren zweier Früchte eine \glqq{}Druckwelle\grqq{}, welche die Position umliegender Früchte verändert. Zusätzlich können Früchte langsam über das Spielfeld rollen und dabei ihre Lage verändern, bis ein stabiler Gleichgewichtszustand erreicht ist. Zudem benötigen die Früchte nach dem Loslassen eine gewisse Zeit, bis sie das Spielfeld erreichen. Dadurch ist es möglich, zwei Früchte in schneller Abfolge zu platzieren, sodass die später fallende Frucht die zuvor platzierte noch beeinflussen kann \\
+Um diese physikalischen Effekte im Modell abstrahieren zu können, werden folgende Randbedingungen definiert: 
+\begin{itemize}[topsep=0pt, partopsep=0pt, parsep=0pt, noitemsep]
+  \item Es wird lediglich berücksichtigt, auf welchen bereits vorhandenen Früchten die aktuelle Frucht abgelegt werden kann. Dadurch wird vernachlässigt, welche anderen Früchte Auswirkungen auf das Spielbrett haben können.
+  \item Es wird nicht berücksichtigt, wie schwierig es ist, eine Frucht gezielt auf eine andere fallen zu lassen. Ist eine Platzierung physikalisch möglich, wird sie als gültige Option in die Analyse einbezogen.
+  \item Nach jedem Spielzug wird angenommen, dass das Spielfeld in einen statischen Zustand übergeht, d.\,h. es wird abgewartet, bis sich keine Frucht mehr bewegt.
+\end{itemize}
+
+Dies hat zum einen zur Folge, dass potenzielle Spielszenarien, die durch die Physiksimulation begünstigt werden, im Rahmen dieses Modells nicht zugunsten der spielenden Person ausgenutzt werden können. \\
+Zum anderen verdeutlicht diese Modellierung, in welchem Ausmaß das Spiel von seiner Physiksimulation abhängig ist – insbesondere in Hinblick auf die Frage, ob es möglich ist, die Wassermelone auch ohne Berücksichtigung physikalischer Effekte zu kombinieren. Sollte sich dies bestätigen, wäre die einzige relevante Fähigkeit der spielenden Person die präzise Platzierung der Früchte beim Fallenlassen!
+
+\subsubsection*{Formalisierung}
 
 \pagebreak
 % -------------------------------------------------------
@@ -67,8 +91,7 @@ erfüllt ist und gleichzeitig folgende Funktion maximiert wird:
   \sum_{j=1} ^{n} p_j x_j
   \label{eq:knapsack_max}
 \end{equation}
-Übertragen auf das Suika Game ist der Rucksack $c$ nun der Korb, in den alle Früchte fallen. Die zu packenden Gegenstände $j$ entsprechen den Früchten. Dabei ist nicht die Art der Frucht relevant, sondern die $j$-te Frucht, die in den Korb fällt. Es wird angenommen, dass insgesamt $n$ Früchte benötigt werden, um ausreichend Kombinationen zu erzielen, sodass letztlich eine Wassermelone entsteht (vgl. \autoref{winrate}). Der Wert $p_j$ steht für die Punktzahl, um  
-die das Spiel pro Frucht erhöht wird. \\
+Übertragen auf das Suika Game ist der Rucksack $c$ nun der Korb, in den alle Früchte fallen. Die zu packenden Gegenstände $j$ entsprechen den Früchten. Dabei ist nicht die Art der Frucht relevant, sondern die $j$-te Frucht, die in den Korb fällt. Es wird angenommen, dass insgesamt $n$ Früchte benötigt werden, um ausreichend Kombinationen zu erzielen, sodass letztlich eine Wassermelone entsteht (vgl. \autoref{winrate}). Der Wert $p_j$ steht für die Punktzahl, um die das Spiel pro Frucht erhöht wird. \\
 Beim klassischen Rucksackproblem wird jedoch angenommen, dass sowohl die zu packenden Gegenstände als auch deren Reihenfolge bereits zu Beginn des Spiels bekannt sind. Wie in \autoref{rules} erläutert, trifft dies auf das Suika Game nicht zu: Es ist lediglich bekannt, welche Handvoll an Fruchttypen auftreten können, jedoch ist deren Reihenfolge zufällig, was dazu führt, dass die Komplexität sich erhöht. \\
 Aus diesem Grund stellt die Variante des \emph{Online-Rucksackproblems} das am ehesten verwandte Konzept dar~\cite{stochastic}. Bei diesem Problem wird jeweils nur das aktuell erscheinende Element im Hinblick auf $c$ betrachtet. Es muss entschieden werden, ob das Element $j$ in  $c$ aufgenommen oder verworfen wird – ohne Kenntnis darüber, welches Element als Nächstes folgen wird. \\
 Das Ziel besteht darin einen Algorithmus so zu entwerfen, damit in \autoref{eq:knapsack_max} der größte Wert erzielt werden kann. Die Leistung vom nicht-deterministischen Algorithmus wird nach $n$ Wiederholungen mit einem deterministischen Algorithmus verglichen, bei dem die Reihenfolge aller Früchte bekannt ist. Dieser Vergleich wird auch Kompetitivitätsrate genannt~\cite{competition_rate}. Ein Algorithmus ist in der Regel umso besser, je niedriger seine Kompetitivitätsrate ist. \\
