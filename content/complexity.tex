@@ -1,5 +1,3 @@
-\subsection{Analyse der Wettbewerbsfähigkeit und Vorhersagegrenzen}\label{competitive_rate}
-
 Um fundierte Aussagen darüber treffen zu können, wie gewinnsicher eine optimale Strategie im *Suika Game* überhaupt sein kann, soll eine Komplexitätsanalyse durchgeführt werden. Dabei wird insbesondere die Unsicherheit hinsichtlich des nächsten erscheinenden Gegenstands berücksichtigt. \\
 Da klassische Komplexitätsanalysen – insbesondere im Kontext von NP-Vollständigkeit – oftmals Schwierigkeiten haben, die Komplexität nichtdeterministischer Algorithmen formal zu beweisen, wird ein verwandtes Problem herangezogen, das bereits ausführlich untersucht wurde, um Rückschlüsse auf die Komplexität des vorliegenden Problems ziehen zu können~\cite{postscript_np_hardness}. \\
 Zu diesem Zweck wird das Rucksackproblem näher betrachtet und eine Variante davon auf das Konzept des *Suika Game* übertragen~\cite{rucksack}. Dieser Ansatz ermöglicht es, direkte Aussagen über die Komplexität zu treffen, da sich durch die Reduktion auf ein bereits vollständig analysiertes Problem eine formale Einordnung wesentlich besser vornehmen lässt. \\
@@ -23,16 +21,3 @@ Bei der Behandlung von Online-Rucksackproblemen betrachten Gehnen et al.~\cite{b
 Gehnen et al.\ verwenden für die Werte von $\delta$ Zahlen im Intervall $(0,1)$. Wenn bekannt ist, dass die nächste Frucht eine von fünf verschiedenen Früchten sein kann, ergibt sich bei einer Trefferwahrscheinlichkeit von $0{,}2$ eine Schätzungs-Fehlermarge von $\delta = 0{,}8$. \\
 Aus der Tabelle in~\parencite[S.~5]{bounded_predictions} lässt sich ableiten, dass ein nichtdeterministischer Online-Algorithmus für das *Suika Game* im schlechtesten Fall nur ein Zehntel der Effizienz eines entsprechenden Offline-Algorithmus erreicht. Die Wettbewerbs- bzw.\ Kompetitivitätsrate liegt demnach bei etwa 10. \\
 Obwohl diese Rate auf ungünstige Gewinnchancen hinweist, erlaubt sie dennoch die Aussage, dass das Spiel bei vollständiger Kenntnis der Reihenfolge aller kommenden Früchte deutlich einfacher zu lösen wäre.
-
-\subsection{NP-Schwere}\label{np_hardness}
-
-Nun zur eigentlichen Komplexitätsanalyse. Dabei soll zuerst die NP-Schwere der Offline-Version bewiesen werden, damit aus den Schlüssen von \autoref{competitive_rate} eine Herleitung zur Online-Version stattfinden kann.
-Hierbei wird der Beweis von Martello~\parencite[S.6]{rucksack} benutzt: \\
-PARTITION: Wenn es $n$ natürliche Zahlen $w_1,...,w_n$ gibt, existiert eine Teilmenge $S \subseteq N = \{1,...,n\}$, sodass $\sum_{j \in S} w_j = \sum_{j \in N\setminus S} w_j$~\cite{Karp1972}. \\\\
-Beweis: Wenn R eine Teilmenge ist mit $n+2$ natürlichen Zahlen $w_1,...,w_n,c$ und $a$, gibt es dann eine Teilmenge $S \subseteq N = \{1,...,n\}$, sodass $\sum_{j \in S} w_j \leq c$ und $\sum_{j \in S} w_j \geq  a$ gilt? \\
-
-WIP
-
-\pagebreak
-
-\subsection{Automaten-Modellierung}\label{automata}

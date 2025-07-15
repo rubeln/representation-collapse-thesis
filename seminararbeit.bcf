@@ -2379,8 +2379,6 @@
     <bcf:citekey order="4" intorder="1">competition_rate</bcf:citekey>
     <bcf:citekey order="5" intorder="1">bounded_predictions</bcf:citekey>
     <bcf:citekey order="6" intorder="1">bounded_predictions</bcf:citekey>
-    <bcf:citekey order="7" intorder="1">rucksack</bcf:citekey>
-    <bcf:citekey order="8" intorder="1">Karp1972</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nyt">

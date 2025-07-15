@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.15)  15 JUL 2025 14:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.15)  15 JUL 2025 16:47
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1695,54 +1695,56 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 [1{/usr/local/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 
-] (./content/complexity.tex
-Underfull \hbox (badness 10000) in paragraph at lines 16--26
+]
+Underfull \hbox (badness 1546) in paragraph at lines 51--51
+ \OT1/ptm/b/n/12.045 3. Ana-ly-se der Wett-be-werbsf[]ahigkeit und
+ []
+
+(./content/complexity.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 14--54
 \OT1/ptm/m/n/9.03374 Aus die-sem Grund stellt die Va-ri-an-te des \OT1/ptm/m/it/9.03374 Online-
  []
 
 
-Underfull \hbox (badness 2846) in paragraph at lines 16--26
+Underfull \hbox (badness 2846) in paragraph at lines 14--54
 \OT1/ptm/m/n/9.03374 Geh-nen et al. [[][][]1[][]] auch ei-ne vor-ge-ge-be-ne Aus-wahl von
  []
 
 
-Underfull \hbox (badness 1552) in paragraph at lines 16--26
+Underfull \hbox (badness 1552) in paragraph at lines 14--54
 \OT1/ptm/m/n/9.03374 vor-her-se-hen, wel-che Ele-men-te in den Ruck-sack []ge-packt\
  []
 
 
-Underfull \hbox (badness 3746) in paragraph at lines 16--26
+Underfull \hbox (badness 3746) in paragraph at lines 14--54
 \OT1/ptm/m/n/9.03374 sind und die Vor-her-sa-ge al-ler Ele-men-te in der Men-ge
  []
 
 
-Underfull \hbox (badness 6348) in paragraph at lines 16--26
+Underfull \hbox (badness 6348) in paragraph at lines 14--54
 \OT1/ptm/m/n/9.03374 nicht-de-ter-mi-nis-ti-scher Online-Algorithmus f[]ur das *Sui-ka
  []
 
 
 
-
-Underfull \hbox (badness 1701) in paragraph at lines 29--33
-\OT1/ptm/m/n/9.03374 exis-tiert ei-ne Teil-men-ge $\OML/cmm/m/it/9 S \OMS/cmsy/m/n/9 ^^R \OML/cmm/m/it/9 N \OT1/cmr/m/n/9 = \OMS/cmsy/m/n/9 f\OT1/cmr/m/n/9 1\OML/cmm/m/it/9 ; :::; n\OMS/cmsy/m/n/9 g$\OT1/ptm/m/n/9.03374 , so-dass
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 29--33
+(./content/algorithm.tex
+Underfull \hbox (badness 10000) in paragraph at lines 3--6
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 29--33
+Underfull \hbox (badness 4193) in paragraph at lines 8--9
+[]\OT1/ptm/m/n/9.03374 Ein sol-cher Zu-stand soll sein ver-ti-ka-le, hier-ar-chisch
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 8--9
 
  []
 
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
 
-
-
-[2])
+[2]) (./content/conclusion.tex)
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -1766,24 +1768,24 @@ LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
 Package rerunfilecheck Info: File `seminararbeit.out' has not changed.
-(rerunfilecheck)             Checksum: D21F2105B890F67E2A2E340933E474A2;2386.
+(rerunfilecheck)             Checksum: 2C5998CF633F953F50AA8B745A15B022;2120.
 Package logreq Info: Writing requests to 'seminararbeit.run.xml'.
 \openout1 = `seminararbeit.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 25721 strings out of 473190
- 443214 string characters out of 5715806
- 1348155 words of memory out of 5000000
- 48608 multiletter control sequences out of 15000+600000
- 598100 words of font info for 102 fonts, out of 8000000 for 9000
+ 25714 strings out of 473190
+ 443100 string characters out of 5715806
+ 1347989 words of memory out of 5000000
+ 48598 multiletter control sequences out of 15000+600000
+ 597086 words of font info for 100 fonts, out of 8000000 for 9000
  1143 hyphenation exceptions out of 8191
  72i,8n,84p,882b,2385s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on seminararbeit.pdf (3 pages, 133366 bytes).
+Output written on seminararbeit.pdf (3 pages, 130799 bytes).
 PDF statistics:
- 180 PDF objects out of 1000 (max. 8388607)
- 153 compressed objects within 2 object streams
- 27 named destinations out of 1000 (max. 500000)
- 105 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 167 PDF objects out of 1000 (max. 8388607)
+ 140 compressed objects within 2 object streams
+ 24 named destinations out of 1000 (max. 500000)
+ 97 words of extra memory for PDF output out of 10000 (max. 10000000)
 
