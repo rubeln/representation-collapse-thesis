@@ -122,6 +122,51 @@
       \verb https://doi.org/10.1007/978-1-4684-2001-2_9
       \endverb
     \endentry
+    \entry{postscript_np_hardness}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=c7986b8f9a74e8a99dd8346c98b35f3e}{%
+           family={Knuth},
+           familyi={K\bibinitperiod},
+           given={D.\bibnamedelimi E.},
+           giveni={D\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {New York, NY, USA}%
+      }
+      \list{publisher}{1}{%
+        {Association for Computing Machinery}%
+      }
+      \strng{namehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{fullhash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{fullhashraw}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{bibnamehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authorbibnamehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authornamehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authorfullhash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authorfullhashraw}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0163-5700}
+      \field{journaltitle}{SIGACT News}
+      \field{month}{4}
+      \field{number}{2}
+      \field{title}{Postscript about NP-hard problems}
+      \field{volume}{6}
+      \field{year}{1974}
+      \field{pages}{15\bibrangedash 16}
+      \range{pages}{2}
+      \verb{doi}
+      \verb 10.1145/1008304.1008305
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/1008304.1008305
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/1008304.1008305
+      \endverb
+    \endentry
     \entry{stochastic}{article}{}{}
       \name{author}{2}{}{%
         {{hash=50c4d1364c70e9815fe07a2af1b862b2}{%

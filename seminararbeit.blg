@@ -1,15 +1,15 @@
 [1] Config.pm:308> INFO - This is Biber 2.20
 [1] Config.pm:311> INFO - Logfile is 'seminararbeit.blg'
-[172] biber:340> INFO - === Mon Jul 14, 2025, 17:19:50
-[218] Biber.pm:420> INFO - Reading 'seminararbeit.bcf'
-[391] Biber.pm:994> INFO - Found 5 citekeys in bib section 0
-[422] Biber.pm:4463> INFO - Processing section 0
-[446] Biber.pm:4654> INFO - Looking for bibtex file 'sources/literatur.bib' for section 0
-[448] bibtex.pm:1713> INFO - LaTeX decoding ...
-[466] bibtex.pm:1519> INFO - Found BibTeX data source 'sources/literatur.bib'
-[613] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[613] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'variable = shifted' with 'variable = non-ignorable'
-[613] Biber.pm:4283> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'de-DE'
-[613] Biber.pm:4289> INFO - No sort tailoring available for locale 'de-DE'
-[636] bbl.pm:676> INFO - Writing 'seminararbeit.bbl' with encoding 'UTF-8'
-[642] bbl.pm:779> INFO - Output to seminararbeit.bbl
+[199] biber:340> INFO - === Tue Jul 15, 2025, 14:28:54
+[236] Biber.pm:420> INFO - Reading 'seminararbeit.bcf'
+[438] Biber.pm:994> INFO - Found 6 citekeys in bib section 0
+[474] Biber.pm:4463> INFO - Processing section 0
+[505] Biber.pm:4654> INFO - Looking for bibtex file 'sources/literatur.bib' for section 0
+[508] bibtex.pm:1713> INFO - LaTeX decoding ...
+[546] bibtex.pm:1519> INFO - Found BibTeX data source 'sources/literatur.bib'
+[778] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'variable = shifted' with 'variable = non-ignorable'
+[779] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[779] Biber.pm:4283> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'de-DE'
+[779] Biber.pm:4289> INFO - No sort tailoring available for locale 'de-DE'
+[811] bbl.pm:676> INFO - Writing 'seminararbeit.bbl' with encoding 'UTF-8'
+[821] bbl.pm:779> INFO - Output to seminararbeit.bbl

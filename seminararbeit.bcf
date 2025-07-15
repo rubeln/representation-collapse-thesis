@@ -2373,8 +2373,8 @@
     <bcf:datasource type="file" datatype="bibtex" glob="false">sources/literatur.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
-    <bcf:citekey order="1" intorder="1">rucksack</bcf:citekey>
-    <bcf:citekey order="2" intorder="1">bounded_predictions</bcf:citekey>
+    <bcf:citekey order="1" intorder="1">postscript_np_hardness</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">rucksack</bcf:citekey>
     <bcf:citekey order="3" intorder="1">stochastic</bcf:citekey>
     <bcf:citekey order="4" intorder="1">competition_rate</bcf:citekey>
     <bcf:citekey order="5" intorder="1">bounded_predictions</bcf:citekey>
