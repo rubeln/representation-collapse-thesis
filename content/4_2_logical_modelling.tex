@@ -1,0 +1,104 @@
+\subsection{Logische Modellierung}\label{logical_modelling}
+
+Der Score $s_i$ für jede Position $i$ soll durch folgende Formel bestimmt
+werden:
+\begin{equation}
+    s_i=\alpha * \phi_{merge}(f_t) + \beta * \phi_{future\_merge}(f_t) + \gamma * \phi_{space\_gain}(f_t, c) + \delta * \phi_{cradling}(f_t) - \lambda * \phi_{height}(f_t, c)
+\end{equation}
+Dabei sind $\alpha, \beta, \gamma, \delta$ und $\lambda$ Gewichtungskoeffizienten, die sich bei Zustandswechsel des Automaten ändern. Wenn zum Zustand \textit{SpaceClear} gewechselt wird, ist der Wert für $\phi_{height}(f_t, c)$ deutlich höher als bei \textit{BuildStack} \\
+Die beste Aktion $a^*$ wäre laut der Formel von $s_i$:
+\begin{equation}
+    a^* = \arg\max_{a_i \in \mathcal{A}_t} s_i
+\end{equation}
+Wo $\mathcal{A}_t$ die Menge der möglichen Züge von $f_t$ ist. \\ \\
+Im Folgenden eine Übersicht der einzelnen Funktionen:
+
+\subsubsection*{Immediate Merge}
+
+$\phi_{merge}(f_t)$ ist die Merkmalsfunktion, wenn eine Frucht mit $f_j$ kombiniert werden kann. Sie ist definiert, wie folgt:
+\begin{equation}
+    \label{eq:merge_function} % Optional: Add a label for easy referencing
+    \phi_{\text{merge}}(f_t) =
+    \begin{cases}
+        1, & \text{wenn } w(f_t) = w(f(s_i)) \land f_t \text{ unmittelbar mit der Frucht von } s_i \text{ kombiniert werden kann } \\
+        0, & \text{sonst}
+    \end{cases}
+\end{equation}
+Wobei $w(f)$ die Größenstufe der Frucht $f$ bezeichnet.
+
+\subsubsection*{Future Merge Potential}
+
+Die Funktion $\phi_{\text{future\_merge}}(f_t)$ bewertet das Potenzial einer
+Frucht $f_t$, zukünftige Kombinationen auszulösen. Sie dient dazu, den
+strategischen Nutzen einer Platzierung im Hinblick auf mögliche
+Kombinationsketten zu quantifizieren. Aufgrund ihrer rekursiven Struktur ist
+diese Funktion komplexer als andere Bewertungsfunktionen. \\ Grob beschrieben
+gilt: Wenn eine Frucht $f$ eine benachbarte Frucht $f_{\text{next}}$ berührt,
+für die $w(f_{\text{next}}) = w(f) + 1$ gilt, wird überprüft, ob auch
+$f_{\text{next}}$ wiederum eine benachbarte Frucht $f_{\text{next2}}$ mit
+$w(f_{\text{next2}}) = w(f_{\text{next}}) + 1$ berührt. Dieser rekursive
+Vorgang beschreibt eine potenzielle Kombinationskette, die mit wachsender Tiefe
+zunehmend höhere Punktwerte erzeugt. \\ Die rekursive Definition erlaubt somit
+eine natürliche Modellierung und Bewertung solcher Ketten:
+\begin{equation}
+    \label{eq:merge_chain} % Optional: Add a label for easy referencing
+    \text{MergeChain}(f) \iff \exists f_{\text{next}} \in \mathcal{F} \text{ , so das }
+    \text{touching}(f, f_{\text{next}}) \land w(f_{\text{next}}) = w(f) + 1 \land \text{MergeChain}(f_{\text{next}})
+\end{equation}
+Mit $\mathcal{F}$ sei die Menge aller unterschiedlichen Früchte bezeichnet, und \textit{touching} sei eine einfache Funktion, die zurückgibt, ob sich zwei Früchte $f$ und $f_{\text{next}}$ physisch berühren. \\
+Eine Frucht $f$ ist dann Teil einer Kombinierungskette, wenn sie eine Frucht $f_{\text{next}}$ berührt, deren Größenstufe exakt um eins höher ist als die von $f$, und wenn $f_{\text{next}}$ seinerseits ebenfalls Teil einer solchen Kette ist. \\
+Um diese rekursive Verknüpfung korrekt abzubilden, ist eine geeignete Abbruchbedingung notwendig. Diese Basisbedingung legt fest, wann eine Frucht nicht mehr Teil einer fortsetzbaren Kette ist und die Rekursion somit beendet werden muss:
+\begin{equation}
+    \label{eq:merge_chain_base} % Label for easy referencing
+    \text{MergeChain}(f) = \text{true} \quad \text{, wenn kein } f_{next} \in \mathcal{F} \text{, sodass }
+    \text{touching}(f, f_{\text{next}}) \land w(f_{\text{next}}) = w(f) + 1
+\end{equation}
+oder auch im behandelten Fall von Punktzahlen alternativ definiert als:
+\begin{equation}
+    \label{eq:phi_future_merge} % Optional: Label for easy referencing
+    \phi_{\text{future\_merge}}(f_t) =
+    \begin{cases}
+        1,                                                                            & \text{wenn kein } f_{\text{next}} \in \mathcal{F} \text{, sodass } \text{touching}(f, f_{\text{next}}) \land w(f_{\text{next}}) = w(f) + 1 \\[1em]
+        1 + \displaystyle\max_{\substack{f_{\text{next}} \in \mathcal{F}                                                                                                                                                           \\
+        \text{touching}(f, f_{\text{next}})                                                                                                                                                                                        \\
+        w(f_{\text{next}}) = w(f) + 1}} \phi_{\text{future\_merge}}(f_{\text{next}}), & \text{sonst}
+    \end{cases}
+\end{equation}
+
+\subsubsection*{Space Gain After Merge}
+
+Die Funktion $\phi_{\text{space\_gain}}$ bewertet den Zugewinn an freiem Raum
+auf dem Spielfeld durch die Platzierung der Frucht $f_t$. Dabei wird die
+Gesamthöhe des Spielfelds betrachtet, die durch die vorhandenen Früchte
+eingenommen wird. Konkret wird die Höhe vor der Platzierung
+($h_{\text{before}}$) mit der Höhe nach der Platzierung ($h_{\text{after}}$)
+verglichen. \\ Die Höhe der Früchte wird über die vertikale Position der
+obersten Frucht auf dem Spielfeld bestimmt und in Relation zur maximalen
+Spielfeldhöhe gesetzt. Die resultierenden Werte $h_{\text{before}}$ und
+$h_{\text{after}}$ liegen jeweils im Intervall $[0, 1]$ und stellen somit das
+prozentuale Verhältnis der belegten Höhe zur Gesamthöhe des Spielfelds dar.
+
+\begin{equation}
+    \phi_{space\_gain}(f_t, c) =
+    \begin{cases}
+        \displaystyle 10 * (h_{before} - h_{after}) & \text{,wenn } h_{after} < h_{before} \\
+        0                                           & \text{sonst}
+    \end{cases}
+\end{equation}
+Der Faktor 10 ist zum Ausgleich des Größenverhältnisses der Ausgaben der anderen Merkmalsfunktionen. \\
+
+\subsubsection*{Merge Cradling}
+
+$\phi_{\text{cradling}}(f_t)$ ist eine Funktion WIP
+\begin{equation}
+    \label{eq:phi_cradling} % Label for easy referencing
+    \phi_{\text{cradling}}(f_t) =
+    \begin{cases}
+        1, & \text{wenn } f_t \text{ mind.\ zwischen einer Frucht mit } \geq w(f_t) + 2 \text{ platziert wird} \\
+        0, & \text{sonst}
+    \end{cases}
+\end{equation}
+
+\subsubsection*{Placement Height Penalty}
+
+\subsection{Siegessicherheit des Spiels}\label{winrate}

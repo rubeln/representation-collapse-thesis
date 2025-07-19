@@ -1,0 +1,217 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nyt/global//global/global/global}
+    \entry{bounded_predictions}{online}{}{}
+      \name{author}{3}{}{%
+        {{hash=eeb1181bddfca02cf46a1d84cceba69b}{%
+           family={{Gehnen}},
+           familyi={G\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod}}}%
+        {{hash=76a83d6ed5ab6fc934f16c7041c71af6}{%
+           family={{Lotze}},
+           familyi={L\bibinitperiod},
+           given={H.},
+           giveni={H\bibinitperiod}}}%
+        {{hash=8889317fbfd90d24f40bf2d81bb5749c}{%
+           family={{Rossmanith}},
+           familyi={R\bibinitperiod},
+           given={P.},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \strng{fullhash}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \strng{fullhashraw}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \strng{bibnamehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \strng{authorbibnamehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \strng{authornamehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \strng{authorfullhash}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \strng{authorfullhashraw}{10339c95f7e5c1e32e9a7505aea1a4f4}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Online Simple Knapsack with Bounded Predictions}
+      \field{urlday}{25}
+      \field{urlmonth}{5}
+      \field{urlyear}{2025}
+      \field{year}{2024}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb 10.4230/LIPIcs.STACS.2024.37
+      \endverb
+      \verb{url}
+      \verb 10.4230/LIPIcs.STACS.2024.37
+      \endverb
+      \keyw{bounded,simple knapsack}
+    \endentry
+    \entry{postscript_np_hardness}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=c7986b8f9a74e8a99dd8346c98b35f3e}{%
+           family={Knuth},
+           familyi={K\bibinitperiod},
+           given={D.\bibnamedelimi E.},
+           giveni={D\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {New York, NY, USA}%
+      }
+      \list{publisher}{1}{%
+        {Association for Computing Machinery}%
+      }
+      \strng{namehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{fullhash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{fullhashraw}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{bibnamehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authorbibnamehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authornamehash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authorfullhash}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \strng{authorfullhashraw}{c7986b8f9a74e8a99dd8346c98b35f3e}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0163-5700}
+      \field{journaltitle}{SIGACT News}
+      \field{month}{4}
+      \field{number}{2}
+      \field{title}{Postscript about NP-hard problems}
+      \field{volume}{6}
+      \field{year}{1974}
+      \field{pages}{15\bibrangedash 16}
+      \range{pages}{2}
+      \verb{doi}
+      \verb 10.1145/1008304.1008305
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/1008304.1008305
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/1008304.1008305
+      \endverb
+    \endentry
+    \entry{stochastic}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=50c4d1364c70e9815fe07a2af1b862b2}{%
+           family={{Marchetti-Spaccamela}},
+           familyi={M\bibinitperiod},
+           given={A.},
+           giveni={A\bibinitperiod}}}%
+        {{hash=273b39caa6a441b5dc7f6b7c12c3e908}{%
+           family={{Vercellis}},
+           familyi={V\bibinitperiod},
+           given={C.},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{3246006792e4d415661b85c5c1fb95e8}
+      \strng{fullhash}{3246006792e4d415661b85c5c1fb95e8}
+      \strng{fullhashraw}{3246006792e4d415661b85c5c1fb95e8}
+      \strng{bibnamehash}{3246006792e4d415661b85c5c1fb95e8}
+      \strng{authorbibnamehash}{3246006792e4d415661b85c5c1fb95e8}
+      \strng{authornamehash}{3246006792e4d415661b85c5c1fb95e8}
+      \strng{authorfullhash}{3246006792e4d415661b85c5c1fb95e8}
+      \strng{authorfullhashraw}{3246006792e4d415661b85c5c1fb95e8}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Mathematical Programming}
+      \field{title}{Stochastic on-line knapsack problems}
+      \field{volume}{68}
+      \field{year}{1995}
+      \field{pages}{73\bibrangedash 104}
+      \range{pages}{32}
+    \endentry
+    \entry{rucksack}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=9680e482c6207bd5c935937249582d06}{%
+           family={Martello},
+           familyi={M\bibinitperiod},
+           given={S.},
+           giveni={S\bibinitperiod}}}%
+        {{hash=bd0d9c3e6caea172e46d7f3b01d848df}{%
+           family={Toth},
+           familyi={T\bibinitperiod},
+           given={P.},
+           giveni={P\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {English}%
+      }
+      \list{location}{1}{%
+        {Chichester}%
+      }
+      \list{publisher}{2}{%
+        {John Wiley}%
+        {Sons Ltd.}%
+      }
+      \strng{namehash}{1322457e039d020436e46d89177d7822}
+      \strng{fullhash}{1322457e039d020436e46d89177d7822}
+      \strng{fullhashraw}{1322457e039d020436e46d89177d7822}
+      \strng{bibnamehash}{1322457e039d020436e46d89177d7822}
+      \strng{authorbibnamehash}{1322457e039d020436e46d89177d7822}
+      \strng{authornamehash}{1322457e039d020436e46d89177d7822}
+      \strng{authorfullhash}{1322457e039d020436e46d89177d7822}
+      \strng{authorfullhashraw}{1322457e039d020436e46d89177d7822}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Knapsack Problems: Algorithms and Computer Implementations}
+      \field{year}{1990}
+      \field{pages}{306}
+      \range{pages}{1}
+    \endentry
+    \entry{competition_rate}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=0baac9e1b7412bf5898791e275d909da}{%
+           family={{Sleator}},
+           familyi={S\bibinitperiod},
+           given={D.},
+           giveni={D\bibinitperiod}}}%
+        {{hash=83d3fc166dd8d9eeeb067ef8d8dfd1f3}{%
+           family={{Tarjan}},
+           familyi={T\bibinitperiod},
+           given={R.},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{df0d5b06b2b698681b0552a6fd44fae7}
+      \strng{fullhash}{df0d5b06b2b698681b0552a6fd44fae7}
+      \strng{fullhashraw}{df0d5b06b2b698681b0552a6fd44fae7}
+      \strng{bibnamehash}{df0d5b06b2b698681b0552a6fd44fae7}
+      \strng{authorbibnamehash}{df0d5b06b2b698681b0552a6fd44fae7}
+      \strng{authornamehash}{df0d5b06b2b698681b0552a6fd44fae7}
+      \strng{authorfullhash}{df0d5b06b2b698681b0552a6fd44fae7}
+      \strng{authorfullhashraw}{df0d5b06b2b698681b0552a6fd44fae7}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Proceedings of the 16th Annual ACM Symposium on Theory of Computing}
+      \field{title}{Amortized efficiency of list update rules}
+      \field{year}{1984}
+      \field{pages}{488\bibrangedash 492}
+      \range{pages}{5}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

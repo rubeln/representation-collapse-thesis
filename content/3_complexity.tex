@@ -1,9 +1,26 @@
-Um fundierte Aussagen darüber treffen zu können, wie gewinnsicher eine optimale Strategie im *Suika Game* überhaupt sein kann, soll eine Komplexitätsanalyse durchgeführt werden. Dabei wird insbesondere die Unsicherheit hinsichtlich des nächsten erscheinenden Gegenstands berücksichtigt. \\
-Da klassische Komplexitätsanalysen – insbesondere im Kontext von NP-Vollständigkeit – oftmals Schwierigkeiten haben, die Komplexität nichtdeterministischer Algorithmen formal zu beweisen, wird ein verwandtes Problem herangezogen, das bereits ausführlich untersucht wurde, um Rückschlüsse auf die Komplexität des vorliegenden Problems ziehen zu können~\cite{postscript_np_hardness}. \\
-Zu diesem Zweck wird das Rucksackproblem näher betrachtet und eine Variante davon auf das Konzept des *Suika Game* übertragen~\cite{rucksack}. Dieser Ansatz ermöglicht es, direkte Aussagen über die Komplexität zu treffen, da sich durch die Reduktion auf ein bereits vollständig analysiertes Problem eine formale Einordnung wesentlich besser vornehmen lässt. \\
-Zuerst eine Wiederholung des deterministischen klassischen Rucksackproblems, bevor der nicht-deterministische Teil näher veranschaulicht wird:
-Es gibt einen Rucksack mit Kapazität $c$ in denen Gegenstände $j$ gepackt werden können. Alle Gegenstände sind nummeriert von 1 bis $n$. Jeder Gegenstand hat ein Gewicht $w_j$, der aussagt, wie viel Platz dieser Gegenstand im Rucksack einnimmt. Jeder Gegenstand hat neben dem Gewicht $w_j$ einen Wert $p_j$ oder auch Profit genannt. Daneben wird ein Vektor $x_j$ von binären Variablen übergeben, der bestimmt, ob der Gegenstand in $c$ übernommen wird oder nicht. 
-Dabei muss $x_j$ so gewählt sein, sodass die Einschränkung
+Um fundierte Aussagen darüber treffen zu können, wie gewinnsicher eine optimale
+Strategie im *Suika Game* überhaupt sein kann, soll eine Komplexitätsanalyse
+durchgeführt werden. Dabei wird insbesondere die Unsicherheit hinsichtlich des
+nächsten erscheinenden Gegenstands berücksichtigt. \\ Da klassische
+Komplexitätsanalysen – insbesondere im Kontext von NP-Vollständigkeit – oftmals
+Schwierigkeiten haben, die Komplexität nichtdeterministischer Algorithmen
+formal zu beweisen, wird ein verwandtes Problem herangezogen, das bereits
+ausführlich untersucht wurde, um Rückschlüsse auf die Komplexität des
+vorliegenden Problems ziehen zu können~\cite{postscript_np_hardness}. \\ Zu
+diesem Zweck wird das Rucksackproblem näher betrachtet und eine Variante davon
+auf das Konzept des *Suika Game* übertragen~\cite{rucksack}. Dieser Ansatz
+ermöglicht es, direkte Aussagen über die Komplexität zu treffen, da sich durch
+die Reduktion auf ein bereits vollständig analysiertes Problem eine formale
+Einordnung wesentlich besser vornehmen lässt. \\ Zuerst eine Wiederholung des
+deterministischen klassischen Rucksackproblems, bevor der
+nicht-deterministische Teil näher veranschaulicht wird: Es gibt einen Rucksack
+mit Kapazität $c$ in denen Gegenstände $j$ gepackt werden können. Alle
+Gegenstände sind nummeriert von 1 bis $n$. Jeder Gegenstand hat ein Gewicht
+$w_j$, der aussagt, wie viel Platz dieser Gegenstand im Rucksack einnimmt.
+Jeder Gegenstand hat neben dem Gewicht $w_j$ einen Wert $p_j$ oder auch Profit
+genannt. Daneben wird ein Vektor $x_j$ von binären Variablen übergeben, der
+bestimmt, ob der Gegenstand in $c$ übernommen wird oder nicht. Dabei muss $x_j$
+so gewählt sein, sodass die Einschränkung
 \begin{equation}
   \sum_{j=1} ^{n} w_j x_j \leq c
 \end{equation}
@@ -12,7 +29,7 @@ erfüllt ist und gleichzeitig folgende Funktion maximiert wird:
   \sum_{j=1} ^{n} p_j x_j
   \label{eq:knapsack_max}
 \end{equation}
-Übertragen auf das Suika Game ist der Rucksack $c$ nun der Korb, in den alle Früchte fallen. Die zu packenden Gegenstände $j$ entsprechen den Früchten. Dabei ist nicht die Art der Frucht relevant, sondern die $j$-te Frucht, die in den Korb fällt. Es wird angenommen, dass insgesamt $n$ Früchte benötigt werden, um ausreichend Kombinationen zu erzielen, sodass letztlich eine Wassermelone entsteht (vgl. \autoref{winrate}). Der Wert $p_j$ steht für die Punktzahl, um die das Spiel pro Frucht erhöht wird. \\
+Übertragen auf das Suika Game ist der Rucksack $c$ nun der Korb, in den alle Früchte $f$ fallen. Die zu packenden Gegenstände $j$ entsprechen den Früchten. Dabei ist nicht die Art der Frucht relevant, sondern die $j$-te Frucht, die in den Korb fällt. Es wird angenommen, dass insgesamt $n$ Früchte benötigt werden, um ausreichend Kombinationen zu erzielen, sodass letztlich eine Wassermelone $w_{11}$ entsteht (vgl. \autoref{winrate}). Der Wert $p_j$ steht für die Punktzahl, um die das Spiel pro Frucht erhöht wird. Alle Werte von $x_j$ sind 1, weil jede Frucht immer in das Spielfeld fallen gelassen wird. \\
 Beim klassischen Rucksackproblem wird jedoch angenommen, dass sowohl die zu packenden Gegenstände als auch deren Reihenfolge bereits zu Beginn des Spiels bekannt sind. Wie in \autoref{rules} erläutert, trifft dies auf das Suika Game nicht zu: Es ist lediglich bekannt, welche Handvoll an Fruchttypen auftreten können, jedoch ist deren Reihenfolge zufällig, was dazu führt, dass die Komplexität sich erhöht. \\
 Aus diesem Grund stellt die Variante des \emph{Online-Rucksackproblems} das am ehesten verwandte Konzept zum Suika Game dar~\cite{stochastic}. Bei diesem Problem wird jeweils nur das aktuell erscheinende Element im Hinblick auf $c$ betrachtet. Es muss entschieden werden, ob das Element $j$ in  $c$ aufgenommen oder verworfen wird – ohne Kenntnis darüber, welches Element als Nächstes folgen wird. \\
 Das Ziel besteht darin einen Algorithmus so zu entwerfen, damit in \autoref{eq:knapsack_max} der größte Wert erzielt werden kann. Die Leistung vom nicht-deterministischen Algorithmus des Online-Rucksackproblems wird nach $n$ Wiederholungen mit einem deterministischen Algorithmus verglichen von einem klassischen Rucksackproblem, bei dem die Reihenfolge aller Gegenstände beziehungsweise Früchte bekannt ist. Dieser Vergleich wird auch Kompetitivitätsrate genannt. Ein Algorithmus ist in der Regel umso besser, je niedriger seine Kompetitivitätsrate ist~\cite{competition_rate}. \\

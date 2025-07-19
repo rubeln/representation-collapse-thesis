@@ -2,7 +2,7 @@
 
 %% Bitte legen Sie hier den Titel und den Autor der Arbeit fest
 \newcommand{\autoren}[0]{Seitz, Ruben}
-\newcommand{\dokumententitel}[0]{Vorlage für eine Seminararbeit}
+\newcommand{\dokumententitel}[0]{Logische Modellierung und optimale Strategie des Suika Game}
 
 \input{preambel} % Weitere Einstellungen aus einer anderen Datei lesen
 
@@ -10,6 +10,7 @@
 \addbibresource{sources/literatur.bib}
 
 \begin{document}
+\onecolumn
 
 % Titel des Dokuments
 \title{\dokumententitel}
@@ -44,23 +45,23 @@
 % -------------------------------------------------------
 \section{Was ist das Suika Game?}\label{suikagame}
 
-\input{content/introduction.tex}
+\input{content/2_introduction.tex}
 
-\pagebreak
 % -------------------------------------------------------
 \section{Analyse der Wettbewerbsfähigkeit und Vorhersagegrenzen}\label{competitive_rate}
 
-\input{content/complexity.tex}
+\input{content/3_complexity.tex}
 
 % -------------------------------------------------------
 \section{Rationalität des Spiels}\label{rationality}
 
-\input{content/algorithm.tex}
+\input{content/4_1_effectivity.tex}
+\input{content/4_2_logical_modelling.tex}
 
 % -------------------------------------------------------
 \section{Zusammenfassung}\label{conclusion}
 
-\input{content/conclusion.tex}
+\input{content/5_conclusion.tex}
 
 % Literaturverzeichnis
 \addcontentsline{toc}{section}{Literatur}
