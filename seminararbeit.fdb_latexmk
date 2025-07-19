@@ -1,13 +1,13 @@
 # Fdb version 4
-["biber seminararbeit"] 0 "seminararbeit.bcf" "seminararbeit.bbl" "seminararbeit" 1752933316.94767 -1
-  "seminararbeit.bcf" 1752933316.42455 108976 1240f5ae3bd5d21a4f016d8c8cb1b520 "pdflatex"
+["biber seminararbeit"] 0 "seminararbeit.bcf" "seminararbeit.bbl" "seminararbeit" 1752947977.20118 -1
+  "seminararbeit.bcf" 1752947976.71433 108976 1240f5ae3bd5d21a4f016d8c8cb1b520 "pdflatex"
   "sources/literatur.bib" 1752582514.02717 2380 f3a16c5ec9718448107ec75616bd27ab ""
   (generated)
   "seminararbeit.bbl"
   "seminararbeit.blg"
   (rewritten before read)
-["pdflatex"] 1752933312.30701 "/home/ruben-kaya/Documents/Uni/WIA/seminararbeit/seminararbeit.tex" "seminararbeit.pdf" "seminararbeit" 1752933316.94884 0
-  "/home/ruben-kaya/Documents/Uni/WIA/seminararbeit/seminararbeit.tex" 1752933014.33934 1851 354f2f47e27bf2e30c2ac88ba6e11b0d ""
+["pdflatex"] 1752947972.30115 "/home/ruben-kaya/Documents/Uni/WIA/seminararbeit/seminararbeit.tex" "seminararbeit.pdf" "seminararbeit" 1752947977.20217 0
+  "/home/ruben-kaya/Documents/Uni/WIA/seminararbeit/seminararbeit.tex" 1752935966.53773 1884 90f0e0f99932780d5c511750c23f3a66 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/adobe/helvetic/phvr7t.tfm" 1136768653 2520 53e01eef820ca829e42c1333c3fd02b9 ""
@@ -174,16 +174,17 @@
   "/usr/local/texlive/2025/texmf.cnf" 1742042848.3656 455 5b996dcaa0eb4ef14a83b026bc0a008c ""
   "content/2_introduction.tex" 1752933306.00151 4331 6e76ff820dde1afabb8ed0908efe9f01 ""
   "content/3_complexity.tex" 1752933314.95554 5490 dbeaaffa7d1d407dac1aac72e7671781 ""
-  "content/4_1_effectivity.tex" 1752933295.24146 5492 913e79749b8ea93209de5f361cd5012d ""
-  "content/4_2_logical_modelling.tex" 1752932998.25028 6341 3f19a3b0daf63297277094cb7c7b92ed ""
+  "content/4_1_effectivity.tex" 1752935892.45923 5311 688b94cd939f5a3af56c4caca7afa8f2 ""
+  "content/4_2_logical_modelling.tex" 1752936015.45806 6824 5a3cf123a713be281b66d87b44471ce7 ""
+  "content/4_3_automata.tex" 1752947971.58233 228 4e08da39a7187cba654bf56b05fb99e1 ""
   "content/5_conclusion.tex" 1752586686.03054 0 d41d8cd98f00b204e9800998ecf8427e ""
   "preambel.tex" 1752917640.43807 1541 3c9ef4bc14086edc60e860359f2de40f ""
-  "seminararbeit.aux" 1752933316.41355 4364 e1fe74d78629e9156a8724e33799d89f "pdflatex"
+  "seminararbeit.aux" 1752947976.70133 4339 9bcb104394ae874dbe29cf66cdcbe36d "pdflatex"
   "seminararbeit.bbl" 1752844951.19849 8032 9bb0399c56eae09352baaf60eb97b0f7 "biber seminararbeit"
-  "seminararbeit.out" 1752933316.41955 2173 c208c24fb05b2f60e2e786489bd9c621 "pdflatex"
-  "seminararbeit.run.xml" 1752933316.42855 2531 013db0dfee49ae4f9366a3669b467d47 "pdflatex"
-  "seminararbeit.tex" 1752933014.33934 1851 354f2f47e27bf2e30c2ac88ba6e11b0d ""
-  "seminararbeit.toc" 1752933316.42855 1050 46a8af77064bae1f597ea967ba602554 "pdflatex"
+  "seminararbeit.out" 1752947976.70933 2102 ccab01b93ff67b2d05d3a4dc362840f8 "pdflatex"
+  "seminararbeit.run.xml" 1752947976.71733 2531 013db0dfee49ae4f9366a3669b467d47 "pdflatex"
+  "seminararbeit.tex" 1752935966.53773 1884 90f0e0f99932780d5c511750c23f3a66 ""
+  "seminararbeit.toc" 1752947976.71733 1037 e97f21aea3c05f2fcf4ba622776f20e7 "pdflatex"
   (generated)
   "seminararbeit.aux"
   "seminararbeit.bcf"

@@ -3,9 +3,9 @@
 Der Score $s_i$ für jede Position $i$ soll durch folgende Formel bestimmt
 werden:
 \begin{equation}
-    s_i=\alpha * \phi_{merge}(f_t) + \beta * \phi_{future\_merge}(f_t) + \gamma * \phi_{space\_gain}(f_t, c) + \delta * \phi_{cradling}(f_t) - \lambda * \phi_{height}(f_t, c)
+    s_i=\alpha * \phi_{merge}(f_t) + \beta * \phi_{future\_merge}(f_t) + \gamma * \phi_{space\_gain}(f_t, c) + \delta * \phi_{cradling}(f_t)
 \end{equation}
-Dabei sind $\alpha, \beta, \gamma, \delta$ und $\lambda$ Gewichtungskoeffizienten, die sich bei Zustandswechsel des Automaten ändern. Wenn zum Zustand \textit{SpaceClear} gewechselt wird, ist der Wert für $\phi_{height}(f_t, c)$ deutlich höher als bei \textit{BuildStack} \\
+Dabei sind $\alpha, \beta, \gamma$ und $\delta$ Gewichtungskoeffizienten, die sich bei Zustandswechsel des Automaten ändern. Wenn zum Zustand \textit{SpaceClear} gewechselt wird, ist der Wert für $\phi_{height}(f_t, c)$ deutlich höher als bei \textit{BuildStack} \\
 Die beste Aktion $a^*$ wäre laut der Formel von $s_i$:
 \begin{equation}
     a^* = \arg\max_{a_i \in \mathcal{A}_t} s_i
@@ -65,31 +65,36 @@ oder auch im behandelten Fall von Punktzahlen alternativ definiert als:
     \end{cases}
 \end{equation}
 
-\subsubsection*{Space Gain After Merge}
+\subsubsection*{Space Difference}
 
-Die Funktion $\phi_{\text{space\_gain}}$ bewertet den Zugewinn an freiem Raum
-auf dem Spielfeld durch die Platzierung der Frucht $f_t$. Dabei wird die
-Gesamthöhe des Spielfelds betrachtet, die durch die vorhandenen Früchte
-eingenommen wird. Konkret wird die Höhe vor der Platzierung
-($h_{\text{before}}$) mit der Höhe nach der Platzierung ($h_{\text{after}}$)
-verglichen. \\ Die Höhe der Früchte wird über die vertikale Position der
-obersten Frucht auf dem Spielfeld bestimmt und in Relation zur maximalen
-Spielfeldhöhe gesetzt. Die resultierenden Werte $h_{\text{before}}$ und
-$h_{\text{after}}$ liegen jeweils im Intervall $[0, 1]$ und stellen somit das
-prozentuale Verhältnis der belegten Höhe zur Gesamthöhe des Spielfelds dar.
-
+Die Funktion $\phi_{\text{space\_gain}}$ bewertet die Differenz an Raum auf dem
+Spielfeld durch die Platzierung der Frucht $f_t$. Dabei wird die Gesamthöhe des
+Spielfelds betrachtet, die durch die vorhandenen Früchte eingenommen wird.
+Konkret wird die Höhe vor der Platzierung ($h_{\text{before}}$) mit der Höhe
+nach der Platzierung ($h_{\text{after}}$) verglichen. \\ Die Höhe der Früchte
+wird über die vertikale Position der obersten Frucht auf dem Spielfeld bestimmt
+und in Relation zur maximalen Spielfeldhöhe gesetzt. Die resultierenden Werte
+$h_{\text{before}}$ und $h_{\text{after}}$ liegen jeweils im Intervall $[0, 1]$
+und stellen somit das prozentuale Verhältnis der belegten Höhe zur Gesamthöhe
+des Spielfelds dar. Diese Funktion kann auch einen negativen Wert annehmen und
+als einzige Funktion auch von der Punktzahl dieser Position Punkte abziehen.
 \begin{equation}
-    \phi_{space\_gain}(f_t, c) =
-    \begin{cases}
-        \displaystyle 10 * (h_{before} - h_{after}) & \text{,wenn } h_{after} < h_{before} \\
-        0                                           & \text{sonst}
-    \end{cases}
+    \phi_{space\_gain}(f_t, c) = 10 * (h_{before} - h_{after})
 \end{equation}
-Der Faktor 10 ist zum Ausgleich des Größenverhältnisses der Ausgaben der anderen Merkmalsfunktionen. \\
+Der Faktor 10 ist zum Ausgleich des Größenverhältnisses der Ausgaben der anderen Merkmalsfunktionen.
 
 \subsubsection*{Merge Cradling}
 
-$\phi_{\text{cradling}}(f_t)$ ist eine Funktion WIP
+Insbesondere in Situationen, in denen keine unmittelbaren Kombinationen möglich
+sind oder die Frucht $f_t$ nicht optimal zur aktuellen Lage des Spielfelds
+passt, kann mithilfe der Funktion $\phi_{\text{cradling}}(f_t)$ eine
+strategische Vorbereitung auf zukünftig passendere Früchte getroffen werden.
+Dies erweist sich insbesondere im Zustand \textit{BuildStack} als nützlich. \\
+Ist der Wert von $\phi_{\text{future\_merge}}(f_t)$ besonders gering, kann
+gezielt nach benachbarten Früchten mit der Größenstufe von $ >= w(f_t) + 2$
+gesucht werden, um dadurch das Potenzial zukünftiger Kombinationen zu erhöhen
+und somit den Wert von $\phi_{future\_merge}(f_t)$ langfristig zu steigern. Sie
+ist definiert wie folgt:
 \begin{equation}
     \label{eq:phi_cradling} % Label for easy referencing
     \phi_{\text{cradling}}(f_t) =
@@ -98,7 +103,3 @@ $\phi_{\text{cradling}}(f_t)$ ist eine Funktion WIP
         0, & \text{sonst}
     \end{cases}
 \end{equation}
-
-\subsubsection*{Placement Height Penalty}
-
-\subsection{Siegessicherheit des Spiels}\label{winrate}

@@ -8,6 +8,6 @@
 \contentsline {section}{\numberline {4}Rationalität des Spiels}{3}{section.9}%
 \contentsline {subsection}{\numberline {4.1}Welches Verhalten führt am Effektivsten zum Ziel?}{3}{subsection.10}%
 \contentsline {subsection}{\numberline {4.2}Logische Modellierung}{3}{subsection.14}%
-\contentsline {subsection}{\numberline {4.3}Siegessicherheit des Spiels}{4}{subsection.28}%
-\contentsline {section}{\numberline {5}Zusammenfassung}{4}{section.29}%
-\contentsline {section}{Literatur}{4}{section.29}%
+\contentsline {subsection}{\numberline {4.3}Automatenlogik}{4}{subsection.27}%
+\contentsline {section}{\numberline {5}Zusammenfassung}{4}{section.28}%
+\contentsline {section}{Literatur}{4}{section.28}%
