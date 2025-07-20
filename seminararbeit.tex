@@ -2,7 +2,8 @@
 
 %% Bitte legen Sie hier den Titel und den Autor der Arbeit fest
 \newcommand{\autoren}[0]{Seitz, Ruben}
-\newcommand{\dokumententitel}[0]{Logische Modellierung und optimale Strategie des Suika Game}
+\newcommand{\dokumententitel}[0]{Einsichten über die Grenzen algorithmischer Berechenbarkeit über die
+automatentheoretische Analyse des Suika Game}
 
 \input{preambel} % Weitere Einstellungen aus einer anderen Datei lesen
 
@@ -30,17 +31,11 @@
 \maketitle
 \thispagestyle{plain}
 \pagestyle{plain}
-
-% Eigentliches Dokument beginnt hier
-% ----------------------------------------------------------------------------------------------------------
-
 % Kurze Zusammenfassung des Dokuments
+\input{content/1_abstract.tex}
 
 % Inhaltsverzeichnis erzeugen
 \small\tableofcontents
-
-% -------------------------------------------------------
-\section{Einführung}\label{intro}
 
 % -------------------------------------------------------
 \section{Was ist das Suika Game?}\label{suikagame}
@@ -60,13 +55,13 @@
 \input{content/4_3_automata.tex}
 
 % -------------------------------------------------------
-\section{Zusammenfassung}\label{conclusion}
+\section{Zusammenfassung und zukünftige Werke}\label{conclusion}
 
 \input{content/5_conclusion.tex}
 
 % Literaturverzeichnis
 \addcontentsline{toc}{section}{Literatur}
 \AtNextBibliography{\small}
-\printbibliography
+\printbibliography{}
 
 \end{document}

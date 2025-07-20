@@ -1,21 +1,22 @@
 \subsection{Logische Modellierung}\label{logical_modelling}
 
-Der Score $s_i$ für jede Position $i$ soll durch folgende Formel bestimmt
-werden:
-\begin{equation}
+Der Score $s_i$, der bestimmt auf welche Frucht $f_t$ fallen gelassen weredn
+soll, wird für jede Position $i$ durch folgende Formel bestimmt:
+\begin{equation} \label{eq:3}
     s_i=\alpha * \phi_{merge}(f_t) + \beta * \phi_{future\_merge}(f_t) + \gamma * \phi_{space\_gain}(f_t, c) + \delta * \phi_{cradling}(f_t)
 \end{equation}
-Dabei sind $\alpha, \beta, \gamma$ und $\delta$ Gewichtungskoeffizienten, die sich bei Zustandswechsel des Automaten ändern. Wenn zum Zustand \textit{SpaceClear} gewechselt wird, ist der Wert für $\phi_{height}(f_t, c)$ deutlich höher als bei \textit{BuildStack} \\
+Dabei sind $\alpha, \beta, \gamma$ und $\delta$ Gewichtungskoeffizienten, die sich bei Zustandswechsel des Automaten ändern. Wenn zum Beispiel zum Zustand \textit{SpaceClear} gewechselt wird, ist der Wert für $\phi_{height}(f_t, c)$ deutlich höher als bei \textit{BuildStack}. \\
 Die beste Aktion $a^*$ wäre laut der Formel von $s_i$:
 \begin{equation}
     a^* = \arg\max_{a_i \in \mathcal{A}_t} s_i
 \end{equation}
-Wo $\mathcal{A}_t$ die Menge der möglichen Züge von $f_t$ ist. \\ \\
-Im Folgenden eine Übersicht der einzelnen Funktionen:
+Wo $\mathcal{A}_t$ die Menge der möglichen Züge von $f_t$ ist.
 
 \subsubsection*{Immediate Merge}
 
-$\phi_{merge}(f_t)$ ist die Merkmalsfunktion, wenn eine Frucht mit $f_j$ kombiniert werden kann. Sie ist definiert, wie folgt:
+Im Folgenden eine Übersicht der einzelnen Funktionen: $\phi_{merge}(f_t)$ ist
+die Merkmalsfunktion, wenn eine Frucht mit $f_j$ kombiniert werden kann. Sie
+ist definiert, wie folgt:
 \begin{equation}
     \label{eq:merge_function} % Optional: Add a label for easy referencing
     \phi_{\text{merge}}(f_t) =
@@ -42,18 +43,18 @@ zunehmend höhere Punktwerte erzeugt. \\ Die rekursive Definition erlaubt somit
 eine natürliche Modellierung und Bewertung solcher Ketten:
 \begin{equation}
     \label{eq:merge_chain} % Optional: Add a label for easy referencing
-    \text{MergeChain}(f) \iff \exists f_{\text{next}} \in \mathcal{F} \text{ , so das }
+    \text{MergeChain}(f) \iff \exists f_{\text{next}} \in \mathcal{F} \text{, so das }
     \text{touching}(f, f_{\text{next}}) \land w(f_{\text{next}}) = w(f) + 1 \land \text{MergeChain}(f_{\text{next}})
 \end{equation}
 Mit $\mathcal{F}$ sei die Menge aller unterschiedlichen Früchte bezeichnet, und \textit{touching} sei eine einfache Funktion, die zurückgibt, ob sich zwei Früchte $f$ und $f_{\text{next}}$ physisch berühren. \\
-Eine Frucht $f$ ist dann Teil einer Kombinierungskette, wenn sie eine Frucht $f_{\text{next}}$ berührt, deren Größenstufe exakt um eins höher ist als die von $f$, und wenn $f_{\text{next}}$ seinerseits ebenfalls Teil einer solchen Kette ist. \\
+Schließlich ist eine Frucht $f$ Teil einer Kombinierungskette, wenn sie eine Frucht $f_{\text{next}}$ berührt, deren Größenstufe exakt um eins höher ist als die von $f$, und wenn $f_{\text{next}}$ seinerseits ebenfalls Teil einer solchen Kette ist. \\
 Um diese rekursive Verknüpfung korrekt abzubilden, ist eine geeignete Abbruchbedingung notwendig. Diese Basisbedingung legt fest, wann eine Frucht nicht mehr Teil einer fortsetzbaren Kette ist und die Rekursion somit beendet werden muss:
 \begin{equation}
     \label{eq:merge_chain_base} % Label for easy referencing
     \text{MergeChain}(f) = \text{true} \quad \text{, wenn kein } f_{next} \in \mathcal{F} \text{, sodass }
     \text{touching}(f, f_{\text{next}}) \land w(f_{\text{next}}) = w(f) + 1
 \end{equation}
-oder auch im behandelten Fall von Punktzahlen alternativ definiert als:
+oder auch im behandelten Fall von Punktzahlen können \autoref{eq:merge_chain} und \autoref{eq:merge_chain_base} alternativ definiert werden als:
 \begin{equation}
     \label{eq:phi_future_merge} % Optional: Label for easy referencing
     \phi_{\text{future\_merge}}(f_t) =
@@ -102,4 +103,5 @@ ist definiert wie folgt:
         1, & \text{wenn } f_t \text{ mind.\ zwischen einer Frucht mit } \geq w(f_t) + 2 \text{ platziert wird} \\
         0, & \text{sonst}
     \end{cases}
-\end{equation}
+\end{equation} \\
+Trotz der Einbeziehung aller genannten Merkmalsfunktionen muss betont werden, dass im vorliegenden Ansatz keine Methode zur Anwendung kommt, die eine Garantie für die Konstruktion eines perfekten Algorithmus bietet. Vielmehr basiert die Entwicklung des Algorithmus auf bewährten Verfahren und heuristischen Prinzipien, die sich in ähnlichen algorithmischen Kontexten als praktikabel erwiesen haben.

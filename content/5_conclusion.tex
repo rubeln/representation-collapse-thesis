@@ -1,0 +1,41 @@
+Weil das Testen des vorgeschlagenen Algorithmus den Rahmen dieser Arbeit
+sprengen würde, werden abschließend Faktoren, die bei Implementierungen von
+zukünftigen Arbeiten beachtet werden sollten, besprochen.
+
+\subsection{Teststrategien}
+
+Die naheliegendste Methode zur Evaluation des Algorithmus besteht darin, das
+Spiel selbst als Softwareanwendung nachzubilden und dessen Resultate in einer
+Simulation über mehrere Hundert Spieldurchläufe zu analysieren. Dabei stehen
+insbesondere die Koeffizienten $\alpha$ bis $\delta$ aus \autoref{eq:3} im
+Fokus. Es soll untersucht werden, inwieweit deren Gewichtung die verschiedenen
+Metriken beeinflusst. \\ Im Rahmen der Evaluation sollen folgende Metriken
+betrachtet werden:
+\begin{itemize}
+    \item Die durchschnittlich erreichte Punktzahl, beziehungsweise das Ergebnis gemäß
+          \autoref{eq:knapsack_max}.
+    \item Die Anzahl erfolgreicher Kombinationen.
+    \item Die Anzahl ausgeführter Züge bis zum Spielende.
+    \item Ein zeitlicher Verlauf der maximalen Fruchthöhe pro Zug in Form eines Graphen.
+\end{itemize}
+
+Auf Basis dieser Kennzahlen können Aussagen darüber getroffen werden, in
+welchen Bereichen der Algorithmus Schwächen aufweist und welche Koeffizienten
+möglicherweise angepasst werden müssen. Gegebenenfalls kann es erforderlich
+sein, den Automaten aus \autoref{fig:state_diagram} um einen weiteren Zustand
+zu erweitern, um spezifische Spielsituationen besser abbilden zu können. \\ Im
+Gegensatz dazu kann es auch sinnvoll sein, bestimmte Zustände temporär zu
+deaktivieren, um deren individuellen Einfluss auf die Gesamtstrategie zu
+isolieren und die jeweils effektivste Strategie für unterschiedliche
+Spielfeldsituationen zu identifizieren. \\ Die so gewonnenen Ergebnisse können
+abschließend mit denen eines entsprechenden Offline-Algorithmus verglichen
+werden. Dadurch lässt sich eine direkte Aussage über die Kompetitivitätsrate
+treffen und bewerten, wie leistungsfähig der entwickelte Online-Algorithmus im
+Vergleich zu einem optimal informierten Offline-Verfahren ist. \\ Dazu kann
+eine künstliche Intelligenz trainiert werden, die die Anpassung der Parameter
+durchführt, das nicht weiter in diesem Paper besprochen werden soll.
+
+\subsection{Trade-Offs}
+
+Abschließend kann man sagen, dass trotz aller beschriebenen Maßnahmen festzuhalten ist, dass sich im Verlauf der Algorithmusentwicklung gezeigt hat, dass ein perfekter Algorithmus analytisch nicht entworfen werden kann und es sich nur nummerisch lösen lässt. Dies liegt an mehreren Faktoren: der Stochastik in der Reihenfolge der erscheinenden Früchte, den kontinuierlichen physikalischen Effekten sowie dem nahezu unbegrenzten Aktionsraum, in dem eine Frucht platziert werden kann. \\
+Daher ist lediglich eine Annäherung an einen idealen Algorithmus durch numerische Methoden möglich – und selbst diese liefert keine garantierte Erfolgsrate von 100\,\%. Es ist deswegen weiterhin eine offene Frage, wie sehr sich solch ein Online-Rucksack-Problem mit seiner Kompetitivätsrate an sein Offline-Gegenstück annähern kann. 

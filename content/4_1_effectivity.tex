@@ -2,39 +2,45 @@
 
 Versucht man, allgemeingültige Regeln für alle möglichen Zustände des
 Spielfelds aufzustellen, die bei jedem Zug angewendet werden können, so wächst
-die Anzahl dieser Regeln nahezu exponentiell mit der Komplexität des Spiels.
-Anstatt eine Vielzahl solcher Regeln zu definieren, ist es daher zielführender,
-übergeordnete strategische Ziele festzulegen, denen das automatische System
-folgen soll, um diese Ziele in quantifizierbarer Form auszudrücken. \\ Das
-übergeordnete Ziel besteht selbstverständlich darin, die Wassermelone zu
-kombinieren. Jedoch kann der Zustand des Spielfelds sich aufgrund der
-Unsicherheit bezüglich der nächsten Frucht, sowie der Einflüsse der
-Physiksimulation dynamisch verändern, sodass nicht in jeder Situation dieselbe
-Taktik optimal ist. Wenn beispielsweise das Spielfeld bereits zu 90\,\% gefüllt
-ist, ist es wenig sinnvoll, gezielt Vorlagen für potenzielle Kombinationsketten
-zu bilden, da hierfür nicht mehr ausreichend Platz zur Verfügung steht. \\
-Daher sollen unterschiedliche Strategiemodi für verschiedene Zustände des
-Spielfelds definieren werden. Im Weiteren wird der Versuch beschrieben das
-Spielen selbst in zwei Modi zu unterschieden:
+die Anzahl dieser Regeln nahezu exponentiell mit der Verzweigung der möglichen
+Züge im Spiel. Anstatt eine Vielzahl solcher Regeln zu definieren, ist es daher
+zielführender, übergeordnete strategische Ziele festzulegen, denen das
+automatische System folgen soll, um diese Ziele in quantifizierbarer Form
+auszudrücken. \\ Das übergeordnete Ziel besteht selbstverständlich darin, die
+Wassermelone zu kombinieren. Jedoch kann der Zustand des Spielfelds sich
+aufgrund der Unsicherheit bezüglich der nächsten Frucht, sowie der Einflüsse
+der Physiksimulation dynamisch verändern, sodass nicht in jeder Situation
+dieselbe Taktik optimal ist. Wenn beispielsweise das Spielfeld bereits zu
+90\,\% gefüllt ist, ist es wenig sinnvoll, gezielt Vorlagen für potenzielle
+Kombinationsketten zu bilden, da hierfür nicht mehr ausreichend Platz zur
+Verfügung steht. \\ Daher sollen unterschiedliche Strategie-Zustände für
+verschiedene Lagen des Spielfelds definiert werden. Im Weiteren wird der
+Versuch beschrieben das Spiel des \textit{Suika Game} in einem endlichen
+Automaten abbilden zu lassen, der selbst in drei Modi unterschieden werden
+kann:
 
 \subsubsection*{Zustände}
-Ein Spielzustand besteht darin, vertikal und hierarchisch angeordnete Spalten aus Früchten zu bilden, mit dem Ziel, Kettenreaktionen von Kombinationen auszulösen – vergleichbar mit einem Dominoeffekt. Dieser Zustand des Automaten wird als \textit{BuildStack} bezeichnet. Er stellt den Anfangszustand dar und soll in einen alternativen Zustand übergehen, sobald bestimmte Bedingungen erfüllt sind. \\
-Der zweite Zustand trägt den Namen \textit{SpaceClear} und kann als eine Art Notfallmodus interpretiert werden. In diesem Modus liegt der Fokus darauf, möglichst viel freien Raum auf dem Spielfeld zu schaffen und – sofern möglich – gezielt Kombinationen zu erzwingen. Der Übergang in den Zustand \textit{SpaceClear} erfolgt, sobald mehr als die Hälfte der Spielfeldfläche belegt ist. Sinkt die Belegung hingegen wieder unter die Hälfte, kehrt der Automat in den Zustand \textit{BuildStack} zurück.
+Ein Spielzustand besteht darin, am Anfang des Spiels, wo Kapazität maßgeblich genug ist auszunutzen und sichere und beabsichtigte Kombination umzusetzen für die größtmögliche Punktzahl. Dieser Zustand wird \textbf{AggressiveMerge} genannt und stellt den Anfangszustand dar, in einen alternativen Zustand übergeht, sobald bestimmte Bedingungen erfüllt sind.
+Der nächste Spielzustand soll vertikal und hierarchisch angeordnete Spalten aus Früchten bilden, mit dem Ziel, Kettenreaktionen von Kombinationen auszulösen – vergleichbar mit einem Dominoeffekt. Dieser Zustand des Automaten wird als \textbf{BuildStack} bezeichnet.
+Der dritte Zustand trägt den Namen \textbf{SpaceClear} und kann als eine Art Notfallmodus interpretiert werden. In diesem Modus liegt der Fokus darauf, möglichst viel freien Raum auf dem Spielfeld zu schaffen und – sofern möglich – gezielt Kombinationen zu erzwingen. \\
+Zu den einzelnen Übergangsbedingungen zwischen den Zuständen wird in \autoref{automata} näher eingegangen.
 
 \subsubsection*{Mögliche Platzierungen}
 
-Die möglichen Platzierungsoptionen lassen sich in verschiedene Kategorien
-einteilen. Zum einen kann eine Frucht direkt auf eine andere gleich große
-Frucht fallen gelassen werden, sodass eine sofortige Kombination erfolgt. Zum
-anderen kann eine Frucht so positioniert werden, dass sie zwei benachbarte
-Früchte berührt. In diesem Fall spricht man von einer Platzierung
-\emph{zwischen} zwei Früchten, da eine Kombination mit einer der beiden –
-abhängig von der Bewegung nach dem Aufprall – möglich ist. \\ Darüber hinaus
-existieren auch Positionen, bei denen eine Frucht gleichzeitig eine andere
-Frucht und die Wand des Spielfelds berührt. Auch diese Konstellation zählt zur
-Kategorie der Platzierungen zwischen zwei Entitäten, da sie potenziell zu einer
-Kombination führen kann, sofern die Frucht nach dem Aufprall in die
-entsprechende Richtung rollt oder abprallt.
+Zu den möglichen Platzierungen wird, wie in \autoref{mechanics} erwähnt, nur
+die oberste Ebene an Früchten im Spielfeld beachtet, auf die die Frucht $f_t$
+fallen gelassen werden kann. Die möglichen Platzierungsoptionen lassen sich
+somit in verschiedene Kategorien einteilen: \\ Zum einen kann eine Frucht
+direkt auf eine andere gleich große Frucht fallen gelassen werden, sodass eine
+sofortige Kombination erfolgt. Zum anderen kann sie auch so positioniert
+werden, dass sie zwei benachbarte Früchte berührt. In diesem Fall spricht man
+von einer Platzierung \emph{zwischen} zwei Früchten, da eine Kombination mit
+einer der beiden – abhängig von der Bewegung nach dem Aufprall – möglich ist.
+\\ Darüber hinaus existieren auch Positionen, bei denen eine Frucht
+gleichzeitig eine andere Frucht und die Wand des Spielfelds berührt. Auch diese
+Konstellation zählt zur Kategorie der Platzierungen zwischen zwei Entitäten, da
+sie potenziell zu einer Kombination führen kann, sofern die Frucht nach dem
+Aufprall in die entsprechende Richtung rollt oder abprallt.
 
 \subsubsection*{Punkte-System}
 
@@ -51,8 +57,9 @@ der bestimmt welcher Zug der Wertschöpfendste ist. \\ Der Score soll sich aus
 den folgenden Faktoren zusammensetzen:
 \begin{itemize}
     \item \textbf{Immediate Merge:} Die platzierte Frucht $f_t$ kann unmittelbar mit einer gleich großen Frucht $w(f_t)$ kombiniert werden.
-    \item \textbf{Future Merge Potential:} Es besteht Potenzial für eine zukünftige Kette von Kombinationen. Wenn die platzierte Frucht $f_t$ eine benachbarte Frucht $f_B$ berührt und $w(f_t)=w(f_next) + 1$, wird geprüft, ob auch diese nächstgrößere Frucht wiederum eine Frucht mit nochmals erhöhter Größe berührt – wodurch eine potenzielle Kombinationskette identifiziert werden kann. Mehr dazu in \autoref{logical_modelling}
+    \item \textbf{Future Merge Potential:} Es besteht Potenzial für eine zukünftige Kette von Kombinationen. Wenn die platzierte Frucht $f_t$ eine benachbarte Frucht $f_B$ berührt und $w(f_t)=w(f_{next}) + 1$, wird geprüft, ob auch diese nächstgrößere Frucht wiederum eine Frucht mit nochmals erhöhter Größe berührt – wodurch eine potenzielle Kombinationskette identifiziert werden kann. Mehr dazu in \autoref{logical_modelling}
     \item \textbf{Space Difference:} Durch das Kombinieren von Früchten wird Spielfeldfläche frei. Ansonsten füllt Sie sich weiterhin. Die Bewertung berücksichtigt die Differenz der Kapazität $c$ nach einer Platzierung im Rucksack.
     \item \textbf{Merge Cradling:} Die platzierte Frucht ist mindestens zwei Größenstufen kleiner als mindestens eine benachbarte Frucht $w(f_{next}) >= w(f_t) + 2$. Diese Konstellation kann als strategische Vorbereitung für spätere Kombinationen interpretiert werden.
 \end{itemize}
+Die Auswirkungen der einzelnen Faktoren variiert je nach dem Zustand in der der endliche Automat sich befindet. \\
 Nachdem die Kriterien für die Modellierung erläutert wurden, wird im folgenden Kapitel die logische Modellierung betrachtet und wie die Punktzahl für Entscheidungsfindungen sich zusammensetzt.

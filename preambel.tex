@@ -1,6 +1,7 @@
 % Hier muss normalerweise nichts angepasst werden
 \usepackage[utf8]{inputenx}
 \usepackage[pdftex]{graphicx}
+\usepackage[export]{adjustbox}
 \DeclareGraphicsExtensions{.pdf,.jpeg,.jpg,.png}
 \usepackage[cmex10]{amsmath}
 \usepackage{amssymb}
@@ -46,6 +47,8 @@
     pdfauthor={\autoren},
     pdfdisplaydoctitle=true
 }
+
+\graphicspath{ {./images/} }
 
 % Makros für typographisch korrekte Abkürzungen
 \newcommand{\zb}[0]{z.\,B.}

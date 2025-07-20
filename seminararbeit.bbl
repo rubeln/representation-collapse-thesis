@@ -63,6 +63,45 @@
       \endverb
       \keyw{bounded,simple knapsack}
     \endentry
+    \entry{algorithm_design}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=3a07403d0e72923a2c8f6519d0e8b233}{%
+           family={Kleinberg},
+           familyi={K\bibinitperiod},
+           given={J.},
+           giveni={J\bibinitperiod}}}%
+        {{hash=d48d1dd7d4242e5c8a69ff54865c7107}{%
+           family={Tardos},
+           familyi={T\bibinitperiod},
+           given={E.},
+           giveni={E\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {English}%
+      }
+      \list{location}{1}{%
+        {75 Arlington Street, Suite 300, Boston, MA 02116}%
+      }
+      \list{publisher}{1}{%
+        {Pearson Education, Inc.}%
+      }
+      \strng{namehash}{27a273246885e3d827bb8886876e90fe}
+      \strng{fullhash}{27a273246885e3d827bb8886876e90fe}
+      \strng{fullhashraw}{27a273246885e3d827bb8886876e90fe}
+      \strng{bibnamehash}{27a273246885e3d827bb8886876e90fe}
+      \strng{authorbibnamehash}{27a273246885e3d827bb8886876e90fe}
+      \strng{authornamehash}{27a273246885e3d827bb8886876e90fe}
+      \strng{authorfullhash}{27a273246885e3d827bb8886876e90fe}
+      \strng{authorfullhashraw}{27a273246885e3d827bb8886876e90fe}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Algorithm Design}
+      \field{year}{2006}
+      \field{pages}{864}
+      \range{pages}{1}
+    \endentry
     \entry{postscript_np_hardness}{article}{}{}
       \name{author}{1}{}{%
         {{hash=c7986b8f9a74e8a99dd8346c98b35f3e}{%

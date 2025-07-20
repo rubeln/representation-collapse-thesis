@@ -1,3 +1,24 @@
 \subsection{Automatenlogik}\label{automata}
 
-Nachdem die Logik in den Zuständen beschrieben wurde, soll es in diesem Kapitel über den konkreten Automaten des Modells gehen und wie er in seine verschiedenen Zustände übergeht.
+Nachdem die zugrunde liegende Logik innerhalb der einzelnen Zustände
+beschrieben und der Entscheidungsalgorithmus vorgestellt wurde, soll im
+Folgenden der deterministische endliche Automat (DEA) des Modells betrachtet
+werden, insbesondere in Bezug auf die Übergänge zwischen seinen verschiedenen
+Zuständen. \\ Diese Übergänge sollen durch die Abbildung eines
+Zustandsdiagramms veranschaulicht werden und unter welchen Bedingungen der
+Automat von einem Zustand in einen anderen übergeht und wie die einzelnen
+Komponenten des Algorithmus ineinandergreifen.
+\begin{figure}[!htbp]
+    \includegraphics[width=0.5\textwidth, center]{Zustandsdiagramm.png}
+    \caption{Zustandsdiagramm für Spiellogik}\label{fig:state_diagram}
+\end{figure}
+Wie in \autoref{fig:state_diagram} dargestellt, wird der Zustandsübergang des
+Automaten durch die belegte Kapazität $c$ des Spielfelds bestimmt. \\ Es soll
+an dieser Stelle betont werden, dass jeder Zustand spezifische Aspekte der
+Bewertungsfaktoren abdeckt. So wird der Faktor \textbf{Immediate Merge} aus der
+Bewertungsfunktion \autoref{eq:3} im Zustand \textbf{AggressiveMerge}
+maximiert. Die Faktoren \textbf{Future Merge Potential} und \textbf{Merge
+    Cradling} werden hingegen primär im Zustand \textbf{BuildStack} berücksichtigt,
+während der Faktor \textbf{Space Difference} im Zustand \textbf{SpaceClear} im
+Vordergrund steht. \\
+
