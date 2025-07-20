@@ -2376,10 +2376,11 @@
     <bcf:citekey order="1" intorder="1">postscript_np_hardness</bcf:citekey>
     <bcf:citekey order="2" intorder="1">rucksack</bcf:citekey>
     <bcf:citekey order="3" intorder="1">stochastic</bcf:citekey>
-    <bcf:citekey order="4" intorder="1">algorithm_design</bcf:citekey>
-    <bcf:citekey order="5" intorder="1">competition_rate</bcf:citekey>
-    <bcf:citekey order="6" intorder="1">bounded_predictions</bcf:citekey>
+    <bcf:citekey order="4" intorder="1">online_algorithms</bcf:citekey>
+    <bcf:citekey order="5" intorder="1">algorithm_design</bcf:citekey>
+    <bcf:citekey order="6" intorder="1">competition_rate</bcf:citekey>
     <bcf:citekey order="7" intorder="1">bounded_predictions</bcf:citekey>
+    <bcf:citekey order="8" intorder="1">bounded_predictions</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nyt">

@@ -9,5 +9,5 @@
 \contentsline {subsection}{\numberline {3.3}Automatenlogik}{5}{subsection.29}%
 \contentsline {section}{\numberline {4}Zusammenfassung und zukünftige Werke}{5}{section.31}%
 \contentsline {subsection}{\numberline {4.1}Teststrategien}{5}{subsection.32}%
-\contentsline {subsection}{\numberline {4.2}Trade-Offs}{5}{subsection.33}%
-\contentsline {section}{Literatur}{5}{subsection.33}%
+\contentsline {subsection}{\numberline {4.2}Trade-Offs}{6}{subsection.33}%
+\contentsline {section}{Literatur}{6}{subsection.33}%

@@ -19,6 +19,32 @@
 
 \refsection{0}
   \datalist[entry]{nyt/global//global/global/global}
+    \entry{online_algorithms}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=490eecee393ffb9a115d4bfa17f201bb}{%
+           family={Albers},
+           familyi={A\bibinitperiod},
+           given={S.},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{490eecee393ffb9a115d4bfa17f201bb}
+      \strng{fullhash}{490eecee393ffb9a115d4bfa17f201bb}
+      \strng{fullhashraw}{490eecee393ffb9a115d4bfa17f201bb}
+      \strng{bibnamehash}{490eecee393ffb9a115d4bfa17f201bb}
+      \strng{authorbibnamehash}{490eecee393ffb9a115d4bfa17f201bb}
+      \strng{authornamehash}{490eecee393ffb9a115d4bfa17f201bb}
+      \strng{authorfullhash}{490eecee393ffb9a115d4bfa17f201bb}
+      \strng{authorfullhashraw}{490eecee393ffb9a115d4bfa17f201bb}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Math. Program.}
+      \field{title}{Online algorithms: a survey}
+      \field{year}{2003}
+      \field{pages}{3\bibrangedash 26}
+      \range{pages}{24}
+    \endentry
     \entry{bounded_predictions}{online}{}{}
       \name{author}{3}{}{%
         {{hash=eeb1181bddfca02cf46a1d84cceba69b}{%
