@@ -14,10 +14,10 @@ dieselbe Taktik optimal ist. Wenn beispielsweise das Spielfeld bereits zu
 90\,\% gefüllt ist, ist es wenig sinnvoll, gezielt Vorlagen für potenzielle
 Kombinationsketten zu bilden, da hierfür nicht mehr ausreichend Platz zur
 Verfügung steht. \\ Daher sollen unterschiedliche Strategie-Zustände für
-verschiedene Lagen des Spielfelds definiert werden. Im Weiteren wird der
-Versuch beschrieben das Spiel des \textit{Suika Game} in einem endlichen
-Automaten abbilden zu lassen, der selbst in drei Modi unterschieden werden
-kann:
+verschiedene Lagen des Spielfelds definiert werden \parencite[S.405
+    f.]{artificial_intelligence}. \\ Im Weiteren wird der Versuch beschrieben das
+Spiel des \textit{Suika Game} in einem endlichen Automaten abbilden zu lassen,
+der selbst als ein Agent unter drei Modi wechseln werden kann \parencite[S.67]{artificial_intelligence}:
 
 \subsubsection*{Zustände}
 Ein Spielzustand besteht darin, am Anfang des Spiels, wo Kapazität maßgeblich genug ist auszunutzen und sichere und beabsichtigte Kombination umzusetzen für die größtmögliche Punktzahl. Dieser Zustand wird \textbf{AggressiveMerge} genannt und stellt den Anfangszustand dar, in einen alternativen Zustand übergeht, sobald bestimmte Bedingungen erfüllt sind.
@@ -50,7 +50,7 @@ ausgewählt, die die höchste Punktzahl erzielt. Um dieses Vorgehen zu
 ermöglichen, muss ein Bewertungssystem definiert werden, das verschiedenen
 potenziellen Zügen einen numerischen Wert zuweist. Dieses Vorgehen orientiert
 sich an der Methodik von Schach-KI-Systemen, bei denen mögliche Züge auf Basis
-mehrerer Faktoren quantifiziert und bewertet werden. Im Fall des Suika Game
+mehrerer Faktoren quantifiziert und bewertet werden \parencite[S.518 f.]{artificial_intelligence}. Im Fall des Suika Game
 sind die Züge die möglichen Positionen, auf die die Frucht fallen gelassen
 werden kann. Jede Position soll somit eine eigene Punktzahl oder Score haben,
 der bestimmt welcher Zug der Wertschöpfendste ist. \\ Der Score soll sich aus

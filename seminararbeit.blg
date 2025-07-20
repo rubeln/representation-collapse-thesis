@@ -1,15 +1,15 @@
 [1] Config.pm:308> INFO - This is Biber 2.20
-[2] Config.pm:311> INFO - Logfile is 'seminararbeit.blg'
-[261] biber:340> INFO - === Sun Jul 20, 2025, 17:55:49
-[310] Biber.pm:420> INFO - Reading 'seminararbeit.bcf'
-[578] Biber.pm:994> INFO - Found 7 citekeys in bib section 0
-[639] Biber.pm:4463> INFO - Processing section 0
-[677] Biber.pm:4654> INFO - Looking for bibtex file 'sources/literatur.bib' for section 0
-[682] bibtex.pm:1713> INFO - LaTeX decoding ...
-[730] bibtex.pm:1519> INFO - Found BibTeX data source 'sources/literatur.bib'
-[966] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'variable = shifted' with 'variable = non-ignorable'
-[966] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[967] Biber.pm:4283> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'de-DE'
-[967] Biber.pm:4289> INFO - No sort tailoring available for locale 'de-DE'
-[1002] bbl.pm:676> INFO - Writing 'seminararbeit.bbl' with encoding 'UTF-8'
-[1015] bbl.pm:779> INFO - Output to seminararbeit.bbl
+[1] Config.pm:311> INFO - Logfile is 'seminararbeit.blg'
+[205] biber:340> INFO - === Sun Jul 20, 2025, 20:52:04
+[242] Biber.pm:420> INFO - Reading 'seminararbeit.bcf'
+[390] Biber.pm:994> INFO - Found 8 citekeys in bib section 0
+[419] Biber.pm:4463> INFO - Processing section 0
+[444] Biber.pm:4654> INFO - Looking for bibtex file 'sources/literatur.bib' for section 0
+[446] bibtex.pm:1713> INFO - LaTeX decoding ...
+[475] bibtex.pm:1519> INFO - Found BibTeX data source 'sources/literatur.bib'
+[631] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[631] UCollate.pm:68> INFO - Overriding locale 'de-DE' defaults 'variable = shifted' with 'variable = non-ignorable'
+[631] Biber.pm:4283> INFO - Sorting list 'nyt/global//global/global/global' of type 'entry' with template 'nyt' and locale 'de-DE'
+[631] Biber.pm:4289> INFO - No sort tailoring available for locale 'de-DE'
+[659] bbl.pm:676> INFO - Writing 'seminararbeit.bbl' with encoding 'UTF-8'
+[668] bbl.pm:779> INFO - Output to seminararbeit.bbl

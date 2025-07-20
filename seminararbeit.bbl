@@ -46,33 +46,30 @@
       \range{pages}{24}
     \endentry
     \entry{bounded_predictions}{online}{}{}
-      \name{author}{3}{}{%
-        {{hash=eeb1181bddfca02cf46a1d84cceba69b}{%
-           family={{Gehnen}},
-           familyi={G\bibinitperiod},
-           given={M.},
-           giveni={M\bibinitperiod}}}%
-        {{hash=76a83d6ed5ab6fc934f16c7041c71af6}{%
-           family={{Lotze}},
-           familyi={L\bibinitperiod},
-           given={H.},
-           giveni={H\bibinitperiod}}}%
+      \name{author}{2}{}{%
+        {{hash=d12fa428fda5d94f6890159df43349c9}{%
+           family={H.\bibnamedelimi {Lotze}},
+           familyi={H\bibinitperiod\bibinitdelim L\bibinitperiod},
+           given={M.\bibnamedelimi {Gehnen}},
+           giveni={M\bibinitperiod\bibinitdelim G\bibinitperiod},
+           prefix={und},
+           prefixi={u\bibinitperiod}}}%
         {{hash=8889317fbfd90d24f40bf2d81bb5749c}{%
            family={{Rossmanith}},
            familyi={R\bibinitperiod},
            given={P.},
            giveni={P\bibinitperiod}}}%
       }
-      \strng{namehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \strng{fullhash}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \strng{fullhashraw}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \strng{bibnamehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \strng{authorbibnamehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \strng{authornamehash}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \strng{authorfullhash}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \strng{authorfullhashraw}{10339c95f7e5c1e32e9a7505aea1a4f4}
-      \field{sortinit}{G}
-      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \strng{namehash}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \strng{fullhash}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \strng{fullhashraw}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \strng{bibnamehash}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \strng{authorbibnamehash}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \strng{authornamehash}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \strng{authorfullhash}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \strng{authorfullhashraw}{9bcc2882917bc054dd2319ca58aa1ca4}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{title}{Online Simple Knapsack with Bounded Predictions}
@@ -90,17 +87,14 @@
       \keyw{bounded,simple knapsack}
     \endentry
     \entry{algorithm_design}{book}{}{}
-      \name{author}{2}{}{%
-        {{hash=3a07403d0e72923a2c8f6519d0e8b233}{%
+      \name{author}{1}{}{%
+        {{hash=a0d86dc22f119e243a8c73dd28f8dac1}{%
            family={Kleinberg},
            familyi={K\bibinitperiod},
-           given={J.},
-           giveni={J\bibinitperiod}}}%
-        {{hash=d48d1dd7d4242e5c8a69ff54865c7107}{%
-           family={Tardos},
-           familyi={T\bibinitperiod},
            given={E.},
-           giveni={E\bibinitperiod}}}%
+           giveni={E\bibinitperiod},
+           suffix={J.\bibnamedelimi und\bibnamedelima Tardos},
+           suffixi={J\bibinitperiod\bibinitdelim u\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
       }
       \list{language}{1}{%
         {English}%
@@ -111,14 +105,14 @@
       \list{publisher}{1}{%
         {Pearson Education, Inc.}%
       }
-      \strng{namehash}{27a273246885e3d827bb8886876e90fe}
-      \strng{fullhash}{27a273246885e3d827bb8886876e90fe}
-      \strng{fullhashraw}{27a273246885e3d827bb8886876e90fe}
-      \strng{bibnamehash}{27a273246885e3d827bb8886876e90fe}
-      \strng{authorbibnamehash}{27a273246885e3d827bb8886876e90fe}
-      \strng{authornamehash}{27a273246885e3d827bb8886876e90fe}
-      \strng{authorfullhash}{27a273246885e3d827bb8886876e90fe}
-      \strng{authorfullhashraw}{27a273246885e3d827bb8886876e90fe}
+      \strng{namehash}{a0d86dc22f119e243a8c73dd28f8dac1}
+      \strng{fullhash}{a0d86dc22f119e243a8c73dd28f8dac1}
+      \strng{fullhashraw}{a0d86dc22f119e243a8c73dd28f8dac1}
+      \strng{bibnamehash}{a0d86dc22f119e243a8c73dd28f8dac1}
+      \strng{authorbibnamehash}{a0d86dc22f119e243a8c73dd28f8dac1}
+      \strng{authornamehash}{a0d86dc22f119e243a8c73dd28f8dac1}
+      \strng{authorfullhash}{a0d86dc22f119e243a8c73dd28f8dac1}
+      \strng{authorfullhashraw}{a0d86dc22f119e243a8c73dd28f8dac1}
       \field{sortinit}{K}
       \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
       \field{labelnamesource}{author}
@@ -206,17 +200,14 @@
       \range{pages}{32}
     \endentry
     \entry{rucksack}{book}{}{}
-      \name{author}{2}{}{%
-        {{hash=9680e482c6207bd5c935937249582d06}{%
+      \name{author}{1}{}{%
+        {{hash=a75ee738f8c489d5ac383e79915e9d81}{%
            family={Martello},
            familyi={M\bibinitperiod},
-           given={S.},
-           giveni={S\bibinitperiod}}}%
-        {{hash=bd0d9c3e6caea172e46d7f3b01d848df}{%
-           family={Toth},
-           familyi={T\bibinitperiod},
            given={P.},
-           giveni={P\bibinitperiod}}}%
+           giveni={P\bibinitperiod},
+           suffix={S.\bibnamedelimi und\bibnamedelima Toth},
+           suffixi={S\bibinitperiod\bibinitdelim u\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
       }
       \list{language}{1}{%
         {English}%
@@ -228,14 +219,14 @@
         {John Wiley}%
         {Sons Ltd.}%
       }
-      \strng{namehash}{1322457e039d020436e46d89177d7822}
-      \strng{fullhash}{1322457e039d020436e46d89177d7822}
-      \strng{fullhashraw}{1322457e039d020436e46d89177d7822}
-      \strng{bibnamehash}{1322457e039d020436e46d89177d7822}
-      \strng{authorbibnamehash}{1322457e039d020436e46d89177d7822}
-      \strng{authornamehash}{1322457e039d020436e46d89177d7822}
-      \strng{authorfullhash}{1322457e039d020436e46d89177d7822}
-      \strng{authorfullhashraw}{1322457e039d020436e46d89177d7822}
+      \strng{namehash}{a75ee738f8c489d5ac383e79915e9d81}
+      \strng{fullhash}{a75ee738f8c489d5ac383e79915e9d81}
+      \strng{fullhashraw}{a75ee738f8c489d5ac383e79915e9d81}
+      \strng{bibnamehash}{a75ee738f8c489d5ac383e79915e9d81}
+      \strng{authorbibnamehash}{a75ee738f8c489d5ac383e79915e9d81}
+      \strng{authornamehash}{a75ee738f8c489d5ac383e79915e9d81}
+      \strng{authorfullhash}{a75ee738f8c489d5ac383e79915e9d81}
+      \strng{authorfullhashraw}{a75ee738f8c489d5ac383e79915e9d81}
       \field{sortinit}{M}
       \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
       \field{labelnamesource}{author}
@@ -243,6 +234,43 @@
       \field{title}{Knapsack Problems: Algorithms and Computer Implementations}
       \field{year}{1990}
       \field{pages}{306}
+      \range{pages}{1}
+    \endentry
+    \entry{artificial_intelligence}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=a0f23c2572d8a99a5db92adeb95e0f22}{%
+           family={Russel},
+           familyi={R\bibinitperiod},
+           given={P.},
+           giveni={P\bibinitperiod},
+           suffix={S.\bibnamedelimi und\bibnamedelima Norvig},
+           suffixi={S\bibinitperiod\bibinitdelim u\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {English}%
+      }
+      \list{location}{1}{%
+        {United Kingdom}%
+      }
+      \list{publisher}{1}{%
+        {Pearson Education, Inc.}%
+      }
+      \strng{namehash}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \strng{fullhash}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \strng{fullhashraw}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \strng{bibnamehash}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \strng{authorbibnamehash}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \strng{authornamehash}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \strng{authorfullhash}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \strng{authorfullhashraw}{a0f23c2572d8a99a5db92adeb95e0f22}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{4}
+      \field{title}{Artificial Intelligence: A Modern Approach}
+      \field{year}{2022}
+      \field{pages}{1167}
       \range{pages}{1}
     \endentry
     \entry{competition_rate}{article}{}{}

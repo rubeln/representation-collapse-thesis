@@ -3,11 +3,11 @@
 \contentsline {subsection}{\numberline {1.1}Regeln des Spiels}{1}{subsection.2}%
 \contentsline {subsection}{\numberline {1.2}Quantifizierung der Spielmechaniken}{1}{subsection.3}%
 \contentsline {section}{\numberline {2}Analyse der Wettbewerbsfähigkeit und Vorhersagegrenzen}{2}{section.5}%
-\contentsline {section}{\numberline {3}Rationalität des Spiels}{3}{section.11}%
-\contentsline {subsection}{\numberline {3.1}Welches Verhalten führt am Effektivsten zum Ziel?}{3}{subsection.12}%
-\contentsline {subsection}{\numberline {3.2}Logische Modellierung}{4}{subsection.16}%
-\contentsline {subsection}{\numberline {3.3}Automatenlogik}{5}{subsection.29}%
-\contentsline {section}{\numberline {4}Zusammenfassung und zukünftige Werke}{5}{section.31}%
-\contentsline {subsection}{\numberline {4.1}Teststrategien}{5}{subsection.32}%
-\contentsline {subsection}{\numberline {4.2}Trade-Offs}{6}{subsection.33}%
-\contentsline {section}{Literatur}{6}{subsection.33}%
+\contentsline {section}{\numberline {3}Rationalität des Spiels}{3}{section.12}%
+\contentsline {subsection}{\numberline {3.1}Welches Verhalten führt am Effektivsten zum Ziel?}{3}{subsection.13}%
+\contentsline {subsection}{\numberline {3.2}Logische Modellierung}{4}{subsection.17}%
+\contentsline {subsection}{\numberline {3.3}Automatenlogik}{5}{subsection.30}%
+\contentsline {section}{\numberline {4}Zusammenfassung und zukünftige Werke}{5}{section.32}%
+\contentsline {subsection}{\numberline {4.1}Teststrategien}{6}{subsection.33}%
+\contentsline {subsection}{\numberline {4.2}Trade-Offs}{6}{subsection.34}%
+\contentsline {section}{Literatur}{6}{subsection.34}%
