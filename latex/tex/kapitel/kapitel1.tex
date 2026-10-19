@@ -51,14 +51,14 @@ compete directly with each other. This loss is then used for the weight updates
 of the current layer using gradient descent and a fitting optimizer for the
 task in question.
 
-After the weight updates happened the weight updates happened
+But before every forward pass the input vector is normalized first.
 
 \section{Layer Normalization}
 
-So that the next layer is not heavily biased by the findings of the previous
-layer, a normalization is conducted after every pass to the next layer where
-there is a max and min value an activation could have and a strict input vector
-length of 1. It is usually L2 normalized. This is so that the next layer does
-not get stuck in the old patterns and can learn new patterns. So with
-normalization the magnitude of the findings of the previous layer are not kept
-but the representative patterns are. More about this in chapter X.X.
+So that the next layer $l$ is not heavily biased by the findings of the
+previous layer $l-1$, a normalization is conducted before each pass to the next
+layer where there is a max and min value an activation could have and a strict
+input vector length. It is usually L2 normalized. This is so that the next
+layer does not get stuck in the old patterns and can learn new patterns. So
+with normalization the magnitude of the findings of the previous layer are not
+kept but the representative patterns are. More about this in chapter X.X.
