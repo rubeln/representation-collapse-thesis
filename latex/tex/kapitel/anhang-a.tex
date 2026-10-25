@@ -1,9 +1,194 @@
-\chapter{Style-Guide und Glossar}
+\chapter{Mathematical Helper Functions and Operators}
 \label{AnhangA}
 
-% Ein PDF-Dokument laden und in dieses Dokument einbinden
+This appendix lists the mathematical functions and operators that are used
+without further explanation in the main text. Vectors are written in bold
+lowercase letters (e.g., $\mathbf{a}$) and are treated as column vectors,
+matrices in bold uppercase letters (e.g., $\mathbf{W}$). Scalars are written in
+regular type. The $j$-th component of a vector $\mathbf{a}$ is denoted $a_j$.
 
-\includepdf[pages=-        % Alle Seiten des Dokumentes einbinden
-           ,scale=.8      % Seiten verkleinern, damit sie zum Layout passen
-           ,pagecommand={} % Layout des umgebenden Dokumentes belassen
-           ]{pdfs/style_guide.pdf}
+\section{Vectors and Matrices}
+\label{app:vectors}
+
+\paragraph{Transpose.}
+The transpose $\mathbf{A}^{\top}$ of a matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$
+is the matrix in $\mathbb{R}^{n \times m}$ with entries
+$(\mathbf{A}^{\top})_{jk} = A_{kj}$. For a column vector $\mathbf{a}$, the
+expression $\mathbf{a}^{\top}\mathbf{b}$ is the scalar product
+$\sum_j a_j b_j$ of $\mathbf{a}$ and $\mathbf{b}$.
+
+\paragraph{Outer product.}
+For $\mathbf{a} \in \mathbb{R}^{m}$ and $\mathbf{b} \in \mathbb{R}^{n}$, the
+outer product $\mathbf{a}\mathbf{b}^{\top} \in \mathbb{R}^{m \times n}$ has the
+entries
+\begin{equation}
+    \label{eq:app-outer}
+    \bigl(\mathbf{a}\mathbf{b}^{\top}\bigr)_{jk} = a_j b_k .
+\end{equation}
+
+\paragraph{Ones vector.}
+The vector $\mathbf{1}$ denotes a vector of appropriate dimension whose entries
+are all equal to one. The expression $\mathbf{a} - c\,\mathbf{1}$ subtracts the
+scalar $c$ from every component of $\mathbf{a}$.
+
+\paragraph{Concatenation.}
+For $\mathbf{a} \in \mathbb{R}^{m}$ and $\mathbf{b} \in \mathbb{R}^{n}$, the
+concatenation
+\begin{equation}
+    \label{eq:app-concat}
+    [\,\mathbf{a} ;\, \mathbf{b}\,] = (a_1, \ldots, a_m, b_1, \ldots, b_n)^{\top} \in \mathbb{R}^{m+n}
+\end{equation}
+stacks the two vectors into one vector. The dimension of a vector is denoted by
+$\dim(\cdot)$, e.g., $\dim([\,\mathbf{a} ;\, \mathbf{b}\,]) = m + n$.
+
+\paragraph{Hadamard product and element-wise power.}
+The Hadamard product $\odot$ multiplies two vectors or matrices of equal shape
+component by component,
+\begin{equation}
+    \label{eq:app-hadamard}
+    (\mathbf{a} \odot \mathbf{b})_j = a_j b_j ,
+\end{equation}
+and $\mathbf{a}^{\odot 2} = \mathbf{a} \odot \mathbf{a}$ denotes the
+element-wise square.
+
+\paragraph{Off-diagonal part of a matrix.}
+For a square matrix $\boldsymbol{\Sigma}$, the matrix
+$\boldsymbol{\Sigma}^{\mathrm{off}}$ is obtained by setting all diagonal entries
+of $\boldsymbol{\Sigma}$ to zero, i.e., $\Sigma^{\mathrm{off}}_{jk} = \Sigma_{jk}$ for
+$j \neq k$ and $\Sigma^{\mathrm{off}}_{jj} = 0$.
+
+\section{Norms}
+\label{app:norms}
+
+\paragraph{Euclidean norm.}
+The Euclidean norm ($L_2$ norm) of a vector $\mathbf{a} \in \mathbb{R}^{n}$ is
+\begin{equation}
+    \label{eq:app-l2}
+    \lVert \mathbf{a} \rVert_2 = \sqrt{\sum_{j=1}^{n} a_j^2} .
+\end{equation}
+
+\paragraph{Frobenius norm.}
+The Frobenius norm of a matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ is the
+Euclidean norm of its entries,
+\begin{equation}
+    \label{eq:app-frobenius}
+    \lVert \mathbf{A} \rVert_F = \sqrt{\sum_{j=1}^{m} \sum_{k=1}^{n} A_{jk}^2} .
+\end{equation}
+
+\section{Elementary Functions and Operators}
+\label{app:elementary}
+
+\paragraph{Sum, minimum, maximum.}
+$\sum$ denotes the sum over the indicated index range. The functions
+$\min(a, b)$ and $\max(a, b)$ return the smaller and the larger of two real
+numbers, respectively.
+
+\paragraph{Argument of the minimum.}
+For a function $f$ on a finite set $\mathcal{K}$, the expression
+$\operatorname*{arg\,min}_{k \in \mathcal{K}} f(k)$ denotes the element of
+$\mathcal{K}$ for which $f$ attains its smallest value.
+
+\paragraph{Indicator function.}
+The indicator function of a condition $A$ is
+\begin{equation}
+    \label{eq:app-indicator}
+    \mathbb{1}[A] =
+    \begin{cases}
+        1 & \text{if } A \text{ holds}, \\
+        0 & \text{otherwise}.
+    \end{cases}
+\end{equation}
+
+\paragraph{Cosine, exponential function and logarithm.}
+$\cos$ is the cosine function (with arguments in radians), $\exp(z) = e^{z}$ the
+exponential function and $\log$ the natural logarithm.
+
+\paragraph{Sigmoid (logistic) function.}
+The sigmoid function maps the real numbers to the interval $(0, 1)$,
+\begin{equation}
+    \label{eq:app-sigmoid}
+    \sigma(z) = \frac{1}{1 + e^{-z}} .
+\end{equation}
+
+\section{Statistics}
+\label{app:statistics}
+
+\paragraph{Mean.}
+The arithmetic mean of values $a_1, \ldots, a_n$ is
+\begin{equation}
+    \label{eq:app-mean}
+    \bar{a} = \frac{1}{n} \sum_{k=1}^{n} a_k .
+\end{equation}
+
+\paragraph{Variance and standard deviation.}
+The (unbiased) sample variance and the sample standard deviation of
+$a_1, \ldots, a_n$ are
+\begin{equation}
+    \label{eq:app-variance}
+    \operatorname{Var}(a) = \frac{1}{n - 1} \sum_{k=1}^{n} (a_k - \bar{a})^2 ,
+    \qquad
+    \operatorname{std}(a) = \sqrt{\operatorname{Var}(a)} .
+\end{equation}
+Dividing by $n - 1$ instead of $n$ corrects the bias of the variance estimate
+that results from estimating the mean from the same sample. If the sum of the
+squared deviations is divided by $n$ instead, the population variance is
+obtained, which is stated explicitly where it is used.
+
+\paragraph{Sample covariance matrix.}
+For $B$ samples $\mathbf{a}^{(1)}, \ldots, \mathbf{a}^{(B)} \in \mathbb{R}^{n}$
+with column-centered data matrix $\tilde{\mathbf{A}} \in \mathbb{R}^{B \times n}$,
+whose $i$-th row is $\mathbf{a}^{(i)} - \bar{\mathbf{a}}$, the sample covariance
+matrix is
+\begin{equation}
+    \label{eq:app-covariance}
+    \boldsymbol{\Sigma} = \frac{1}{B - 1} \tilde{\mathbf{A}}^{\top} \tilde{\mathbf{A}} \in \mathbb{R}^{n \times n}.
+\end{equation}
+Its diagonal entries are the variances of the individual components, and its
+off-diagonal entries $\Sigma_{jk}$ measure the linear dependence between
+components $j$ and $k$.
+
+\paragraph{Normal distribution.}
+$\mathcal{N}(\mu, \varsigma^2)$ denotes the normal (Gaussian) distribution with
+mean $\mu$ and variance $\varsigma^2$. The notation
+$w \sim \mathcal{N}(\mu, \varsigma^2)$ states that $w$ is drawn from this
+distribution.
+
+\paragraph{Mean squared error.}
+For predictions $\hat{y}^{(i)}$ and targets $y^{(i)}$ of a dataset
+$\mathcal{D}$, the mean squared error is
+\begin{equation}
+    \label{eq:app-mse}
+    \operatorname{MSE} = \frac{1}{|\mathcal{D}|} \sum_{i \in \mathcal{D}} \bigl(\hat{y}^{(i)} - y^{(i)}\bigr)^2 ,
+\end{equation}
+where $|\mathcal{D}|$ is the number of samples in $\mathcal{D}$.
+
+\section{Derivatives}
+\label{app:derivatives}
+
+\paragraph{Partial derivative and gradient.}
+The partial derivative $\partial f / \partial w$ describes how the function $f$
+changes if only the variable $w$ is varied. For a vector or matrix $\mathbf{W}$,
+$\partial f / \partial \mathbf{W}$ denotes the array of partial derivatives with
+respect to all entries of $\mathbf{W}$ and is called the gradient.
+
+\paragraph{Chain rule and vector-Jacobian product.}
+Let $\mathbf{b} = f(\mathbf{a})$ be a vector-valued function and let
+$\mathcal{L}$ be a scalar function of $\mathbf{b}$ with known gradient
+$\boldsymbol{\psi} = \partial \mathcal{L} / \partial \mathbf{b}$. According to the
+chain rule, the gradient with respect to $\mathbf{a}$ is
+\begin{equation}
+    \label{eq:app-vjp}
+    \frac{\partial \mathcal{L}}{\partial \mathbf{a}} = \mathbf{J}^{\top} \boldsymbol{\psi},
+    \qquad
+    J_{jk} = \frac{\partial b_j}{\partial a_k},
+\end{equation}
+where $\mathbf{J}$ is the Jacobian matrix of $f$. The product
+$\mathbf{J}^{\top} \boldsymbol{\psi}$ is called the vector-Jacobian product. It
+can often be evaluated in closed form without constructing $\mathbf{J}$
+explicitly.
+
+\paragraph{Stop-gradient.}
+A quantity is said to be treated as a constant (stop-gradient) if it is used
+in the computation of $\mathcal{L}$ but its dependence on the parameters is
+ignored when the gradient is determined, i.e., the corresponding partial
+derivatives are set to zero.

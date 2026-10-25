@@ -8,3 +8,451 @@
 	description={Energy consumption},
 	unit={\si{kW}},
 	type=symbolslist}
+
+% --- Symbols of the Forward-Forward introduction (Chapter 1) and the Local Residual Cascade (Chapter 3)
+\newglossaryentry{symb:L}{name=\ensuremath{L},
+	sort={a01},
+	description={Number of hidden layers},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:l}{name=\ensuremath{l},
+	sort={a02},
+	description={Layer index, $l \in \{1,\ldots,L\}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:nl}{name=\ensuremath{n_l},
+	sort={a03},
+	description={Number of units (width) of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:d}{name=\ensuremath{d},
+	sort={a04},
+	description={Dimension of the input vector (number of features)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:x}{name=\ensuremath{\mathbf{x}},
+	sort={a05},
+	description={Input vector, $\mathbf{x} \in \mathbb{R}^{d}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:xpos}{name=\ensuremath{x^{+}},
+	sort={a06},
+	description={Positive sample (Forward-Forward)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:xneg}{name=\ensuremath{x^{-}},
+	sort={a07},
+	description={Negative sample (Forward-Forward)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:c}{name=\ensuremath{c},
+	sort={a08},
+	description={Class label of an input, $c \in \{1,\ldots,C\}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:C}{name=\ensuremath{C},
+	sort={a09},
+	description={Number of classes},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:yj}{name=\ensuremath{y_j},
+	sort={a10},
+	description={Activity of hidden unit $j$ before layer normalization (Forward-Forward)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:yvec}{name=\ensuremath{\mathbf{y}^{(l)}},
+	sort={a11},
+	description={Activity vector of layer $l$ before layer normalization (Forward-Forward)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:hl}{name=\ensuremath{\mathbf{h}_l},
+	sort={a12},
+	description={Normalized representation (output) of layer $l$, written $\mathbf{h}^{(l)}$ in the Forward-Forward description},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:p}{name=\ensuremath{p(\text{positive} \mid x)},
+	sort={a13},
+	description={Probability that the input $x$ is positive data},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:theta}{name=\ensuremath{\theta},
+	sort={a14},
+	description={Goodness threshold},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:sigma}{name=\ensuremath{\sigma},
+	sort={a15},
+	description={Sigmoid (logistic) function},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:loss}{name=\ensuremath{\mathcal{L}},
+	sort={a16},
+	description={Loss function of a layer},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:y}{name=\ensuremath{y},
+	sort={b01},
+	description={Standardized scalar regression target},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:yraw}{name=\ensuremath{y_{\mathrm{raw}}},
+	sort={b02},
+	description={Scalar regression target on the original scale},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:muy}{name=\ensuremath{\mu_y},
+	sort={b03},
+	description={Mean of the training targets},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:tauy}{name=\ensuremath{\tau_y},
+	sort={b04},
+	description={Standard deviation of the training targets},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:yhat}{name=\ensuremath{\hat{y}},
+	sort={b05},
+	description={Prediction of the network (standardized scale)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:yhatk}{name=\ensuremath{\hat{y}_k},
+	sort={b06},
+	description={Prediction of the cascade truncated after layer $k$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}_l},
+	sort={b07},
+	description={Input vector of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:dl}{name=\ensuremath{d_l},
+	sort={b08},
+	description={Dimension of the input vector $\mathbf{u}_l$ of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Wl}{name=\ensuremath{\mathbf{W}_l},
+	sort={b09},
+	description={Weight matrix of the hidden transformation of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:bl}{name=\ensuremath{\mathbf{b}_l},
+	sort={b10},
+	description={Bias vector of the hidden transformation of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:zl}{name=\ensuremath{\mathbf{z}_l},
+	sort={b11},
+	description={Pre-activation of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:al}{name=\ensuremath{\mathbf{a}_l},
+	sort={b12},
+	description={Activation of layer $l$ before normalization},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:phi}{name=\ensuremath{\phi_\alpha},
+	sort={b13},
+	description={Leaky ReLU activation function},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:alpha}{name=\ensuremath{\alpha},
+	sort={b14},
+	description={Negative slope of the leaky ReLU},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:LN}{name=\ensuremath{\operatorname{LN}},
+	sort={b15},
+	description={Layer normalization},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:epsilon}{name=\ensuremath{\varepsilon},
+	sort={b16},
+	description={Small positive constant for numerical stability},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:mu}{name=\ensuremath{\mu(\mathbf{a})},
+	sort={b17},
+	description={Mean over the units of an activation vector},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:tau}{name=\ensuremath{\tau(\mathbf{a})},
+	sort={b18},
+	description={Stabilized standard deviation over the units of an activation vector},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:whead}{name=\ensuremath{\mathbf{w}_l^{\mathrm{head}}},
+	sort={b19},
+	description={Weight vector of the local prediction head of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:bhead}{name=\ensuremath{b_l^{\mathrm{head}}},
+	sort={b20},
+	description={Bias of the local prediction head of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:rl}{name=\ensuremath{r_l},
+	sort={b21},
+	description={Local prediction of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:gl}{name=\ensuremath{g_l},
+	sort={b22},
+	description={Gain of the contribution of layer $l$ to the cascade output},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:gamma}{name=\ensuremath{\gamma},
+	sort={b23},
+	description={Shrinkage factor for layers $l > 1$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:tl}{name=\ensuremath{t_l},
+	sort={b24},
+	description={Residual target of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:el}{name=\ensuremath{e_l},
+	sort={b25},
+	description={Local error of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:B}{name=\ensuremath{B},
+	sort={b26},
+	description={Mini-batch size},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Hl}{name=\ensuremath{\mathbf{H}_l},
+	sort={b27},
+	description={Matrix of normalized representations of a mini-batch, $\mathbf{H}_l \in \mathbb{R}^{B \times n_l}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:hbar}{name=\ensuremath{\bar{h}_{l,j}},
+	sort={b28},
+	description={Batch mean of unit $j$ of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:htilde}{name=\ensuremath{\tilde{\mathbf{H}}_l},
+	sort={b29},
+	description={Column-centered matrix of normalized representations},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:stdlj}{name=\ensuremath{\operatorname{std}_{l,j}},
+	sort={b30},
+	description={Batch standard deviation of unit $j$ of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Sigma}{name=\ensuremath{\boldsymbol{\Sigma}_l},
+	sort={b31},
+	description={Batch covariance matrix of the representations of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Rvar}{name=\ensuremath{\mathcal{R}_{\mathrm{var}}},
+	sort={b32},
+	description={Variance hinge regularizer},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Rcov}{name=\ensuremath{\mathcal{R}_{\mathrm{cov}}},
+	sort={b33},
+	description={Covariance penalty regularizer},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:lvar}{name=\ensuremath{\lambda_{\mathrm{var}}},
+	sort={b34},
+	description={Weight of the variance hinge regularizer},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:lcov}{name=\ensuremath{\lambda_{\mathrm{cov}}},
+	sort={b35},
+	description={Weight of the covariance penalty regularizer},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Ll}{name=\ensuremath{\mathcal{L}_l},
+	sort={b36},
+	description={Local objective of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:kappa}{name=\ensuremath{\kappa},
+	sort={b37},
+	description={Maximum ratio of regularizer gradient norm to task gradient norm},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Gtask}{name=\ensuremath{\mathbf{G}^{\mathrm{task}}_l},
+	sort={b38},
+	description={Gradient of the prediction error with respect to $\mathbf{H}_l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Greg}{name=\ensuremath{\mathbf{G}^{\mathrm{reg}}_l},
+	sort={b39},
+	description={Gradient of the regularizers with respect to $\mathbf{H}_l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:G}{name=\ensuremath{\mathbf{G}_l},
+	sort={b40},
+	description={Combined gradient with respect to $\mathbf{H}_l$ after capping the regularizer},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:delta}{name=\ensuremath{\boldsymbol{\delta}_l},
+	sort={b41},
+	description={Gradient with respect to the pre-activation $\mathbf{z}_l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:beta}{name=\ensuremath{\beta_1, \beta_2},
+	sort={b42},
+	description={Decay rates of the Adam moment estimates},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:eta}{name=\ensuremath{\eta, \eta_0},
+	sort={b43},
+	description={Current and initial learning rate},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:rho}{name=\ensuremath{\rho},
+	sort={b44},
+	description={Relative learning rate floor of the cosine schedule},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:E}{name=\ensuremath{E},
+	sort={b45},
+	description={Number of training epochs},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Gmax}{name=\ensuremath{\Gamma_{\max}},
+	sort={b46},
+	description={Maximum gradient norm for gradient clipping},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:lwd}{name=\ensuremath{\lambda_{\mathrm{wd}}},
+	sort={b47},
+	description={Weight decay strength per epoch},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Nsteps}{name=\ensuremath{N_{\mathrm{steps}}},
+	sort={b48},
+	description={Number of parameter updates per epoch},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Dval}{name=\ensuremath{\mathcal{D}_{\mathrm{val}}},
+	sort={b49},
+	description={Validation set},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:kstar}{name=\ensuremath{k^{\ast}},
+	sort={b50},
+	description={Selected number of active cascade layers},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:i}{name=\ensuremath{i},
+	sort={c01},
+	description={Sample index within a mini-batch},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:j}{name=\ensuremath{j},
+	sort={c02},
+	description={Unit (component) index},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:xi}{name=\ensuremath{\boldsymbol{\xi}},
+	sort={c03},
+	description={Generic parameter tensor of a layer (optimizer description)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:nu}{name=\ensuremath{\boldsymbol{\nu}_t},
+	sort={c04},
+	description={Gradient of the local objective with respect to $\boldsymbol{\xi}$ at update step $t$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:tstep}{name=\ensuremath{t},
+	sort={c05},
+	description={Number of parameter updates performed so far},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:mm}{name=\ensuremath{\mathbf{m}_t},
+	sort={c06},
+	description={Adam first moment estimate},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:qq}{name=\ensuremath{\mathbf{q}_t},
+	sort={c07},
+	description={Adam second moment estimate},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ep}{name=\ensuremath{\mathrm{ep}},
+	sort={c08},
+	description={Current epoch},
+	unit={},
+	type=symbolslist}
+
+% List all defined symbols in the List of Symbols, even if they are not referenced via \gls
+\glsaddall[types=symbolslist]
