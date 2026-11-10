@@ -89,13 +89,14 @@
 \addbibresource{literatur.bib}   % BibLaTeX-Datei mit Literaturquellen einbinden
 
 
-% Anfang des Dokuments
-\begin{document}
-
 %Laden der Dateien mit Abkürzungen, Begriffserklärungen (Glossar), Symbole
+% Muss vor \begin{document} stehen, da das Abkürzungs- und Symbolverzeichnis bereits zu Beginn des Dokuments ausgegeben wird
 \input{kapitel/abkuerzungen}
 \input{kapitel/glossar}
 \input{kapitel/symbole}
+
+% Anfang des Dokuments
+\begin{document}
 
 \pagestyle{headings}
 
@@ -104,7 +105,7 @@
 %% Ihre Inhaltsdateien werden an dieser Stelle in das Dokument eingefügt
 \input{kapitel/kapitel1} % Externe Datei einbinden
 \input{kapitel/kapitel2} % Externe Datei einbinden
-\input{kapitel/kapitel3} % Externe Datei einbinden
+% \input{kapitel/kapitel3} % Externe Datei einbinden
 
 \newpage
 

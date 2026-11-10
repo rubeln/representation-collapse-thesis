@@ -2,10 +2,8 @@
 \label{AnhangA}
 
 This appendix lists the mathematical functions and operators that are used
-without further explanation in the main text. Vectors are written in bold
-lowercase letters (e.g., $\mathbf{a}$) and are treated as column vectors,
-matrices in bold uppercase letters (e.g., $\mathbf{W}$). Scalars are written in
-regular type. The $j$-th component of a vector $\mathbf{a}$ is denoted $a_j$.
+without further explanation in the main text. The notational conventions are
+described in Section~\ref{sec:math-conventions}.
 
 \section{Vectors and Matrices}
 \label{app:vectors}
@@ -74,6 +72,59 @@ Euclidean norm of its entries,
     \label{eq:app-frobenius}
     \lVert \mathbf{A} \rVert_F = \sqrt{\sum_{j=1}^{m} \sum_{k=1}^{n} A_{jk}^2} .
 \end{equation}
+
+\section{Matrix Analysis}
+\label{app:matrices}
+
+\paragraph{Rank.}
+The rank $\operatorname{rank}(\mathbf{A})$ of a matrix $\mathbf{A}$ is the
+maximum number of linearly independent columns of $\mathbf{A}$. It equals the
+dimension of the subspace spanned by the images $\mathbf{A}\mathbf{x}$ of all
+vectors $\mathbf{x}$, i.e., the number of independent directions that the
+matrix can transmit. For example, a matrix $\mathbf{A} \in \mathbb{R}^{3 \times 3}$
+of rank two maps the entire three-dimensional space onto a plane, so that one
+direction of the input is lost irreversibly. A square matrix of dimension
+$n \times n$ with a rank smaller than $n$ is called \emph{low-rank} or
+\emph{rank-deficient}. The rank also equals the number of non-zero singular
+values of the matrix, and for a symmetric positive semi-definite matrix the
+number of non-zero eigenvalues.
+
+\paragraph{Eigendecomposition and definiteness.}
+A symmetric matrix $\mathbf{M} \in \mathbb{R}^{n \times n}$ can be written as
+\begin{equation}
+    \label{eq:app-eigen}
+    \mathbf{M} = \sum_{k=1}^{n} \lambda_k \, \mathbf{o}_k \mathbf{o}_k^{\top},
+\end{equation}
+with real eigenvalues $\lambda_1 \geq \ldots \geq \lambda_n$ and orthonormal
+eigenvectors $\mathbf{o}_k$. The matrix is called \emph{positive semi-definite}
+if all $\lambda_k \geq 0$ and \emph{positive definite} if all $\lambda_k > 0$.
+In the positive definite case, $\mathbf{x}^{\top}\mathbf{M}\mathbf{x} > 0$ for
+all $\mathbf{x} \neq \mathbf{0}$. Sample covariance matrices are positive
+semi-definite.
+
+\paragraph{Singular value decomposition.}
+Every matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ can be decomposed as
+\begin{equation}
+    \label{eq:app-svd}
+    \mathbf{A} = \sum_{k=1}^{\min(m,n)} s_k(\mathbf{A}) \, \mathbf{u}_k \mathbf{v}_k^{\top},
+\end{equation}
+with the \emph{singular values}
+$s_1(\mathbf{A}) \geq s_2(\mathbf{A}) \geq \ldots \geq 0$, the orthonormal
+\emph{left singular vectors} $\mathbf{u}_k$ and the orthonormal \emph{right
+  singular vectors} $\mathbf{v}_k$. The rank of $\mathbf{A}$ equals the number of
+non-zero singular values. For a symmetric positive semi-definite matrix, the
+singular values coincide with the eigenvalues.
+
+\paragraph{Matrix exponential.}
+The exponential of a symmetric matrix $\mathbf{M}$ with the decomposition in
+Equation~\eqref{eq:app-eigen} is
+\begin{equation}
+    \label{eq:app-matrix-exp}
+    \exp(\mathbf{M}) = \sum_{k=1}^{n} e^{\lambda_k} \, \mathbf{o}_k \mathbf{o}_k^{\top}.
+\end{equation}
+It solves the linear differential equation
+$\dot{\mathbf{W}} = \mathbf{W}\mathbf{M}$ with the solution
+$\mathbf{W}(t) = \mathbf{W}(0)\exp(\mathbf{M}t)$.
 
 \section{Elementary Functions and Operators}
 \label{app:elementary}
@@ -192,3 +243,11 @@ A quantity is said to be treated as a constant (stop-gradient) if it is used
 in the computation of $\mathcal{L}$ but its dependence on the parameters is
 ignored when the gradient is determined, i.e., the corresponding partial
 derivatives are set to zero.
+
+\paragraph{Time derivative and gradient flow.}
+For a quantity $\mathbf{W}$ that depends on the continuous training time $t$,
+the time derivative is written $\dot{\mathbf{W}} = \mathrm{d}\mathbf{W}/\mathrm{d}t$.
+\emph{Gradient flow} describes gradient descent with an infinitesimally small
+learning rate. The parameters then evolve according to the differential
+equation $\dot{\mathbf{W}} = - \partial \mathcal{L} / \partial \mathbf{W}$, which
+is used to analyze the dynamics of training.

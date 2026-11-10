@@ -6,6 +6,63 @@ Forward-Forward algorithm (FF).
 
 \section{Notation and Background}
 
+\subsection{Mathematical Conventions}
+\label{sec:math-conventions}
+
+This subsection collects the notational conventions that are used throughout
+the thesis. All symbols are additionally listed in the List of Symbols, and the
+mathematical helper functions and operators are defined in
+Appendix~\ref{AnhangA}.
+
+\paragraph{Scalars, vectors and matrices.}
+Scalars are written in regular type (e.g., $a$), vectors in bold lowercase
+letters (e.g., $\mathbf{a}$), and matrices in bold uppercase letters (e.g.,
+$\mathbf{A}$). Vectors are column vectors. The $j$-th component of a vector is
+written $a_j$, and the entry in row $j$ and column $k$ of a matrix is written
+$A_{jk}$. The set of real numbers is $\mathbb{R}$, and $\mathbb{R}^{n}$ and
+$\mathbb{R}^{m \times n}$ denote real vectors and matrices of the given
+dimensions.
+
+\paragraph{Indices.}
+The index $l \in \{1, \ldots, L\}$ denotes the layer of a network and is
+written as a subscript (e.g., $\mathbf{W}_l$). The indices $j$ and $k$ denote
+units or components of a vector, and the index $i$ denotes a sample. Quantities
+of a specific sample $i$ carry the sample index as a superscript in parentheses
+(e.g., $\mathbf{h}_l^{(i)}$). The symbol $t$ denotes the training time or the
+number of parameter updates performed so far. The data of a mini-batch or of a
+dataset are collected in matrices whose rows correspond to samples and whose
+columns correspond to units.
+
+\paragraph{Weight matrices.}
+The weight matrix $\mathbf{W}_l \in \mathbb{R}^{n_l \times d_l}$ of layer $l$
+acts on the input of the layer by left multiplication, such that every row
+belongs to one unit and the pre-activation is computed as $\mathbf{W}_l
+    \mathbf{u}_l + \mathbf{b}_l$. This convention is used throughout the thesis,
+in the analysis of the learning dynamics in
+Section~\ref{sec:greedy-representation-learning} as well as in the description
+of the proposed method in Chapter~\ref{chap:lrc}.
+
+\paragraph{Standardized and predicted quantities.}
+Inputs and targets are standardized before they are processed by a network.
+Unless stated otherwise, the symbols $\mathbf{x}$ and $y$ refer to the
+standardized quantities, and the original scale is indicated by the subscript
+``raw''. A hat denotes a prediction (e.g., $\hat{y}$).
+
+\paragraph{Statistics and derivatives.}
+Sample variances, standard deviations and covariance matrices are unbiased
+estimates, i.e., the sums are divided by one less than the number of samples
+(Appendix~\ref{app:statistics}). A dot above a quantity denotes its derivative
+with respect to the training time $t$. A quantity that is treated as a constant
+when gradients are computed is marked as stop-gradient
+(Appendix~\ref{app:derivatives}).
+
+\paragraph{Exception for the original algorithm.}
+The following description of the Forward-Forward algorithm follows the notation
+of the original publication~\cite{hinton2022forward}. In particular, the
+activity of a unit is denoted $y_j$, the input is written without bold type,
+and the layer index of the normalization is written as a superscript in
+parentheses in Section~\ref{sec:ff-layer-norm}.
+
 \subsection{The Forward-Forward Algorithm}
 
 The Forward-Forward algorithm is motivated by the observation that

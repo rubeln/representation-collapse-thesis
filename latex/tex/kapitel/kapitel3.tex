@@ -1,4 +1,5 @@
 \chapter{A Novel Forward-Only Framework for Continuous Scalar Regression}
+\label{chap:lrc}
 
 \section{Methodology}
 
@@ -112,11 +113,11 @@ retain information about the input and can focus on modelling what the preceding
 layers have not captured \cite{}.
 
 \paragraph{Forward computation of a layer.}
-Layer $l$ has a weight matrix $\mathbf{W}_l \in \mathbb{R}^{d_l \times n_l}$
+Layer $l$ has a weight matrix $\mathbf{W}_l \in \mathbb{R}^{n_l \times d_l}$
 and a bias vector $\mathbf{b}_l \in \mathbb{R}^{n_l}$. The forward computation
 consists of four steps:
 \begin{align}
-    \mathbf{z}_l & = \mathbf{W}_l^{\top} \mathbf{u}_l + \mathbf{b}_l, \label{eq:lrc-preactivation}                           \\
+    \mathbf{z}_l & = \mathbf{W}_l \mathbf{u}_l + \mathbf{b}_l, \label{eq:lrc-preactivation}                           \\
     \mathbf{a}_l & = \phi_\alpha(\mathbf{z}_l), \label{eq:lrc-activation}                                                    \\
     \mathbf{h}_l & = \operatorname{LN}(\mathbf{a}_l), \label{eq:lrc-layernorm}                                               \\
     r_l          & = \bigl(\mathbf{w}_l^{\mathrm{head}}\bigr)^{\top} \mathbf{h}_l + b_l^{\mathrm{head}}. \label{eq:lrc-head}
@@ -331,7 +332,7 @@ pre-activation gradient, the layer input and the local error. The \emph{weight
 (Equation~\eqref{eq:lrc-grad-b}) of the affine transformation are
 \begin{equation}
     \label{eq:lrc-grad-W}
-    \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l} = \sum_{i=1}^{B} \mathbf{u}_l^{(i)} \bigl(\boldsymbol{\delta}_l^{(i)}\bigr)^{\top},
+    \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l} = \sum_{i=1}^{B} \boldsymbol{\delta}_l^{(i)} \bigl(\mathbf{u}_l^{(i)}\bigr)^{\top},
 \end{equation}
 \begin{equation}
     \label{eq:lrc-grad-b}
