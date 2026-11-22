@@ -1,0 +1,13 @@
+Kept: real goodness function (high for true pairs, low for negatives), explicitly generated negative data, strictly local updates (greedy layer-wise, nothing propagated backwards), input skip connections into every layer, residual passing down the cascade.
+
+My tweaks:
+
+- Bump-coded candidate values. A scalar label in one input channel is both drowned out by the feature channels and makes sum(relu(·)²) convex in that scalar — so the goodness provably cannot have an interior maximum at the true value. Encoding the candidate as 16 Gaussian activations removes both problems and lets each layer shape a genuinely peaked goodness profile.
+- Inference = argmax of the goodness over candidates (Hinton's "try every label, keep the highest goodness", for a continuous target), on a 41-point grid with parabolic peak refinement — instead of a ridge head bolted onto the activations. The context part of the pre-activation doesn't depend on the candidate, so the whole grid costs one context matmul plus one tiny (bumps × width) matmul per grid point.
+- Self-calibrating θ: an EMA of the mean positive/negative goodness, treated as constant in the gradient. This replaces the random-projection calibration probe entirely; a sharpness factor β=4 on the logistic was needed to get a usable gradient.
+- Negatives: y ± U(0.3, 2.0)·σ plus one foreign target from another sample. The foreign negative is the important one — without it the cheapest solution is "goodness peaks at the marginal mean of y, ignore x", i.e. a mean predictor.
+- Residual cascade with fresh negatives per depth, per-layer closed-form gain/offset calibration of the grid argmax, mini-batch local Adam, and validation-selected cascade depth.
+
+## Performance tracking
+
+`train.py` records FLOPs and memory footprint per dataset/target via `perf_tracker.py` and writes them to `performance/` (`performance_summary.csv` plus one `<Dataset>_<Target>_forward_forward.json` with cumulative FLOPs after each layer). FLOPs are measured by running one update / one inference on deep copies of the model with FLOP-counting arrays (matmul = 2·k per output, other arithmetic = 1 per element) and multiplying by how often it ran; `flops_train` are the goodness updates (incl. bump codes), `flops_freeze` the per-layer readout/calibration/negative generation, `flops_eval` depth selection and test profiling. Memory columns: parameter / optimiser-state / buffer bytes, peak heap of one one-batch layer update and of one inference call (`tracemalloc`), process RSS. Not counted: RNG, indexing/copies, Python overhead.

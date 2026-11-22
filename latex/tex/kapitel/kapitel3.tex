@@ -1,507 +1,104 @@
-\chapter{A Novel Forward-Only Framework for Continuous Scalar Regression}
-\label{chap:lrc}
+\chapter{Residual Goodness Landscapes: Forward-Forward Regression by Candidate Scoring}
+\label{chap:rgl}
 
-\section{Methodology}
+\usetikzlibrary{arrows.meta, positioning, calc}
 
-This section describes the architecture and the training procedure of the
-proposed forward-only regression model, which is referred to as the \emph{Local
-    Residual Cascade} (LRC). The model consists of a stack of hidden layers in
-which every layer is trained exclusively from quantities that are available at
-that layer. No error signal is propagated backwards across a layer boundary, so
-that a single forward sweep per mini-batch suffices to update all parameters of
-the network. All symbols are introduced where they first occur and are
-additionally listed in the List of Symbols. The mathematical helper functions
-and operators that are used without further explanation are defined in
-Appendix~\ref{AnhangA}. The symbols $L$, $l$, $n_l$, $d$ and $\mathbf{x}$ are
-used as introduced in the description of the Forward-Forward algorithm.
+This chapter describes how a neural network is trained for scalar regression
+with the Forward-Forward algorithm (FF) in such a way that the two problems
+identified in Chapter~2 are addressed: the lack of a natural construction of
+negative data for a continuous target, and the dimensional collapse that
+results from greedy, local training. The method is referred to as the
+\emph{Residual Goodness Landscape} (RGL). It retains the defining properties of
+FF, namely a goodness function that is high for real and low for artificial
+data, explicitly generated negative data, and strictly local weight updates
+without any error signal that is propagated backwards. The two principles of
+Section~\ref{sec:solution}, residual cascade targets and input skip
+connections, are realized as part of the architecture.
 
-\subsection{Data Preprocessing}
+\paragraph{Idea.}
+Hinton's original formulation of FF classifies a sample by appending every
+possible label to it and selecting the label that yields the highest goodness
+\cite{hinton2022forward}. For a continuous target, this enumeration is not
+possible, which was identified as the first problem in Chapter~2. The RGL
+transfers the idea to the continuum. Every layer is given the input $\mathbf{x}$
+together with a \emph{candidate value} $c \in \mathbb{R}$ and assesses whether
+$c$ is a plausible target for $\mathbf{x}$. For a fixed input, the goodness of a
+layer is therefore a function of the candidate, which is called the
+\emph{goodness landscape} of the input. Training shapes this landscape such
+that it has its peak at the true target. At inference, the prediction is the
+candidate with the highest goodness. The target is thus never discretized into
+classes for training. The candidate is a continuous variable, and a finite set
+of candidates is only evaluated to locate the peak at inference.
 
-All input features are standardized to zero mean and unit variance using the
-mean and standard deviation of the training portion of the data. The same
-statistics are applied to the held-out data. The scalar regression target is
-standardized analogously. Let $y_{\mathrm{raw}}$ denote the target on its
-original scale, and let $\mu_y$ and $\tau_y$ denote the mean and the standard
-deviation of the training targets (Appendix~\ref{app:statistics}). The
-\emph{target standardization} (Equation~\eqref{eq:lrc-target-standardization})
-yields the standardized target $y$,
-\begin{equation}
-    \label{eq:lrc-target-standardization}
-    y = \frac{y_{\mathrm{raw}} - \mu_y}{\tau_y},
-\end{equation}
-and a prediction $\hat{y}$ of the network is transformed back to the original
-scale by the \emph{inverse target standardization}
-(Equation~\eqref{eq:lrc-target-destandardization}),
-\begin{equation}
-    \label{eq:lrc-target-destandardization}
-    \hat{y}_{\mathrm{raw}} = \tau_y \, \hat{y} + \mu_y .
-\end{equation}
-Standardizing the target ensures that the local errors of all layers, which are
-defined below, operate on a common, well-conditioned scale.
+\paragraph{Overview.}
+The network consists of $L$ layers, which are trained one after another
+(Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on the target $y$ but
+on the \emph{residual target} $t_l$ (Equation~\eqref{eq:sol-residual-target}),
+i.e., the part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its
+landscape is peaked at $t_l$, and the location of its peak is the local
+prediction $r_l$ of the layer. After the training of a layer, its weights are
+frozen, its prediction is subtracted from the residual target, new negative data
+is generated around the remaining residual, and the next layer is trained on
+it. The input $\mathbf{x}$ is passed to every layer in addition to the
+representation of its predecessor. The following sections describe the
+individual components in the order in which they are needed:
+Section~\ref{sec:rgl-data} the data and the negative data,
+Section~\ref{sec:rgl-layer} the structure of a single layer,
+Section~\ref{sec:rgl-training} its local training, and
+Section~\ref{sec:rgl-cascade} the readout, the cascade and the inference.
 
-\subsection{Network Architecture}
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+            >=Stealth,
+            box/.style={draw, rounded corners, minimum width=2.6cm, minimum height=1.5cm,
+                    align=center, font=\small},
+            tnode/.style={font=\small, align=center},
+            lab/.style={font=\scriptsize, align=center}
+        ]
+        % layers
+        \node[box] (L1) at (0,0)    {Layer 1\\[-1pt] $\mathcal{G}_1(\mathbf{x}, c)$};
+        \node[box] (L2) at (5.2,0)  {Layer 2\\[-1pt] $\mathcal{G}_2(\mathbf{x}, c)$};
+        \node[box] (L3) at (10.4,0) {Layer $L$\\[-1pt] $\mathcal{G}_L(\mathbf{x}, c)$};
 
-The LRC consists of $L$ hidden layers. Each layer $l \in \{1, \ldots, L\}$
-receives an input vector $\mathbf{u}_l \in \mathbb{R}^{d_l}$, produces a
-normalized representation $\mathbf{h}_l \in \mathbb{R}^{n_l}$, and is equipped
-with its own scalar prediction head that outputs a local prediction $r_l$. The
-architecture is built from three components, which are introduced first: the
-leaky ReLU activation, the layer normalization and the input skip connection.
-Afterwards, the forward computation of a single layer and the combination of
-the local predictions to the output of the network are described.
+        % hand-over of the representation
+        \draw[->] (L1.east) -- node[lab, above] {$\mathbf{h}_1$} (L2.west);
+        \draw[->] (L2.east) -- node[lab, above] {$\mathbf{h}_2$} node[lab, below] {$\cdots$} (L3.west);
 
-\paragraph{Leaky ReLU activation.}
-The activation function is the \emph{leaky rectified linear unit} (leaky ReLU)
-$\phi_\alpha$ (Equation~\eqref{eq:lrc-leaky-relu}),
-\begin{equation}
-    \label{eq:lrc-leaky-relu}
-    \phi_\alpha(z) =
-    \begin{cases}
-        z        & z > 0,    \\
-        \alpha z & z \leq 0,
-    \end{cases}
-\end{equation}
-where the negative slope $\alpha \in (0, 1)$ is a small constant. It is applied
-component-wise to vectors. In contrast to the standard ReLU, the derivative is
-non-zero for negative pre-activations, so that units cannot become permanently
-inactive and thereby cease to receive local updates \cite{}.
+        % input skip connections
+        \node[tnode] (X) at (-2.0,-2.3) {$\mathbf{x}$};
+        \draw[->] (X) -- (L1.south west |- 0,-2.3) -| ([xshift=-0.8cm]L1.south);
+        \draw[-] (X) -- (11.2,-2.3);
+        \draw[->] (5.2-0.8,-2.3) -- ([xshift=-0.8cm]L2.south);
+        \draw[->] (10.4-0.8,-2.3) -- ([xshift=-0.8cm]L3.south);
+        \node[lab, below] at (5.2,-2.3) {input skip connections};
 
-\paragraph{Layer normalization.}
-The \emph{layer normalization} $\operatorname{LN}$
-(Equation~\eqref{eq:lrc-ln-definition}) normalizes a vector $\mathbf{a} \in
-    \mathbb{R}^{n}$ across its $n$ components. It subtracts the \emph{component
-    mean} $\mu(\mathbf{a})$ (Equation~\eqref{eq:lrc-ln-mean}) and divides by the
-\emph{stabilized component standard deviation} $\tau(\mathbf{a})$
-(Equation~\eqref{eq:lrc-ln-std}),
-\begin{equation}
-    \label{eq:lrc-ln-definition}
-    \operatorname{LN}(\mathbf{a})_j = \frac{a_j - \mu(\mathbf{a})}{\tau(\mathbf{a})},
-\end{equation}
-\begin{equation}
-    \label{eq:lrc-ln-mean}
-    \mu(\mathbf{a}) = \frac{1}{n} \sum_{k=1}^{n} a_k ,
-\end{equation}
-\begin{equation}
-    \label{eq:lrc-ln-std}
-    \tau(\mathbf{a}) = \sqrt{\frac{1}{n} \sum_{k=1}^{n} \bigl(a_k - \mu(\mathbf{a})\bigr)^2 + \varepsilon} ,
-\end{equation}
-where $\varepsilon > 0$ is a small constant for numerical stability
-\cite{}. In contrast to the L2 normalization described in
-Section~\ref{sec:ff-layer-norm}, the layer normalization additionally centers
-the vector, and it does not contain learnable gain and bias parameters. As
-before, the magnitude of the incoming activation is removed, such that only its
-pattern is passed on. Since the normalization is computed per sample, it does
-not depend on other samples of the mini-batch.
+        % residual targets
+        \node[tnode] (T1) at (0,3.0)    {$t_1 = y$};
+        \node[tnode] (T2) at (5.2,3.0)  {$t_2 = t_1 - r_1$};
+        \node[tnode] (T3) at (10.4,3.0) {$t_L = t_{L-1} - r_{L-1}$};
+        \foreach \i in {1,2,3} {
+                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$c$} ([xshift=-0.5cm]L\i.north);
+            }
+        \foreach \i/\j in {1/2, 2/3} {
+                \draw[->] ([xshift=0.5cm]L\i.north) -- node[lab, right, pos=0.45] {$r_\i$} (T\j.south west);
+            }
+        \node[lab, anchor=south] at (5.2,3.5) {residual targets (training only)};
+    \end{tikzpicture}
+    \caption{Structure of the Residual Goodness Landscape. Every layer scores
+        pairs of an input $\mathbf{x}$ and a candidate value $c$ by its goodness
+        $\mathcal{G}_l$. Layer $l$ is trained on the residual target $t_l$,
+        and the position of the peak of its goodness landscape is its local
+        prediction $r_l$. The representation $\mathbf{h}_l$ passed to the
+        next layer does not depend on a candidate, and the input $\mathbf{x}$ reaches every layer
+        directly.}
+    \label{fig:rgl-overview}
+\end{figure}
 
-\paragraph{Input skip connection.}
-The first layer receives the standardized input, and every subsequent layer
-receives the \emph{concatenation} (Appendix~\ref{app:vectors}) of the
-normalized representation of the preceding layer and the standardized input
-(Equation~\eqref{eq:lrc-skip}),
-\begin{equation}
-    \label{eq:lrc-skip}
-    \mathbf{u}_l =
-    \begin{cases}
-        \mathbf{x}                                         & l = 1, \\
-        \left[\, \mathbf{h}_{l-1} ;\, \mathbf{x} \,\right] & l > 1.
-    \end{cases}
-\end{equation}
-Consequently, the input dimension is $d_1 = d$ for the first layer and
-$d_l = n_{l-1} + d$ for $l > 1$. Because the original features remain
-accessible at every depth, a layer does not depend on the preceding layer to
-retain information about the input and can focus on modelling what the preceding
-layers have not captured \cite{}.
+\input{kapitel/kapitel3_1}
 
-\paragraph{Forward computation of a layer.}
-Layer $l$ has a weight matrix $\mathbf{W}_l \in \mathbb{R}^{n_l \times d_l}$
-and a bias vector $\mathbf{b}_l \in \mathbb{R}^{n_l}$. The forward computation
-consists of four steps:
-\begin{align}
-    \mathbf{z}_l & = \mathbf{W}_l \mathbf{u}_l + \mathbf{b}_l, \label{eq:lrc-preactivation}                           \\
-    \mathbf{a}_l & = \phi_\alpha(\mathbf{z}_l), \label{eq:lrc-activation}                                                    \\
-    \mathbf{h}_l & = \operatorname{LN}(\mathbf{a}_l), \label{eq:lrc-layernorm}                                               \\
-    r_l          & = \bigl(\mathbf{w}_l^{\mathrm{head}}\bigr)^{\top} \mathbf{h}_l + b_l^{\mathrm{head}}. \label{eq:lrc-head}
-\end{align}
-The \emph{affine transformation} (Equation~\eqref{eq:lrc-preactivation}) maps the
-input to the pre-activation $\mathbf{z}_l$. The \emph{activation}
-(Equation~\eqref{eq:lrc-activation}) applies the leaky ReLU to obtain the
-activation vector $\mathbf{a}_l$. The \emph{normalization}
-(Equation~\eqref{eq:lrc-layernorm}) applies the layer normalization and yields
-the normalized representation $\mathbf{h}_l$, which is both passed on to the next
-layer and used as the input of the prediction head. The \emph{local prediction
-    head} (Equation~\eqref{eq:lrc-head}) is a linear read-out with the head weight
-vector $\mathbf{w}_l^{\mathrm{head}} \in \mathbb{R}^{n_l}$ and the head bias
-$b_l^{\mathrm{head}} \in \mathbb{R}$. It outputs the scalar local prediction
-$r_l$ of layer $l$.
+\input{kapitel/kapitel3_2}
 
-\paragraph{Cascade output.}
-The prediction of the entire network is the weighted sum of the local
-predictions. This \emph{cascade output} (Equation~\eqref{eq:lrc-output}) is
-given by
-\begin{equation}
-    \label{eq:lrc-output}
-    \hat{y} = \sum_{l=1}^{L} g_l \, r_l,
-    \qquad g_1 = 1, \quad g_l = \gamma \;\; (l > 1),
-\end{equation}
-where $g_l$ is the gain of layer $l$ and $\gamma \in (0, 1]$ is a shrinkage
-factor that scales the contribution of all layers except the first. The network
-therefore acts as an additive cascade of local predictors, in which the first
-layer predicts the target and every subsequent layer contributes a correction.
+\input{kapitel/kapitel3_3}
 
-\subsection{Residual Cascade Targets}
-
-The additive structure of the cascade output (Equation~\eqref{eq:lrc-output})
-is exploited to define the training target of each layer without any
-information flowing backwards. The first layer is trained on the actual target,
-$t_1 = y$. Every subsequent layer is trained on the part of the target that is
-not yet explained by the preceding layers. The \emph{residual target} $t_l$ of
-layer $l$ (Equation~\eqref{eq:lrc-residual-target}) is
-\begin{equation}
-    \label{eq:lrc-residual-target}
-    t_l = t_{l-1} - g_{l-1} \, r_{l-1} = y - \sum_{k=1}^{l-1} g_k \, r_k ,
-\end{equation}
-and the \emph{local error} $e_l$ of layer $l$
-(Equation~\eqref{eq:lrc-local-error}) is the difference between its prediction
-and its residual target,
-\begin{equation}
-    \label{eq:lrc-local-error}
-    e_l = r_l - t_l .
-\end{equation}
-The residual target $t_l$ is treated as a constant when the parameters of layer
-$l$ are updated (stop-gradient, Appendix~\ref{app:derivatives}). Consequently,
-layer $l$ is never penalized for the predictions of other layers and has an
-incentive to remain relevant: as long as the preceding layers leave a residual,
-there is a learning signal for the deeper layers \cite{}. The shrinkage factor
-$\gamma < 1$ corresponds to the learning rate of boosting methods \cite{}. It
-damps the part of a layer's prediction that is removed from the residual and
-thereby prevents deeper layers from fitting noise that has been amplified by the
-layers above.
-
-\subsection{Local Objective and Anti-Collapse Regularization}
-
-Training each layer greedily on its own residual carries the risk of
-\emph{representation collapse}: the units of a layer may concentrate on a few
-directions of the representation space, or consecutive layers may learn nearly
-identical features, so that deeper layers contribute no additional information
-\cite{}. To counteract this, the local objective of each layer combines the
-local prediction error with two regularizers that are computed exclusively from
-the layer's own mini-batch statistics.
-
-Let a mini-batch consist of $B$ samples, indexed by $i$, and let $\mathbf{H}_l
-    \in \mathbb{R}^{B \times n_l}$ denote the matrix whose $i$-th row is the
-normalized representation $\mathbf{h}_l^{(i)}$ of sample $i$, with entries
-$h_{l,ij}$ for unit $j$. The \emph{batch mean} $\bar{h}_{l,j}$ of unit $j$
-(Equation~\eqref{eq:lrc-batch-mean}) is
-\begin{equation}
-    \label{eq:lrc-batch-mean}
-    \bar{h}_{l,j} = \frac{1}{B} \sum_{i=1}^{B} h_{l,ij}.
-\end{equation}
-With the column-centered matrix $\tilde{\mathbf{H}}_l$, whose entries are
-$\tilde{h}_{l,ij} = h_{l,ij} - \bar{h}_{l,j}$, the \emph{batch standard
-    deviation} $\operatorname{std}_{l,j}$ of unit $j$
-(Equation~\eqref{eq:lrc-batch-std}) and the \emph{batch covariance matrix}
-$\boldsymbol{\Sigma}_l \in \mathbb{R}^{n_l \times n_l}$
-(Equation~\eqref{eq:lrc-batch-cov}) are
-\begin{equation}
-    \label{eq:lrc-batch-std}
-    \operatorname{std}_{l,j} = \sqrt{\frac{1}{B-1} \sum_{i=1}^{B} \tilde{h}_{l,ij}^2 + \varepsilon},
-\end{equation}
-\begin{equation}
-    \label{eq:lrc-batch-cov}
-    \boldsymbol{\Sigma}_l = \frac{1}{B-1} \tilde{\mathbf{H}}_l^{\top} \tilde{\mathbf{H}}_l .
-\end{equation}
-The first regularizer is the \emph{variance hinge regularizer}
-$\mathcal{R}_{\mathrm{var}}$ (Equation~\eqref{eq:lrc-variance-hinge}),
-\begin{equation}
-    \label{eq:lrc-variance-hinge}
-    \mathcal{R}_{\mathrm{var}}(\mathbf{H}_l) = \frac{1}{n_l} \sum_{j=1}^{n_l} \max\bigl(0,\, 1 - \operatorname{std}_{l,j}\bigr),
-\end{equation}
-which penalizes units whose standard deviation across the batch falls below a
-threshold of one and thereby prevents units from becoming constant. The second
-regularizer is the \emph{covariance penalty} $\mathcal{R}_{\mathrm{cov}}$
-(Equation~\eqref{eq:lrc-covariance-penalty}),
-\begin{equation}
-    \label{eq:lrc-covariance-penalty}
-    \mathcal{R}_{\mathrm{cov}}(\mathbf{H}_l) = \frac{1}{n_l} \sum_{j \neq k} \bigl(\Sigma_{l,jk}\bigr)^2 ,
-\end{equation}
-which penalizes the off-diagonal entries of the batch covariance matrix. It
-decorrelates the units so that they do not encode the same direction
-redundantly \cite{}. The \emph{local objective} $\mathcal{L}_l$ of layer $l$
-(Equation~\eqref{eq:lrc-local-objective}) combines the mean squared local error
-with both regularizers,
-\begin{equation}
-    \label{eq:lrc-local-objective}
-    \mathcal{L}_l = \frac{1}{2B} \sum_{i=1}^{B} \bigl(e_l^{(i)}\bigr)^2
-    + \lambda_{\mathrm{var}} \, \mathcal{R}_{\mathrm{var}}(\mathbf{H}_l)
-    + \lambda_{\mathrm{cov}} \, \mathcal{R}_{\mathrm{cov}}(\mathbf{H}_l),
-\end{equation}
-where $e_l^{(i)}$ is the local error of sample $i$, and
-$\lambda_{\mathrm{var}}, \lambda_{\mathrm{cov}} \geq 0$ are the weights of the
-variance hinge regularizer and the covariance penalty, respectively. Since both
-regularizers only depend on $\mathbf{H}_l$, no information from other layers is
-required.
-
-\subsection{Local Gradient Computation}
-
-The parameters of layer $l$ are updated along the gradient of its local
-objective $\mathcal{L}_l$ that is computed \emph{through this layer only}. The
-input $\mathbf{u}_l$ and the residual target $t_l$ are treated as constants.
-The derivation proceeds in three steps: the gradient with respect to the
-normalized representation, the propagation of this gradient through the
-normalization and the activation, and the gradients of the parameters.
-
-\paragraph{Gradient with respect to the representation.}
-The \emph{task gradient} $\mathbf{G}^{\mathrm{task}}_l \in \mathbb{R}^{B \times
-        n_l}$ is the gradient of the mean squared local error with respect to
-$\mathbf{H}_l$ (Equation~\eqref{eq:lrc-grad-task}),
-\begin{equation}
-    \label{eq:lrc-grad-task}
-    G^{\mathrm{task}}_{l,ij} = \frac{\partial}{\partial h_{l,ij}} \frac{1}{2B} \sum_{k=1}^{B} \bigl(e_l^{(k)}\bigr)^2 = \frac{e_l^{(i)}}{B} \, w^{\mathrm{head}}_{l,j} .
-\end{equation}
-Since the head weights $\mathbf{w}_l^{\mathrm{head}}$ appear in this expression,
-a unit $j$ with $w^{\mathrm{head}}_{l,j} < 0$ is pushed in the opposite
-direction compared to a unit with $w^{\mathrm{head}}_{l,j} > 0$. A unit that
-contributes negatively to the local prediction thus correctly receives an
-inverted update.
-
-The \emph{regularizer gradient} $\mathbf{G}^{\mathrm{reg}}_l$
-(Equation~\eqref{eq:lrc-grad-reg}) is the gradient of the weighted sum of
-$\mathcal{R}_{\mathrm{var}}$ and $\mathcal{R}_{\mathrm{cov}}$ with respect to
-$\mathbf{H}_l$. Its entries are
-\begin{equation}
-    \label{eq:lrc-grad-reg}
-    G^{\mathrm{reg}}_{l,ij} =
-    \underbrace{-\frac{\lambda_{\mathrm{var}}}{n_l (B-1)} \, \frac{\tilde{h}_{l,ij}}{\operatorname{std}_{l,j}} \, \mathbb{1}\!\left[\operatorname{std}_{l,j} < 1\right]}_{\text{variance hinge}}
-    \;+\;
-    \underbrace{\frac{4 \lambda_{\mathrm{cov}}}{n_l (B-1)} \Bigl[\tilde{\mathbf{H}}_l \, \boldsymbol{\Sigma}^{\mathrm{off}}_l\Bigr]_{ij}}_{\text{covariance penalty}},
-\end{equation}
-where $\boldsymbol{\Sigma}^{\mathrm{off}}_l$ is the batch covariance matrix with
-its diagonal set to zero and $\mathbb{1}[\cdot]$ is the indicator function
-(Appendix~\ref{app:elementary}).
-
-\paragraph{Capping of the regularizer.}
-In contrast to the local prediction error, the regularizers do not vanish when
-the layer approaches a good fit of its residual. Without a limitation, they
-would dominate the update late in training and dictate the representation.
-Therefore, the regularizer gradient is rescaled such that its norm does not
-exceed a fraction $\kappa$ of the norm of the task gradient. The \emph{capped
-    gradient} $\mathbf{G}_l$ (Equation~\eqref{eq:lrc-reg-cap}) is
-\begin{equation}
-    \label{eq:lrc-reg-cap}
-    \mathbf{G}_l = \mathbf{G}^{\mathrm{task}}_l
-    + \min\!\left(1,\; \frac{\kappa \, \lVert \mathbf{G}^{\mathrm{task}}_l \rVert_F}{\lVert \mathbf{G}^{\mathrm{reg}}_l \rVert_F}\right) \mathbf{G}^{\mathrm{reg}}_l ,
-\end{equation}
-where $\lVert \cdot \rVert_F$ denotes the Frobenius norm
-(Appendix~\ref{app:norms}). The regularizers thus only act as a corrective term
-and never outweigh the actual learning task.
-
-\paragraph{Gradient through the layer.}
-The capped gradient $\mathbf{G}_l$ is propagated to the pre-activations
-\emph{within} layer $l$. Let $\mathbf{G}_l^{(i)} \in \mathbb{R}^{n_l}$ denote
-the $i$-th row of $\mathbf{G}_l$ written as a column vector. The
-\emph{vector-Jacobian product of the layer normalization}
-(Equation~\eqref{eq:lrc-ln-vjp}, Appendix~\ref{app:derivatives}) yields the
-gradient with respect to the activation $\mathbf{a}_l^{(i)}$ of sample $i$,
-\begin{equation}
-    \label{eq:lrc-ln-vjp}
-    \frac{\partial \mathcal{L}_l}{\partial \mathbf{a}_l^{(i)}}
-    = \frac{1}{\tau\bigl(\mathbf{a}_l^{(i)}\bigr)} \left( \mathbf{G}_l^{(i)} - \frac{\mathbf{1}^{\top} \mathbf{G}_l^{(i)}}{n_l} \, \mathbf{1} - \mathbf{h}_l^{(i)} \, \frac{\bigl(\mathbf{G}_l^{(i)}\bigr)^{\top} \mathbf{h}_l^{(i)}}{n_l} \right),
-\end{equation}
-which is the exact derivative of the layer normalization. The \emph{derivative of
-    the leaky ReLU} (Equation~\eqref{eq:lrc-leaky-relu-derivative}) is
-\begin{equation}
-    \label{eq:lrc-leaky-relu-derivative}
-    \phi_\alpha'(z) =
-    \begin{cases}
-        1      & z > 0,    \\
-        \alpha & z \leq 0,
-    \end{cases}
-\end{equation}
-and the \emph{pre-activation gradient} $\boldsymbol{\delta}_l^{(i)}$
-(Equation~\eqref{eq:lrc-delta}) follows from the Hadamard product
-(Appendix~\ref{app:vectors}) of the two,
-\begin{equation}
-    \label{eq:lrc-delta}
-    \boldsymbol{\delta}_l^{(i)} = \frac{\partial \mathcal{L}_l}{\partial \mathbf{a}_l^{(i)}} \odot \phi_\alpha'\bigl(\mathbf{z}_l^{(i)}\bigr).
-\end{equation}
-
-\paragraph{Parameter gradients.}
-The gradients of the parameters of layer $l$ are obtained from the
-pre-activation gradient, the layer input and the local error. The \emph{weight
-    gradient} (Equation~\eqref{eq:lrc-grad-W}) and the \emph{bias gradient}
-(Equation~\eqref{eq:lrc-grad-b}) of the affine transformation are
-\begin{equation}
-    \label{eq:lrc-grad-W}
-    \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l} = \sum_{i=1}^{B} \boldsymbol{\delta}_l^{(i)} \bigl(\mathbf{u}_l^{(i)}\bigr)^{\top},
-\end{equation}
-\begin{equation}
-    \label{eq:lrc-grad-b}
-    \frac{\partial \mathcal{L}_l}{\partial \mathbf{b}_l} = \sum_{i=1}^{B} \boldsymbol{\delta}_l^{(i)},
-\end{equation}
-where the first expression uses the outer product (Appendix~\ref{app:vectors}).
-The \emph{head weight gradient} (Equation~\eqref{eq:lrc-grad-whead}) and the
-\emph{head bias gradient} (Equation~\eqref{eq:lrc-grad-bhead}) of the local
-prediction head are
-\begin{equation}
-    \label{eq:lrc-grad-whead}
-    \frac{\partial \mathcal{L}_l}{\partial \mathbf{w}_l^{\mathrm{head}}} = \frac{1}{B} \sum_{i=1}^{B} e_l^{(i)} \, \mathbf{h}_l^{(i)},
-\end{equation}
-\begin{equation}
-    \label{eq:lrc-grad-bhead}
-    \frac{\partial \mathcal{L}_l}{\partial b_l^{\mathrm{head}}} = \frac{1}{B} \sum_{i=1}^{B} e_l^{(i)} .
-\end{equation}
-No quantity in these expressions originates from a layer other than $l$. Hence,
-all layers can be updated from the same forward sweep, without a backward pass
-across layer boundaries.
-
-\subsection{Optimization}
-
-\paragraph{Initialization.}
-The weight matrices are initialized with \emph{He initialization} \cite{}
-(Equation~\eqref{eq:lrc-he-init}), where every entry is drawn from a normal
-distribution (Appendix~\ref{app:statistics}) with variance inversely
-proportional to the input dimension,
-\begin{equation}
-    \label{eq:lrc-he-init}
-    W_{l,jk} \sim \mathcal{N}\!\left(0, \frac{2}{d_l}\right).
-\end{equation}
-The head weights are drawn from $\mathcal{N}(0, 1 / n_l)$, and all biases are
-initialized with zero.
-
-\paragraph{Local Adam optimizer.}
-Every parameter tensor of every layer is optimized with its own instance of the
-Adam optimizer \cite{}, which keeps first and second moment estimates of the
-\emph{local} gradient only. Let $\boldsymbol{\xi}$ denote an arbitrary
-parameter tensor of a layer, $t$ the number of updates performed so far, and
-$\boldsymbol{\nu}_t$ the gradient of the local objective with respect to
-$\boldsymbol{\xi}$ at step $t$. With the decay rates $\beta_1$ and $\beta_2$
-and the current learning rate $\eta$, Adam maintains the \emph{first moment
-    estimate} $\mathbf{m}_t$ (Equation~\eqref{eq:lrc-adam-m}) and the \emph{second
-    moment estimate} $\mathbf{q}_t$ (Equation~\eqref{eq:lrc-adam-q}),
-\begin{equation}
-    \label{eq:lrc-adam-m}
-    \mathbf{m}_t = \beta_1 \mathbf{m}_{t-1} + (1 - \beta_1) \, \boldsymbol{\nu}_t,
-\end{equation}
-\begin{equation}
-    \label{eq:lrc-adam-q}
-    \mathbf{q}_t = \beta_2 \mathbf{q}_{t-1} + (1 - \beta_2) \, \boldsymbol{\nu}_t^{\odot 2},
-\end{equation}
-corrects their initialization bias with the \emph{bias-corrected estimates}
-(Equations~\eqref{eq:lrc-adam-mhat} and \eqref{eq:lrc-adam-qhat}),
-\begin{equation}
-    \label{eq:lrc-adam-mhat}
-    \hat{\mathbf{m}}_t = \frac{\mathbf{m}_t}{1 - \beta_1^{t}},
-\end{equation}
-\begin{equation}
-    \label{eq:lrc-adam-qhat}
-    \hat{\mathbf{q}}_t = \frac{\mathbf{q}_t}{1 - \beta_2^{t}},
-\end{equation}
-and applies the \emph{Adam update} (Equation~\eqref{eq:lrc-adam-update}),
-\begin{equation}
-    \label{eq:lrc-adam-update}
-    \Delta \boldsymbol{\xi}_t = - \eta \, \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{q}}_t} + \varepsilon},
-\end{equation}
-where the square root and the division are applied element-wise. Adam serves
-purely as a per-parameter step-size adaptation on a local gradient. No global
-objective is involved.
-
-\paragraph{Gradient clipping.}
-Before the Adam update, the gradient norm of each parameter tensor is limited
-to a maximum value $\Gamma_{\max}$. The \emph{gradient clipping}
-(Equation~\eqref{eq:lrc-grad-clip}) rescales the gradient whenever its
-Euclidean norm exceeds this value,
-\begin{equation}
-    \label{eq:lrc-grad-clip}
-    \boldsymbol{\nu}_t \leftarrow \boldsymbol{\nu}_t \cdot \min\!\left(1, \frac{\Gamma_{\max}}{\lVert \boldsymbol{\nu}_t \rVert_2}\right),
-\end{equation}
-which stabilizes training in the presence of large residuals \cite{}.
-
-\paragraph{Decoupled weight decay.}
-The weight matrices $\mathbf{W}_l$ and the head weights
-$\mathbf{w}_l^{\mathrm{head}}$ are additionally shrunk by a decoupled weight
-decay \cite{}. The \emph{weight decay step}
-(Equation~\eqref{eq:lrc-weight-decay}) is applied after the Adam update,
-\begin{equation}
-    \label{eq:lrc-weight-decay}
-    \boldsymbol{\xi} \leftarrow \boldsymbol{\xi} \cdot \Bigl(1 - \eta \, \frac{\lambda_{\mathrm{wd}}}{N_{\mathrm{steps}}}\Bigr),
-\end{equation}
-where $\lambda_{\mathrm{wd}}$ is the weight decay strength per epoch and
-$N_{\mathrm{steps}}$ is the number of parameter updates per epoch. Dividing by
-$N_{\mathrm{steps}}$ makes the effective regularization strength independent of
-the dataset size, as datasets with many mini-batches per epoch would otherwise
-be decayed considerably stronger.
-
-\paragraph{Learning rate schedule.}
-The learning rate follows a cosine decay from the initial value $\eta_0$ to a
-floor of $\rho \, \eta_0$ with $\rho \in [0, 1)$ over $E$ epochs \cite{}. The
-\emph{cosine learning rate schedule} (Equation~\eqref{eq:lrc-cosine-schedule})
-for the epoch $\mathrm{ep} \in \{1, \ldots, E\}$ is
-\begin{equation}
-    \label{eq:lrc-cosine-schedule}
-    \eta(\mathrm{ep}) = \eta_0 \left( \rho + (1 - \rho) \, \frac{1}{2} \left( 1 + \cos\frac{\pi \, (\mathrm{ep} - 1)}{E} \right) \right).
-\end{equation}
-
-\paragraph{Model selection.}
-A fraction of the training portion is held out as the validation set
-$\mathcal{D}_{\mathrm{val}}$. After each epoch, the mean squared error on this
-set (Appendix~\ref{app:statistics}) is evaluated, the best-performing parameter
-state is retained, and training is terminated early if no improvement occurs
-for a fixed number of epochs \cite{}. The test data are not used during this
-model selection.
-
-\subsection{Inference and Depth Selection}
-
-Since every layer yields a local prediction, the cascade can be truncated after
-any layer $k \in \{1, \ldots, L\}$. The \emph{truncated cascade output}
-$\hat{y}_k$ (Equation~\eqref{eq:lrc-truncated}) is
-\begin{equation}
-    \label{eq:lrc-truncated}
-    \hat{y}_k = \sum_{l=1}^{k} g_l \, r_l ,
-\end{equation}
-and coincides with the cascade output for $k = L$. Deeper layers do not
-necessarily improve the prediction. For noisy or nearly linear problems, they
-may add more variance than they remove. The number of cascade terms used at
-inference is therefore selected on the validation set. The \emph{depth
-    selection} (Equation~\eqref{eq:lrc-depth-selection}) chooses the number of
-layers $k^{\ast}$ that minimizes the mean squared error of the truncated cascade
-output on $\mathcal{D}_{\mathrm{val}}$,
-\begin{equation}
-    \label{eq:lrc-depth-selection}
-    k^{\ast} = \operatorname*{arg\,min}_{k \in \{1, \ldots, L\}} \frac{1}{|\mathcal{D}_{\mathrm{val}}|} \sum_{(\mathbf{x}, y) \in \mathcal{D}_{\mathrm{val}}} \bigl(\hat{y}_k(\mathbf{x}) - y\bigr)^2 .
-\end{equation}
-The final prediction is $\hat{y}_{k^{\ast}}$, transformed back to the original
-target scale by the inverse target standardization
-(Equation~\eqref{eq:lrc-target-destandardization}). Depth selection is a
-one-shot model-selection step that does not introduce any gradient across
-layers.
-
-\subsection{Summary of the Training Procedure}
-
-For each mini-batch, the training procedure of the LRC consists of the
-following steps:
-\begin{enumerate}
-    \item Compute the forward sweep through all layers, consisting of the affine
-          transformation (Equation~\eqref{eq:lrc-preactivation}), the activation
-          (Equation~\eqref{eq:lrc-activation}), the normalization
-          (Equation~\eqref{eq:lrc-layernorm}) and the local prediction head
-          (Equation~\eqref{eq:lrc-head}), to obtain $\mathbf{h}_l$ and $r_l$ for $l = 1,
-              \ldots, L$.
-    \item Set $t_1 = y$. For each layer $l = 1, \ldots, L$:
-          \begin{enumerate}
-              \item compute the local error (Equation~\eqref{eq:lrc-local-error});
-              \item compute the task gradient (Equation~\eqref{eq:lrc-grad-task}), the regularizer
-                    gradient (Equation~\eqref{eq:lrc-grad-reg}) and combine them to the capped
-                    gradient (Equation~\eqref{eq:lrc-reg-cap});
-              \item propagate the capped gradient through the layer to obtain the pre-activation
-                    gradient (Equation~\eqref{eq:lrc-delta}) and compute the parameter gradients
-                    (Equations~\eqref{eq:lrc-grad-W}--\eqref{eq:lrc-grad-bhead});
-              \item update the parameters of layer $l$ with the local Adam optimizer
-                    (Equation~\eqref{eq:lrc-adam-update}), gradient clipping
-                    (Equation~\eqref{eq:lrc-grad-clip}) and weight decay
-                    (Equation~\eqref{eq:lrc-weight-decay});
-              \item compute the residual target of the next layer
-                    (Equation~\eqref{eq:lrc-residual-target}).
-          \end{enumerate}
-\end{enumerate}
-After each epoch, the number of active cascade terms is selected by the depth
-selection (Equation~\eqref{eq:lrc-depth-selection}).
+\input{kapitel/kapitel3_4}

@@ -162,12 +162,19 @@ with every additional layer \parencite[Sec.~5 and Appendix~C]{Jing2022}. For a
 single layer, in contrast, the strong directions are amplified faster, but none
 of the directions vanishes \parencite[Sec.~5.1]{Jing2022}.
 
-\paragraph{Relevance for FF and forward-only networks.}
+\subsection{Relevance for the Forward-Forward Algorithm}
+\label{sec:relevance-ff}
+
 The proof of Jing et al.~\parencite{Jing2022} concerns the end-to-end training
 of a network with a contrastive loss and does not directly apply to the greedy
 training of FF with local objectives. However, the findings can be transferred
 to FF in three steps, which makes dimensional collapse a plausible explanation
-for the early plateau of the training error.
+for the early plateau of the training error. Each step relies only on the fact
+that every layer is trained on a local objective and receives nothing but the
+output of its predecessor. These properties are not specific to FF but define
+the larger class of forward-only networks, of which FF is one member. The steps
+are therefore formulated for FF and subsequently stated for forward-only
+networks in general.
 
 First, in end-to-end training, a layer is at least rewarded by the following
 layers for preserving directions that they need, and the collapse occurs
@@ -197,13 +204,13 @@ by the \emph{rank inequality} (Equation~\eqref{eq:gr-rank-inequality}),
     \operatorname{rank}(\mathbf{W}_2 \mathbf{W}_1) \leq \min\bigl(\operatorname{rank}(\mathbf{W}_1), \operatorname{rank}(\mathbf{W}_2)\bigr).
 \end{equation}
 No choice of $\mathbf{W}_2$ can thus restore a direction that $\mathbf{W}_1$ has
-removed. Since the number of independent directions of a representation cannot exceed
-the rank of the transformation that produced it, a collapse in the first layer
-is passed on to all subsequent layers.
-Moreover, the second layer is itself trained greedily on an input that is
-already skewed, such that its own strong directions are amplified again and the
-effect accumulates with every layer. This agrees with the observation that the
-collapse grows with the depth of the network \parencite[Appendix~C]{Jing2022}.
+removed. Since the number of independent directions of a representation cannot
+exceed the rank of the transformation that produced it, a collapse in the first
+layer is passed on to all subsequent layers. Moreover, the second layer is
+itself trained greedily on an input that is already skewed, such that its own
+strong directions are amplified again and the effect accumulates with every
+layer. This agrees with the observation that the collapse grows with the depth
+of the network \parencite[Appendix~C]{Jing2022}.
 
 Third, the normalization between the layers does not counteract the collapse.
 L2 normalization and layer normalization rescale the activity vector of a
@@ -213,9 +220,25 @@ which directions carry the variation of the representation.
 Taken together, every layer quickly learns the few directions that suffice for
 its local objective. The remaining directions, which would carry the finer
 details of the target, are neither amplified by the layer itself nor demanded
-by a subsequent layer. These findings hold for any network that is trained
-greedily with local objectives, and thus not only for FF but also for other
-forward-only networks. Whether this explanation applies to the networks
+by a subsequent layer. Based on the findings of
+Section~\ref{sec:greedy-representation-learning} and the supporting analysis of
+Jing et al.~\parencite{Jing2022}, it is concluded that a source for the lack of
+performance of FF lies in dimensional collapse, which results from its greedy,
+local, forward-only training. It does not necessarily result from the general
+design of FF as a classification algorithm that requires positive and negative
+data. Since the three steps hold for forward-only networks in general, the
+problem is not specific to FF but relates to the general issue of forward-only
+neural networks, of which FF is naturally a part. This conclusion is
+plausible but not proven for FF, and whether it applies to the networks
 considered in this thesis can be verified by inspecting the spread along the
-principal directions after training (cf. Figure~\ref{fig:TODO}). The following
-chapter presents an approach that counteracts this collapse.
+principal directions after training (cf. Figure~\ref{fig:TODO}).
+
+This finding determines how FF is pursued further. If dimensional collapse is
+caused by the greedy, local structure and not by the use of positive and
+negative data, then an improvement of FF has to counteract the collapse within
+this structure, instead of only changing the way in which negative data is
+generated. Because the cause is shared by all forward-only networks, such an
+improvement is expected to benefit them as well. The next section therefore
+presents solutions that address only the identified problem of dimensional
+collapse and leave the remaining design of the network, i.e., local training
+without a global error signal, untouched which will be proven effective for neural networks trained with FF in Chapter~\ref{chap:lrc}.

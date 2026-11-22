@@ -1,22 +1,41 @@
 """
-Dataset loaders + the shared split/scaling protocol
-===================================================
-Same nine regression benchmarks (ten targets) as the other projects in this
-repository, but every loader caches its parsed arrays as an ``.npz`` under
-``data_cache/`` so that repeated train/predict runs do not re-download and
-re-parse the UCI archives.  If a download fails the loaders fall back to a
-synthetic linear problem of the same shape, exactly like the reference
-implementation.
+generate_data.py - Forward-Forward regression data + negative sampling
+======================================================================
+Script #1 of 3 for the "residual goodness landscape" Forward-Forward
+regressor (see model.py for the algorithm).  Loads each benchmark, applies
+the same 80/20 split + standardisation recipe as the other projects in this
+repository, carves a validation split out of the training portion, and
+generates the *negative* targets that the goodness function is trained
+against.
 
-``split_and_scale()`` reproduces the evaluation protocol used by
-``f_once_progressive_residual_regression/predict.py`` and
-``regression_datasets/predict.py`` (80/20 split driven by a seed,
-``StandardScaler`` on the features, mean/std standardisation of the target),
-so the metrics produced here are directly comparable with those projects.
+Negatives per training sample (all in standardised target units,
+``sigma = std(y_train)``):
+
+  1. ``y + d``  and  2. ``y - d``   with ``d ~ U(DELTA_LO, DELTA_HI) * sigma``
+     Distance-aware, multi-scale: a per-sample random margin shapes how
+     sharply the goodness peak around the true value has to fall off,
+     instead of a single fixed delta.
+  3. ``y_j``, the target of a *different* training sample (at least
+     ``DELTA_LO * sigma`` away).
+     This one matters: without it the cheapest way to satisfy "goodness high
+     at y, low at y +/- d" is to ignore x and make goodness high near the
+     marginal mean of y - a network that predicts the mean for everything.
+     A shuffled target has the right marginal distribution but is wrong for
+     *this* x, so the shortcut no longer wins.
+
+``make_negatives()`` is re-used by train.py to build the negatives of the
+deeper layers, whose targets are residuals rather than the raw y.
+
+Output: ``data/<Dataset>_<Target>_ff.npz``
+
+Usage:
+    python3 generate_data.py
+    python3 generate_data.py --datasets Diabetes,Airfoil
 """
 
 from __future__ import annotations
 
+import argparse
 import io
 import os
 import urllib.request
@@ -27,18 +46,19 @@ from sklearn.preprocessing import StandardScaler
 
 SEED = 42
 SPLIT = 0.20
+VAL_FRACTION = 0.125     # of the training portion -> 10 % of the full dataset
+DELTA_LO = 0.3           # negative margins, in units of the target's std
+DELTA_HI = 2.0
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(_HERE, "data_cache")
+DATA_DIR = "data"
 
 
-# ── split / scaling protocol ────────────────────────────────────────────────
+# ── split / scaling protocol (identical to the other projects) ──────────────
 
 def split_and_scale(X: np.ndarray, y: np.ndarray, seed: int, split: float = SPLIT):
-    """Seeded 80/20 split, feature standardisation, target standardisation.
-
-    Returns ``(X_tr, y_tr_std, X_te, y_te_std, y_mean, y_std)``.
-    """
+    """Seeded 80/20 split, feature standardisation, target standardisation."""
     rng = np.random.default_rng(seed)
     idx = rng.permutation(len(X))
     n_test = int(len(X) * split)
@@ -53,6 +73,28 @@ def split_and_scale(X: np.ndarray, y: np.ndarray, seed: int, split: float = SPLI
     return X_tr, (y_tr - ym) / ys, X_te, (y_te - ym) / ys, ym, ys
 
 
+# ── negative sampling ───────────────────────────────────────────────────────
+
+def make_negatives(r: np.ndarray, scale: float, rng: np.random.Generator,
+                   delta_lo: float = DELTA_LO, delta_hi: float = DELTA_HI) -> np.ndarray:
+    """Three negatives per sample: ``r + d``, ``r - d`` and a foreign target.
+
+    ``r`` is the value the layer is supposed to recognise (the raw target for
+    layer 0, the remaining residual for deeper layers) and ``scale`` its std.
+    """
+    n = len(r)
+    d = rng.uniform(delta_lo, delta_hi, n) * scale
+    foreign = r[rng.permutation(n)]
+    too_close = np.abs(foreign - r) < delta_lo * scale
+    for _ in range(5):                       # redraw foreign targets that are near-correct
+        if not too_close.any():
+            break
+        foreign[too_close] = r[rng.permutation(n)][too_close]
+        too_close = np.abs(foreign - r) < delta_lo * scale
+    foreign[too_close] = r[too_close] + np.where(rng.random(n)[too_close] < 0.5, -1.0, 1.0) * d[too_close]
+    return np.stack([r + d, r - d, foreign], axis=1)
+
+
 # ── caching / fetching helpers ──────────────────────────────────────────────
 
 def _fetch(url: str) -> bytes:
@@ -62,7 +104,7 @@ def _fetch(url: str) -> bytes:
 
 
 def _cached(name: str):
-    """Memorise a loader's ``(X, Y)`` return value in ``data_cache/<name>.npz``."""
+    """Memoise a loader's ``(X, Y)`` return value in ``data_cache/<name>.npz``."""
     def decorator(fn):
         def wrapper():
             path = os.path.join(CACHE_DIR, f"{name}.npz")
@@ -240,8 +282,6 @@ def load_auto_mpg():
         return _synth(392, 7)
 
 
-# ── registry ────────────────────────────────────────────────────────────────
-
 DATASETS = [
     ("California_Housing", load_california_housing, ["MedHouseVal"]),
     ("Diabetes",           load_diabetes,           ["Progress"]),
@@ -256,8 +296,68 @@ DATASETS = [
 
 
 def iter_outputs(Y: np.ndarray, onames):
-    """Yield ``(y_vector, output_name)`` pairs; multi-target sets give one per column."""
     Y = np.asarray(Y)
     if Y.ndim == 2 and Y.shape[1] > 1:
         return [(Y[:, i].astype(np.float64), name) for i, name in enumerate(onames)]
     return [(Y.ravel().astype(np.float64), onames[0])]
+
+
+# ── dataset generation ──────────────────────────────────────────────────────
+
+def generate(X: np.ndarray, y: np.ndarray, dname: str, oname: str) -> str:
+    X_tr, y_tr, X_te, y_te, ym, ys = split_and_scale(X, y, SEED)
+
+    rng = np.random.default_rng(SEED + 1)
+    order = rng.permutation(len(X_tr))
+    n_val = max(1, int(len(X_tr) * VAL_FRACTION))
+    X_val, y_val = X_tr[order[:n_val]], y_tr[order[:n_val]]
+    X_fit, y_fit = X_tr[order[n_val:]], y_tr[order[n_val:]]
+
+    scale = float(y_fit.std() + 1e-8)
+    y_neg = make_negatives(y_fit, scale, rng)
+
+    os.makedirs(DATA_DIR, exist_ok=True)
+    tag = f"{dname}_{oname.replace(' ', '_')}"
+    path = os.path.join(DATA_DIR, f"{tag}_ff.npz")
+    np.savez(path,
+             X_train=X_fit, y_train_pos=y_fit, y_train_neg=y_neg,
+             X_val=X_val, y_val=y_val, X_test=X_te, y_test=y_te,
+             y_mean=ym, y_std=ys, target_scale=scale,
+             delta_lo=DELTA_LO, delta_hi=DELTA_HI)
+    print(f"  -> {tag}: fit={len(X_fit)} val={len(X_val)} test={len(X_te)}  "
+          f"in_size={X_fit.shape[1]}  negatives/sample={y_neg.shape[1]}  "
+          f"delta in [{DELTA_LO}, {DELTA_HI}] * {scale:.3f}")
+    print(f"     saved: {path}")
+    return path
+
+
+def main(args) -> None:
+    wanted = {d.strip() for d in args.datasets.split(",")} if args.datasets else None
+
+    print("=" * 66)
+    print("  Forward-Forward regression - data + negative sampling")
+    print(f"  negatives: y +/- U({DELTA_LO}, {DELTA_HI}) * std(y)  and one foreign target")
+    print(f"  Ausgabe: {DATA_DIR}/")
+    print("=" * 66)
+
+    for dname, loader, onames in DATASETS:
+        if wanted and dname not in wanted:
+            continue
+        print(f"\n{'=' * 66}\n  Datensatz: {dname}\n{'=' * 66}")
+        X, Y = loader()
+        for y, oname in iter_outputs(Y, onames):
+            generate(X, y, dname, oname)
+
+    print(f"\n{'=' * 66}\n  Fertig. Daten in {DATA_DIR}/\n{'=' * 66}")
+
+
+def parse_args():
+    ap = argparse.ArgumentParser(prog="generate_data",
+                                 description="Build FF regression splits with negative targets.")
+    ap.add_argument("--datasets", type=str, default=None,
+                    help="comma-separated subset of dataset names (default: all)")
+    return ap.parse_args()
+
+
+if __name__ == "__main__":
+    main(parse_args())

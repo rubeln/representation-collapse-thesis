@@ -1,0 +1,95 @@
+\section{Data and Negative Data}
+\label{sec:rgl-data}
+
+\subsection{Data Preparation}
+\label{sec:rgl-preprocessing}
+
+The data consist of samples $(\mathbf{x}^{(i)}, y_{\mathrm{raw}}^{(i)})$ with
+an input $\mathbf{x}^{(i)} \in \mathbb{R}^{d}$ and a scalar target
+$y_{\mathrm{raw}}^{(i)} \in \mathbb{R}$. The dataset is split randomly into a
+training portion and a test portion. From the training portion, a further part
+is held out as a \emph{validation set}. The remaining samples form the
+\emph{fit set} $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on
+which all weights and all calibration constants of the network are determined.
+The validation set is used exclusively to select the depth of the cascade
+(Section~\ref{sec:rgl-depth}), and the test portion is used exclusively for the
+final assessment. In the experiments of this thesis, $20\,\%$ of the data form
+the test portion, $10\,\%$ the validation set, and $70\,\%$ the fit set.
+
+The input features are standardized to zero mean and unit variance with the
+statistics of the entire training portion (fit set and validation set). The
+target is standardized analogously with the mean $\mu_y$ and the standard
+deviation $\tau_y$ of the training portion, such that $y = (y_{\mathrm{raw}} -
+\mu_y) / \tau_y$. Predictions $\hat{y}$ of the network are transformed back to the original scale by $\hat{y}_{\mathrm{raw}} =
+\tau_y \hat{y} + \mu_y$. All quantities in the remainder of this chapter refer
+to the standardized values. The standardization places the targets of all
+datasets on a common scale and ensures that the candidate values, which are
+introduced in Section~\ref{sec:rgl-bump}, can be defined relative to a
+standard deviation instead of an absolute range.
+
+\subsection{Negative Data for a Continuous Target}
+\label{sec:rgl-negatives}
+
+In FF, a layer is trained to separate positive from negative data. In the
+formulation of the RGL, a data point is a pair $(\mathbf{x}, c)$ of an input
+and a candidate value. A pair is \emph{positive} if the candidate equals the
+target that the layer is responsible for, and \emph{negative} if it does not.
+Since the set of incorrect candidates is a continuum, negative data cannot be
+enumerated, as discussed for the classification to regression problem in
+Chapter~2. It is therefore sampled. For layer $l$ with the residual target
+$t_l^{(i)}$ of sample $i$, three negative candidates are generated.
+
+\paragraph{Perturbed negatives.}
+Two negative candidates are obtained by displacing the target in both
+directions,
+\begin{equation}
+    \label{eq:rgl-neg-perturbed}
+    c^{(i)-}_{1} = t_l^{(i)} + \delta^{(i)}, \qquad
+    c^{(i)-}_{2} = t_l^{(i)} - \delta^{(i)}, \qquad
+    \delta^{(i)} = u^{(i)}\, s_l, \quad u^{(i)} \sim \mathcal{U}(\delta_{\min}, \delta_{\max}),
+\end{equation}
+where $s_l$ is the standard deviation of the residual targets $t_l$ of the fit
+set (Equation~\eqref{eq:rgl-scale}) and $\mathcal{U}(\delta_{\min},
+\delta_{\max})$ is the uniform distribution on the given interval. The
+displacement is drawn independently for every sample and is measured in units of
+$s_l$. The goodness of a layer must therefore fall off at a distance of
+$\delta_{\min} s_l$ from the target already, and it must also be low at a
+distance of $\delta_{\max} s_l$. Because the displacement is random, no single
+margin is prescribed, and the goodness has to be shaped over several scales
+around the true value. This makes the negative data \emph{distance-aware}: both
+near and far candidates are penalized, which, in contrast to the classification
+case, is a meaningful requirement because candidates differ in how wrong they are.
+
+\paragraph{Foreign negatives.}
+The third negative candidate is the residual target $t_l^{(j)}$ of a
+\emph{different} sample $j \neq i$, drawn by a random permutation of the fit
+set. To be a negative candidate, it must be sufficiently wrong for sample $i$.
+Candidates with $|t_l^{(j)} - t_l^{(i)}| < \delta_{\min} s_l$ are therefore
+redrawn, which is repeated at most five times. If a candidate remains too close
+afterwards, it is replaced by a perturbed candidate according to
+Equation~\eqref{eq:rgl-neg-perturbed} with a random sign. In total, every
+sample is accompanied by $K_{-} = 3$ negative candidates.
+
+The foreign negative is essential. If only perturbed negatives were used, the
+following shortcut would be available: a layer could ignore the input
+$\mathbf{x}$ and make its goodness high around the \emph{marginal} center of
+the target distribution. For all samples with targets near this center, the
+positive candidate would receive a high and the displaced candidates a low
+goodness, and the loss would be low although the layer has learned nothing
+about the relation between $\mathbf{x}$ and the target. This corresponds to a
+network that predicts the mean for every input. A foreign candidate has the
+same marginal distribution as the positive candidate, but it is wrong for the
+input at hand. If the goodness of a layer did not depend on $\mathbf{x}$, then
+on average positive and foreign candidates would receive the same goodness and
+could not be separated. They can only be separated by exploiting the joint
+structure of $\mathbf{x}$ and the target. Foreign negatives therefore remove
+the shortcut and force the layer to model the dependence of the target on the
+input.
+
+\paragraph{Generation of negatives for deeper layers.}
+The negative candidates are drawn once for every layer and kept fixed during
+its training. Because the residual target of a deeper layer differs from the
+target of the first layer, the negatives are generated anew for every layer
+from its own residual targets $t_l$ and its own scale $s_l$. Negatives drawn for
+the first layer would not be adequate for a deeper layer, whose residuals are
+distributed on a smaller scale and, in general, have a different distribution.

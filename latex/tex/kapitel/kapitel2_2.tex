@@ -27,7 +27,7 @@ layers get less significant because of dimensional collapse.
 
 \paragraph{Relation to boosting and to other variants.}
 Fitting each component of an additive model to the residual of the preceding
-ones is the principle of boosting \parencite{}. In contrast to boosting, the
+ones is the principle of boosting \parencite{Friedman2001}. In contrast to boosting, the
 components are not trained one after another but simultaneously from a single
 forward sweep, and every layer additionally passes its representation on to the
 next layer. The variant presented here is not the only possible realization of
@@ -36,8 +36,7 @@ what the preceding layers have already explained makes deeper layers
 significant to the final prediction in the same way.
 
 Such a scheme can be applied to improve other variants of forward-only neural
-networks and is also the basis of the most recent FF approach to regression by
-\textcite{Liu2026}. In their approach, each layer is divided into bins that
+networks and is also the basis of the most recent FF approach to regression by Liu et al.~\parencite{Liu2026}. In their approach, each layer is divided into bins that
 output a high goodness for a certain range of target values, and the subsequent
 layer repeats this principle for finer intervals. The deeper layers thus refine
 the prediction of the preceding layers and cannot become irrelevant, as it is
