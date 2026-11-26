@@ -3,13 +3,15 @@ train.py - greedy layer-wise Forward-Forward training
 =====================================================
 Script #2 of 3.  Reads the ``data/<tag>_ff.npz`` files written by
 ``generate_data.py`` and trains ``model.ResidualGoodnessFF`` one layer at a
-time: train layer ``l`` on its goodness objective, freeze it, read out its
-prediction by maximising the goodness over candidate values, subtract it from
-the target to get the next layer's residual, draw fresh negatives around that
-residual, continue.  Nothing is propagated backwards.
+time: train layer ``l`` on its contrastive goodness objective (true residual
+vs. every other candidate value of the same input), keep the checkpoint with
+the best validation readout, freeze it, read out its prediction as the
+goodness-weighted mean over candidate values, subtract it from the target to
+get the next layer's residual, continue.  Nothing is propagated backwards.
 
-The cascade depth used at inference is picked on the validation split that
-``generate_data.py`` carved out of the training data.
+The per-layer checkpoint and the cascade depth used at inference are picked
+on the validation split that ``generate_data.py`` carved out of the training
+data.
 
 Output:
   trained_models/<tag>_forward_forward.pkl
@@ -35,7 +37,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from generate_data import DATA_DIR, DATASETS, SEED, make_negatives
+from generate_data import DATA_DIR, DATASETS, SEED
 from model import ResidualGoodnessFF
 from perf_tracker import PerfRun, count_flops, peak_bytes
 
@@ -45,9 +47,9 @@ BATCH = 32
 LR = 3e-3
 N_BUMPS = 16
 N_GRID = 41
-SHARPNESS = 4.0          # slope of the goodness logistic around theta
+SHARPNESS = 4.0          # inverse temperature of the softmax over candidate goodness
 WEIGHT_DECAY = 1.0       # per epoch
-THETA_MOMENTUM = 0.98
+EVAL_EVERY = 5           # epochs between validation checkpoints
 
 MODELS_DIR = "trained_models"
 OUT_DIR = "results"
@@ -55,28 +57,31 @@ PROJECT = "ff_residual_goodness_landscape"
 MODE = "forward_forward"
 
 
-def freeze_layer(model, level: int, ctx, residual, X_fit, rng):
-    """Read out layer ``level``, calibrate it, and hand residual/context/negatives to the next one."""
+def advance(model, level: int, ctx, residual, X):
+    """Subtract layer ``level``'s calibrated readout and build the next layer's context."""
     layer = model.layers[level]
     z_ctx = model._z_ctx(layer, ctx)
-    raw = model.readout(level, z_ctx)
-    model.calibrate(layer, raw, residual)
-    residual = residual - (layer.gain * raw + layer.offset)
-    ctx = model.next_context(layer, z_ctx, X_fit)
-    negatives = make_negatives(residual, float(residual.std() + 1e-8), rng)
-    return residual, ctx, negatives
+    residual = residual - (layer.gain * model.readout(level, z_ctx) + layer.offset)
+    return residual, model.next_context(layer, z_ctx, X)
 
 
-def _quiet_train_layer(model, level, ctx, residual, negatives, cfg, epochs):
+def freeze_layer(model, level: int, ctx, residual, X_fit):
+    """Calibrate layer ``level`` on the training residual and hand residual/context on."""
+    layer = model.layers[level]
+    model.calibrate(layer, model.readout(level, model._z_ctx(layer, ctx)), residual)
+    return advance(model, level, ctx, residual, X_fit)
+
+
+def _quiet_train_layer(model, level, ctx, residual, cfg, epochs):
     with contextlib.redirect_stdout(io.StringIO()):
-        model.train_layer(level, ctx, residual, negatives, cfg.lr, epochs, len(ctx),
+        model.train_layer(level, ctx, residual, cfg.lr, epochs, len(ctx),
                           np.random.default_rng(0))
 
 
-def probe_layer_training(model, level, ctx, residual, negatives, cfg, m: int):
+def probe_layer_training(model, level, ctx, residual, cfg, m: int):
     """FLOPs of one update on ``m`` rows (two-epoch minus one-epoch cost), the per-row
-    setup cost (bump codes) and the peak heap of a one-batch call."""
-    args = (model, level, ctx[:m], residual[:m], negatives[:m], cfg)
+    setup cost (two-hot targets) and the peak heap of a one-batch call."""
+    args = (model, level, ctx[:m], residual[:m], cfg)
     one = count_flops(_quiet_train_layer, *args, 1)
     two = count_flops(_quiet_train_layer, *args, 2)
     step = two - one
@@ -95,13 +100,12 @@ def split_tag(tag: str):
 def train_one(data, tag: str, cfg) -> dict:
     X_fit = data["X_train"]
     y_fit = data["y_train_pos"]
-    y_neg = data["y_train_neg"]
     X_val, y_val = data["X_val"], data["y_val"]
     X_te, y_te = data["X_test"], data["y_test"]
 
     model = ResidualGoodnessFF(
         in_size=X_fit.shape[1], hidden=cfg.hidden, n_bumps=cfg.n_bumps,
-        n_grid=cfg.n_grid, theta_momentum=cfg.theta_momentum, sharpness=cfg.sharpness,
+        n_grid=cfg.n_grid, sharpness=cfg.sharpness,
         weight_decay=cfg.weight_decay, seed=SEED)
     model.set_steps_per_epoch(int(np.ceil(len(X_fit) / cfg.batch)))
     rng = np.random.default_rng(SEED + 2)
@@ -109,41 +113,52 @@ def train_one(data, tag: str, cfg) -> dict:
     arch = f"{X_fit.shape[1]}(+{cfg.n_bumps} bumps)->" + "->".join(str(h) for h in cfg.hidden)
     print(f"\n  [{tag}]  {arch}  |  fit={len(X_fit)} val={len(X_val)} test={len(X_te)}")
 
-    ctx, residual, negatives = X_fit, y_fit.copy(), y_neg
+    ctx, residual = X_fit, y_fit.copy()
+    ctx_val, residual_val = X_val, y_val.copy()
     t0 = time.time()
 
     # FLOPs are measured on one representative unit and multiplied by how often it ran
     dname, oname = split_tag(tag)
     perf = PerfRun(PROJECT, dname, oname, MODE, arch, progress_unit="layer",
-                   data=(X_fit, y_fit, y_neg, X_val, y_val, X_te, y_te))
+                   data=(X_fit, y_fit, X_val, y_val, X_te, y_te))
     n, rem = len(X_fit), len(X_fit) % cfg.batch
     k = min(32, len(X_val))
     peak = {"train_step": 0}
     n_updates = 0
+    n_evals = len(model.eval_epochs(cfg.epochs, cfg.eval_every))
 
     for level in range(len(cfg.hidden)):
-        scale = float(residual.std() + 1e-8)
-        model.add_layer(scale)
+        model.add_layer(residual)
 
         # an epoch is n // batch full batches plus one remainder batch (skipped if < 2 rows)
         for m, count in ((cfg.batch, n // cfg.batch), (rem, int(rem >= 2))):
             if not count:
                 continue
             step, setup_per_row, step_peak = probe_layer_training(
-                model, level, ctx, residual, negatives, cfg, min(m, n))
+                model, level, ctx, residual, cfg, min(m, n))
             perf.add("train", step, count * cfg.epochs)
             if m == cfg.batch or n < cfg.batch:
                 perf.add("train", setup_per_row, n)
             n_updates += count * cfg.epochs
             peak["train_step"] = max(peak["train_step"], step_peak)
 
-        model.train_layer(level, ctx, residual, negatives, cfg.lr, cfg.epochs,
-                          cfg.batch, rng, log_every=max(1, cfg.epochs // 4))
+        checkpoint = count_flops(lambda mdl, c, r: mdl.layer_mse(level, c, r),
+                                 model, ctx_val[:k], residual_val[:k])
+        perf.add("checkpoint", checkpoint / k, n_evals * len(X_val))
 
-        freeze = count_flops(lambda mdl, c, r, xf, g: freeze_layer(mdl, level, c, r, xf, g),
-                             model, ctx[:k], residual[:k], X_fit[:k], rng)
+        model.train_layer(level, ctx, residual, cfg.lr, cfg.epochs, cfg.batch, rng,
+                          log_every=max(1, cfg.epochs // 4), val=(ctx_val, residual_val),
+                          eval_every=cfg.eval_every)
+
+        freeze = count_flops(lambda mdl, c, r, xf: freeze_layer(mdl, level, c, r, xf),
+                             model, ctx[:k], residual[:k], X_fit[:k])
         perf.add("freeze", freeze / k, n)
-        residual, ctx, negatives = freeze_layer(model, level, ctx, residual, X_fit, rng)
+        residual, ctx = freeze_layer(model, level, ctx, residual, X_fit)
+        if level + 1 < len(cfg.hidden):
+            to_val = count_flops(lambda mdl, c, r, xv: advance(mdl, level, c, r, xv),
+                                 model, ctx_val[:k], residual_val[:k], X_val[:k])
+            perf.add("checkpoint", to_val / k, len(X_val))
+            residual_val, ctx_val = advance(model, level, ctx_val, residual_val, X_val)
         perf.end_epoch(level + 1)
         layer = model.layers[level]
         print(f"  -> Layer {level + 1} frozen  gain={layer.gain:.3f}  offset={layer.offset:+.3f}"
@@ -186,16 +201,20 @@ def save_outputs(res: dict, tag: str) -> None:
     X_val, y_val = res["X_val"], res["y_val"]
     show = min(5, len(X_val))
     layer = model.layers[0]
-    goodness = model.goodness_grid(0, model._z_ctx(layer, X_val[:show]))
+    z_ctx = model._z_ctx(layer, X_val[:show])
+    goodness = model.goodness_grid(0, z_ctx)
+    pred = layer.gain * model.readout(0, z_ctx) + layer.offset
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
     fig.suptitle(f"Residual Goodness Landscape - {tag}", fontsize=13, fontweight="bold")
     for i in range(show):
         line, = ax1.plot(layer.grid, goodness[i], lw=1.5, alpha=0.9)
         ax1.axvline(y_val[i], color=line.get_color(), ls=":", lw=1.2)
+        ax1.plot(pred[i], 0.0, marker="^", ms=9, color=line.get_color(), clip_on=False)
     ax1.set_xlabel("Kandidatenwert (standardisiert)")
     ax1.set_ylabel("Goodness  mean(h^2)")
-    ax1.set_title("Layer 1: Goodness ueber Kandidaten\n(gepunktet: wahrer Wert)", fontsize=10)
+    ax1.set_title("Layer 1: Goodness ueber Kandidaten\n(gepunktet: wahrer Wert, Dreieck: Vorhersage)",
+                  fontsize=10)
     ax1.grid(True, alpha=0.3)
 
     depth = np.arange(1, len(res["profile"]) + 1)
@@ -222,8 +241,9 @@ def main(cfg) -> None:
     print("=" * 66)
     print("  Forward-Forward regression - residual goodness landscape")
     print(f"  hidden={cfg.hidden}  bumps={cfg.n_bumps}  grid={cfg.n_grid}")
-    print(f"  epochs/layer={cfg.epochs}  batch={cfg.batch}  lr={cfg.lr}  "
-          f"sharpness={cfg.sharpness}  weight_decay={cfg.weight_decay}/epoch")
+    print(f"  epochs/layer={cfg.epochs}  batch={cfg.batch}  lr={cfg.lr} (cosine)  "
+          f"sharpness={cfg.sharpness}  weight_decay={cfg.weight_decay}/epoch  "
+          f"val checkpoint every {cfg.eval_every} epochs")
     print("=" * 66)
 
     for path in paths:
@@ -249,11 +269,11 @@ def parse_args():
     ap.add_argument("--n-bumps", type=int, default=N_BUMPS,
                     help="width of the Gaussian population code of the candidate value")
     ap.add_argument("--n-grid", type=int, default=N_GRID,
-                    help="number of candidate values scored at inference")
-    ap.add_argument("--theta-momentum", type=float, default=THETA_MOMENTUM,
-                    help="EMA momentum of the self-calibrating goodness threshold")
+                    help="number of candidate values contrasted in training and scored at inference")
     ap.add_argument("--sharpness", type=float, default=SHARPNESS,
-                    help="slope of the logistic goodness loss around theta")
+                    help="inverse temperature of the softmax over candidate goodness")
+    ap.add_argument("--eval-every", type=int, default=EVAL_EVERY,
+                    help="epochs between validation checkpoints of a layer")
     ap.add_argument("--weight-decay", type=float, default=WEIGHT_DECAY)
     ap.add_argument("--hidden", type=str, default=",".join(str(h) for h in HIDDEN))
     cfg = ap.parse_args()

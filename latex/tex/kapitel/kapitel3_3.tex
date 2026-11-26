@@ -3,132 +3,154 @@
 
 The weights $\mathbf{W}_l$ and $\mathbf{b}_l$ of layer $l$ are determined by a
 local objective that is computed exclusively from the goodness values of this
-layer. This section defines the objective, the self-calibrating threshold that
-it contains, the resulting gradient, and the optimization procedure.
+layer. This section defines the objective, derives its properties and its
+gradient, and describes the optimization and the selection of the weights on the
+validation set.
 
-\subsection{Local Objective}
+\subsection{Contrastive Objective}
 \label{sec:rgl-loss}
 
-The goodness is converted into the probability that a pair $(\mathbf{x}, c)$ is
-positive. This follows the generalized formulation of FF
-(Equation~\eqref{eq:ff-probability}) with a threshold $\theta_l$ and an
-additional factor $\beta > 0$, the \emph{sharpness},
+For an input $\mathbf{x}$, the layer yields the goodness
+$\mathcal{G}_{l,m}(\mathbf{x}) = \mathcal{G}_l(\mathbf{x}, v_{l,m})$ of every
+candidate of the grid. The goodness values of one input are converted into a
+distribution over the grid by the softmax function with the inverse temperature
+$\chi > 0$, the \emph{sharpness},
 \begin{equation}
-    \label{eq:rgl-probability}
-    p_l(\mathbf{x}, c) = \sigma\bigl(\beta\,(\mathcal{G}_l(\mathbf{x}, c) - \theta_l)\bigr).
+    \label{eq:rgl-softmax}
+    p_{l,m}(\mathbf{x}) = \frac{\exp\bigl(\chi\, \mathcal{G}_{l,m}(\mathbf{x})\bigr)}{\sum_{m'=1}^{M} \exp\bigl(\chi\, \mathcal{G}_{l,m'}(\mathbf{x})\bigr)}.
 \end{equation}
-For a sample $i$, the positive pair $(\mathbf{x}^{(i)}, t_l^{(i)})$ should
-receive a probability close to one and the $K_- = 3$ negative pairs
-$(\mathbf{x}^{(i)}, c^{(i)-}_k)$ of Section~\ref{sec:rgl-negatives} a probability
-close to zero. With $\operatorname{softplus}(a) = \ln(1 + e^{a})$ and the
-identities $-\ln \sigma(a) = \operatorname{softplus}(-a)$ and $-\ln(1 -
-\sigma(a)) = \operatorname{softplus}(a)$, the negative log-likelihood of this
-assignment yields the loss of sample $i$ (Equation~\eqref{eq:rgl-loss}),
+The distribution $p_l(\mathbf{x})$ is the layer's belief about which candidate
+fits the input. The loss of a sample $i$ is the cross-entropy between the
+two-hot distribution $\boldsymbol{\varpi}_l(t_l^{(i)})$ of the positive datum
+(Equation~\eqref{eq:rgl-two-hot}) and this distribution,
 \begin{equation}
     \label{eq:rgl-loss}
-    \ell_l^{(i)} = \operatorname{softplus}\bigl(\beta\,(\theta_l - \mathcal{G}_l^{(i)+})\bigr)
-    + \frac{1}{K_-} \sum_{k=1}^{K_-} \operatorname{softplus}\bigl(\beta\,(\mathcal{G}_{l,k}^{(i)-} - \theta_l)\bigr),
+    \ell_l^{(i)} = - \sum_{m=1}^{M} \varpi_{l,m}\bigl(t_l^{(i)}\bigr)\, \ln p_{l,m}\bigl(\mathbf{x}^{(i)}\bigr),
 \end{equation}
-where $\mathcal{G}_l^{(i)+} = \mathcal{G}_l(\mathbf{x}^{(i)}, t_l^{(i)})$ and
-$\mathcal{G}_{l,k}^{(i)-} = \mathcal{G}_l(\mathbf{x}^{(i)}, c^{(i)-}_k)$. It is
-the instance of Equation~\eqref{eq:ff-loss} for the present setting, in which
-several negative candidates are averaged such that the positive and the negative
-part have the same total weight. The loss decreases if the goodness of the true
-candidate lies above the threshold and the goodness of the negative candidates
-below it.
+and the loss of a mini-batch is the mean over its samples. The loss is
+small if the candidates next to the target receive a much higher goodness than
+all other candidates of the same input.
 
-The sharpness $\beta$ determines the slope of the logistic function around the
-threshold. The goodness values of a layer are of moderate magnitude and often
-differ only slightly between a positive and a negative candidate. Without a
-sharpness factor, the logistic function would be nearly linear in this range and
-would provide a weak, almost constant gradient. A value $\beta > 1$ makes the loss
-more sensitive to the separation of the goodness values around $\theta_l$.
-
-Equation~\eqref{eq:rgl-loss} is evaluated for the \emph{same input}
-$\mathbf{x}^{(i)}$ with different candidates. Positive and negative pairs of a
-sample thus differ only in the candidate term $\mathbf{B}_l \boldsymbol{\varphi}_l(c)$ of
-Equation~\eqref{eq:rgl-preactivation}, while the context term is shared. To
-separate them, the effect of the candidate has to interact with that of the
-context. Since the sum of both terms passes the rectification, a unit
-responds strongly only if its context response and its candidate response
-coincide, such that the layer can excite those candidates that match the
-context of the sample and leave the others silent. The loss is minimized when the landscape of every sample has its
-peak at the target and is low at distance, which is the intended shape.
-
-\subsection{Self-Calibrating Threshold}
-\label{sec:rgl-threshold}
-
-The threshold $\theta_l$ is not a hyperparameter that is set in advance but is
-tracked during training. For a mini-batch, let $\bar{\mathcal{G}}^{+}$ be the
-mean goodness of the positive pairs and $\bar{\mathcal{G}}^{-}$ the mean
-goodness of all negative pairs. The midpoint of both is used as an observation,
-and the threshold is its exponential moving average with momentum $\rho$,
+\paragraph{Relation to the loss of FF.}
+For a target on a grid point $\iota$, the loss can be written as
 \begin{equation}
-    \label{eq:rgl-theta}
-    \theta_l \leftarrow \rho\, \theta_l + (1 - \rho)\, \frac{1}{2}\bigl(\bar{\mathcal{G}}^{+} + \bar{\mathcal{G}}^{-}\bigr),
+    \label{eq:rgl-loss-pairwise}
+    \ell_l^{(i)} = \ln\Bigl(1 + \sum_{m \neq \iota} \exp\bigl(\chi\,(\mathcal{G}_{l,m} - \mathcal{G}_{l,\iota})\bigr)\Bigr).
 \end{equation}
-where $\theta_l$ is initialized with the midpoint of the first mini-batch. The
-threshold is treated as a constant when the gradient is computed
-(stop-gradient, Appendix~\ref{app:derivatives}). The update therefore does not
-contribute to the loss, and the threshold follows the weights instead of being
-optimized by them.
+It is a sum over the negative candidates $m \neq \iota$ of the comparison between the
+goodness of a negative and that of the positive datum. For a single negative
+candidate, Equation~\eqref{eq:rgl-loss-pairwise} equals $\operatorname{softplus}\bigl(\chi(\mathcal{G}^{-} -
+\mathcal{G}^{+})\bigr)$, which is the \emph{symmetric} form of the FF loss that
+compares the two goodness values directly instead of each one with a
+threshold. Equation~\eqref{eq:rgl-loss} is the generalization to
+$M-1$ negatives and to a positive datum that is distributed over two candidates.
+The loss of the original FF (Equation~\eqref{eq:ff-loss}) compares
+the goodness of a datum with a threshold $\theta$, such that the absolute level of
+the goodness has to be comparable between different inputs. The softmax
+is invariant to an addition of the same constant to all goodness values of an
+input, so that the loss depends only on the \emph{differences} between the
+candidates of the same input, and no threshold has to be chosen or tracked. This
+is also the comparison that is used by the readout: at inference, the candidates
+of one input are compared with each other
+(Section~\ref{sec:rgl-readout}), and the training thus optimizes the quantity
+that is used for the prediction.
 
-This choice has two consequences. First, the threshold adapts to the magnitude
-that the goodness has in the current layer, which changes with the width, the
-initialization and the training progress, so that no value must be selected for
-every layer and dataset. Second, a layer cannot reduce its loss by shifting the
-goodness of \emph{all} candidates upwards or downwards, because the threshold
-follows this shift. Only the \emph{separation} between positive and negative
-candidates relative to the midpoint of both reduces the loss. The averaging with
-a momentum close to one keeps the threshold from fluctuating with the
-composition of single mini-batches.
+\paragraph{Role of the sharpness.}
+The sharpness $\chi$ scales the goodness values before the softmax. A larger
+$\chi$ lets a given difference between two goodness values yield a larger
+difference of the probabilities, and the distribution $p_l$ becomes more
+concentrated around the candidate with the highest goodness. For $\chi \to \infty$, the readout
+of Section~\ref{sec:rgl-readout} converges to the selection of the candidate
+with the highest goodness. Since the goodness is the mean of squared
+activities and therefore has a data-dependent scale, $\chi$ and the scale of the weights act
+jointly on the sharpness of the distribution.
+
+\subsection{Optimal Solution of the Objective}
+\label{sec:rgl-proper}
+
+The objective has the property that its minimizer is the quantity that is
+needed for the prediction, which is shown for the population version of the
+loss. For an input $\mathbf{x}$, let $\bar{\boldsymbol{\varpi}}_l(\mathbf{x}) =
+\mathbb{E}\bigl[\boldsymbol{\varpi}_l(t_l) \mid \mathbf{x}\bigr]$ be the expected
+two-hot distribution of the target given the input. Since the cross-entropy is
+linear in the target distribution, the expected loss given $\mathbf{x}$ is
+\begin{equation}
+    \label{eq:rgl-proper}
+    \mathbb{E}\bigl[\ell_l \mid \mathbf{x}\bigr] = - \sum_{m=1}^{M} \bar{\varpi}_{l,m}(\mathbf{x}) \ln p_{l,m}(\mathbf{x})
+    = \mathcal{H}\bigl(\bar{\boldsymbol{\varpi}}_l(\mathbf{x})\bigr) + D_{\mathrm{KL}}\bigl(\bar{\boldsymbol{\varpi}}_l(\mathbf{x}) \,\big\|\, p_l(\mathbf{x})\bigr),
+\end{equation}
+where $\mathcal{H}$ denotes the entropy and $D_{\mathrm{KL}}$ the Kullback-Leibler
+divergence. The first term does not depend on the layer, and the second term is
+non-negative and vanishes if and only if $p_l(\mathbf{x}) = \bar{\boldsymbol{\varpi}}_l(\mathbf{x})$.
+The cross-entropy with a two-hot target is thus a \emph{proper scoring rule}:
+it is minimal exactly if the distribution of the layer equals the conditional
+expectation of the encoded target. The mean of this distribution is, by
+Equation~\eqref{eq:rgl-two-hot-mean}, the conditional expectation of the
+restricted target, $\sum_m \bar{\varpi}_{l,m}(\mathbf{x})\, v_{l,m} = \mathbb{E}[\tilde{t}_l \mid \mathbf{x}]$.
+
+This has two consequences. First, the mean of the distribution is the
+quantity that minimizes the mean squared error, which motivates the use of the
+mean for the readout (Section~\ref{sec:rgl-readout}). Second, the shortcut that was
+identified for FF with sampled negatives is not optimal. A layer that ignores the input
+$\mathbf{x}$ and assigns a high goodness to the candidates around the marginal
+center of the target distribution corresponds to a distribution $p_l$ that does
+not depend on $\mathbf{x}$. According to Equation~\eqref{eq:rgl-proper}, its expected loss exceeds the minimum by
+$\mathbb{E}_{\mathbf{x}}\, D_{\mathrm{KL}}(\bar{\boldsymbol{\varpi}}_l(\mathbf{x}) \,\|\, p_l)$, which is
+positive unless the expected target distribution is the same for all inputs. The
+layer is thereby driven to model the dependence of the target on the input. These statements describe the
+minimizer of the population loss for a model that can represent every
+distribution over the grid, and they do not guarantee that a layer of finite width,
+trained on a finite fit set with a finite number of updates, attains it.
 
 \subsection{Local Gradient}
 \label{sec:rgl-gradient}
 
-For a mini-batch of $B$ samples, the loss is the mean of
-Equation~\eqref{eq:rgl-loss} over the samples. As the goodness is a function of
-the activity of this layer only, and the threshold, the context $\mathbf{u}_l$
-and the code $\boldsymbol{\varphi}_l(c)$ are constants, the gradient can be
-computed in closed form from quantities of the layer. The derivative of the
-goodness with respect to the pre-activation is, using
+For a mini-batch of $B$ samples, the gradient of the loss can be computed in
+closed form from quantities of the layer. The goodness is a function of the
+activity of this layer only, and the context $\mathbf{u}_l$ and the codes
+$\boldsymbol{\varphi}_l(v_{l,m})$ are constants. The derivative of the goodness of
+a candidate with respect to its pre-activation is, using
 Equation~\eqref{eq:rgl-goodness},
 \begin{equation}
     \label{eq:rgl-dG}
-    \frac{\partial \mathcal{G}_l}{\partial \mathbf{z}_l} = \frac{2}{n_l}\, \mathbf{a}_l ,
+    \frac{\partial \mathcal{G}_{l,m}}{\partial \mathbf{z}_{l,m}} = \frac{2}{n_l}\, \mathbf{a}_{l,m},
 \end{equation}
-where the rectification needs no separate treatment, because $a_{l,j}$ is zero
-for all inactive units. The derivatives of the loss with respect to the
-goodness of the positive pair and of the $k$-th negative pair of sample $i$ are
+where $\mathbf{z}_{l,m}$ and $\mathbf{a}_{l,m}$ are the pre-activation and the
+activity for the candidate $v_{l,m}$, and the rectification needs no separate
+treatment, because $a_{l,m,j}$ is zero for all inactive units. The derivative of
+the loss with respect to the goodness of a candidate is, with the softmax and the
+cross-entropy and since the entries of $\boldsymbol{\varpi}_l$ sum to one,
 \begin{equation}
     \label{eq:rgl-dL}
-    \frac{\partial \ell_l^{(i)}}{\partial \mathcal{G}_l^{(i)+}} = -\beta\, \sigma\bigl(\beta(\theta_l - \mathcal{G}_l^{(i)+})\bigr),
-    \qquad
-    \frac{\partial \ell_l^{(i)}}{\partial \mathcal{G}_{l,k}^{(i)-}} = \frac{\beta}{K_-}\, \sigma\bigl(\beta(\mathcal{G}_{l,k}^{(i)-} - \theta_l)\bigr).
+    \frac{\partial \ell_l^{(i)}}{\partial \mathcal{G}_{l,m}} = \chi \bigl(p_{l,m} - \varpi_{l,m}\bigr).
 \end{equation}
-Both derivatives are scalars that are weighted by $\sigma$ and thus become
-small for pairs that are already classified correctly and with a margin, so
-that the update is dominated by pairs that violate the desired ordering. Let
-$\mathbf{g}^{(i)}_{\circ} = \frac{\partial \ell_l^{(i)}}{\partial
-\mathcal{G}_\circ} \cdot \frac{2}{n_l} \mathbf{a}_\circ^{(i)}$ denote the
-gradient with respect to the pre-activation of a pair $\circ \in \{+, -1, \ldots, -K_-\}$.
-With the full input $\mathbf{v}_\circ^{(i)} = [\,\mathbf{u}_l^{(i)} ;\,
-\boldsymbol{\varphi}_l(c_\circ^{(i)})\,]$ of this pair, the gradients of the
-weights and of the bias are the sums over all pairs of the mini-batch
+The goodness of a candidate is thereby increased in proportion to how
+much the layer underestimates the probability that the target encoding assigns to it, and
+reduced in proportion to how much it overestimates it. The weights of the
+terms sum to zero over the candidates of an input. Let
+\begin{equation}
+    \label{eq:rgl-g}
+    \boldsymbol{\delta}^{(i)}_{l,m} = \chi\bigl(p^{(i)}_{l,m} - \varpi^{(i)}_{l,m}\bigr)\, \frac{2}{n_l}\, \mathbf{a}^{(i)}_{l,m}
+\end{equation}
+denote the gradient of the loss of sample $i$ with respect to the pre-activation of candidate $m$.
+The gradients of the weights are then the sums over the samples and the candidates
 (Equation~\eqref{eq:rgl-grad-w}),
 \begin{equation}
     \label{eq:rgl-grad-w}
-    \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l} = \frac{1}{B} \sum_{i=1}^{B} \sum_{\circ}
-    \mathbf{g}^{(i)}_{\circ} \bigl(\mathbf{v}^{(i)}_{\circ}\bigr)^{\top},
-    \qquad
-    \frac{\partial \mathcal{L}_l}{\partial \mathbf{b}_l} = \frac{1}{B} \sum_{i=1}^{B} \sum_{\circ} \mathbf{g}^{(i)}_{\circ}.
+    \begin{aligned}
+        \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l^{\mathrm{ctx}}} &= \frac{1}{B} \sum_{i=1}^{B} \Bigl(\sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}\Bigr) \bigl(\mathbf{u}_l^{(i)}\bigr)^{\top}, \\
+        \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l^{\mathrm{cand}}} &= \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}\, \boldsymbol{\varphi}_l(v_{l,m})^{\top}, \\
+        \frac{\partial \mathcal{L}_l}{\partial \mathbf{b}_l} &= \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}.
+    \end{aligned}
 \end{equation}
 These expressions contain only the input of the layer, its own activity and
 its own goodness. The context $\mathbf{u}_l$ is formed from layers that are
 already frozen and is treated as a constant. No derivative is propagated into
 earlier layers, and no quantity of later layers is required. The update is
 therefore local in the sense of FF, and the gradient does not contain
-information about the residual targets of later layers.
+information about the residual targets of later layers. A training step
+evaluates the goodness of all $M$ candidates for every sample of the mini-batch,
+so that its cost is $M$ times that of a single pair.
 
 \subsection{Optimization}
 \label{sec:rgl-optimization}
@@ -136,22 +158,60 @@ information about the residual targets of later layers.
 The weights are initialized from a normal distribution with variance $2 /
 (d_l + K)$ and the biases with zero. Training of a layer proceeds for $E$
 epochs. In every epoch, the fit set is shuffled and processed in mini-batches
-of size $B$, and a final batch with fewer than two samples is skipped. For
-every mini-batch, the goodness values of the positive and the negative pairs
-are computed, the threshold is updated (Equation~\eqref{eq:rgl-theta}), and
-the gradients of Equation~\eqref{eq:rgl-grad-w} are determined. The parameters
-are then updated with the Adam optimizer
+of size $B$, and a final batch with fewer than two samples is skipped. The
+parameters are updated with the Adam optimizer
 % TODO: \cite{Kingma2015} in literatur.bib aufnehmen
-with learning rate $\eta$, whose first and second moment estimates are
-maintained separately for every layer and are reinitialized when a new layer is
-started. Two measures stabilize the updates. The norm of the gradient of each
-parameter array is clipped to a maximum of $\Gamma$ before the Adam update, and
+whose first and second moment estimates are maintained separately for every
+layer. The learning rate is reduced during the training of a layer by a
+\emph{cosine decay}. In epoch $\mathrm{ep} \in \{1, \ldots, E\}$, it is
+\begin{equation}
+    \label{eq:rgl-lr}
+    \eta = \eta_0 \left(\rho + (1 - \rho)\, \frac{1}{2} \left(1 + \cos\Bigl(\pi\, \frac{\mathrm{ep} - 1}{E - 1}\Bigr)\right)\right),
+\end{equation}
+which falls monotonically from $\eta_0$ in the first epoch to $\rho \eta_0$ in
+the last epoch, with the floor $\rho = 0.1$ and is constant within an epoch. The
+large steps in the beginning allow the layer to leave the random initialization,
+and the small steps in the end reduce the fluctuation of the weights that is
+caused by the noise of the mini-batches, such that the state at the end of the
+training is less dependent on the last few mini-batches.
+
+Two further measures stabilize the updates. The norm of the gradient of each
+parameter array is clipped to a maximum of $\Gamma_{\max}$ before the Adam update, and
 a multiplicative weight decay is applied to the weights $\mathbf{W}_l$ (not to the biases) after
-the update. The decay is specified per epoch with the coefficient $\lambda$ and
-distributed evenly over the $S = \lceil n_{\mathrm{fit}} / B \rceil$ updates of an epoch,
+the update. The decay is specified per epoch with the coefficient $\lambda_{\mathrm{wd}}$ and
+distributed evenly over the $N_{\mathrm{steps}} = \lceil n_{\mathrm{fit}} / B \rceil$ updates of an epoch,
 \begin{equation}
     \label{eq:rgl-weight-decay}
-    \mathbf{W}_l \leftarrow \Bigl(1 - \frac{\eta \lambda}{S}\Bigr)\, \mathbf{W}_l ,
+    \mathbf{W}_l \leftarrow \Bigl(1 - \frac{\eta \lambda_{\mathrm{wd}}}{N_{\mathrm{steps}}}\Bigr)\, \mathbf{W}_l ,
 \end{equation}
-such that the total shrinkage per epoch does not depend on the batch size. The values of all hyperparameters are listed in
-Table~\ref{tab:rgl-hyperparameters}.
+such that the total shrinkage per epoch does not depend on the batch size. As
+the decay is applied to the weights directly and not added to the gradient, it
+is not rescaled by Adam.
+
+\subsection{Validation Checkpointing}
+\label{sec:rgl-checkpoint}
+
+The weights at the end of the training of a layer are not necessarily the ones
+that read out the best prediction, because the training objective is the
+cross-entropy and not the error of the readout. The weights of a layer are
+therefore selected on the validation set. Since the layer is trained on a
+residual target, its validation error requires the residual of the validation
+samples. It is obtained by passing the validation samples through the frozen
+layers below in the same way as the fit set (Equation~\eqref{eq:rgl-residual}), starting with
+$t_1^{\mathrm{val}} = y^{\mathrm{val}}$, such that every validation sample has
+a residual target $t_l^{\mathrm{val}}$ and a context $\mathbf{u}_l^{\mathrm{val}}$ for layer $l$.
+With the raw readout $\hat{v}_l$ of Equation~\eqref{eq:rgl-readout}, the validation error of
+layer $l$ is
+\begin{equation}
+    \label{eq:rgl-val-error}
+    V_l = \frac{1}{|\mathcal{D}_{\mathrm{val}}|} \sum_{i \in \mathcal{D}_{\mathrm{val}}}
+    \Bigl(\hat{v}_l\bigl(\mathbf{x}^{(i)}\bigr) - t_l^{\mathrm{val},(i)}\Bigr)^{2}.
+\end{equation}
+It is evaluated every $E_{\mathrm{val}}$ epochs and after the last epoch, and the
+weights $\mathbf{W}_l$ and $\mathbf{b}_l$ with the lowest $V_l$ are retained. At
+the end of the training, they replace the current weights. No gradient is
+computed from the validation set, and it does not enter the update. It only
+decides which of the states passed through during the training is kept. Since
+the validation set also serves the selection of the depth
+(Section~\ref{sec:rgl-depth}), its error is no longer an unbiased estimate of
+the error on unseen data, which is why the test portion is kept separate.

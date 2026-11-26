@@ -9,43 +9,37 @@ inference.
 \subsection{Readout by Candidate Scoring}
 \label{sec:rgl-readout}
 
-The local prediction of a layer is the candidate to which the layer assigns the
-highest goodness, which is the continuous counterpart of selecting the label with the highest goodness in the original
-FF. Since the candidate is continuous, the landscape is evaluated on a finite
-\emph{candidate grid} of $M$ equidistant points that spans the same range as the
-population code,
-\begin{equation}
-    \label{eq:rgl-grid}
-    c_{l,m} = R\, s_l \left(-1 + \frac{2(m-1)}{M-1}\right), \quad m = 1,\ldots,M,
-    \qquad \Delta_l = \frac{2 R s_l}{M-1},
-\end{equation}
-where $\Delta_l$ is the spacing of the grid. The grid maximum
-$m^{*} = \arg\max_m \mathcal{G}_l(\mathbf{x}, c_{l,m})$ locates the peak only up
-to the resolution $\Delta_l$. It is refined by fitting a parabola through the
-goodness values $\mathcal{G}_{-}$, $\mathcal{G}_{0}$ and $\mathcal{G}_{+}$ at
-the grid points $m^{*} - 1$, $m^{*}$ and $m^{*} + 1$, and by taking the
-location of its vertex. In units of the spacing, the shift of the vertex with
-respect to $c_{l,m^{*}}$ is
-\begin{equation}
-    \label{eq:rgl-parabola}
-    \delta = \frac{1}{2}\,\frac{\mathcal{G}_{-} - \mathcal{G}_{+}}{\mathcal{G}_{-} - 2\mathcal{G}_{0} + \mathcal{G}_{+}},
-\end{equation}
-and the raw readout of the layer is
+The local prediction of a layer is obtained from the same candidates and the same
+distribution that are used in its training. For an input $\mathbf{x}$, the
+goodness of all grid candidates (Equation~\eqref{eq:rgl-grid}) is evaluated, converted
+into the distribution $p_l(\mathbf{x})$ by the softmax
+(Equation~\eqref{eq:rgl-softmax}), and the \emph{raw readout} is the mean of the
+candidates under this distribution,
 \begin{equation}
     \label{eq:rgl-readout}
-    \hat{c}_l(\mathbf{x}) = c_{l,m^{*}} + \delta\, \Delta_l .
+    \hat{v}_l(\mathbf{x}) = \sum_{m=1}^{M} p_{l,m}(\mathbf{x})\, v_{l,m}.
 \end{equation}
-The shift is limited to $|\delta| \leq \tfrac{1}{2}$ so that the refined value
-remains within the cell of the grid maximum, and it is set to zero if the
-maximum lies on the boundary of the grid or if the denominator vanishes. The
-readout is thereby independent of a fixed discretization: it does not select
-one of $M$ classes but interpolates between the grid points.
+This is the continuous counterpart of Hinton's rule to try every label and to
+evaluate the goodness for each of them, with the difference that the goodness
+values of all candidates are combined and not only the one with the highest
+goodness is selected. The use of the mean instead of the candidate with the
+highest goodness has two reasons. First, the mean of a distribution minimizes
+the expected squared error under this distribution, whereas the mode does not
+if the distribution is broad or has several maxima, which is the case for an
+input with an ambiguous residual. Second, the maximum of the grid only locates the
+peak up to the resolution $\Delta_l$ and changes in jumps if the landscape
+changes slightly, whereas the mean depends continuously on the goodness values and
+is not bounded in its precision by $\Delta_l$. By
+Section~\ref{sec:rgl-proper}, the mean of the optimal distribution is the
+conditional expectation of the residual, so that the readout converges to the
+quantity that minimizes the squared error if the layer attains the minimizer of
+its objective.
 
 The evaluation of the grid is inexpensive. According to
 Equation~\eqref{eq:rgl-preactivation}, the pre-activation for the candidate
-$c_{l,m}$ is the sum of the candidate-free pre-activation
+$v_{l,m}$ is the sum of the candidate-free pre-activation
 $\mathbf{z}_l^{\mathrm{ctx}}$, which has to be computed only once per sample, and
-the term $\mathbf{B}_l \boldsymbol{\varphi}_l(c_{l,m})$, which depends on the
+the term $\mathbf{W}_l^{\mathrm{cand}} \boldsymbol{\varphi}_l(v_{l,m})$, which depends on the
 grid point but not on the sample and can be computed once for the whole dataset.
 The evaluation of one sample on the whole grid therefore requires a single
 matrix--vector product with the context block and $M$ element-wise passes over
@@ -54,33 +48,35 @@ the $n_l$ units, and not $M$ products with the complete weight matrix.
 \subsection{Calibration of the Readout}
 \label{sec:rgl-calibration}
 
-The raw readout $\hat{c}_l$ is the location of the peak of the goodness landscape.
-It is not necessarily an unbiased estimate of the residual target. The grid
-restricts the readout to the range $[-R s_l, R s_l]$, and the peak of a
-landscape that was trained against negatives at different distances is
-generally not located exactly at the conditional expectation of the target.
-Each layer is therefore equipped with a \emph{gain} $a_l$ and an \emph{offset}
-$o_l$, and its local prediction is
+The raw readout $\hat{v}_l$ is not necessarily an unbiased estimate of the
+residual target. The mean of a distribution with a non-vanishing spread is
+generally drawn towards the center of the range, so that extreme values of the
+target are underestimated, and the range restricts the readout to $[v_l^{\min},
+v_l^{\max}]$. Each layer is therefore equipped with a \emph{gain} $g_l$ and an
+\emph{offset} $o_l$, and its local prediction is
 \begin{equation}
     \label{eq:rgl-local-prediction}
-    r_l(\mathbf{x}) = a_l\, \hat{c}_l(\mathbf{x}) + o_l .
+    r_l(\mathbf{x}) = g_l\, \hat{v}_l(\mathbf{x}) + o_l .
 \end{equation}
 Both constants are determined after the training of the layer in closed form by
-a least-squares fit of the residual target on the raw readout over the fit set.
-Let $\overline{\hat{c}}_l$ and $\overline{t}_l$ be the means and
-$\operatorname{Var}(\hat{c}_l)$ the variance of the raw readouts and the
+a least-squares fit of the residual target on the raw readout over the fit set,
+using the weights that were retained by the checkpointing
+(Section~\ref{sec:rgl-checkpoint}). Let $\overline{\hat{v}}_l$ and $\overline{t}_l$ be the means and
+$\operatorname{Var}(\hat{v}_l)$ the variance of the raw readouts and the
 targets over the fit set. Then
 \begin{equation}
     \label{eq:rgl-calibration}
-    a_l = \frac{\operatorname{Cov}(\hat{c}_l, t_l)}{\operatorname{Var}(\hat{c}_l)},
+    g_l = \frac{\operatorname{Cov}(\hat{v}_l, t_l)}{\operatorname{Var}(\hat{v}_l)},
     \qquad
-    o_l = \overline{t}_l - a_l\, \overline{\hat{c}}_l ,
+    o_l = \overline{t}_l - g_l\, \overline{\hat{v}}_l ,
 \end{equation}
-and in the degenerate case $\operatorname{Var}(\hat{c}_l) \approx 0$, in which
-all readouts coincide, $a_l = 0$ and $o_l = \overline{t}_l$ are used. The
+and in the degenerate case $\operatorname{Var}(\hat{v}_l) \approx 0$, in which
+all readouts coincide, $g_l = 0$ and $o_l = \overline{t}_l$ are used. The
 calibration is a fit of two scalar parameters and does not involve the weights
 of the layer or any gradient. It is therefore a closed-form
-step, not a backward pass.
+step, not a backward pass. A gain larger than one expands the range of the
+readout, and since the calibrated prediction is not restricted to $[v_l^{\min}, v_l^{\max}]$,
+the gain can compensate the restriction of the range to some extent.
 
 \subsection{Residual Targets and the Cascade}
 \label{sec:rgl-residual}
@@ -93,10 +89,11 @@ prediction (Equation~\eqref{eq:sol-next-target}),
     t_1 = y, \qquad t_{l+1} = t_l - r_l(\mathbf{x}) ,
 \end{equation}
 which is evaluated for every sample of the fit set and treated as a constant.
-The prediction of the cascade of the first $l$ layers is the sum of the
-local predictions, $\hat{y}_{1:l}(\mathbf{x}) = \sum_{k=1}^{l} r_k(\mathbf{x})$,
+The same recursion yields the residual targets of the validation samples that are
+required for the checkpointing. The prediction of the cascade truncated after layer $k$ is the sum of the
+local predictions, $\hat{y}_k(\mathbf{x}) = \sum_{l=1}^{k} r_l(\mathbf{x})$,
 and, in analogy to Equation~\eqref{eq:sol-global-error}, its error on the fit
-set equals the negative remaining residual, $\hat{y}_{1:l} - y = -t_{l+1}$. Since the
+set equals the negative remaining residual, $\hat{y}_k - y = -t_{k+1}$. Since the
 terms telescope, no further quantity is required for this identity.
 
 The least-squares calibration of Equation~\eqref{eq:rgl-calibration} has a
@@ -105,9 +102,9 @@ least-squares fit, the new residual $t_{l+1}$ has zero mean on the fit set, and
 its variance is
 \begin{equation}
     \label{eq:rgl-variance-reduction}
-    \operatorname{Var}(t_{l+1}) = \bigl(1 - \rho_l^{2}\bigr)\, \operatorname{Var}(t_l),
+    \operatorname{Var}(t_{l+1}) = \bigl(1 - \operatorname{Corr}(\hat{v}_l, t_l)^{2}\bigr)\, \operatorname{Var}(t_l),
 \end{equation}
-where $\rho_l$ is the empirical correlation between the raw readout $\hat{c}_l$
+where $\operatorname{Corr}$ denotes the empirical correlation between the raw readout $\hat{v}_l$
 and the residual target $t_l$ on the fit set. The fit-set error of the cascade
 therefore does not increase with the number of layers, and it decreases as long
 as a layer produces a readout that is correlated with its residual target. The
@@ -115,19 +112,20 @@ statement concerns the fit set only. Whether additional layers improve the
 prediction of unseen data is decided separately by the validation set
 (Section~\ref{sec:rgl-depth}).
 
-The residual target of the next layer also determines its configuration.
-The scale $s_{l+1}$ (Equation~\eqref{eq:rgl-scale}) is computed from the new
-residual, so that the population code and the candidate grid of the next layer
-cover its range of values and, by Equation~\eqref{eq:rgl-variance-reduction},
-become finer from layer to layer. New negative candidates are drawn around the
-residual targets $t_{l+1}$ (Section~\ref{sec:rgl-negatives}), and the context of
-the next layer is formed from the representation $\mathbf{h}_l$ and the input
-(Equation~\eqref{eq:rgl-context}). The first layer thus decides on the coarse
-position of the target, and every following layer refines the remaining error on
-a smaller scale. This is similar in effect to the successive refinement of
-intervals by Liu et al.~\parencite{Liu2026} (Section~\ref{sec:residual-cascade-targets}),
-but the refinement is achieved by the shrinking residual instead of fixed bins,
-so that the range of a layer need not be specified in advance.
+The residual target of the next layer also determines its configuration. Its
+candidate range and grid (Equation~\eqref{eq:rgl-range} and
+Equation~\eqref{eq:rgl-grid}) are computed from the new residual, so that the
+population code and the candidate grid of the next layer cover the values that
+occur in its target. Since the variance of the residual has been reduced by
+Equation~\eqref{eq:rgl-variance-reduction}, the range is generally narrower
+and the candidates are denser. The context of the next layer is formed from the
+representation $\mathbf{h}_l$ and the input (Equation~\eqref{eq:rgl-context}).
+The first layer thus decides on the coarse position of the target, and every
+following layer refines the remaining error on a smaller scale. This is similar in
+effect to the successive refinement of intervals by Liu et al.~\parencite{Liu2026}
+(Section~\ref{sec:residual-cascade-targets}), but the refinement is achieved by
+the shrinking residual instead of fixed bins, so that the range of a layer need
+not be specified in advance.
 
 \paragraph{Relation to the principles of the preceding chapter.}
 The cascade realizes the residual cascade targets of
@@ -144,22 +142,26 @@ independent of what its predecessors have suppressed.
 \subsection{Training Procedure}
 \label{sec:rgl-procedure}
 
-The complete procedure for a dataset is summarized as follows. All steps are
-carried out on the fit set, and no step requires a backward pass through more
-than one layer.
+The complete procedure for a dataset is summarized as follows. All weights and
+calibration constants are determined on the fit set, and no step requires a
+backward pass through more than one layer.
 \begin{enumerate}
     \item Standardize the data and split it into fit, validation and test set
-          (Section~\ref{sec:rgl-preprocessing}). Set $t_1 = y$, $\mathbf{u}_1 = \mathbf{x}$ and $l = 1$.
-    \item Compute the scale $s_l$ (Equation~\eqref{eq:rgl-scale}), construct the population code and the candidate grid of layer $l$, and initialize its weights.
-    \item Draw the negative candidates around $t_l$ (Section~\ref{sec:rgl-negatives}).
-    \item Train the layer for $E$ epochs on the local objective
-          (Equation~\eqref{eq:rgl-loss}) with the self-calibrating threshold
-          (Equation~\eqref{eq:rgl-theta}), whereby the context $\mathbf{u}_l$ is constant.
-    \item Read out the raw prediction $\hat{c}_l$ for all samples of the fit set (Equation~\eqref{eq:rgl-readout}) and
+          (Section~\ref{sec:rgl-preprocessing}). Set $t_1 = y$, $\mathbf{u}_1 = \mathbf{x}$ and $l = 1$, for the fit set and for the validation set.
+    \item Determine the candidate range and the grid of layer $l$ from its
+          residual target (Equations~\eqref{eq:rgl-range} and~\eqref{eq:rgl-grid}),
+          construct the population code, and initialize the weights.
+    \item Train the layer for $E$ epochs on the contrastive objective
+          (Equation~\eqref{eq:rgl-loss}), whereby the context $\mathbf{u}_l$ is
+          constant and the learning rate follows Equation~\eqref{eq:rgl-lr}.
+          Every $E_{\mathrm{val}}$ epochs, evaluate the validation error
+          (Equation~\eqref{eq:rgl-val-error}), and retain the weights with the
+          lowest error.
+    \item Replace the weights by the retained ones, compute the raw readout $\hat{v}_l$ for all samples of the fit set (Equation~\eqref{eq:rgl-readout}), and
           determine gain and offset (Equation~\eqref{eq:rgl-calibration}).
     \item Freeze the layer. Compute the residual targets $t_{l+1}$
           (Equation~\eqref{eq:rgl-residual}) and the context $\mathbf{u}_{l+1}$
-          (Equation~\eqref{eq:rgl-hand-over} and Equation~\eqref{eq:rgl-context}).
+          (Equation~\eqref{eq:rgl-hand-over} and Equation~\eqref{eq:rgl-context}) for the fit set and the validation set.
     \item If $l < L$, increase $l$ by one and continue with step~2.
     \item Select the depth of the cascade on the validation set
           (Section~\ref{sec:rgl-depth}).
@@ -175,15 +177,14 @@ reveal this (Equation~\eqref{eq:rgl-variance-reduction}). The number of layers
 is therefore selected on the validation set,
 \begin{equation}
     \label{eq:rgl-depth}
-    l^{*} = \operatorname*{arg\,min}_{l \in \{1, \ldots, L\}} \frac{1}{|\mathcal{D}_{\mathrm{val}}|}
-    \sum_{i \in \mathcal{D}_{\mathrm{val}}} \Bigl(\hat{y}_{1:l}\bigl(\mathbf{x}^{(i)}\bigr) - y^{(i)}\Bigr)^{2},
+    k^{*} = \operatorname*{arg\,min}_{k \in \{1, \ldots, L\}} \frac{1}{|\mathcal{D}_{\mathrm{val}}|}
+    \sum_{i \in \mathcal{D}_{\mathrm{val}}} \Bigl(\hat{y}_{k}\bigl(\mathbf{x}^{(i)}\bigr) - y^{(i)}\Bigr)^{2},
 \end{equation}
-which is the mean squared error of the cascade truncated after layer $l$. The
-selection uses no gradient and changes no weights. The validation set is
-not used for any other decision.
+which is the mean squared error of the cascade truncated after layer $k$. The
+selection uses no gradient and changes no weights.
 
 The prediction for a new input $\mathbf{x}$ is obtained by a single forward
-sweep through the first $l^{*}$ layers. In each layer, the candidate-free
+sweep through the first $k^{*}$ layers. In each layer, the candidate-free
 pre-activation is computed from the context, the goodness is evaluated on the
 candidate grid, and the local prediction $r_l(\mathbf{x})$ is read out by
 Equation~\eqref{eq:rgl-readout} and \eqref{eq:rgl-local-prediction}. The context
@@ -191,42 +192,11 @@ of the next layer is formed from the same candidate-free pre-activation. The
 prediction is the sum
 \begin{equation}
     \label{eq:rgl-prediction}
-    \hat{y}(\mathbf{x}) = \sum_{l=1}^{l^{*}} r_l(\mathbf{x}),
+    \hat{y}(\mathbf{x}) = \sum_{l=1}^{k^{*}} r_l(\mathbf{x}),
 \end{equation}
 which is transformed back to the original scale as described in
 Section~\ref{sec:rgl-preprocessing}. The true target is not used at inference.
-The candidate only serves to scan the landscape, so that the train-time
-objective (a candidate is classified as positive or negative) and the
-test-time computation (the best candidate is selected) use the same quantity.
-
-\subsection{Hyperparameters}
-\label{sec:rgl-hyperparameters}
-
-Table~\ref{tab:rgl-hyperparameters} lists the hyperparameters of the method and
-the values of the default configuration.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Hyperparameters of the Residual Goodness Landscape.}
-    \label{tab:rgl-hyperparameters}
-    \begin{tabular}{lll}
-        \toprule
-        Symbol                           & Meaning                                         & Value                  \\
-        \midrule
-        $L$                              & number of layers                                & $3$                    \\
-        $(n_1, \ldots, n_L)$             & number of units per layer                       & $(64, 32, 16)$         \\
-        $K$                              & components of the population code               & $16$                   \\
-        $R$                              & range of code and grid in units of $s_l$        & $3$                    \\
-        $M$                              & number of grid points                           & $41$                   \\
-        $K_-$                            & negative candidates per sample                  & $3$                    \\
-        $\delta_{\min}, \delta_{\max}$   & bounds of the displacement in units of $s_l$    & $0.3,\ 2.0$            \\
-        $\beta$                          & sharpness of the logistic                       & $4$                    \\
-        $\rho$                           & momentum of the threshold                       & $0.98$                 \\
-        $\eta$                           & learning rate (Adam)                            & $3 \cdot 10^{-3}$      \\
-        $B$                              & mini-batch size                                 & $32$                   \\
-        $E$                              & epochs per layer                                & $100$                  \\
-        $\lambda$                        & weight decay per epoch                          & $1$                    \\
-        $\Gamma$                         & clipping norm of the gradient                   & $5$                    \\
-        \bottomrule
-    \end{tabular}
-\end{table}
+The candidates only serve to scan the landscape, so that the train-time
+objective (the true residual obtains a higher goodness than the other
+candidates of the same input) and the test-time computation (the candidates of
+the same input are weighted by their goodness) use the same comparison.

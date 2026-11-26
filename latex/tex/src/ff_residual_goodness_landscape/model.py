@@ -1,10 +1,11 @@
 """
 Residual Goodness Landscape - a Forward-Forward regressor
 =========================================================
-Hinton-style Forward-Forward (positive/negative passes, a goodness function,
-no backprop) adapted to regression, with the same two structural ideas as
-``../fo_local_residual_cascade``: input skip connections into every layer
-and a residual cascade, so deep layers stay relevant.
+Hinton-style Forward-Forward (a goodness function, contrast between good and
+bad data, purely local updates, no backprop) adapted to regression, with the
+same two structural ideas as ``../fo_local_residual_cascade``: input skip
+connections into every layer and a residual cascade, so deep layers stay
+relevant.
 
 What each layer does
 --------------------
@@ -19,42 +20,55 @@ responsible for, and answers one question: "does ``c`` fit this input?"::
     context_0     = x
     context_{l>0} = [ layer_norm(relu(z_ctx of layer l-1)) , x ]     skip connection
 
-It is trained so that ``G`` is **high** for the true residual and **low** for
-the negatives from ``generate_data.py`` (y +/- d, and a foreign target)::
+Contrastive objective
+---------------------
+For every sample the layer scores all ``K`` candidate values ``c_k`` of its
+grid.  The *positive* data is the true residual ``r`` (two-hot encoded onto
+its two neighbouring grid values, so its mean is exactly ``r``); every other
+candidate is *negative* data for the same ``x`` - near-misses and far-away
+values alike, so there is no hand-tuned negative sampler.  Goodness values of
+the same sample are contrasted through a softmax (the multi-negative
+generalisation of SymBa's ``softplus(G_neg - G_pos)``)::
 
-    L_l = softplus(theta_l - G_pos) + mean_k softplus(G_neg_k - theta_l)
+    p_k = softmax_k(beta * G(x, c_k))
+    L   = - sum_k t_k(r) log p_k
 
-Everything in that expression is available inside the layer, so the update
-``dL/dW = u^T (dL/dG * 2h / width)`` is purely local; the layers below are
-frozen and no error is ever propagated backwards.
+so the goodness must be **higher** for the true residual than for every
+wrong candidate of the same input.  This is exactly the comparison that the
+readout makes, so - unlike a per-sample threshold ``theta`` - training does
+not waste capacity on making absolute goodness levels comparable across
+inputs.  ``dL/dG_k = beta (p_k - t_k)`` is available inside the layer and
+``dG/dW = u^T (2h / width)``, so the update is purely local; the layers below
+are frozen and no error is propagated backwards.  Because the loss is a
+proper scoring rule over the grid, the marginal-mean shortcut ("ignore x")
+is never optimal - the only minimiser is the conditional distribution of
+``r`` given ``x``.
 
-The three tweaks that make it work
-----------------------------------
+Design choices
+--------------
 1. **Bump-coded candidate values.**  A scalar label squeezed into a single
-   input channel is drowned out by ``d`` feature channels, and - worse - with
-   a linear label channel the goodness ``sum(relu(.)^2)`` is *convex* in that
-   scalar, so it cannot have an interior maximum at the true value.  Encoding
-   the candidate as ``n_bumps`` Gaussian activations over the target range
-   removes both problems: the layer can shape an arbitrary, peaked goodness
-   profile over candidate values.
-2. **Inference = argmax of the goodness over candidates.**  This is the direct
-   analogue of Hinton's "try every label, keep the one with the highest
-   goodness" rule.  The layer is scored on a grid of candidate values and the
-   peak is refined by a parabola through its two neighbours.  The context part
-   of the pre-activation does not depend on the candidate, so the whole grid
-   costs one context matmul plus one small ``(n_bumps x width)`` matmul per
-   grid point.
-3. **Self-calibrating threshold.**  ``theta_l`` is an exponential moving
-   average of the mean positive/negative goodness of the layer instead of a
-   hand-tuned or probe-calibrated constant; it is treated as a constant in the
-   gradient.  A layer therefore cannot "win" by inflating all goodness values.
+   input channel is drowned out by ``d`` feature channels, and with a linear
+   label channel ``sum(relu(.)^2)`` is *convex* in that scalar, so it cannot
+   have an interior maximum at the true value.  ``n_bumps`` Gaussian
+   activations over the residual's range let the layer shape an arbitrary,
+   peaked goodness profile over candidate values.
+2. **Data-driven candidate range.**  The grid / bump centres span the
+   (robust) range of the residual the layer is trained on instead of a
+   symmetric ``+/- 3 std`` window, so skewed targets are neither clipped nor
+   is resolution wasted on values that never occur.
+3. **Inference = goodness-weighted mean over candidates.**  The softmax of
+   ``beta * G`` over the grid is the layer's distribution over candidate
+   values; its mean is the MSE-optimal point estimate (the argmax / mode of a
+   broad or multi-modal landscape is not, and is far noisier).  The context
+   part of the pre-activation does not depend on the candidate, so the whole
+   grid costs one context matmul plus one small ``(n_bumps x width)`` matmul.
+4. **Validation checkpointing + cosine learning-rate decay** per layer.
 
 The residual cascade: layer 0 is trained on ``y`` and predicts ``yhat_0``;
-layer 1 is trained on ``y - yhat_0`` with freshly drawn negatives around that
-residual, and so on.  Each layer's grid output is calibrated against its own
-residual by a closed-form 1-D least-squares fit (``gain``/``offset``), which
-compensates the systematic shrinkage of a grid argmax.  The prediction is the
-sum over the cascade prefix selected on the validation split.
+layer 1 is trained on ``y - yhat_0`` with its own candidate range, and so on.
+Each layer's readout is calibrated against its own residual by a closed-form
+1-D least-squares fit (``gain``/``offset``).  The prediction is the sum over
+the cascade prefix selected on the validation split.
 """
 
 from __future__ import annotations
@@ -62,7 +76,9 @@ from __future__ import annotations
 import numpy as np
 
 EPS = 1e-8
-BUMP_RANGE = 3.0          # candidate grid / bump centres span +/- 3 residual std
+RANGE_QUANTILE = 0.001    # candidate range = [q, 1 - q] quantiles of the residual ...
+RANGE_PAD = 0.05          # ... widened by this fraction of its span on each side
+LR_FLOOR = 0.1            # cosine decay ends at LR_FLOOR * lr
 
 
 def layer_norm(a: np.ndarray) -> np.ndarray:
@@ -70,13 +86,19 @@ def layer_norm(a: np.ndarray) -> np.ndarray:
     return c / np.sqrt((c * c).mean(axis=1, keepdims=True) + EPS)
 
 
-def sigmoid(x: np.ndarray) -> np.ndarray:
-    return np.where(x >= 0, 1.0 / (1.0 + np.exp(-np.abs(x))),
-                    np.exp(-np.abs(x)) / (1.0 + np.exp(-np.abs(x))))
+def softmax(logits: np.ndarray) -> np.ndarray:
+    e = np.exp(logits - logits.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
 
 
-def softplus(x: np.ndarray) -> np.ndarray:
-    return np.maximum(x, 0.0) + np.log1p(np.exp(-np.abs(x)))
+def candidate_range(r: np.ndarray) -> tuple:
+    lo, hi = np.quantile(np.asarray(r, dtype=np.float64), [RANGE_QUANTILE, 1.0 - RANGE_QUANTILE])
+    lo, hi = float(lo), float(hi)
+    if hi - lo < 1e-3:
+        mid = 0.5 * (lo + hi)
+        lo, hi = mid - 5e-4, mid + 5e-4
+    pad = RANGE_PAD * (hi - lo)
+    return lo - pad, hi + pad
 
 
 class _Adam:
@@ -98,11 +120,10 @@ class _Adam:
 
 
 class _BumpCode:
-    """Gaussian population code of a scalar over ``+/- BUMP_RANGE * scale``."""
+    """Gaussian population code of a scalar over ``[lo, hi]``."""
 
-    def __init__(self, scale: float, n_bumps: int):
-        scale = max(float(scale), 1e-3)
-        self.centers = np.linspace(-BUMP_RANGE, BUMP_RANGE, n_bumps) * scale
+    def __init__(self, lo: float, hi: float, n_bumps: int):
+        self.centers = np.linspace(lo, hi, n_bumps)
         self.sigma = (self.centers[1] - self.centers[0]) * 0.75
 
     def __call__(self, r: np.ndarray) -> np.ndarray:
@@ -112,31 +133,41 @@ class _BumpCode:
 
 
 class _FFLayer:
-    def __init__(self, ctx_dim: int, width: int, scale: float, n_bumps: int,
+    def __init__(self, ctx_dim: int, width: int, lo: float, hi: float, n_bumps: int,
                  n_grid: int, rng: np.random.Generator):
         self.ctx_dim = int(ctx_dim)
-        self.code = _BumpCode(scale, n_bumps)
+        self.code = _BumpCode(lo, hi, n_bumps)
         fan_in = self.ctx_dim + n_bumps
         self.W = rng.standard_normal((fan_in, width)) * np.sqrt(2.0 / fan_in)
         self.b = np.zeros(width)
-        self.theta = None                      # EMA goodness threshold
-        self.gain, self.offset = 1.0, 0.0      # calibration of the grid argmax
-        self.grid = np.linspace(-BUMP_RANGE, BUMP_RANGE, n_grid) * max(float(scale), 1e-3)
+        self.gain, self.offset = 1.0, 0.0      # calibration of the readout
+        self.grid = np.linspace(lo, hi, n_grid)
         self.grid_phi = self.code(self.grid)
         self.opt_W = _Adam(self.W.shape)
         self.opt_b = _Adam(self.b.shape)
+
+    def two_hot(self, r: np.ndarray) -> np.ndarray:
+        """Target distribution over the grid whose mean is ``r`` (clipped to the grid)."""
+        g = self.grid
+        pos = (np.clip(np.asarray(r, dtype=np.float64), g[0], g[-1]) - g[0]) / (g[1] - g[0])
+        k = np.clip(np.floor(pos).astype(int), 0, len(g) - 2)
+        frac = np.clip(pos - k, 0.0, 1.0)
+        t = np.zeros((len(k), len(g)))
+        rows = np.arange(len(k))
+        t[rows, k] = 1.0 - frac
+        t[rows, k + 1] = frac
+        return t
 
 
 class ResidualGoodnessFF:
 
     def __init__(self, in_size: int, hidden=(64, 32, 16), n_bumps: int = 16,
-                 n_grid: int = 41, theta_momentum: float = 0.98, sharpness: float = 1.0,
+                 n_grid: int = 41, sharpness: float = 1.0,
                  weight_decay: float = 0.0, grad_clip: float = 5.0, seed: int = 42):
         self.in_size = int(in_size)
         self.hidden = tuple(hidden)
         self.n_bumps = int(n_bumps)
         self.n_grid = int(n_grid)
-        self.theta_momentum = float(theta_momentum)
         self.sharpness = float(sharpness)
         self.weight_decay = float(weight_decay)
         self._wd_step = self.weight_decay
@@ -154,10 +185,11 @@ class ResidualGoodnessFF:
     def ctx_dim(self, level: int) -> int:
         return self.in_size if level == 0 else self.hidden[level - 1] + self.in_size
 
-    def add_layer(self, scale: float) -> _FFLayer:
-        """Append the next cascade layer, its bump code scaled to the current residual."""
+    def add_layer(self, target: np.ndarray) -> _FFLayer:
+        """Append the next cascade layer, its candidate range fitted to the current residual."""
         level = len(self.layers)
-        layer = _FFLayer(self.ctx_dim(level), self.hidden[level], scale,
+        lo, hi = candidate_range(target)
+        layer = _FFLayer(self.ctx_dim(level), self.hidden[level], lo, hi,
                          self.n_bumps, self.n_grid, self.rng)
         self.layers.append(layer)
         self.active_depth = len(self.layers)
@@ -170,71 +202,87 @@ class ResidualGoodnessFF:
         """Pre-activation without any candidate value (the label slot is zero)."""
         return ctx @ layer.W[:layer.ctx_dim] + layer.b
 
-    @staticmethod
-    def _goodness(layer: _FFLayer, z_ctx: np.ndarray, phi: np.ndarray):
-        h = np.maximum(0.0, z_ctx + phi @ layer.W[layer.ctx_dim:])
-        return (h * h).mean(axis=1), h
-
     def next_context(self, layer: _FFLayer, z_ctx: np.ndarray, X: np.ndarray) -> np.ndarray:
         """Representation handed to the next layer: frozen, candidate-free, plus skip."""
         return np.concatenate((layer_norm(np.maximum(0.0, z_ctx)), X), axis=1)
 
     # ── local training of one layer ─────────────────────────────────────────
 
-    def train_layer(self, level: int, ctx: np.ndarray, r_pos: np.ndarray,
-                    r_neg: np.ndarray, lr: float, epochs: int, batch: int,
-                    rng: np.random.Generator, log_every: int = 10) -> float:
+    def _local_step(self, layer: _FFLayer, ctx_b: np.ndarray, t_b: np.ndarray):
+        """Contrastive goodness loss of one batch over all candidates and its local gradient."""
+        m, width = len(ctx_b), layer.W.shape[1]
+        beta = self.sharpness
+        z_lab = layer.grid_phi @ layer.W[layer.ctx_dim:]                  # (K, width)
+        h = np.maximum(0.0, self._z_ctx(layer, ctx_b)[:, None, :] + z_lab[None, :, :])
+        goodness = (h * h).mean(axis=2)                                   # (m, K)
+
+        logits = beta * goodness
+        logits = logits - logits.max(axis=1, keepdims=True)
+        log_z = np.log(np.exp(logits).sum(axis=1, keepdims=True))
+        p = np.exp(logits - log_z)
+        loss = float(-(t_b * (logits - log_z)).sum())
+
+        # dL/dG * dG/dh ; h is already 0 where the unit is off, so no relu mask
+        g_z = (beta * (p - t_b) / m)[:, :, None] * (2.0 / width) * h     # (m, K, width)
+        grad_W = np.concatenate((ctx_b.T @ g_z.sum(axis=1), layer.grid_phi.T @ g_z.sum(axis=0)))
+        grad_b = g_z.sum(axis=(0, 1))
+        sep = float(((t_b - 1.0 / goodness.shape[1]) * goodness).sum() / m)
+        return loss, grad_W, grad_b, sep
+
+    @staticmethod
+    def eval_epochs(epochs: int, eval_every: int) -> list:
+        """Epochs after which the validation checkpoint is evaluated."""
+        eval_every = max(1, int(eval_every))
+        out = list(range(eval_every, epochs + 1, eval_every))
+        if not out or out[-1] != epochs:
+            out.append(epochs)
+        return out
+
+    def train_layer(self, level: int, ctx: np.ndarray, target: np.ndarray,
+                    lr: float, epochs: int, batch: int, rng: np.random.Generator,
+                    log_every: int = 10, val=None, eval_every: int = 5) -> float:
+        """Train one layer on its contrastive goodness objective.
+
+        ``val = (ctx_val, target_val)`` enables checkpointing: the weights with the
+        lowest validation MSE of the readout are kept.
+        """
         layer = self.layers[level]
-        phi_pos = layer.code(r_pos)
-        phi_neg = [layer.code(r_neg[:, k]) for k in range(r_neg.shape[1])]
-        width = layer.W.shape[1]
-        n = len(r_pos)
+        t_all = layer.two_hot(target)
+        n = len(target)
+        checkpoints = set(self.eval_epochs(epochs, eval_every)) if val is not None else set()
+        best = (np.inf, None, 0)
         mean_loss = float("nan")
 
         for ep in range(1, epochs + 1):
+            progress = (ep - 1) / max(1, epochs - 1)
+            lr_ep = lr * (LR_FLOOR + (1.0 - LR_FLOOR) * 0.5 * (1.0 + np.cos(np.pi * progress)))
             perm = rng.permutation(n)
-            total = 0.0
+            total, sep_sum, n_seen = 0.0, 0.0, 0
             for start in range(0, n, batch):
                 idx = perm[start:start + batch]
                 if len(idx) < 2:
                     continue
-                m = len(idx)
-                ctx_b = ctx[idx]
-                z_ctx = self._z_ctx(layer, ctx_b)
+                loss, grad_W, grad_b, sep = self._local_step(layer, ctx[idx], t_all[idx])
+                self._apply(layer, grad_W, grad_b, lr_ep)
+                total += loss
+                sep_sum += sep * len(idx)
+                n_seen += len(idx)
 
-                g_pos, h_pos = self._goodness(layer, z_ctx, phi_pos[idx])
-                negatives = [self._goodness(layer, z_ctx, phi[idx]) for phi in phi_neg]
-                theta = self._update_theta(layer, g_pos, negatives)
-                beta = self.sharpness
-
-                # dL/dG * dG/dh ; h is already 0 where the unit is off, so no relu mask
-                g_z = (-beta * sigmoid(beta * (theta - g_pos)) / m)[:, None] * (2.0 / width) * h_pos
-                grad_W = np.concatenate((ctx_b.T @ g_z, phi_pos[idx].T @ g_z))
-                grad_b = g_z.sum(axis=0)
-                loss = softplus(beta * (theta - g_pos)).sum()
-
-                w = 1.0 / len(negatives)
-                for (g_neg, h_neg), phi in zip(negatives, phi_neg):
-                    g_zn = (w * beta * sigmoid(beta * (g_neg - theta)) / m)[:, None] * (2.0 / width) * h_neg
-                    grad_W += np.concatenate((ctx_b.T @ g_zn, phi[idx].T @ g_zn))
-                    grad_b += g_zn.sum(axis=0)
-                    loss += w * softplus(beta * (g_neg - theta)).sum()
-
-                self._apply(layer, grad_W, grad_b, lr)
-                total += float(loss)
-
-            mean_loss = total / n
+            mean_loss = total / max(1, n_seen)
+            msg = ""
+            if ep in checkpoints:
+                v = self.layer_mse(level, *val)
+                if v < best[0]:
+                    best = (v, (layer.W.copy(), layer.b.copy()), ep)
+                msg = f"  val MSE={v:.4f}"
             if ep == 1 or ep % log_every == 0 or ep == epochs:
-                sep = float(np.mean(g_pos) - np.mean([g for g, _ in negatives]))
                 print(f"    L{level + 1} epoch {ep:>3d}/{epochs}  loss={mean_loss:.4f}  "
-                      f"theta={layer.theta:.3f}  G_pos-G_neg={sep:+.3f}")
-        return mean_loss
+                      f"G_pos-G_mean={sep_sum / max(1, n_seen):+.3f}  lr={lr_ep:.2e}{msg}")
 
-    def _update_theta(self, layer: _FFLayer, g_pos: np.ndarray, negatives) -> float:
-        mid = 0.5 * (float(g_pos.mean()) + float(np.mean([g.mean() for g, _ in negatives])))
-        layer.theta = mid if layer.theta is None else (
-            self.theta_momentum * layer.theta + (1.0 - self.theta_momentum) * mid)
-        return layer.theta
+        if best[1] is not None:
+            layer.W[...], layer.b[...] = best[1]
+            print(f"    L{level + 1} restored checkpoint of epoch {best[2]}  (val MSE={best[0]:.4f})")
+        return mean_loss
 
     def _apply(self, layer: _FFLayer, grad_W: np.ndarray, grad_b: np.ndarray, lr: float) -> None:
         for param, grad, opt in ((layer.W, grad_W, layer.opt_W), (layer.b, grad_b, layer.opt_b)):
@@ -245,7 +293,7 @@ class ResidualGoodnessFF:
         if self._wd_step > 0.0:
             layer.W *= 1.0 - lr * self._wd_step
 
-    # ── readout: which candidate excites the layer most ─────────────────────
+    # ── readout: goodness-weighted mean over candidates ─────────────────────
 
     def goodness_grid(self, level: int, z_ctx: np.ndarray) -> np.ndarray:
         """Goodness of every candidate value on the layer's grid, shape (n, n_grid)."""
@@ -257,25 +305,21 @@ class ResidualGoodnessFF:
             goodness[:, k] = (h * h).mean(axis=1)
         return goodness
 
-    def readout(self, level: int, z_ctx: np.ndarray) -> np.ndarray:
-        layer = self.layers[level]
-        goodness = self.goodness_grid(level, z_ctx)
+    def candidate_probs(self, level: int, z_ctx: np.ndarray) -> np.ndarray:
+        """The layer's distribution over its candidate grid, shape (n, n_grid)."""
+        return softmax(self.sharpness * self.goodness_grid(level, z_ctx))
 
-        k = goodness.argmax(axis=1)
-        rows = np.arange(len(k))
-        last = len(layer.grid) - 1
-        left = goodness[rows, np.clip(k - 1, 0, last)]
-        mid = goodness[rows, k]
-        right = goodness[rows, np.clip(k + 1, 0, last)]
-        denom = left - 2.0 * mid + right
-        shift = np.where(np.abs(denom) > 1e-12, 0.5 * (left - right) / np.where(denom == 0, 1.0, denom), 0.0)
-        shift = np.clip(np.where((k > 0) & (k < last), shift, 0.0), -0.5, 0.5)
-        step = layer.grid[1] - layer.grid[0]
-        return layer.grid[k] + shift * step
+    def readout(self, level: int, z_ctx: np.ndarray) -> np.ndarray:
+        return self.candidate_probs(level, z_ctx) @ self.layers[level].grid
+
+    def layer_mse(self, level: int, ctx: np.ndarray, target: np.ndarray) -> float:
+        """MSE of the (uncalibrated) readout of one layer against its residual."""
+        pred = self.readout(level, self._z_ctx(self.layers[level], ctx))
+        return float(np.mean((pred - target) ** 2))
 
     @staticmethod
     def calibrate(layer: _FFLayer, raw: np.ndarray, target: np.ndarray) -> None:
-        """Closed-form 1-D least squares of the residual on this layer's grid output."""
+        """Closed-form 1-D least squares of the residual on this layer's readout."""
         var = float(np.var(raw))
         if var < 1e-12:
             layer.gain, layer.offset = 0.0, float(np.mean(target))

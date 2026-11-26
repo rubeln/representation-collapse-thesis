@@ -478,5 +478,282 @@
 	unit={},
 	type=symbolslist}
 
+% --- Symbols of the Residual Goodness Landscape (Chapter 3) that are not covered above
+\newglossaryentry{symb:K}{name=\ensuremath{K},
+	sort={e01},
+	description={Number of components of the population code},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:M}{name=\ensuremath{M},
+	sort={e02},
+	description={Number of grid candidates},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:p0}{name=\ensuremath{p_0},
+	sort={e03},
+	description={Quantile level of the candidate range},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Eval}{name=\ensuremath{E_{\mathrm{val}}},
+	sort={e04},
+	description={Number of epochs between validation checkpoints},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:nfit}{name=\ensuremath{n_{\mathrm{fit}}},
+	sort={e05},
+	description={Number of samples in the fit set},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Dfit}{name=\ensuremath{\mathcal{D}_{\mathrm{fit}}},
+	sort={e06},
+	description={Fit set on which all weights and calibration constants are determined},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:yrawhat}{name=\ensuremath{\hat{y}_{\mathrm{raw}}},
+	sort={e07},
+	description={Prediction of the network on the original scale},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:v}{name=\ensuremath{v},
+	sort={e08},
+	description={Candidate value for the target},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:vlm}{name=\ensuremath{v_{l,m}},
+	sort={e09},
+	description={Grid candidate $m$ of layer $l$, $m \in \{1,\ldots,M\}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:m}{name=\ensuremath{m},
+	sort={e10},
+	description={Index of a grid candidate},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:vmin}{name=\ensuremath{v_l^{\min}},
+	sort={e11},
+	description={Lower bound of the candidate range of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:vmax}{name=\ensuremath{v_l^{\max}},
+	sort={e12},
+	description={Upper bound of the candidate range of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:wl}{name=\ensuremath{w_l},
+	sort={e13},
+	description={Distance between the two quantiles that span the candidate range of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Delta}{name=\ensuremath{\Delta_l},
+	sort={e14},
+	description={Spacing of the candidate grid of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:upsilon}{name=\ensuremath{\upsilon},
+	sort={e15},
+	description={Fraction by which the candidate range is widened on both sides},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ttilde}{name=\ensuremath{\tilde{t}_l},
+	sort={e16},
+	description={Residual target of layer $l$ restricted to the candidate range},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:tmean}{name=\ensuremath{\overline{t}_l},
+	sort={e17},
+	description={Mean of the residual targets of layer $l$ over the fit set},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:varpi}{name=\ensuremath{\boldsymbol{\varpi}_l},
+	sort={e18},
+	description={Two-hot distribution over the grid that encodes a residual target, $\boldsymbol{\varpi}_l \in \mathbb{R}^{M}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:varpibar}{name=\ensuremath{\bar{\boldsymbol{\varpi}}_l},
+	sort={e19},
+	description={Expected two-hot distribution of the residual target given the input},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:iota}{name=\ensuremath{\iota},
+	sort={e20},
+	description={Index of the grid candidate to the left of the residual target},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:vartheta}{name=\ensuremath{\vartheta},
+	sort={e21},
+	description={Relative position of the residual target within its grid cell, $\vartheta \in [0,1]$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:fj}{name=\ensuremath{f_j},
+	sort={e22},
+	description={Candidate-independent part of the pre-activation of unit $j$ (linear candidate channel)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:varrho}{name=\ensuremath{\varrho_j},
+	sort={e23},
+	description={Weight of the linear candidate channel of unit $j$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:s}{name=\ensuremath{s},
+	sort={e24},
+	description={Index of a component of the population code, $s \in \{1,\ldots,K\}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:zeta}{name=\ensuremath{\zeta_{l,s}},
+	sort={e25},
+	description={Center of component $s$ of the population code of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:omega}{name=\ensuremath{\omega_l},
+	sort={e26},
+	description={Width of the Gaussian components of the population code of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:varphi}{name=\ensuremath{\boldsymbol{\varphi}_l},
+	sort={e27},
+	description={Population code of a candidate value, components $\varphi_{l,s}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Wctx}{name=\ensuremath{\mathbf{W}_l^{\mathrm{ctx}}},
+	sort={e28},
+	description={Context block of the weight matrix of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Wcand}{name=\ensuremath{\mathbf{W}_l^{\mathrm{cand}}},
+	sort={e29},
+	description={Candidate block of the weight matrix of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:zctx}{name=\ensuremath{\mathbf{z}_l^{\mathrm{ctx}}},
+	sort={e30},
+	description={Candidate-free pre-activation of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Gl}{name=\ensuremath{\mathcal{G}_l},
+	sort={e31},
+	description={Goodness of layer $l$ for an input and a candidate value, $\mathcal{G}_{l,m}(\mathbf{x}) = \mathcal{G}_l(\mathbf{x}, v_{l,m})$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Gpm}{name=\ensuremath{\mathcal{G}^{+}, \mathcal{G}^{-}},
+	sort={e32},
+	description={Goodness of a positive and of a negative datum},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:chi}{name=\ensuremath{\chi},
+	sort={e33},
+	description={Sharpness (inverse temperature) of the softmax over the grid},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:plm}{name=\ensuremath{p_{l,m}},
+	sort={e34},
+	description={Probability of grid candidate $m$ under the softmax distribution of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ell}{name=\ensuremath{\ell_l^{(i)}},
+	sort={e35},
+	description={Cross-entropy loss of sample $i$ in layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:vhat}{name=\ensuremath{\hat{v}_l},
+	sort={e36},
+	description={Raw readout of layer $l$ (mean of the grid candidates under $p_{l,m}$)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:vhatmean}{name=\ensuremath{\overline{\hat{v}}_l},
+	sort={e37},
+	description={Mean of the raw readouts of layer $l$ over the fit set},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ol}{name=\ensuremath{o_l},
+	sort={e38},
+	description={Offset of the calibration of the readout of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Vl}{name=\ensuremath{V_l},
+	sort={e39},
+	description={Validation error of the raw readout of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Hent}{name=\ensuremath{\mathcal{H}},
+	sort={e40},
+	description={Entropy of a distribution},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:KL}{name=\ensuremath{D_{\mathrm{KL}}},
+	sort={e41},
+	description={Kullback-Leibler divergence},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ReLU}{name=\ensuremath{\operatorname{ReLU}},
+	sort={e42},
+	description={Rectified linear unit, $\operatorname{ReLU}(z) = \max(0, z)$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:clip}{name=\ensuremath{\operatorname{clip}},
+	sort={e43},
+	description={Restriction of a value to the candidate range of a layer},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Q}{name=\ensuremath{\operatorname{Q}_p},
+	sort={e44},
+	description={$p$-quantile of a set of values},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Var}{name=\ensuremath{\operatorname{Var}, \operatorname{Cov}},
+	sort={e45},
+	description={Empirical variance and covariance over the fit set},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Corr}{name=\ensuremath{\operatorname{Corr}},
+	sort={e46},
+	description={Empirical correlation over the fit set},
+	unit={},
+	type=symbolslist}
+
 % List all defined symbols in the List of Symbols, even if they are not referenced via \gls
 \glsaddall[types=symbolslist]

@@ -1,4 +1,4 @@
-\section{Data and Negative Data}
+\section{Data, Candidates and Contrast}
 \label{sec:rgl-data}
 
 \subsection{Data Preparation}
@@ -11,8 +11,10 @@ training portion and a test portion. From the training portion, a further part
 is held out as a \emph{validation set}. The remaining samples form the
 \emph{fit set} $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on
 which all weights and all calibration constants of the network are determined.
-The validation set is used exclusively to select the depth of the cascade
-(Section~\ref{sec:rgl-depth}), and the test portion is used exclusively for the
+The validation set does not influence the weights directly. It is used to select
+the weights of a layer among the states that occur during its training
+(Section~\ref{sec:rgl-checkpoint}) and to select the depth of the cascade
+(Section~\ref{sec:rgl-depth}). The test portion is used exclusively for the
 final assessment. In the experiments of this thesis, $20\,\%$ of the data form
 the test portion, $10\,\%$ the validation set, and $70\,\%$ the fit set.
 
@@ -22,74 +24,102 @@ target is standardized analogously with the mean $\mu_y$ and the standard
 deviation $\tau_y$ of the training portion, such that $y = (y_{\mathrm{raw}} -
 \mu_y) / \tau_y$. Predictions $\hat{y}$ of the network are transformed back to the original scale by $\hat{y}_{\mathrm{raw}} =
 \tau_y \hat{y} + \mu_y$. All quantities in the remainder of this chapter refer
-to the standardized values. The standardization places the targets of all
-datasets on a common scale and ensures that the candidate values, which are
-introduced in Section~\ref{sec:rgl-bump}, can be defined relative to a
-standard deviation instead of an absolute range.
+to the standardized values.
 
-\subsection{Negative Data for a Continuous Target}
+\subsection{Candidate Range and Grid}
+\label{sec:rgl-range}
+
+Every layer scores candidate values on a finite \emph{candidate grid}. The grid
+is not fixed in advance but is adapted to the residual target $t_l$ that the
+layer has to model. Let $\operatorname{Q}_{p}(\cdot)$ denote the $p$-quantile of
+the residual targets $\{t_l^{(i)}\}_{i \in \mathcal{D}_{\mathrm{fit}}}$ of the fit
+set. The range of the layer is spanned by the quantiles $p_0 = 0.001$ and $1 -
+p_0$, widened by a fraction $\upsilon = 0.05$ of their distance on both sides,
+\begin{equation}
+    \label{eq:rgl-range}
+    v_l^{\min} = \operatorname{Q}_{p_0}(t_l) - \upsilon\, w_l, \qquad
+    v_l^{\max} = \operatorname{Q}_{1-p_0}(t_l) + \upsilon\, w_l, \qquad
+    w_l = \operatorname{Q}_{1-p_0}(t_l) - \operatorname{Q}_{p_0}(t_l),
+\end{equation}
+where the distance $w_l$ is enlarged to a minimum of $10^{-3}$, centered at the
+midpoint of the quantiles, if the residual is practically constant. The use of
+quantiles instead of the extreme values makes the range robust against single
+outliers, and the widening ensures that the targets at the boundary of the data
+are located in the interior of the range. In contrast to a window that is
+symmetric around zero, the range follows the distribution of the residual. A
+skewed target is therefore not truncated on its long side, and no candidates are
+provided for values that cannot occur on its short side.
+
+The grid consists of $M$ equidistant candidates,
+\begin{equation}
+    \label{eq:rgl-grid}
+    v_{l,m} = v_l^{\min} + (m - 1)\, \Delta_l, \quad m = 1,\ldots,M,
+    \qquad \Delta_l = \frac{v_l^{\max} - v_l^{\min}}{M - 1},
+\end{equation}
+where $\Delta_l$ is the spacing of the grid. The same grid is used during
+training, where it provides the candidates that are contrasted, and during
+inference, where it is scanned for the prediction. Since the range is derived
+from the residual of the layer, the resolution of the grid adapts to the layer.
+A deeper layer models a residual whose variance has been reduced by its
+predecessors (Section~\ref{sec:rgl-residual}), so that its range is generally
+narrower, and it resolves it in the same number of steps.
+
+\subsection{Positive and Negative Data}
 \label{sec:rgl-negatives}
 
-In FF, a layer is trained to separate positive from negative data. In the
-formulation of the RGL, a data point is a pair $(\mathbf{x}, c)$ of an input
-and a candidate value. A pair is \emph{positive} if the candidate equals the
-target that the layer is responsible for, and \emph{negative} if it does not.
-Since the set of incorrect candidates is a continuum, negative data cannot be
-enumerated, as discussed for the classification to regression problem in
-Chapter~2. It is therefore sampled. For layer $l$ with the residual target
-$t_l^{(i)}$ of sample $i$, three negative candidates are generated.
+In FF, a layer is trained to separate positive from negative data. In the RGL, a
+data point is a pair $(\mathbf{x}, v)$ of an input and a candidate value. The
+pair of a sample $i$ with its residual target is the \emph{positive} datum.
+Since the set of incorrect candidates is a continuum and cannot be enumerated
+(Chapter~2), the \emph{negative} data of the same input are the candidates of the
+grid, i.e., all values $v_{l,m}$ except for those that represent the target. No
+negative values are drawn at random, and no distance or margin has to be
+chosen. The negative data comprise values that are close to the target as well
+as values that are far away, and each of them contributes to the objective
+(Section~\ref{sec:rgl-loss}).
 
-\paragraph{Perturbed negatives.}
-Two negative candidates are obtained by displacing the target in both
-directions,
+\paragraph{Two-hot encoding of the positive datum.}
+The residual target $t_l^{(i)}$ generally does not coincide with a grid
+point. It is therefore represented by a distribution $\boldsymbol{\varpi}_l(t_l) \in
+\mathbb{R}^{M}$ over the grid in which only the two grid points enclosing the target carry mass.
+Let $\tilde{t}_l = \operatorname{clip}(t_l, v_l^{\min}, v_l^{\max})$ be the target restricted to the range
+of the layer, $\iota = \min(\lfloor (\tilde{t}_l - v_l^{\min}) / \Delta_l \rfloor + 1,\; M-1)$ the
+index of the grid point to its left, and $\vartheta = (\tilde{t}_l - v_{l,\iota}) / \Delta_l \in
+[0, 1]$ the relative position within this cell. Then
 \begin{equation}
-    \label{eq:rgl-neg-perturbed}
-    c^{(i)-}_{1} = t_l^{(i)} + \delta^{(i)}, \qquad
-    c^{(i)-}_{2} = t_l^{(i)} - \delta^{(i)}, \qquad
-    \delta^{(i)} = u^{(i)}\, s_l, \quad u^{(i)} \sim \mathcal{U}(\delta_{\min}, \delta_{\max}),
+    \label{eq:rgl-two-hot}
+    \varpi_{l,\iota}(t_l) = 1 - \vartheta, \qquad \varpi_{l,\iota+1}(t_l) = \vartheta, \qquad \varpi_{l,m}(t_l) = 0 \ \text{otherwise}.
 \end{equation}
-where $s_l$ is the standard deviation of the residual targets $t_l$ of the fit
-set (Equation~\eqref{eq:rgl-scale}) and $\mathcal{U}(\delta_{\min},
-\delta_{\max})$ is the uniform distribution on the given interval. The
-displacement is drawn independently for every sample and is measured in units of
-$s_l$. The goodness of a layer must therefore fall off at a distance of
-$\delta_{\min} s_l$ from the target already, and it must also be low at a
-distance of $\delta_{\max} s_l$. Because the displacement is random, no single
-margin is prescribed, and the goodness has to be shaped over several scales
-around the true value. This makes the negative data \emph{distance-aware}: both
-near and far candidates are penalized, which, in contrast to the classification
-case, is a meaningful requirement because candidates differ in how wrong they are.
+The entries are non-negative and sum to one, and the mean of the grid under this
+distribution reproduces the target without any discretization error,
+\begin{equation}
+    \label{eq:rgl-two-hot-mean}
+    \sum_{m=1}^{M} \varpi_{l,m}(t_l)\, v_{l,m} = (1 - \vartheta)\, v_{l,\iota} + \vartheta\, v_{l,\iota+1} = \tilde{t}_l.
+\end{equation}
+If the target lies exactly on a grid point, the encoding reduces to a single
+positive candidate. The distinction between positive and negative candidates is
+therefore graded: the two candidates next to the target share the positive
+role in proportion to their proximity, and all other candidates are negative.
 
-\paragraph{Foreign negatives.}
-The third negative candidate is the residual target $t_l^{(j)}$ of a
-\emph{different} sample $j \neq i$, drawn by a random permutation of the fit
-set. To be a negative candidate, it must be sufficiently wrong for sample $i$.
-Candidates with $|t_l^{(j)} - t_l^{(i)}| < \delta_{\min} s_l$ are therefore
-redrawn, which is repeated at most five times. If a candidate remains too close
-afterwards, it is replaced by a perturbed candidate according to
-Equation~\eqref{eq:rgl-neg-perturbed} with a random sign. In total, every
-sample is accompanied by $K_{-} = 3$ negative candidates.
-
-The foreign negative is essential. If only perturbed negatives were used, the
-following shortcut would be available: a layer could ignore the input
-$\mathbf{x}$ and make its goodness high around the \emph{marginal} center of
-the target distribution. For all samples with targets near this center, the
-positive candidate would receive a high and the displaced candidates a low
-goodness, and the loss would be low although the layer has learned nothing
-about the relation between $\mathbf{x}$ and the target. This corresponds to a
-network that predicts the mean for every input. A foreign candidate has the
-same marginal distribution as the positive candidate, but it is wrong for the
-input at hand. If the goodness of a layer did not depend on $\mathbf{x}$, then
-on average positive and foreign candidates would receive the same goodness and
-could not be separated. They can only be separated by exploiting the joint
-structure of $\mathbf{x}$ and the target. Foreign negatives therefore remove
-the shortcut and force the layer to model the dependence of the target on the
-input.
-
-\paragraph{Generation of negatives for deeper layers.}
-The negative candidates are drawn once for every layer and kept fixed during
-its training. Because the residual target of a deeper layer differs from the
-target of the first layer, the negatives are generated anew for every layer
-from its own residual targets $t_l$ and its own scale $s_l$. Negatives drawn for
-the first layer would not be adequate for a deeper layer, whose residuals are
-distributed on a smaller scale and, in general, have a different distribution.
+\paragraph{Relation to the discretization of the target.}
+Chapter~2 identified three drawbacks of casting regression as classification with bins: the
+precision is bounded by the bin width, the ordinal structure is lost, and values
+outside of the range cannot be predicted. The grid of the RGL resembles
+such bins, and it is therefore necessary to state how the construction relates to
+these drawbacks. The first drawback is avoided, because the target is encoded
+by the two-hot distribution with the exact mean of
+Equation~\eqref{eq:rgl-two-hot-mean} and the prediction is a mean over the grid
+instead of a selected bin (Section~\ref{sec:rgl-readout}), so that
+the precision is not bounded by $\Delta_l$. The second drawback is reduced, as
+neighboring candidates receive similar codes (Section~\ref{sec:rgl-bump}) and
+the encoding of the target assigns its mass to the neighbors of the target. The
+loss does, however, not penalize a wrong candidate more strongly if it is
+farther away, such that an ordinal structure is only encouraged by the
+smoothness of the code and not enforced. The third drawback is not removed. A
+single layer cannot predict beyond its range $[v_l^{\min}, v_l^{\max}]$ (targets outside are
+clipped), which is only partly compensated by the summation over the cascade and
+by the gain of the calibration (Section~\ref{sec:rgl-calibration}). The range is,
+however, determined by the data and is not a design parameter that has to be
+chosen in advance. The successive refinement of intervals in the approach of
+Liu et al.~\parencite{Liu2026} is related to the cascade of the RGL
+(Section~\ref{sec:rgl-residual}).

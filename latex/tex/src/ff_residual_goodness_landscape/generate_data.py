@@ -1,30 +1,16 @@
 """
-generate_data.py - Forward-Forward regression data + negative sampling
-======================================================================
+generate_data.py - Forward-Forward regression data
+==================================================
 Script #1 of 3 for the "residual goodness landscape" Forward-Forward
 regressor (see model.py for the algorithm).  Loads each benchmark, applies
 the same 80/20 split + standardisation recipe as the other projects in this
-repository, carves a validation split out of the training portion, and
-generates the *negative* targets that the goodness function is trained
-against.
+repository and carves a validation split out of the training portion.
 
-Negatives per training sample (all in standardised target units,
-``sigma = std(y_train)``):
-
-  1. ``y + d``  and  2. ``y - d``   with ``d ~ U(DELTA_LO, DELTA_HI) * sigma``
-     Distance-aware, multi-scale: a per-sample random margin shapes how
-     sharply the goodness peak around the true value has to fall off,
-     instead of a single fixed delta.
-  3. ``y_j``, the target of a *different* training sample (at least
-     ``DELTA_LO * sigma`` away).
-     This one matters: without it the cheapest way to satisfy "goodness high
-     at y, low at y +/- d" is to ignore x and make goodness high near the
-     marginal mean of y - a network that predicts the mean for everything.
-     A shuffled target has the right marginal distribution but is wrong for
-     *this* x, so the shortcut no longer wins.
-
-``make_negatives()`` is re-used by train.py to build the negatives of the
-deeper layers, whose targets are residuals rather than the raw y.
+No negative targets are sampled here: each layer contrasts the true residual
+(positive) against *every* other candidate value on its own grid (negatives)
+for the same input, see ``model.py``.  That covers near-misses as well as
+far-away / foreign-target values without a hand-tuned margin, and the grid of
+every deeper layer adapts to the residual it has to model.
 
 Output: ``data/<Dataset>_<Target>_ff.npz``
 
@@ -47,8 +33,6 @@ from sklearn.preprocessing import StandardScaler
 SEED = 42
 SPLIT = 0.20
 VAL_FRACTION = 0.125     # of the training portion -> 10 % of the full dataset
-DELTA_LO = 0.3           # negative margins, in units of the target's std
-DELTA_HI = 2.0
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_DIR = os.path.join(_HERE, "data_cache")
@@ -71,28 +55,6 @@ def split_and_scale(X: np.ndarray, y: np.ndarray, seed: int, split: float = SPLI
     ym = float(y_tr.mean())
     ys = float(y_tr.std() + 1e-8)
     return X_tr, (y_tr - ym) / ys, X_te, (y_te - ym) / ys, ym, ys
-
-
-# ── negative sampling ───────────────────────────────────────────────────────
-
-def make_negatives(r: np.ndarray, scale: float, rng: np.random.Generator,
-                   delta_lo: float = DELTA_LO, delta_hi: float = DELTA_HI) -> np.ndarray:
-    """Three negatives per sample: ``r + d``, ``r - d`` and a foreign target.
-
-    ``r`` is the value the layer is supposed to recognise (the raw target for
-    layer 0, the remaining residual for deeper layers) and ``scale`` its std.
-    """
-    n = len(r)
-    d = rng.uniform(delta_lo, delta_hi, n) * scale
-    foreign = r[rng.permutation(n)]
-    too_close = np.abs(foreign - r) < delta_lo * scale
-    for _ in range(5):                       # redraw foreign targets that are near-correct
-        if not too_close.any():
-            break
-        foreign[too_close] = r[rng.permutation(n)][too_close]
-        too_close = np.abs(foreign - r) < delta_lo * scale
-    foreign[too_close] = r[too_close] + np.where(rng.random(n)[too_close] < 0.5, -1.0, 1.0) * d[too_close]
-    return np.stack([r + d, r - d, foreign], axis=1)
 
 
 # ── caching / fetching helpers ──────────────────────────────────────────────
@@ -313,20 +275,15 @@ def generate(X: np.ndarray, y: np.ndarray, dname: str, oname: str) -> str:
     X_val, y_val = X_tr[order[:n_val]], y_tr[order[:n_val]]
     X_fit, y_fit = X_tr[order[n_val:]], y_tr[order[n_val:]]
 
-    scale = float(y_fit.std() + 1e-8)
-    y_neg = make_negatives(y_fit, scale, rng)
-
     os.makedirs(DATA_DIR, exist_ok=True)
     tag = f"{dname}_{oname.replace(' ', '_')}"
     path = os.path.join(DATA_DIR, f"{tag}_ff.npz")
     np.savez(path,
-             X_train=X_fit, y_train_pos=y_fit, y_train_neg=y_neg,
+             X_train=X_fit, y_train_pos=y_fit,
              X_val=X_val, y_val=y_val, X_test=X_te, y_test=y_te,
-             y_mean=ym, y_std=ys, target_scale=scale,
-             delta_lo=DELTA_LO, delta_hi=DELTA_HI)
+             y_mean=ym, y_std=ys)
     print(f"  -> {tag}: fit={len(X_fit)} val={len(X_val)} test={len(X_te)}  "
-          f"in_size={X_fit.shape[1]}  negatives/sample={y_neg.shape[1]}  "
-          f"delta in [{DELTA_LO}, {DELTA_HI}] * {scale:.3f}")
+          f"in_size={X_fit.shape[1]}")
     print(f"     saved: {path}")
     return path
 
@@ -335,8 +292,7 @@ def main(args) -> None:
     wanted = {d.strip() for d in args.datasets.split(",")} if args.datasets else None
 
     print("=" * 66)
-    print("  Forward-Forward regression - data + negative sampling")
-    print(f"  negatives: y +/- U({DELTA_LO}, {DELTA_HI}) * std(y)  and one foreign target")
+    print("  Forward-Forward regression - data splits")
     print(f"  Ausgabe: {DATA_DIR}/")
     print("=" * 66)
 
@@ -353,7 +309,7 @@ def main(args) -> None:
 
 def parse_args():
     ap = argparse.ArgumentParser(prog="generate_data",
-                                 description="Build FF regression splits with negative targets.")
+                                 description="Build FF regression train/val/test splits.")
     ap.add_argument("--datasets", type=str, default=None,
                     help="comma-separated subset of dataset names (default: all)")
     return ap.parse_args()
