@@ -25,9 +25,10 @@ two-hot distribution $\boldsymbol{\varpi}_l(t_l^{(i)})$ of the positive datum
 (Equation~\eqref{eq:rgl-two-hot}) and this distribution,
 \begin{equation}
     \label{eq:rgl-loss}
-    \ell_l^{(i)} = - \sum_{m=1}^{M} \varpi_{l,m}\bigl(t_l^{(i)}\bigr)\, \ln p_{l,m}\bigl(\mathbf{x}^{(i)}\bigr),
+    \ell_l^{(i)} = - \sum_{m=1}^{M} \varpi_{l,m}\bigl(t_l^{(i)}\bigr)\, \log p_{l,m}\bigl(\mathbf{x}^{(i)}\bigr),
 \end{equation}
-and the loss of a mini-batch is the mean over its samples. The loss is
+and the loss $\mathcal{L}_l = \frac{1}{B} \sum_{i=1}^{B} \ell_l^{(i)}$ of a
+mini-batch of $B$ samples is the mean over its samples. The loss is
 small if the candidates next to the target receive a much higher goodness than
 all other candidates of the same input.
 
@@ -35,7 +36,7 @@ all other candidates of the same input.
 For a target on a grid point $\iota$, the loss can be written as
 \begin{equation}
     \label{eq:rgl-loss-pairwise}
-    \ell_l^{(i)} = \ln\Bigl(1 + \sum_{m \neq \iota} \exp\bigl(\chi\,(\mathcal{G}_{l,m} - \mathcal{G}_{l,\iota})\bigr)\Bigr).
+    \ell_l^{(i)} = \log\Bigl(1 + \sum_{m \neq \iota} \exp\bigl(\chi\,(\mathcal{G}_{l,m} - \mathcal{G}_{l,\iota})\bigr)\Bigr).
 \end{equation}
 It is a sum over the negative candidates $m \neq \iota$ of the comparison between the
 goodness of a negative and that of the positive datum. For a single negative
@@ -76,7 +77,7 @@ two-hot distribution of the target given the input. Since the cross-entropy is
 linear in the target distribution, the expected loss given $\mathbf{x}$ is
 \begin{equation}
     \label{eq:rgl-proper}
-    \mathbb{E}\bigl[\ell_l \mid \mathbf{x}\bigr] = - \sum_{m=1}^{M} \bar{\varpi}_{l,m}(\mathbf{x}) \ln p_{l,m}(\mathbf{x})
+    \mathbb{E}\bigl[\ell_l \mid \mathbf{x}\bigr] = - \sum_{m=1}^{M} \bar{\varpi}_{l,m}(\mathbf{x}) \log p_{l,m}(\mathbf{x})
     = \mathcal{H}\bigl(\bar{\boldsymbol{\varpi}}_l(\mathbf{x})\bigr) + D_{\mathrm{KL}}\bigl(\bar{\boldsymbol{\varpi}}_l(\mathbf{x}) \,\big\|\, p_l(\mathbf{x})\bigr),
 \end{equation}
 where $\mathcal{H}$ denotes the entropy and $D_{\mathrm{KL}}$ the Kullback-Leibler
@@ -105,7 +106,7 @@ trained on a finite fit set with a finite number of updates, attains it.
 \subsection{Local Gradient}
 \label{sec:rgl-gradient}
 
-For a mini-batch of $B$ samples, the gradient of the loss can be computed in
+For a mini-batch of $B$ samples, the gradient of the loss $\mathcal{L}_l$ can be computed in
 closed form from quantities of the layer. The goodness is a function of the
 activity of this layer only, and the context $\mathbf{u}_l$ and the codes
 $\boldsymbol{\varphi}_l(v_{l,m})$ are constants. The derivative of the goodness of

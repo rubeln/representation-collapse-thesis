@@ -103,8 +103,7 @@ If each layer is trained to predict the scalar target by a linear read-out of
 its representation, the prediction depends on the representation only through
 its projection onto the single direction given by the read-out weights. The
 gradient of the local error with respect to the representation of a sample is
-accordingly a multiple of this one direction (cf. the task gradient in
-Equation~\eqref{eq:lrc-grad-task}). The update therefore mainly strengthens the
+accordingly a multiple of this one direction. The update therefore mainly strengthens the
 variation of the representation along this direction, because this is the
 variation that reduces the training error. The remaining $n_l - 1$ directions
 are not required to reach a low training error and receive hardly any learning
@@ -241,4 +240,4 @@ generated. Because the cause is shared by all forward-only networks, such an
 improvement is expected to benefit them as well. The next section therefore
 presents solutions that address only the identified problem of dimensional
 collapse and leave the remaining design of the network, i.e., local training
-without a global error signal, untouched which will be proven effective for neural networks trained with FF in Chapter~\ref{chap:lrc}.
+without a global error signal, untouched which will be proven effective for neural networks trained with FF in Chapter~\ref{chap:rgl}.

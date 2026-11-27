@@ -4,12 +4,7 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:energyconsump}{name=\ensuremath{P},
-	description={Energy consumption},
-	unit={\si{kW}},
-	type=symbolslist}
-
-% --- Symbols of the Forward-Forward introduction (Chapter 1) and the Local Residual Cascade (Chapter 3)
+% --- Symbols of the Forward-Forward introduction (Chapter 1) and the Residual Goodness Landscape (Chapter 3)
 \newglossaryentry{symb:L}{name=\ensuremath{L},
 	sort={a01},
 	description={Number of hidden layers},
@@ -40,13 +35,13 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:xpos}{name=\ensuremath{x^{+}},
+\newglossaryentry{symb:xpos}{name=\ensuremath{\mathbf{x}^{+}},
 	sort={a06},
 	description={Positive sample (Forward-Forward)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:xneg}{name=\ensuremath{x^{-}},
+\newglossaryentry{symb:xneg}{name=\ensuremath{\mathbf{x}^{-}},
 	sort={a07},
 	description={Negative sample (Forward-Forward)},
 	unit={},
@@ -64,27 +59,21 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:yj}{name=\ensuremath{y_j},
+\newglossaryentry{symb:ajl}{name=\ensuremath{a_{l,j}},
 	sort={a10},
-	description={Activity of hidden unit $j$ before layer normalization (Forward-Forward)},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:yvec}{name=\ensuremath{\mathbf{y}^{(l)}},
-	sort={a11},
-	description={Activity vector of layer $l$ before layer normalization (Forward-Forward)},
+	description={Activity of hidden unit $j$ of layer $l$ before layer normalization; the components of $\mathbf{a}_l$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:hl}{name=\ensuremath{\mathbf{h}_l},
 	sort={a12},
-	description={Normalized representation (output) of layer $l$, written $\mathbf{h}^{(l)}$ in the Forward-Forward description},
+	description={Normalized representation (output) of layer $l$, which serves as input of layer $l+1$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:p}{name=\ensuremath{p(\text{positive} \mid x)},
+\newglossaryentry{symb:p}{name=\ensuremath{p(\text{positive} \mid \mathbf{x})},
 	sort={a13},
-	description={Probability that the input $x$ is positive data},
+	description={Probability that the input $\mathbf{x}$ is positive data},
 	unit={},
 	type=symbolslist}
 
@@ -144,7 +133,7 @@
 
 \newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}_l},
 	sort={b07},
-	description={Input vector of layer $l$},
+	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}_1 = \mathbf{x}$, $\mathbf{u}_l = [\mathbf{h}_{l-1}; \mathbf{x}]$ for $l > 1$)},
 	unit={},
 	type=symbolslist}
 
@@ -156,37 +145,25 @@
 
 \newglossaryentry{symb:Wl}{name=\ensuremath{\mathbf{W}_l},
 	sort={b09},
-	description={Weight matrix of the hidden transformation of layer $l$},
+	description={Weight matrix of layer $l$; in Chapter 3 composed of a context and a candidate block, $\mathbf{W}_l = [\mathbf{W}_l^{\mathrm{ctx}} \;\; \mathbf{W}_l^{\mathrm{cand}}]$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:bl}{name=\ensuremath{\mathbf{b}_l},
 	sort={b10},
-	description={Bias vector of the hidden transformation of layer $l$},
+	description={Bias vector of layer $l$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:zl}{name=\ensuremath{\mathbf{z}_l},
 	sort={b11},
-	description={Pre-activation of layer $l$},
+	description={Pre-activation of layer $l$, $\mathbf{z}_l(\mathbf{x}, v)$ for a candidate value $v$ and $\mathbf{z}_{l,m}$ for the grid candidate $v_{l,m}$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:al}{name=\ensuremath{\mathbf{a}_l},
 	sort={b12},
-	description={Activation of layer $l$ before normalization},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:phi}{name=\ensuremath{\phi_\alpha},
-	sort={b13},
-	description={Leaky ReLU activation function},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:alpha}{name=\ensuremath{\alpha},
-	sort={b14},
-	description={Negative slope of the leaky ReLU},
+	description={Activity vector of layer $l$ before normalization (Forward-Forward), $\mathbf{a}_l(\mathbf{x}, v)$ for a candidate value $v$ and $\mathbf{a}_{l,m}$ for the grid candidate $v_{l,m}$ in Chapter 3},
 	unit={},
 	type=symbolslist}
 
@@ -204,25 +181,13 @@
 
 \newglossaryentry{symb:mu}{name=\ensuremath{\mu(\mathbf{a})},
 	sort={b17},
-	description={Mean over the units of an activation vector},
+	description={Mean over the units of an activity vector},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:tau}{name=\ensuremath{\tau(\mathbf{a})},
 	sort={b18},
-	description={Stabilized standard deviation over the units of an activation vector},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:whead}{name=\ensuremath{\mathbf{w}_l^{\mathrm{head}}},
-	sort={b19},
-	description={Weight vector of the local prediction head of layer $l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:bhead}{name=\ensuremath{b_l^{\mathrm{head}}},
-	sort={b20},
-	description={Bias of the local prediction head of layer $l$},
+	description={Standard deviation over the units of an activity vector},
 	unit={},
 	type=symbolslist}
 
@@ -234,13 +199,7 @@
 
 \newglossaryentry{symb:gl}{name=\ensuremath{g_l},
 	sort={b22},
-	description={Gain of the contribution of layer $l$ to the cascade output},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:gamma}{name=\ensuremath{\gamma},
-	sort={b23},
-	description={Shrinkage factor for layers $l > 1$},
+	description={Gain of the calibration of the readout of layer $l$},
 	unit={},
 	type=symbolslist}
 
@@ -268,93 +227,15 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:hbar}{name=\ensuremath{\bar{h}_{l,j}},
-	sort={b28},
-	description={Batch mean of unit $j$ of layer $l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:htilde}{name=\ensuremath{\tilde{\mathbf{H}}_l},
-	sort={b29},
-	description={Column-centered matrix of normalized representations},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:stdlj}{name=\ensuremath{\operatorname{std}_{l,j}},
-	sort={b30},
-	description={Batch standard deviation of unit $j$ of layer $l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Sigma}{name=\ensuremath{\boldsymbol{\Sigma}_l},
-	sort={b31},
-	description={Batch covariance matrix of the representations of layer $l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Rvar}{name=\ensuremath{\mathcal{R}_{\mathrm{var}}},
-	sort={b32},
-	description={Variance hinge regularizer},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Rcov}{name=\ensuremath{\mathcal{R}_{\mathrm{cov}}},
-	sort={b33},
-	description={Covariance penalty regularizer},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:lvar}{name=\ensuremath{\lambda_{\mathrm{var}}},
-	sort={b34},
-	description={Weight of the variance hinge regularizer},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:lcov}{name=\ensuremath{\lambda_{\mathrm{cov}}},
-	sort={b35},
-	description={Weight of the covariance penalty regularizer},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:Ll}{name=\ensuremath{\mathcal{L}_l},
 	sort={b36},
 	description={Local objective of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:kappa}{name=\ensuremath{\kappa},
-	sort={b37},
-	description={Maximum ratio of regularizer gradient norm to task gradient norm},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Gtask}{name=\ensuremath{\mathbf{G}^{\mathrm{task}}_l},
-	sort={b38},
-	description={Gradient of the prediction error with respect to $\mathbf{H}_l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Greg}{name=\ensuremath{\mathbf{G}^{\mathrm{reg}}_l},
-	sort={b39},
-	description={Gradient of the regularizers with respect to $\mathbf{H}_l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:G}{name=\ensuremath{\mathbf{G}_l},
-	sort={b40},
-	description={Combined gradient with respect to $\mathbf{H}_l$ after capping the regularizer},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:delta}{name=\ensuremath{\boldsymbol{\delta}_l},
+\newglossaryentry{symb:delta}{name=\ensuremath{\boldsymbol{\delta}_{l,m}^{(i)}},
 	sort={b41},
-	description={Gradient with respect to the pre-activation $\mathbf{z}_l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:beta}{name=\ensuremath{\beta_1, \beta_2},
-	sort={b42},
-	description={Decay rates of the Adam moment estimates},
+	description={Gradient of the loss of sample $i$ with respect to the pre-activation $\mathbf{z}_{l,m}$ of grid candidate $m$},
 	unit={},
 	type=symbolslist}
 
@@ -408,7 +289,7 @@
 
 \newglossaryentry{symb:i}{name=\ensuremath{i},
 	sort={c01},
-	description={Sample index within a mini-batch},
+	description={Sample index (within a mini-batch or a dataset)},
 	unit={},
 	type=symbolslist}
 
@@ -418,33 +299,15 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:xi}{name=\ensuremath{\boldsymbol{\xi}},
-	sort={c03},
-	description={Generic parameter tensor of a layer (optimizer description)},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:nu}{name=\ensuremath{\boldsymbol{\nu}_t},
-	sort={c04},
-	description={Gradient of the local objective with respect to $\boldsymbol{\xi}$ at update step $t$},
+\newglossaryentry{symb:k}{name=\ensuremath{k},
+	sort={c02a},
+	description={Index of a layer in sums over layers, e.g.\ in the cascade $\hat{y}_k$ truncated after layer $k$; otherwise a generic component index},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:tstep}{name=\ensuremath{t},
 	sort={c05},
-	description={Number of parameter updates performed so far (Chapter 3) or continuous training time (Chapter 2)},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:mm}{name=\ensuremath{\mathbf{m}_t},
-	sort={c06},
-	description={Adam first moment estimate},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:qq}{name=\ensuremath{\mathbf{q}_t},
-	sort={c07},
-	description={Adam second moment estimate},
+	description={Continuous training time},
 	unit={},
 	type=symbolslist}
 
@@ -469,6 +332,12 @@
 \newglossaryentry{symb:S2}{name=\ensuremath{\mathbf{S}_2},
 	sort={d02},
 	description={Block of the weight matrix of the second layer that acts on the input passed on by the skip connection (linear skip-connection analysis)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:r}{name=\ensuremath{r},
+	sort={d02a},
+	description={Rank of the weight matrix of the first layer (linear skip-connection analysis)},
 	unit={},
 	type=symbolslist}
 

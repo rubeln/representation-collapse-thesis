@@ -11,7 +11,7 @@ its output. This section presents two measures that address these causes.
 prediction without a global error signal, and \emph{input skip connections}
 prevent information about the input from being lost along the layers. Both
 measures are introduced here as principles. Their formal definition as part of
-the Local Residual Cascade follows in Chapter~\ref{chap:lrc}.
+the Residual Goodness Landscape (RGL) follows in Chapter~\ref{chap:rgl}.
 
 \subsection{Residual Cascade Targets}
 \label{sec:residual-cascade-targets}
@@ -47,7 +47,7 @@ of the author, the connection to dimensional collapse is not drawn there.
 The proposed solution assigns to each layer the part of the target that the
 preceding layers have not yet explained. Every layer $l$ is equipped with a
 scalar prediction head that outputs the local prediction $r_l$
-(Equation~\eqref{eq:lrc-head}), and the prediction of the network is the sum of
+(Equation~\eqref{eq:rgl-local-prediction}), and the prediction of the network is the sum of
 these local predictions. The first layer is trained on the actual target, $t_1
     = y$. The error that remains after the prediction of the first layer then
 becomes the target of the second layer, whose task is to predict this error and
@@ -87,35 +87,51 @@ contributes by reducing the residual that remains for its successors.
 \paragraph{Effect on dimensional collapse.}
 The residual targets counteract the greedy representation collapse described in
 Section~\ref{sec:greedy-representation-learning}, in which every layer
-amplifies the few directions that suffice to solve the identical task. When the
-head of layer $l$ has converged, the gradient with respect to its weights
-vanishes (cf. Equation~\eqref{eq:lrc-grad-whead}). To express this condition,
-consider a mini-batch of $B$ samples, indexed by $i$. Let $\mathbf{h}_l^{(i)}
-    \in \mathbb{R}^{n_l}$ denote the representation of sample $i$ in layer $l$,
-i.e., the vector of the $n_l$ unit outputs that layer $l$ passes on, and let
-$e_l^{(i)}$ denote the local error of this sample. The representations are
-stacked into the matrix $\mathbf{H}_l \in \mathbb{R}^{B \times n_l}$, whose
-$i$-th row is the representation $(\mathbf{h}_l^{(i)})^{\top}$ of sample $i$,
-such that every row belongs to one sample and every column $j$ contains the
-outputs of unit $j$ for all samples of the mini-batch. The local errors form
-the vector $\mathbf{e}_l \in \mathbb{R}^{B}$ with the entries $e_l^{(i)}$. The
-converged head then satisfies
+amplifies the few directions that suffice to solve the identical task. The
+argument does not depend on how a layer forms its local prediction $r_l$. Let
+$\mathcal{F}_l$ denote the set of functions of the representation of layer $l$
+that the layer can use for its prediction, such that sums and multiples of its
+members are again members (e.g., all linear read-outs). Consider a mini-batch of $B$ samples,
+indexed by $i$, let $\mathbf{h}_l^{(i)} \in \mathbb{R}^{n_l}$ denote the
+representation of sample $i$ in layer $l$, i.e., the vector of the $n_l$ unit
+outputs that layer $l$ passes on, and let $e_l^{(i)}$ denote the local error of
+this sample. If the layer has exhausted $\mathcal{F}_l$, its prediction is the
+best member of $\mathcal{F}_l$ in the sense of the squared error, and no member
+can reduce the error any further. This is only the case if the local error is
+uncorrelated with every member,
+\begin{equation}
+    \label{eq:sol-orthogonality}
+    \sum_{i=1}^{B} e_l^{(i)} \, f\bigl(\mathbf{h}_l^{(i)}\bigr) = 0
+    \quad \text{for all } f \in \mathcal{F}_l ,
+\end{equation}
+because otherwise adding a small multiple of a correlated member to the
+prediction would reduce the error. If $\mathcal{F}_l$ contains the linear
+functions of the representation, Equation~\eqref{eq:sol-orthogonality} takes the
+form
 \begin{equation}
     \label{eq:sol-head-converged}
     \mathbf{H}_l^{\top} \mathbf{e}_l = \sum_{i=1}^{B} e_l^{(i)} \, \mathbf{h}_l^{(i)} = \mathbf{0},
 \end{equation}
-which states that, for every unit $j$, the products of the output of this unit
-and the local error sum to zero over the mini-batch. The unit is thus
-uncorrelated with the error, and the residual, which is the target of the next
-layer, is uncorrelated with every unit of the layer. Whatever a layer can read
-out linearly from its own representation is removed from the target of its
-successors. The next layer can only reduce the error by representing aspects of
-the input that its predecessor did not capture, such that the direction rewarded
-by the objective differs from layer to layer. This argument is subject to the
-same restriction as the analysis in
+where the representations are stacked into the matrix $\mathbf{H}_l \in
+\mathbb{R}^{B \times n_l}$, whose $i$-th row is $(\mathbf{h}_l^{(i)})^{\top}$,
+and the local errors form the vector $\mathbf{e}_l \in \mathbb{R}^{B}$ with the
+entries $e_l^{(i)}$. For every unit $j$, the products of the output of this unit
+and the local error then sum to zero over the mini-batch. Since the residual,
+which is the target of the next layer, is the negative local error
+(Equation~\eqref{eq:sol-next-target}), it is uncorrelated with every function
+in $\mathcal{F}_l$. Whatever a layer can express from its own representation is
+thus removed from the target of its successors. The next layer can only reduce
+the error by representing aspects of the input that its predecessor did not
+capture, such that the direction rewarded by the objective differs from layer to
+layer. Without residual targets, all layers are trained on the same target and
+therefore amplify the same few directions. This holds for any local forward-only
+network whose layers form a prediction of their own, independent of the
+architecture, the objective and the form of the prediction. The argument is
+subject to the same restriction as the analysis in
 Section~\ref{sec:greedy-representation-learning}: it describes the qualitative
-behavior in an idealized situation and does not constitute a proof that the
-collapse is prevented.
+behavior in an idealized situation in which a layer has exhausted
+$\mathcal{F}_l$, and it does not constitute a proof that the collapse is
+prevented.
 
 \subsection{Input Skip Connections}
 \label{sec:input-skip-connections}
@@ -136,7 +152,7 @@ only connected in a chain.
 To prevent this, the standardized input of the network is passed on to every
 layer in addition to the representation of the preceding layer. Layer $l > 1$
 receives the concatenation $\mathbf{u}_l = [\mathbf{h}_{l-1};\, \mathbf{x}]$
-(Equation~\eqref{eq:lrc-skip}). Information about the input is thereby
+(Equation~\eqref{eq:rgl-context}). Information about the input is thereby
 available at every depth, independent of what the preceding layers have
 retained. A layer can use $\mathbf{h}_{l-1}$ to build on the features of its
 predecessor and $\mathbf{x}$ to model the aspects of the residual target for
@@ -196,19 +212,23 @@ suppressed a part of the input. The skip connections do not prevent the
 representation of an individual layer from collapsing, they only prevent this
 collapse from removing information for the subsequent layers.
 
-The two principles are the foundation of the \emph{Local Residual Cascade}
-(LRC) that is developed in the following chapter. They are, however, not
-sufficient on their own. The skip connections leave the collapse within an
-individual layer untouched, and the residual targets presuppose that every
-layer is able to learn a useful part of the residual. Chapter~\ref{chap:lrc}
-therefore formalizes both principles and complements them with further
-mechanisms: a normalization of the representations, a regularization that
-penalizes collapsed and redundant units directly in the local objective of each
-layer, and a shrinkage factor that damps the contribution of deeper layers. The
-shrinkage has a price. With it, the prediction error of the network no longer
-equals the local error of the last layer exactly
-(Equation~\eqref{eq:sol-global-error}), but deviates from it by a term
-proportional to the prediction of the last layer. In return, it prevents deeper
-layers from fitting noise that is amplified by the layers above. Together with
-the residual targets and the skip connections, these mechanisms form the
-complete training procedure of the LRC.
+The two principles are the foundation of the \emph{Residual Goodness Landscape}
+(RGL) that is developed in the following chapter. They address the second
+problem of the preceding section, the dimensional collapse in greedy training,
+but not the first one, the missing construction of negative data for a
+continuous target. They are also not sufficient on their own. The skip
+connections leave the collapse within an individual layer untouched, and the
+residual targets presuppose that every layer is able to learn a useful part of
+the residual. Chapter~\ref{chap:rgl} therefore realizes both principles in a
+layer that scores candidate values, whose grid supplies the negative data, and
+complements them with further mechanisms: a normalization of the representation
+that is handed over to the next layer, a calibration of the local prediction
+by a gain and an offset, and a selection of the weights of each layer and of
+the depth of the cascade on a validation set. The last mechanism accounts for
+a limitation of the residual targets. With the calibration, the error of the
+cascade on the fit set cannot increase with the number of layers
+(Equation~\eqref{eq:rgl-variance-reduction}), but deeper layers fit increasingly
+small residuals and may fit noise that does not generalize. The validation set
+decides how many layers are used. Together with the residual targets and the
+input skip connections, these mechanisms form the complete training procedure of
+the RGL.

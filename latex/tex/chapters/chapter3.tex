@@ -38,7 +38,7 @@ The network consists of $L$ layers, which are trained one after another
 on the \emph{residual target} $t_l$ (Equation~\eqref{eq:sol-residual-target}),
 i.e., the part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its
 landscape is trained to favor $t_l$ over the other candidates, and the goodness-weighted mean of the
-candidates is the local prediction $r_l$ of the layer. After the training of a
+candidates, calibrated by a gain and an offset, is the local prediction $r_l$ of the layer. After the training of a
 layer, its weights are frozen, its prediction is subtracted from the residual
 target, and the next layer is trained on the remaining residual with a candidate
 range that is adapted to it. The input $\mathbf{x}$ is passed to every layer in
@@ -96,10 +96,10 @@ Section~\ref{sec:rgl-cascade} the readout, the cascade and the inference.
     \label{fig:rgl-overview}
 \end{figure}
 
-\input{kapitel/kapitel3_1}
+\input{chapters/chapter3_1}
 
-\input{kapitel/kapitel3_2}
+\input{chapters/chapter3_2}
 
-\input{kapitel/kapitel3_3}
+\input{chapters/chapter3_3}
 
-\input{kapitel/kapitel3_4}
+\input{chapters/chapter3_4}

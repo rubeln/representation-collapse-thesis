@@ -82,18 +82,18 @@
 
 
 %Abstrakt Ihrer Abschlussarbeit
-\input{abstrakt}
+\input{abstract}
 
 
 % Literatur-Datenbank
-\addbibresource{literatur.bib}   % BibLaTeX-Datei mit Literaturquellen einbinden
+\addbibresource{literature.bib}   % BibLaTeX-Datei mit Literaturquellen einbinden
 
 
 %Laden der Dateien mit Abkürzungen, Begriffserklärungen (Glossar), Symbole
 % Muss vor \begin{document} stehen, da das Abkürzungs- und Symbolverzeichnis bereits zu Beginn des Dokuments ausgegeben wird
-\input{kapitel/abkuerzungen}
-\input{kapitel/glossar}
-\input{kapitel/symbole}
+\input{lists/abbreviations}
+\input{lists/glossary}
+\input{lists/symbols}
 
 % Anfang des Dokuments
 \begin{document}
@@ -103,9 +103,9 @@
 \mainmatter
 
 %% Ihre Inhaltsdateien werden an dieser Stelle in das Dokument eingefügt
-\input{kapitel/kapitel1} % Externe Datei einbinden
-\input{kapitel/kapitel2} % Externe Datei einbinden
-\input{kapitel/kapitel3} % Externe Datei einbinden
+\input{chapters/chapter1} % Externe Datei einbinden
+\input{chapters/chapter2} % Externe Datei einbinden
+% \input{chapters/chapter3} % Externe Datei einbinden
 
 \newpage
 
@@ -128,5 +128,5 @@
 \printindex
 
 % Wenn Sie keinen Anhang haben, entfernen Sie ausschließlich die nachfolgenden beiden Dateien.
-\input{kapitel/anhang-a}
+\input{appendices/appendix-a}
 \end{document}
