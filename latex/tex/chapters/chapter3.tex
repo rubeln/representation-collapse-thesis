@@ -5,8 +5,8 @@
 This chapter describes how a neural network is trained for scalar regression
 with the Forward-Forward algorithm (FF) in such a way that the two problems
 identified in Chapter~2 are addressed: the lack of a natural construction of
-negative data for a continuous target, and the dimensional collapse that
-results from greedy, local training. The method is referred to as the
+negative data for a continuous target, and the lazy depth that
+results from dimensional collapse in greedy, local training. The method is referred to as the
 \emph{Residual Goodness Landscape} (RGL). It retains the defining properties of
 FF, namely a goodness function, a contrast between positive and negative data,
 and strictly local weight updates without any error signal that is propagated
@@ -47,10 +47,10 @@ representation, the calibration of the readout, and the selection of weights and
 depth on the validation set, which are described in the following sections.
 The network consists of $L$ layers, which are trained one after another~\parencite{NIPS2006}
 (Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on the target $y$ but
-on the \emph{residual target} $t_l$ (Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001},
+on the \emph{residual target} $t^{(l)}$ (Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001},
 i.e., the part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its
-landscape is trained to favor $t_l$ over the other candidates, and the goodness-weighted mean of the
-candidates~\parencite{Rothe2016}, calibrated by a gain and an offset~\parencite{Hastie2009}, is the local prediction $r_l$ of the layer. After the training of a
+landscape is trained to favor $t^{(l)}$ over the other candidates, and the goodness-weighted mean of the
+candidates~\parencite{Rothe2016}, calibrated by a gain and an offset~\parencite{Hastie2009}, is the local prediction $r^{(l)}$ of the layer. After the training of a
 layer, its weights are frozen, its prediction is subtracted from the residual
 target, and the next layer is trained on the remaining residual with a candidate
 range that is adapted to it. The input $\mathbf{x}$ is passed to every layer in
@@ -71,13 +71,13 @@ Section~\ref{sec:rgl-cascade} the readout, the cascade and the inference.
             lab/.style={font=\scriptsize, align=center}
         ]
         % layers
-        \node[box] (L1) at (0,0)    {Layer 1\\[-1pt] $\mathcal{G}_1(\mathbf{x}, v)$};
-        \node[box] (L2) at (5.2,0)  {Layer 2\\[-1pt] $\mathcal{G}_2(\mathbf{x}, v)$};
-        \node[box] (L3) at (10.4,0) {Layer $L$\\[-1pt] $\mathcal{G}_L(\mathbf{x}, v)$};
+        \node[box] (L1) at (0,0)    {Layer 1\\[-1pt] $\mathcal{G}^{(1)}(\mathbf{x}, v)$};
+        \node[box] (L2) at (5.2,0)  {Layer 2\\[-1pt] $\mathcal{G}^{(2)}(\mathbf{x}, v)$};
+        \node[box] (L3) at (10.4,0) {Layer $L$\\[-1pt] $\mathcal{G}^{(L)}(\mathbf{x}, v)$};
 
         % hand-over of the representation
-        \draw[->] (L1.east) -- node[lab, above] {$\mathbf{h}_1$} (L2.west);
-        \draw[->] (L2.east) -- node[lab, above] {$\mathbf{h}_2$} node[lab, below] {$\cdots$} (L3.west);
+        \draw[->] (L1.east) -- node[lab, above] {$\mathbf{h}^{(1)}$} (L2.west);
+        \draw[->] (L2.east) -- node[lab, above] {$\mathbf{h}^{(2)}$} node[lab, below] {$\cdots$} (L3.west);
 
         % input skip connections
         \node[tnode] (X) at (-2.0,-2.3) {$\mathbf{x}$};
@@ -88,22 +88,22 @@ Section~\ref{sec:rgl-cascade} the readout, the cascade and the inference.
         \node[lab, below] at (5.2,-2.3) {input skip connections};
 
         % residual targets
-        \node[tnode] (T1) at (0,3.0)    {$t_1 = y$};
-        \node[tnode] (T2) at (5.2,3.0)  {$t_2 = t_1 - r_1$};
-        \node[tnode] (T3) at (10.4,3.0) {$t_L = t_{L-1} - r_{L-1}$};
+        \node[tnode] (T1) at (0,3.0)    {$t^{(1)} = y$};
+        \node[tnode] (T2) at (5.2,3.0)  {$t^{(2)} = t^{(1)} - r^{(1)}$};
+        \node[tnode] (T3) at (10.4,3.0) {$t^{(L)} = t^{(L-1)} - r^{(L-1)}$};
         \foreach \i in {1,2,3} {
-                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$t_\i$} ([xshift=-0.5cm]L\i.north);
+                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$t^{(\i)}$} ([xshift=-0.5cm]L\i.north);
             }
         \foreach \i/\j in {1/2, 2/3} {
-                \draw[->] ([xshift=0.5cm]L\i.north) -- node[lab, right, pos=0.45] {$r_\i$} (T\j.south west);
+                \draw[->] ([xshift=0.5cm]L\i.north) -- node[lab, right, pos=0.45] {$r^{(\i)}$} (T\j.south west);
             }
         \node[lab, anchor=south] at (5.2,3.5) {residual targets (training only)};
     \end{tikzpicture}
     \caption{Structure of the Residual Goodness Landscape. Every layer scores
         pairs of an input $\mathbf{x}$ and a candidate value $v$ by its goodness
-        $\mathcal{G}_l$. Layer $l$ is trained on the residual target $t_l$ and
-        its local prediction $r_l$ is read out from its goodness landscape. The
-        representation $\mathbf{h}_l$ passed to the next layer does not depend
+        $\mathcal{G}^{(l)}$. Layer $l$ is trained on the residual target $t^{(l)}$ and
+        its local prediction $r^{(l)}$ is read out from its goodness landscape. The
+        representation $\mathbf{h}^{(l)}$ passed to the next layer does not depend
         on a candidate, and the input $\mathbf{x}$ reaches every layer directly.}
     \label{fig:rgl-overview}
 \end{figure}

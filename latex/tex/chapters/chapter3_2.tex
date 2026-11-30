@@ -1,7 +1,7 @@
 \section{Structure of a Layer}
 \label{sec:rgl-layer}
 
-A layer $l \in \{1,\ldots,L\}$ with $n_l$ units answers one question: how well
+A layer $l \in \{1,\ldots,L\}$ with $n^{(l)}$ units answers one question: how well
 does a candidate value $v$ fit the input $\mathbf{x}$? Its input therefore
 consists of two parts, the \emph{context}, which carries the information about
 the sample, and an encoding of the candidate value. This section defines both
@@ -24,7 +24,7 @@ of unit $j$ linearly, i.e., $z_j(v) = f_j + \varrho_j v$ with constants
 $f_j$ and $\varrho_j$, the goodness
 \begin{equation}
     \label{eq:rgl-convex}
-    \mathcal{G}(v) = \frac{1}{n_l} \sum_{j=1}^{n_l} \operatorname{ReLU}\bigl(f_j + \varrho_j v\bigr)^2
+    \mathcal{G}(v) = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \operatorname{ReLU}\bigl(f_j + \varrho_j v\bigr)^2
 \end{equation}
 is a convex function of $v$ (Appendix~\ref{app:convex})~\parencite{Boyd2004}. This follows because $z \mapsto
 \operatorname{ReLU}(z)^2$ has the continuous, non-decreasing derivative $z
@@ -44,31 +44,31 @@ components are not neurons of the network. They are $K$ fixed input features
 that are defined by a formula and not learned: each is a Gaussian function of
 $v$ that acts as a detector for values near its center~\parencite{Moody1989}. The candidate is
 represented by $K$ Gaussian activations whose centers are distributed uniformly
-over the candidate range $[v_l^{\min}, v_l^{\max}]$ of the layer
+over the candidate range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ of the layer
 (Equation~\eqref{eq:rgl-range}, Figure~\ref{fig:rgl-bumps}),
 \begin{equation}
     \label{eq:rgl-bump}
-    \varphi_{l,s}(v) = \exp\!\left(-\frac{1}{2}
-    \left(\frac{\operatorname{clip}(v) - \zeta_{l,s}}{\omega_l}\right)^{\!2}\right),
+    \varphi^{(l)}_s(v) = \exp\!\left(-\frac{1}{2}
+    \left(\frac{\operatorname{clip}(v, v^{(l)}_{\min}, v^{(l)}_{\max}) - \zeta^{(l)}_s}{\omega^{(l)}}\right)^{\!2}\right),
     \qquad
-    \zeta_{l,s} = v_l^{\min} + (s-1)\,\frac{v_l^{\max} - v_l^{\min}}{K-1},
+    \zeta^{(l)}_s = v^{(l)}_{\min} + (s-1)\,\frac{v^{(l)}_{\max} - v^{(l)}_{\min}}{K-1},
 \end{equation}
-for $s = 1,\ldots,K$, where $\operatorname{clip}(v)$ restricts $v$ to $[v_l^{\min}, v_l^{\max}]$, such that
+for $s = 1,\ldots,K$, where $\operatorname{clip}$ (Appendix~\ref{app:elementary}) restricts $v$ to $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, such that
 candidates outside the range are treated like the nearest boundary of the range.
-The width $\omega_l = \tfrac{3}{4}\,(\zeta_{l,2} - \zeta_{l,1})$ is a fixed fraction of
+The width $\omega^{(l)} = \tfrac{3}{4}\,(\zeta^{(l)}_2 - \zeta^{(l)}_1)$ is a fixed fraction of
 the distance between two neighboring centers~\parencite{Moody1989}, so that neighboring bumps overlap
 and every candidate is encoded by several active components. The code of a
-candidate is the vector $\boldsymbol{\varphi}_l(v) = (\varphi_{l,1}(v), \ldots,
-\varphi_{l,K}(v))^{\top} \in \mathbb{R}^{K}$. The number of components $K$ is
+candidate is the vector $\boldsymbol{\varphi}^{(l)}(v) = (\varphi^{(l)}_1(v), \ldots,
+\varphi^{(l)}_K(v))^{\top} \in \mathbb{R}^{K}$. The number of components $K$ is
 independent of the number of grid points $M$ of Section~\ref{sec:rgl-range}; the
-code of the grid candidates is $\boldsymbol{\varphi}_l(v_{l,m})$ for $m =
+code of the grid candidates is $\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ for $m =
 1,\ldots,M$.
 
 As an example, consider $K = 5$ on the range $[0, 1]$ with centers at $0$,
 $0.25$, $0.5$, $0.75$ and $1$. A candidate $v = 0.5$ yields roughly the code
 $(0.0, 0.3, 1.0, 0.3, 0.0)$, and $v = 0.6$ yields roughly $(0.0, 0.1, 0.8, 0.6,
 0.0)$. The number $v$ is thus turned into $K$ numbers, which are appended to the
-context and multiplied with the learned weights $\mathbf{W}_l^{\mathrm{cand}}$
+context and multiplied with the learned weights $\mathbf{W}^{(l)}_{\mathrm{cand}}$
 (Section~\ref{sec:rgl-goodness}) at the place where FF places the one-hot label.
 The bumps do not describe the sample. In the California housing dataset~\parencite{Pace1997}, for
 instance, the $d = 8$ housing features form the context $\mathbf{x}$, whereas
@@ -88,8 +88,8 @@ guess.
         \foreach \j in {0,...,40} {
                 \draw (\j/40,0.025) -- (\j/40,-0.025);
             }
-        \node[font=\small, below] at (0,-0.08) {$v_l^{\min}$};
-        \node[font=\small, below] at (1,-0.08) {$v_l^{\max}$};
+        \node[font=\small, below] at (0,-0.08) {$v^{(l)}_{\min}$};
+        \node[font=\small, below] at (1,-0.08) {$v^{(l)}_{\max}$};
         % a single candidate and its code
         \pgfmathsetmacro{\cc}{0.46}
         \draw[dashed] (\cc,0) -- (\cc,1.12);
@@ -101,9 +101,9 @@ guess.
             }
     \end{tikzpicture}
     \caption{Population code of a candidate value for $K = 16$. Each curve is
-        the response $\varphi_{l,s}(v)$ of one component over the candidate range
-        $[v_l^{\min}, v_l^{\max}]$ of the layer. The dots mark the code vector
-        $\boldsymbol{\varphi}_l(v)$ of one candidate, and the short marks on the
+        the response $\varphi^{(l)}_s(v)$ of one component over the candidate range
+        $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ of the layer. The dots mark the code vector
+        $\boldsymbol{\varphi}^{(l)}(v)$ of one candidate, and the short marks on the
         axis are the $M = 41$ candidates of the grid.}
     \label{fig:rgl-bumps}
 \end{figure}
@@ -123,17 +123,17 @@ dependence on the candidate~\parencite{Moody1989}.
 \subsection{Context and Input Skip Connection}
 \label{sec:rgl-context}
 
-The \emph{context} $\mathbf{u}_l \in \mathbb{R}^{d_l}$ of layer $l$ contains the
+The \emph{context} $\mathbf{u}^{(l)} \in \mathbb{R}^{d^{(l)}}$ of layer $l$ contains the
 information about the sample that is independent of the candidate. For the first
 layer, it is the input itself. For all deeper layers, it is the concatenation of
-the representation $\mathbf{h}_{l-1} \in \mathbb{R}^{n_{l-1}}$ of the preceding
+the representation $\mathbf{h}^{(l-1)} \in \mathbb{R}^{n^{(l-1)}}$ of the preceding
 layer (Equation~\eqref{eq:rgl-hand-over}) with the input $\mathbf{x}$,
 \begin{equation}
     \label{eq:rgl-context}
-    \mathbf{u}_1 = \mathbf{x}, \qquad
-    \mathbf{u}_l = [\,\mathbf{h}_{l-1} ;\, \mathbf{x}\,] \quad (l > 1),
+    \mathbf{u}^{(1)} = \mathbf{x}, \qquad
+    \mathbf{u}^{(l)} = [\,\mathbf{h}^{(l-1)} ;\, \mathbf{x}\,] \quad (l > 1),
 \end{equation}
-so that $d_1 = d$ and $d_l = n_{l-1} + d$ for $l > 1$. The concatenation with
+so that $d^{(1)} = d$ and $d^{(l)} = n^{(l-1)} + d$ for $l > 1$. The concatenation with
 $\mathbf{x}$ is the input skip connection of
 Section~\ref{sec:input-skip-connections}~\parencite{He2016,Huang2017}.
 Every layer therefore has access to the unaltered input, even if the preceding
@@ -142,40 +142,40 @@ layers suppressed some of its directions.
 \subsection{Pre-Activation and Goodness}
 \label{sec:rgl-goodness}
 
-The weight matrix of layer $l$ is $\mathbf{W}_l \in \mathbb{R}^{n_l \times
-(d_l + K)}$ and is composed of two blocks, $\mathbf{W}_l = [\,\mathbf{W}_l^{\mathrm{ctx}} \;\;
-\mathbf{W}_l^{\mathrm{cand}}\,]$. Here, $d_l$ is the dimension of the context $\mathbf{u}_l$ (Equation~\eqref{eq:rgl-context})
+The weight matrix of layer $l$ is $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)} \times
+(d^{(l)} + K)}$ and is composed of two blocks, $\mathbf{W}^{(l)} = [\,\mathbf{W}^{(l)}_{\mathrm{ctx}} \;\;
+\mathbf{W}^{(l)}_{\mathrm{cand}}\,]$. Here, $d^{(l)}$ is the dimension of the context $\mathbf{u}^{(l)}$ (Equation~\eqref{eq:rgl-context})
 and $K$ is the number of components of the population code (Equation~\eqref{eq:rgl-bump}).
-The \emph{context block} $\mathbf{W}_l^{\mathrm{ctx}} \in \mathbb{R}^{n_l
-\times d_l}$ acts on the context, and the \emph{candidate block} $\mathbf{W}_l^{\mathrm{cand}}
-\in \mathbb{R}^{n_l \times K}$ acts on the code of the candidate. With the bias
-$\mathbf{b}_l \in \mathbb{R}^{n_l}$, the pre-activation for the pair
+The \emph{context block} $\mathbf{W}^{(l)}_{\mathrm{ctx}} \in \mathbb{R}^{n^{(l)}
+\times d^{(l)}}$ acts on the context, and the \emph{candidate block} $\mathbf{W}^{(l)}_{\mathrm{cand}}
+\in \mathbb{R}^{n^{(l)} \times K}$ acts on the code of the candidate. With the bias
+$\mathbf{b}^{(l)} \in \mathbb{R}^{n^{(l)}}$, the pre-activation for the pair
 $(\mathbf{x}, v)$ is
 \begin{equation}
     \label{eq:rgl-preactivation}
-    \mathbf{z}_l(\mathbf{x}, v) = \mathbf{W}_l \bigl[\,\mathbf{u}_l ;\, \boldsymbol{\varphi}_l(v)\,\bigr] + \mathbf{b}_l
-    = \mathbf{W}_l^{\mathrm{ctx}} \mathbf{u}_l + \mathbf{W}_l^{\mathrm{cand}} \boldsymbol{\varphi}_l(v) + \mathbf{b}_l .
+    \mathbf{z}^{(l)}(\mathbf{x}, v) = \mathbf{W}^{(l)} \bigl[\,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\,\bigr] + \mathbf{b}^{(l)}
+    = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v) + \mathbf{b}^{(l)} .
 \end{equation}
-The activity of the layer is $\mathbf{a}_l(\mathbf{x}, v) =
-\operatorname{ReLU}(\mathbf{z}_l(\mathbf{x}, v))$~\parencite{LeCun2015}, and the \emph{goodness}
+The activity of the layer is $\mathbf{a}^{(l)}(\mathbf{x}, v) =
+\operatorname{ReLU}(\mathbf{z}^{(l)}(\mathbf{x}, v))$~\parencite{LeCun2015}, and the \emph{goodness}
 (Equation~\eqref{eq:rgl-goodness}) is the mean of the squared activities~\parencite{hinton2022forward},
 \begin{equation}
     \label{eq:rgl-goodness}
-    \mathcal{G}_l(\mathbf{x}, v) = \frac{1}{n_l} \sum_{j=1}^{n_l} a_{l,j}(\mathbf{x}, v)^2
-    = \frac{1}{n_l} \bigl\lVert \mathbf{a}_l(\mathbf{x}, v) \bigr\rVert_2^2 .
+    \mathcal{G}^{(l)}(\mathbf{x}, v) = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \bigl(a^{(l)}_j(\mathbf{x}, v)\bigr)^2
+    = \frac{1}{n^{(l)}} \bigl\lVert \mathbf{a}^{(l)}(\mathbf{x}, v) \bigr\rVert_2^2 .
 \end{equation}
 In contrast to the sum of squares used in the original FF
 (Equation~\eqref{eq:ff-probability})~\parencite{hinton2022forward}, the goodness is averaged over the units,
 so that its scale does not depend on the width of the layer~\parencite{LeCun1998}. This does not alter
-the principle, because the factor $1/n_l$ is a rescaling that is compensated by
+the principle, because the factor $1/n^{(l)}$ is a rescaling that is compensated by
 the sharpness $\chi$ of the objective (Section~\ref{sec:rgl-loss}).
 
-For a fixed input $\mathbf{x}$, the map $v \mapsto \mathcal{G}_l(\mathbf{x}, v)$
+For a fixed input $\mathbf{x}$, the map $v \mapsto \mathcal{G}^{(l)}(\mathbf{x}, v)$
 is the \emph{goodness landscape} of layer $l$ for this input. Its shape is
 controlled by two parts of Equation~\eqref{eq:rgl-preactivation}. The context
-term $\mathbf{W}_l^{\mathrm{ctx}} \mathbf{u}_l + \mathbf{b}_l$ depends on the sample, but not
+term $\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$ depends on the sample, but not
 on the candidate, and selects which units are active. The candidate term
-$\mathbf{W}_l^{\mathrm{cand}} \boldsymbol{\varphi}_l(v)$ depends on the candidate, but not on
+$\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$ depends on the candidate, but not on
 the sample, and shifts the activity of every unit as a function of $v$. The
 landscape is the superposition of both effects, and the ReLU is where they
 interact: a unit is strongly active only if the context and the candidate term
@@ -197,21 +197,21 @@ representation must not depend on a candidate, because the correct candidate is
 not known when it has to be computed: during training, the candidates are the
 values of the grid, and at inference, the true value is the
 unknown quantity. The representation is therefore formed from the
-\emph{candidate-free pre-activation} $\mathbf{z}_l^{\mathrm{ctx}} =
-\mathbf{W}_l^{\mathrm{ctx}} \mathbf{u}_l + \mathbf{b}_l$, which is Equation~\eqref{eq:rgl-preactivation}
+\emph{candidate-free pre-activation} $\mathbf{z}^{(l)}_{\mathrm{ctx}} =
+\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$, which is Equation~\eqref{eq:rgl-preactivation}
 with the code of the candidate set to zero. It is rectified and normalized,
 \begin{equation}
     \label{eq:rgl-hand-over}
-    \mathbf{h}_l = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}_l^{\mathrm{ctx}})\bigr),
+    \mathbf{h}^{(l)} = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})\bigr),
     \qquad
     \operatorname{LN}(\mathbf{a})_j = \frac{a_j - \mu(\mathbf{a})}{\sqrt{\tau(\mathbf{a})^2 + \varepsilon}},
 \end{equation}
-where $\mu(\mathbf{a})$ and $\tau(\mathbf{a})$ are the mean and the standard
-deviation of the components of $\mathbf{a}$ and $\varepsilon = 10^{-8}$ ensures
+where $\mu(\mathbf{a})$ and $\tau(\mathbf{a})$ are the mean and the population
+standard deviation (division by the number of components) of the components of $\mathbf{a}$ and $\varepsilon = 10^{-8}$ ensures
 numerical stability~\parencite{Wu2018}. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
 removes the magnitude of the activity, so that the next layer cannot read the goodness of its
 predecessor but has to form its own. In contrast to the normalization by the L2
 norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Wu2018}, which
 yields components of zero mean and unit variance.
-The representation $\mathbf{h}_l$ is computed once the layer is trained
+The representation $\mathbf{h}^{(l)}$ is computed once the layer is trained
 and is not altered by the training of later layers.

@@ -161,6 +161,21 @@ The sigmoid function maps the real numbers to the interval $(0, 1)$,
     \sigma(z) = \frac{1}{1 + e^{-z}} .
 \end{equation}
 
+\paragraph{Softplus.}
+The softplus function is a smooth approximation of the ReLU,
+\begin{equation}
+    \label{eq:app-softplus}
+    \operatorname{softplus}(z) = \log\bigl(1 + e^{z}\bigr) .
+\end{equation}
+
+\paragraph{Clipping.}
+For $a \le b$, the function
+\begin{equation}
+    \label{eq:app-clip}
+    \operatorname{clip}(z, a, b) = \min\bigl(\max(z, a), b\bigr)
+\end{equation}
+restricts $z$ to the interval $[a, b]$.
+
 \section{Statistics}
 \label{app:statistics}
 
@@ -185,10 +200,28 @@ that results from estimating the mean from the same sample. If the sum of the
 squared deviations is divided by $n$ instead, the population variance is
 obtained, which is stated explicitly where it is used.
 
+\paragraph{Covariance and correlation.}
+The (unbiased) sample covariance and the sample correlation of paired values
+$(a_1, b_1), \ldots, (a_n, b_n)$ are
+\begin{equation}
+    \label{eq:app-cov}
+    \operatorname{Cov}(a, b) = \frac{1}{n - 1} \sum_{k=1}^{n} (a_k - \bar{a})(b_k - \bar{b}) ,
+    \qquad
+    \operatorname{Corr}(a, b) = \frac{\operatorname{Cov}(a, b)}{\operatorname{std}(a)\, \operatorname{std}(b)} .
+\end{equation}
+It holds $\operatorname{Cov}(a, a) = \operatorname{Var}(a)$ and
+$\operatorname{Corr}(a, b) \in [-1, 1]$.
+
+\paragraph{Expectation.}
+$\mathbb{E}[\cdot]$ denotes the expected value of a random quantity, and
+$\mathbb{E}[\cdot \mid \mathbf{x}]$ the conditional expectation given the input
+$\mathbf{x}$. A subscript, as in $\mathbb{E}_{\mathbf{x}}$, indicates the
+variable over which the expectation is taken.
+
 \paragraph{Sample covariance matrix.}
-For $B$ samples $\mathbf{a}^{(1)}, \ldots, \mathbf{a}^{(B)} \in \mathbb{R}^{n}$
+For $B$ samples $\mathbf{a}_1, \ldots, \mathbf{a}_B \in \mathbb{R}^{n}$
 with column-centered data matrix $\tilde{\mathbf{A}} \in \mathbb{R}^{B \times n}$,
-whose $i$-th row is $\mathbf{a}^{(i)} - \bar{\mathbf{a}}$, the sample covariance
+whose $i$-th row is $(\mathbf{a}_i - \bar{\mathbf{a}})^{\top}$, the sample covariance
 matrix is
 \begin{equation}
     \label{eq:app-covariance}
@@ -205,22 +238,22 @@ $w \sim \mathcal{N}(\mu, \varsigma^2)$ states that $w$ is drawn from this
 distribution.
 
 \paragraph{Mean squared error.}
-For predictions $\hat{y}^{(i)}$ and targets $y^{(i)}$ of a dataset
+For predictions $\hat{y}_i$ and targets $y_i$ of a dataset
 $\mathcal{D}$, the mean squared error is
 \begin{equation}
     \label{eq:app-mse}
-    \operatorname{MSE} = \frac{1}{|\mathcal{D}|} \sum_{i \in \mathcal{D}} \bigl(\hat{y}^{(i)} - y^{(i)}\bigr)^2 ,
+    \operatorname{MSE} = \frac{1}{|\mathcal{D}|} \sum_{i \in \mathcal{D}} \bigl(\hat{y}_i - y_i\bigr)^2 ,
 \end{equation}
 where $|\mathcal{D}|$ is the number of samples in $\mathcal{D}$.
 
 \paragraph{Empirical quantile.}
 For a sample $a_1, \ldots, a_n$ with empirical distribution function $\hat{F}(x) =
-\frac{1}{n} \sum_{k=1}^{n} \mathbf{1}\{a_k \le x\}$, the $p$-quantile for $p \in (0, 1)$ is
+\frac{1}{n} \sum_{k=1}^{n} \mathbb{1}[a_k \le x]$, the $\alpha$-quantile for $\alpha \in (0, 1)$ is
 \begin{equation}
     \label{eq:app-quantile}
-    \operatorname{Q}_p(a) = \inf\{x \in \mathbb{R} : \hat{F}(x) \ge p\},
+    \operatorname{Q}_\alpha(a) = \inf\{x \in \mathbb{R} : \hat{F}(x) \ge \alpha\},
 \end{equation}
-i.e., the smallest value below which at least a fraction $p$ of the sample lies.
+i.e., the smallest value below which at least a fraction $\alpha$ of the sample lies.
 In contrast to the extreme values of the sample, the quantile does not change
 substantially if a single sample is replaced by an outlier.
 

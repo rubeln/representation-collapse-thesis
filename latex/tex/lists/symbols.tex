@@ -1,23 +1,24 @@
 % Verzeichnis von Symbolen und Einheiten
 \newglossaryentry{symb:Pi}{name=\ensuremath{\pi},
-	description={Geometrical value},
+	sort={e50},
+	description={Circle constant},
 	unit={},
 	type=symbolslist}
 
-% --- Symbols of the Forward-Forward introduction (Chapter 1) and the Residual Goodness Landscape (Chapter 3)
+% --- Symbols of the Forward-Forward introduction (Chapter 1), the analysis of local training (Chapter 2) and the Residual Goodness Landscape (Chapter 3)
 \newglossaryentry{symb:L}{name=\ensuremath{L},
 	sort={a01},
-	description={Number of hidden layers},
+	description={Number of layers of the network},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:l}{name=\ensuremath{l},
 	sort={a02},
-	description={Layer index, $l \in \{1,\ldots,L\}$},
+	description={Layer index, $l \in \{1,\ldots,L\}$, written as a superscript in parentheses},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:nl}{name=\ensuremath{n_l},
+\newglossaryentry{symb:nl}{name=\ensuremath{n^{(l)}},
 	sort={a03},
 	description={Number of units (width) of layer $l$},
 	unit={},
@@ -59,13 +60,13 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:ajl}{name=\ensuremath{a_{l,j}},
+\newglossaryentry{symb:ajl}{name=\ensuremath{a^{(l)}_j},
 	sort={a10},
-	description={Activity of hidden unit $j$ of layer $l$ before layer normalization; the components of $\mathbf{a}_l$},
+	description={Activity of hidden unit $j$ of layer $l$ before normalization; the components of $\mathbf{a}^{(l)}$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:hl}{name=\ensuremath{\mathbf{h}_l},
+\newglossaryentry{symb:hl}{name=\ensuremath{\mathbf{h}^{(l)}},
 	sort={a12},
 	description={Normalized representation (output) of layer $l$, which serves as input of layer $l+1$},
 	unit={},
@@ -91,7 +92,7 @@
 
 \newglossaryentry{symb:loss}{name=\ensuremath{\mathcal{L}},
 	sort={a16},
-	description={Loss function of a layer},
+	description={Generic scalar loss function},
 	unit={},
 	type=symbolslist}
 
@@ -125,45 +126,45 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:yhatk}{name=\ensuremath{\hat{y}_k},
+\newglossaryentry{symb:yhatk}{name=\ensuremath{\hat{y}^{(k)}},
 	sort={b06},
 	description={Prediction of the cascade truncated after layer $k$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}_l},
+\newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}^{(l)}},
 	sort={b07},
-	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}_1 = \mathbf{x}$, $\mathbf{u}_l = [\mathbf{h}_{l-1}; \mathbf{x}]$ for $l > 1$)},
+	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}^{(1)} = \mathbf{x}$, $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)}; \mathbf{x}]$ for $l > 1$)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:dl}{name=\ensuremath{d_l},
+\newglossaryentry{symb:dl}{name=\ensuremath{d^{(l)}},
 	sort={b08},
-	description={Dimension of the input vector $\mathbf{u}_l$ of layer $l$},
+	description={Dimension of the context $\mathbf{u}^{(l)}$ of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Wl}{name=\ensuremath{\mathbf{W}_l},
+\newglossaryentry{symb:Wl}{name=\ensuremath{\mathbf{W}^{(l)}},
 	sort={b09},
-	description={Weight matrix of layer $l$; in Chapter 3 composed of a context and a candidate block, $\mathbf{W}_l = [\mathbf{W}_l^{\mathrm{ctx}} \;\; \mathbf{W}_l^{\mathrm{cand}}]$},
+	description={Weight matrix of layer $l$; in Chapter 3 composed of a context and a candidate block, $\mathbf{W}^{(l)} = [\mathbf{W}^{(l)}_{\mathrm{ctx}} \;\; \mathbf{W}^{(l)}_{\mathrm{cand}}]$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:bl}{name=\ensuremath{\mathbf{b}_l},
+\newglossaryentry{symb:bl}{name=\ensuremath{\mathbf{b}^{(l)}},
 	sort={b10},
 	description={Bias vector of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:zl}{name=\ensuremath{\mathbf{z}_l},
+\newglossaryentry{symb:zl}{name=\ensuremath{\mathbf{z}^{(l)}},
 	sort={b11},
-	description={Pre-activation of layer $l$, $\mathbf{z}_l(\mathbf{x}, v)$ for a candidate value $v$ and $\mathbf{z}_{l,m}$ for the grid candidate $v_{l,m}$},
+	description={Pre-activation of layer $l$, $\mathbf{z}^{(l)}(\mathbf{x}, v)$ for a candidate value $v$ and $\mathbf{z}^{(l)}_{i,m}$ for sample $i$ and the grid candidate $v^{(l)}_m$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:al}{name=\ensuremath{\mathbf{a}_l},
+\newglossaryentry{symb:al}{name=\ensuremath{\mathbf{a}^{(l)}},
 	sort={b12},
-	description={Activity vector of layer $l$ before normalization (Forward-Forward), $\mathbf{a}_l(\mathbf{x}, v)$ for a candidate value $v$ and $\mathbf{a}_{l,m}$ for the grid candidate $v_{l,m}$ in Chapter 3},
+	description={Activity vector of layer $l$ before normalization (Forward-Forward), $\mathbf{a}^{(l)}(\mathbf{x}, v)$ for a candidate value $v$ and $\mathbf{a}^{(l)}_{i,m}$ for sample $i$ and the grid candidate $v^{(l)}_m$ in Chapter 3},
 	unit={},
 	type=symbolslist}
 
@@ -187,29 +188,29 @@
 
 \newglossaryentry{symb:tau}{name=\ensuremath{\tau(\mathbf{a})},
 	sort={b18},
-	description={Standard deviation over the units of an activity vector},
+	description={Population standard deviation over the units of an activity vector},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:rl}{name=\ensuremath{r_l},
+\newglossaryentry{symb:rl}{name=\ensuremath{r^{(l)}},
 	sort={b21},
 	description={Local prediction of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:gl}{name=\ensuremath{g_l},
+\newglossaryentry{symb:gl}{name=\ensuremath{g^{(l)}},
 	sort={b22},
 	description={Gain of the calibration of the readout of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:tl}{name=\ensuremath{t_l},
+\newglossaryentry{symb:tl}{name=\ensuremath{t^{(l)}},
 	sort={b24},
 	description={Residual target of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:el}{name=\ensuremath{e_l},
+\newglossaryentry{symb:el}{name=\ensuremath{e^{(l)}},
 	sort={b25},
 	description={Local error of layer $l$},
 	unit={},
@@ -221,21 +222,21 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Hl}{name=\ensuremath{\mathbf{H}_l},
+\newglossaryentry{symb:Hl}{name=\ensuremath{\mathbf{H}^{(l)}},
 	sort={b27},
-	description={Matrix of normalized representations of a mini-batch, $\mathbf{H}_l \in \mathbb{R}^{B \times n_l}$},
+	description={Matrix of the representations of a mini-batch in layer $l$, $\mathbf{H}^{(l)} \in \mathbb{R}^{B \times n^{(l)}}$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Ll}{name=\ensuremath{\mathcal{L}_l},
+\newglossaryentry{symb:Ll}{name=\ensuremath{\mathcal{L}^{(l)}},
 	sort={b36},
-	description={Local objective of layer $l$},
+	description={Loss (local objective) of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:delta}{name=\ensuremath{\boldsymbol{\delta}_{l,m}^{(i)}},
+\newglossaryentry{symb:delta}{name=\ensuremath{\boldsymbol{\delta}^{(l)}_{i,m}},
 	sort={b41},
-	description={Gradient of the loss of sample $i$ with respect to the pre-activation $\mathbf{z}_{l,m}$ of grid candidate $m$},
+	description={Gradient of the loss of sample $i$ with respect to the pre-activation $\mathbf{z}^{(l)}_{i,m}$ of grid candidate $m$},
 	unit={},
 	type=symbolslist}
 
@@ -289,7 +290,7 @@
 
 \newglossaryentry{symb:i}{name=\ensuremath{i},
 	sort={c01},
-	description={Sample index (within a mini-batch or a dataset)},
+	description={Sample index (within a mini-batch or a dataset), written as the first subscript, e.g.\ $\mathbf{x}_i$, $\mathbf{h}^{(l)}_i$},
 	unit={},
 	type=symbolslist}
 
@@ -301,13 +302,13 @@
 
 \newglossaryentry{symb:k}{name=\ensuremath{k},
 	sort={c02a},
-	description={Index of a layer in sums over layers, e.g.\ in the cascade $\hat{y}_k$ truncated after layer $k$; otherwise a generic component index},
+	description={Index of a layer in sums over layers, e.g.\ in the cascade $\hat{y}^{(k)}$ truncated after layer $k$; otherwise a generic component index},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:tstep}{name=\ensuremath{t},
 	sort={c05},
-	description={Continuous training time},
+	description={Continuous training time (without layer index; not to be confused with the residual target $t^{(l)}$)},
 	unit={},
 	type=symbolslist}
 
@@ -323,31 +324,31 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:P2}{name=\ensuremath{\mathbf{P}_2},
+\newglossaryentry{symb:P2}{name=\ensuremath{\mathbf{P}^{(2)}},
 	sort={d01},
 	description={Block of the weight matrix of the second layer that acts on the representation of the preceding layer (linear skip-connection analysis)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:S2}{name=\ensuremath{\mathbf{S}_2},
+\newglossaryentry{symb:S2}{name=\ensuremath{\mathbf{S}^{(2)}},
 	sort={d02},
 	description={Block of the weight matrix of the second layer that acts on the input passed on by the skip connection (linear skip-connection analysis)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:r}{name=\ensuremath{r},
+\newglossaryentry{symb:q}{name=\ensuremath{q},
 	sort={d02a},
 	description={Rank of the weight matrix of the first layer (linear skip-connection analysis)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:e_vec}{name=\ensuremath{\mathbf{e}_l},
+\newglossaryentry{symb:e_vec}{name=\ensuremath{\mathbf{e}^{(l)}},
 	sort={d03},
 	description={Vector of the local errors of a mini-batch in layer $l$},
 	unit={},
 	type=symbolslist}
 
-% --- Symbols of the Residual Goodness Landscape (Chapter 3) that are not covered above
+% --- Symbols of the Residual Goodness Landscape (Chapter 3) and helper operators that are not covered above
 \newglossaryentry{symb:K}{name=\ensuremath{K},
 	sort={e01},
 	description={Number of components of the population code},
@@ -360,7 +361,7 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:p0}{name=\ensuremath{p_0},
+\newglossaryentry{symb:p0}{name=\ensuremath{\alpha_0},
 	sort={e03},
 	description={Quantile level of the candidate range},
 	unit={},
@@ -396,7 +397,7 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:vlm}{name=\ensuremath{v_{l,m}},
+\newglossaryentry{symb:vlm}{name=\ensuremath{v^{(l)}_m},
 	sort={e09},
 	description={Grid candidate $m$ of layer $l$, $m \in \{1,\ldots,M\}$},
 	unit={},
@@ -408,25 +409,25 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:vmin}{name=\ensuremath{v_l^{\min}},
+\newglossaryentry{symb:vmin}{name=\ensuremath{v^{(l)}_{\min}},
 	sort={e11},
 	description={Lower bound of the candidate range of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:vmax}{name=\ensuremath{v_l^{\max}},
+\newglossaryentry{symb:vmax}{name=\ensuremath{v^{(l)}_{\max}},
 	sort={e12},
 	description={Upper bound of the candidate range of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:wl}{name=\ensuremath{w_l},
+\newglossaryentry{symb:wl}{name=\ensuremath{w^{(l)}},
 	sort={e13},
 	description={Distance between the two quantiles that span the candidate range of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Delta}{name=\ensuremath{\Delta_l},
+\newglossaryentry{symb:Delta}{name=\ensuremath{\Delta^{(l)}},
 	sort={e14},
 	description={Spacing of the candidate grid of layer $l$},
 	unit={},
@@ -438,25 +439,25 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:ttilde}{name=\ensuremath{\tilde{t}_l},
+\newglossaryentry{symb:ttilde}{name=\ensuremath{\tilde{t}^{(l)}},
 	sort={e16},
 	description={Residual target of layer $l$ restricted to the candidate range},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:tmean}{name=\ensuremath{\overline{t}_l},
+\newglossaryentry{symb:tmean}{name=\ensuremath{\overline{t}^{(l)}},
 	sort={e17},
 	description={Mean of the residual targets of layer $l$ over the fit set},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:varpi}{name=\ensuremath{\boldsymbol{\varpi}_l},
+\newglossaryentry{symb:varpi}{name=\ensuremath{\boldsymbol{\varpi}^{(l)}},
 	sort={e18},
-	description={Two-hot distribution over the grid that encodes a residual target, $\boldsymbol{\varpi}_l \in \mathbb{R}^{M}$},
+	description={Two-hot distribution over the grid that encodes a residual target, $\boldsymbol{\varpi}^{(l)} \in \mathbb{R}^{M}$, entries $\varpi^{(l)}_m$; $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ for sample $i$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:varpibar}{name=\ensuremath{\bar{\boldsymbol{\varpi}}_l},
+\newglossaryentry{symb:varpibar}{name=\ensuremath{\bar{\boldsymbol{\varpi}}^{(l)}},
 	sort={e19},
 	description={Expected two-hot distribution of the residual target given the input},
 	unit={},
@@ -492,45 +493,45 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:zeta}{name=\ensuremath{\zeta_{l,s}},
+\newglossaryentry{symb:zeta}{name=\ensuremath{\zeta^{(l)}_s},
 	sort={e25},
 	description={Center of component $s$ of the population code of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:omega}{name=\ensuremath{\omega_l},
+\newglossaryentry{symb:omega}{name=\ensuremath{\omega^{(l)}},
 	sort={e26},
 	description={Width of the Gaussian components of the population code of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:varphi}{name=\ensuremath{\boldsymbol{\varphi}_l},
+\newglossaryentry{symb:varphi}{name=\ensuremath{\boldsymbol{\varphi}^{(l)}},
 	sort={e27},
-	description={Population code of a candidate value, components $\varphi_{l,s}$},
+	description={Population code of a candidate value, components $\varphi^{(l)}_s$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Wctx}{name=\ensuremath{\mathbf{W}_l^{\mathrm{ctx}}},
+\newglossaryentry{symb:Wctx}{name=\ensuremath{\mathbf{W}^{(l)}_{\mathrm{ctx}}},
 	sort={e28},
 	description={Context block of the weight matrix of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Wcand}{name=\ensuremath{\mathbf{W}_l^{\mathrm{cand}}},
+\newglossaryentry{symb:Wcand}{name=\ensuremath{\mathbf{W}^{(l)}_{\mathrm{cand}}},
 	sort={e29},
 	description={Candidate block of the weight matrix of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:zctx}{name=\ensuremath{\mathbf{z}_l^{\mathrm{ctx}}},
+\newglossaryentry{symb:zctx}{name=\ensuremath{\mathbf{z}^{(l)}_{\mathrm{ctx}}},
 	sort={e30},
 	description={Candidate-free pre-activation of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Gl}{name=\ensuremath{\mathcal{G}_l},
+\newglossaryentry{symb:Gl}{name=\ensuremath{\mathcal{G}^{(l)}},
 	sort={e31},
-	description={Goodness of layer $l$ for an input and a candidate value, $\mathcal{G}_{l,m}(\mathbf{x}) = \mathcal{G}_l(\mathbf{x}, v_{l,m})$},
+	description={Goodness of layer $l$ for an input and a candidate value, $\mathcal{G}^{(l)}_m(\mathbf{x}) = \mathcal{G}^{(l)}(\mathbf{x}, v^{(l)}_m)$ and $\mathcal{G}^{(l)}_{i,m} = \mathcal{G}^{(l)}_m(\mathbf{x}_i)$},
 	unit={},
 	type=symbolslist}
 
@@ -546,37 +547,37 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:plm}{name=\ensuremath{p_{l,m}},
+\newglossaryentry{symb:plm}{name=\ensuremath{\mathbf{p}^{(l)}},
 	sort={e34},
-	description={Probability of grid candidate $m$ under the softmax distribution of layer $l$},
+	description={Softmax distribution of layer $l$ over the grid, $\mathbf{p}^{(l)}(\mathbf{x}) \in \mathbb{R}^{M}$, with the probability $p^{(l)}_m$ of grid candidate $m$; $p^{(l)}_{i,m} = p^{(l)}_m(\mathbf{x}_i)$ for sample $i$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:ell}{name=\ensuremath{\ell_l^{(i)}},
+\newglossaryentry{symb:ell}{name=\ensuremath{\ell^{(l)}_i},
 	sort={e35},
 	description={Cross-entropy loss of sample $i$ in layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:vhat}{name=\ensuremath{\hat{v}_l},
+\newglossaryentry{symb:vhat}{name=\ensuremath{\hat{v}^{(l)}},
 	sort={e36},
-	description={Raw readout of layer $l$ (mean of the grid candidates under $p_{l,m}$)},
+	description={Raw readout of layer $l$ (mean of the grid candidates under $\mathbf{p}^{(l)}$)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:vhatmean}{name=\ensuremath{\overline{\hat{v}}_l},
+\newglossaryentry{symb:vhatmean}{name=\ensuremath{\overline{\hat{v}}^{(l)}},
 	sort={e37},
 	description={Mean of the raw readouts of layer $l$ over the fit set},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:ol}{name=\ensuremath{o_l},
+\newglossaryentry{symb:ol}{name=\ensuremath{o^{(l)}},
 	sort={e38},
 	description={Offset of the calibration of the readout of layer $l$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Vl}{name=\ensuremath{V_l},
+\newglossaryentry{symb:Vl}{name=\ensuremath{V^{(l)}},
 	sort={e39},
 	description={Validation error of the raw readout of layer $l$},
 	unit={},
@@ -602,13 +603,13 @@
 
 \newglossaryentry{symb:clip}{name=\ensuremath{\operatorname{clip}},
 	sort={e43},
-	description={Restriction of a value to the candidate range of a layer},
+	description={Restriction of a value $z$ to the interval $[a, b]$, $\operatorname{clip}(z, a, b)$},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Q}{name=\ensuremath{\operatorname{Q}_p},
+\newglossaryentry{symb:Q}{name=\ensuremath{\operatorname{Q}_\alpha},
 	sort={e44},
-	description={$p$-quantile of a set of values},
+	description={$\alpha$-quantile of a set of values},
 	unit={},
 	type=symbolslist}
 
@@ -621,6 +622,30 @@
 \newglossaryentry{symb:Corr}{name=\ensuremath{\operatorname{Corr}},
 	sort={e46},
 	description={Empirical correlation over the fit set},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Fl}{name=\ensuremath{\mathcal{F}^{(l)}},
+	sort={d04},
+	description={Set of functions of the representation of layer $l$ that the layer can use for its local prediction},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:val}{name=\ensuremath{(\cdot)_{\mathrm{val}}},
+	sort={e47},
+	description={Quantity of the validation set, e.g.\ $t^{(l)}_{\mathrm{val}}$, $\mathbf{u}^{(l)}_{\mathrm{val}}$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Exp}{name=\ensuremath{\mathbb{E}},
+	sort={e48},
+	description={Expected value; $\mathbb{E}[\cdot \mid \mathbf{x}]$ conditional on the input},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:softplus}{name=\ensuremath{\operatorname{softplus}},
+	sort={e49},
+	description={Softplus function, $\operatorname{softplus}(z) = \log(1 + e^{z})$},
 	unit={},
 	type=symbolslist}
 
