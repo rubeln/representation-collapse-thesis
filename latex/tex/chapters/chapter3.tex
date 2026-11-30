@@ -2,8 +2,6 @@
 \label{chap:rgl}
 
 \usetikzlibrary{arrows.meta, positioning, calc}
-% TODO: This goes for the entire chapter 3: I need sources to refence for everything because this is a scientific work. Add empty citations for me to fill in at a later point in time.
-% TODO: Explain base training concept first and then go into details later instead of explaining how data is generated first
 This chapter describes how a neural network is trained for scalar regression
 with the Forward-Forward algorithm (FF) in such a way that the two problems
 identified in Chapter~2 are addressed: the lack of a natural construction of
@@ -12,7 +10,7 @@ results from greedy, local training. The method is referred to as the
 \emph{Residual Goodness Landscape} (RGL). It retains the defining properties of
 FF, namely a goodness function, a contrast between positive and negative data,
 and strictly local weight updates without any error signal that is propagated
-backwards. The two principles of Section~\ref{sec:solution}, residual cascade
+backwards~\parencite{hinton2022forward}. The two principles of Section~\ref{sec:solution}, residual cascade
 targets and input skip connections, are realized as part of the architecture.
 
 \paragraph{Idea.}
@@ -23,7 +21,7 @@ possible, which was identified as the first problem in Chapter~2. The RGL
 transfers the idea to the continuum. Every layer is given the input $\mathbf{x}$
 together with a \emph{candidate value} $v \in \mathbb{R}$ and assesses whether
 $v$ is a plausible target for $\mathbf{x}$. For a fixed input, the goodness of a
-layer is therefore a function of the candidate, which is called the
+layer is therefore a function of the candidate~\parencite{hinton2022forward}, which is called the
 \emph{goodness landscape} of the input. Training shapes this landscape such
 that the true target obtains a higher goodness than the other candidates of the
 same input, and at inference, the landscape is converted into a prediction. In
@@ -31,21 +29,32 @@ contrast to the classification setting, the negative data are not sampled: for
 every input, the candidates of a finite grid that do not coincide with the
 target serve as negative data. The target itself is not discretized, because
 the positive data is an interpolation between two neighboring candidates that
-reproduces the exact value (Section~\ref{sec:rgl-negatives}).
-% TODO: Mention inspiration with source here; There also needs to be an explanation that this is an optimized version of the solution proposed in chapter 2.2. The fundamentals of the solution are applied and known optimizations are added to the implementation of the findings.
+reproduces the exact value~\parencite{Schrittwieser2020} (Section~\ref{sec:rgl-negatives}).
+
+The RGL is an optimized version of the solution proposed in
+Section~\ref{sec:solution}. Its two principles, residual cascade targets and input
+skip connections, are applied as introduced there, and further optimizations are
+added to the implementation of these findings, such as the population code of
+the candidates~\parencite{Pouget2000}, the two-hot encoding of the
+target~\parencite{Schrittwieser2020} and the calibrated
+readout~\parencite{Hastie2009}.
+The idea of discretizing the target range into candidates is inspired by the
+binning of Liu et al.~\parencite{Liu2026}.
 
 \paragraph{Overview.}
-% TODO: Mention that this is a simplified overview
-The network consists of $L$ layers, which are trained one after another
+The following overview is simplified. It omits the normalization of the hand-over
+representation, the calibration of the readout, and the selection of weights and
+depth on the validation set, which are described in the following sections.
+The network consists of $L$ layers, which are trained one after another~\parencite{NIPS2006}
 (Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on the target $y$ but
-on the \emph{residual target} $t_l$ (Equation~\eqref{eq:sol-residual-target}),
+on the \emph{residual target} $t_l$ (Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001},
 i.e., the part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its
 landscape is trained to favor $t_l$ over the other candidates, and the goodness-weighted mean of the
-candidates, calibrated by a gain and an offset, is the local prediction $r_l$ of the layer. After the training of a
+candidates~\parencite{Rothe2016}, calibrated by a gain and an offset~\parencite{Hastie2009}, is the local prediction $r_l$ of the layer. After the training of a
 layer, its weights are frozen, its prediction is subtracted from the residual
 target, and the next layer is trained on the remaining residual with a candidate
 range that is adapted to it. The input $\mathbf{x}$ is passed to every layer in
-addition to the representation of its predecessor. The following sections
+addition to the representation of its predecessor~\parencite{He2016,Huang2017}. The following sections
 describe the individual components in the order in which they are needed:
 Section~\ref{sec:rgl-data} the data, the candidates and the contrast,
 Section~\ref{sec:rgl-layer} the structure of a single layer,

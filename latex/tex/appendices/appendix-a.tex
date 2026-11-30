@@ -213,6 +213,17 @@ $\mathcal{D}$, the mean squared error is
 \end{equation}
 where $|\mathcal{D}|$ is the number of samples in $\mathcal{D}$.
 
+\paragraph{Empirical quantile.}
+For a sample $a_1, \ldots, a_n$ with empirical distribution function $\hat{F}(x) =
+\frac{1}{n} \sum_{k=1}^{n} \mathbf{1}\{a_k \le x\}$, the $p$-quantile for $p \in (0, 1)$ is
+\begin{equation}
+    \label{eq:app-quantile}
+    \operatorname{Q}_p(a) = \inf\{x \in \mathbb{R} : \hat{F}(x) \ge p\},
+\end{equation}
+i.e., the smallest value below which at least a fraction $p$ of the sample lies.
+In contrast to the extreme values of the sample, the quantile does not change
+substantially if a single sample is replaced by an outlier.
+
 \section{Derivatives}
 \label{app:derivatives}
 
@@ -251,3 +262,30 @@ the time derivative is written $\dot{\mathbf{W}} = \mathrm{d}\mathbf{W}/\mathrm{
 learning rate. The parameters then evolve according to the differential
 equation $\dot{\mathbf{W}} = - \partial \mathcal{L} / \partial \mathbf{W}$, which
 is used to analyze the dynamics of training.
+
+\section{Convex Functions}
+\label{app:convex}
+
+\paragraph{Definition.}
+A function $f \colon I \to \mathbb{R}$ on an interval $I$ is convex if
+\begin{equation}
+    \label{eq:app-convex}
+    f\bigl(\lambda a + (1 - \lambda) b\bigr) \le \lambda f(a) + (1 - \lambda) f(b)
+    \qquad \text{for all } a, b \in I,\ \lambda \in [0, 1].
+\end{equation}
+
+\paragraph{Values on an interval.}
+Every point $v \in [a, b]$ can be written as $v = \lambda a + (1 - \lambda) b$ with
+$\lambda \in [0, 1]$. Equation~\eqref{eq:app-convex} then gives
+$f(v) \le \max\{f(a), f(b)\}$, so a convex function does not exceed the larger of
+its two boundary values on an interval.
+
+\paragraph{Operations that preserve convexity.}
+If $f$ is convex, then $v \mapsto f(c v + d)$ is convex for all constants $c$ and
+$d$. A sum of convex functions with non-negative weights is convex.
+
+\paragraph{Criterion via the derivative.}
+A differentiable function $f$ whose derivative $f'$ is continuous and
+non-decreasing on $I$ is convex. For instance, $g(z) = \operatorname{ReLU}(z)^2$
+has the derivative $g'(z) = 2\operatorname{ReLU}(z)$, which is continuous and
+non-decreasing, so $g$ is convex.

@@ -12,14 +12,13 @@ layer hands over to its successor.
 \label{sec:rgl-bump}
 
 In the classification setting of FF, the label is appended to the input as a
-one-hot vector, which allocates one input channel per class. A scalar candidate
+one-hot vector~\parencite{hinton2022forward}, which allocates one input channel per class. A scalar candidate
 could analogously be appended as a single additional input component. This has
 two disadvantages.
 
-% TODO: Do not use First and second as the start of a sentence
-First, a single channel is outweighed by the $d$ feature channels, so that the
-candidate has little influence on the activity of the units. Second, and more
-fundamentally, a linear candidate channel makes it impossible for the goodness to
+The first disadvantage is that a single channel is outweighed by the $d$ feature channels, so that the
+candidate has little influence on the activity of the units~\parencite{hinton2022forward}. The second disadvantage, which is more
+fundamental, is that a linear candidate channel makes it impossible for the goodness to
 have its peak at the true value. If the candidate $v$ enters the pre-activation
 of unit $j$ linearly, i.e., $z_j(v) = f_j + \varrho_j v$ with constants
 $f_j$ and $\varrho_j$, the goodness
@@ -27,13 +26,12 @@ $f_j$ and $\varrho_j$, the goodness
     \label{eq:rgl-convex}
     \mathcal{G}(v) = \frac{1}{n_l} \sum_{j=1}^{n_l} \operatorname{ReLU}\bigl(f_j + \varrho_j v\bigr)^2
 \end{equation}
-% TODO: add a section to "../appendices/appendix-a.tex" about convex functions
-is a convex function of $v$. This follows because $z \mapsto
+is a convex function of $v$ (Appendix~\ref{app:convex})~\parencite{Boyd2004}. This follows because $z \mapsto
 \operatorname{ReLU}(z)^2$ has the continuous, non-decreasing derivative $z
 \mapsto 2\operatorname{ReLU}(z)$ and is therefore convex, and because convexity
-is preserved by an affine substitution and by sums with non-negative weights.
+is preserved by an affine substitution and by sums with non-negative weights~\parencite{Boyd2004}.
 A convex function on an interval does not exceed the larger of its two boundary
-values. The goodness of a true value in the interior of the candidate range can
+values~\parencite{Boyd2004}. The goodness of a true value in the interior of the candidate range can
 therefore never be strictly larger than that of both boundary candidates, and
 the argmax of the goodness over the candidates cannot identify an interior
 target. This holds independently of the weights and cannot be repaired by
@@ -41,10 +39,10 @@ training.
 
 Both disadvantages are removed by a \emph{population code}. A population code
 represents one number by the joint activity of many components, each of which is
-tuned to a different value, like a thermometer or place-cell encoding. The
+tuned to a different value, like a thermometer or place-cell encoding~\parencite{Pouget2000,OKeefe1971}. The
 components are not neurons of the network. They are $K$ fixed input features
 that are defined by a formula and not learned: each is a Gaussian function of
-$v$ that acts as a detector for values near its center. The candidate is
+$v$ that acts as a detector for values near its center~\parencite{Moody1989}. The candidate is
 represented by $K$ Gaussian activations whose centers are distributed uniformly
 over the candidate range $[v_l^{\min}, v_l^{\max}]$ of the layer
 (Equation~\eqref{eq:rgl-range}, Figure~\ref{fig:rgl-bumps}),
@@ -58,7 +56,7 @@ over the candidate range $[v_l^{\min}, v_l^{\max}]$ of the layer
 for $s = 1,\ldots,K$, where $\operatorname{clip}(v)$ restricts $v$ to $[v_l^{\min}, v_l^{\max}]$, such that
 candidates outside the range are treated like the nearest boundary of the range.
 The width $\omega_l = \tfrac{3}{4}\,(\zeta_{l,2} - \zeta_{l,1})$ is a fixed fraction of
-the distance between two neighboring centers, so that neighboring bumps overlap
+the distance between two neighboring centers~\parencite{Moody1989}, so that neighboring bumps overlap
 and every candidate is encoded by several active components. The code of a
 candidate is the vector $\boldsymbol{\varphi}_l(v) = (\varphi_{l,1}(v), \ldots,
 \varphi_{l,K}(v))^{\top} \in \mathbb{R}^{K}$. The number of components $K$ is
@@ -72,7 +70,7 @@ $(0.0, 0.3, 1.0, 0.3, 0.0)$, and $v = 0.6$ yields roughly $(0.0, 0.1, 0.8, 0.6,
 0.0)$. The number $v$ is thus turned into $K$ numbers, which are appended to the
 context and multiplied with the learned weights $\mathbf{W}_l^{\mathrm{cand}}$
 (Section~\ref{sec:rgl-goodness}) at the place where FF places the one-hot label.
-The bumps do not describe the sample. In the California housing dataset, for
+The bumps do not describe the sample. In the California housing dataset~\parencite{Pace1997}, for
 instance, the $d = 8$ housing features form the context $\mathbf{x}$, whereas
 the candidate $v$ is a hypothetical house value, and the bumps merely encode this
 guess.
@@ -120,7 +118,7 @@ Equation~\eqref{eq:rgl-convex}. In addition, the candidate is distributed over
 $K$ channels and has a correspondingly larger share of the input of the layer.
 Because the code of two neighboring candidates is similar, their pre-activations
 and goodness values are also similar, which gives the landscape a smooth
-dependence on the candidate.
+dependence on the candidate~\parencite{Moody1989}.
 
 \subsection{Context and Input Skip Connection}
 \label{sec:rgl-context}
@@ -137,17 +135,18 @@ layer (Equation~\eqref{eq:rgl-hand-over}) with the input $\mathbf{x}$,
 \end{equation}
 so that $d_1 = d$ and $d_l = n_{l-1} + d$ for $l > 1$. The concatenation with
 $\mathbf{x}$ is the input skip connection of
-Section~\ref{sec:input-skip-connections}.
+Section~\ref{sec:input-skip-connections}~\parencite{He2016,Huang2017}.
 Every layer therefore has access to the unaltered input, even if the preceding
 layers suppressed some of its directions.
 
 \subsection{Pre-Activation and Goodness}
 \label{sec:rgl-goodness}
 
-% TODO: plaese define d_l and K again.
 The weight matrix of layer $l$ is $\mathbf{W}_l \in \mathbb{R}^{n_l \times
 (d_l + K)}$ and is composed of two blocks, $\mathbf{W}_l = [\,\mathbf{W}_l^{\mathrm{ctx}} \;\;
-\mathbf{W}_l^{\mathrm{cand}}\,]$. The \emph{context block} $\mathbf{W}_l^{\mathrm{ctx}} \in \mathbb{R}^{n_l
+\mathbf{W}_l^{\mathrm{cand}}\,]$. Here, $d_l$ is the dimension of the context $\mathbf{u}_l$ (Equation~\eqref{eq:rgl-context})
+and $K$ is the number of components of the population code (Equation~\eqref{eq:rgl-bump}).
+The \emph{context block} $\mathbf{W}_l^{\mathrm{ctx}} \in \mathbb{R}^{n_l
 \times d_l}$ acts on the context, and the \emph{candidate block} $\mathbf{W}_l^{\mathrm{cand}}
 \in \mathbb{R}^{n_l \times K}$ acts on the code of the candidate. With the bias
 $\mathbf{b}_l \in \mathbb{R}^{n_l}$, the pre-activation for the pair
@@ -158,16 +157,16 @@ $(\mathbf{x}, v)$ is
     = \mathbf{W}_l^{\mathrm{ctx}} \mathbf{u}_l + \mathbf{W}_l^{\mathrm{cand}} \boldsymbol{\varphi}_l(v) + \mathbf{b}_l .
 \end{equation}
 The activity of the layer is $\mathbf{a}_l(\mathbf{x}, v) =
-\operatorname{ReLU}(\mathbf{z}_l(\mathbf{x}, v))$, and the \emph{goodness}
-(Equation~\eqref{eq:rgl-goodness}) is the mean of the squared activities,
+\operatorname{ReLU}(\mathbf{z}_l(\mathbf{x}, v))$~\parencite{LeCun2015}, and the \emph{goodness}
+(Equation~\eqref{eq:rgl-goodness}) is the mean of the squared activities~\parencite{hinton2022forward},
 \begin{equation}
     \label{eq:rgl-goodness}
     \mathcal{G}_l(\mathbf{x}, v) = \frac{1}{n_l} \sum_{j=1}^{n_l} a_{l,j}(\mathbf{x}, v)^2
     = \frac{1}{n_l} \bigl\lVert \mathbf{a}_l(\mathbf{x}, v) \bigr\rVert_2^2 .
 \end{equation}
 In contrast to the sum of squares used in the original FF
-(Equation~\eqref{eq:ff-probability}), the goodness is averaged over the units,
-so that its scale does not depend on the width of the layer. This does not alter
+(Equation~\eqref{eq:ff-probability})~\parencite{hinton2022forward}, the goodness is averaged over the units,
+so that its scale does not depend on the width of the layer~\parencite{LeCun1998}. This does not alter
 the principle, because the factor $1/n_l$ is a rescaling that is compensated by
 the sharpness $\chi$ of the objective (Section~\ref{sec:rgl-loss}).
 
@@ -209,10 +208,10 @@ with the code of the candidate set to zero. It is rectified and normalized,
 \end{equation}
 where $\mu(\mathbf{a})$ and $\tau(\mathbf{a})$ are the mean and the standard
 deviation of the components of $\mathbf{a}$ and $\varepsilon = 10^{-8}$ ensures
-numerical stability. As in Section~\ref{sec:ff-layer-norm}, the normalization
+numerical stability~\parencite{Wu2018}. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
 removes the magnitude of the activity, so that the next layer cannot read the goodness of its
 predecessor but has to form its own. In contrast to the normalization by the L2
-norm in Equation~\eqref{eq:layer-norm}, the mean is subtracted in addition, which
+norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Wu2018}, which
 yields components of zero mean and unit variance.
 The representation $\mathbf{h}_l$ is computed once the layer is trained
 and is not altered by the training of later layers.

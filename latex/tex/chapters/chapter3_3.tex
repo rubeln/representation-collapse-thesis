@@ -13,16 +13,16 @@ validation set.
 For an input $\mathbf{x}$, the layer yields the goodness
 $\mathcal{G}_{l,m}(\mathbf{x}) = \mathcal{G}_l(\mathbf{x}, v_{l,m})$ of every
 candidate of the grid. The goodness values of one input are converted into a
-distribution over the grid by the softmax function with the inverse temperature
-$\chi > 0$, the \emph{sharpness},
+distribution over the grid by the softmax function~\parencite{Bridle1990} with the inverse temperature
+$\chi > 0$, the \emph{sharpness}~\parencite{Ackley1985},
 \begin{equation}
     \label{eq:rgl-softmax}
     p_{l,m}(\mathbf{x}) = \frac{\exp\bigl(\chi\, \mathcal{G}_{l,m}(\mathbf{x})\bigr)}{\sum_{m'=1}^{M} \exp\bigl(\chi\, \mathcal{G}_{l,m'}(\mathbf{x})\bigr)}.
 \end{equation}
 The distribution $p_l(\mathbf{x})$ is the layer's belief about which candidate
-fits the input. The loss of a sample $i$ is the cross-entropy between the
+fits the input. The loss of a sample $i$ is the cross-entropy~\parencite{Cover2005} between the
 two-hot distribution $\boldsymbol{\varpi}_l(t_l^{(i)})$ of the positive datum
-(Equation~\eqref{eq:rgl-two-hot}) and this distribution,
+(Equation~\eqref{eq:rgl-two-hot}) and this distribution~\parencite{Schrittwieser2020},
 \begin{equation}
     \label{eq:rgl-loss}
     \ell_l^{(i)} = - \sum_{m=1}^{M} \varpi_{l,m}\bigl(t_l^{(i)}\bigr)\, \log p_{l,m}\bigl(\mathbf{x}^{(i)}\bigr),
@@ -46,7 +46,7 @@ all other candidates of the same input.
 \end{figure}
 
 Figure~\ref{fig:rgl-softmax-twohot} shows this for one validation sample of
-layer 1 of a trained model on the Diabetes Progression data set. The two-hot target
+layer 1 of a trained model on the Diabetes Progression data set~\parencite{Efron2004}. The two-hot target
 places its mass on the two candidates around the target, while the distribution
 $p_l$ spreads over the whole grid after initialization and concentrates around
 the target as training proceeds.
@@ -100,15 +100,15 @@ Figure~\ref{fig:rgl-loss-comparison} contrasts the two forms. For a target on a 
 It is a sum over the negative candidates $m \neq \iota$ of the comparison between the
 goodness of a negative and that of the positive datum. For a single negative
 candidate, Equation~\eqref{eq:rgl-loss-pairwise} equals $\operatorname{softplus}\bigl(\chi(\mathcal{G}^{-} -
-        \mathcal{G}^{+})\bigr)$, which is the \emph{symmetric} form of the FF loss that
+        \mathcal{G}^{+})\bigr)$, which is the pairwise logistic loss~\parencite{Burges2005} and the \emph{symmetric} form of the FF loss that
 compares the two goodness values directly instead of each one with a
 threshold. Equation~\eqref{eq:rgl-loss} is the generalization to
 $M-1$ negatives and to a positive datum that is distributed over two candidates.
-The loss of the original FF (Equation~\eqref{eq:ff-loss}) compares
+The loss of the original FF (Equation~\eqref{eq:ff-loss})~\parencite{hinton2022forward} compares
 the goodness of a datum with a threshold $\theta$, such that the absolute level of
 the goodness has to be comparable between different inputs. The softmax
 is invariant to an addition of the same constant to all goodness values of an
-input, so that the loss depends only on the \emph{differences} between the
+input~\parencite{Bridle1990}, so that the loss depends only on the \emph{differences} between the
 candidates of the same input, and no threshold has to be chosen or tracked. This
 is also the comparison that is used by the readout: at inference, the candidates
 of one input are compared with each other
@@ -119,7 +119,7 @@ that is used for the prediction.
 The sharpness $\chi$ scales the goodness values before the softmax. A larger
 $\chi$ lets a given difference between two goodness values yield a larger
 difference of the probabilities, and the distribution $p_l$ becomes more
-concentrated around the candidate with the highest goodness, as
+concentrated around the candidate with the highest goodness~\parencite{Ackley1985}, as
 Figure~\ref{fig:rgl-sharpness} illustrates. For $\chi \to \infty$, the readout
 of Section~\ref{sec:rgl-readout} converges to the selection of the candidate
 with the highest goodness. Since the goodness is the mean of squared
@@ -169,16 +169,16 @@ linear in the target distribution, the expected loss given $\mathbf{x}$ is
     = \mathcal{H}\bigl(\bar{\boldsymbol{\varpi}}_l(\mathbf{x})\bigr) + D_{\mathrm{KL}}\bigl(\bar{\boldsymbol{\varpi}}_l(\mathbf{x}) \,\big\|\, p_l(\mathbf{x})\bigr),
 \end{equation}
 where $\mathcal{H}$ denotes the entropy and $D_{\mathrm{KL}}$ the Kullback-Leibler
-divergence. The first term does not depend on the layer, and the second term is
+divergence~\parencite{Cover2005}. The first term does not depend on the layer, and the second term is
 non-negative and vanishes if and only if $p_l(\mathbf{x}) = \bar{\boldsymbol{\varpi}}_l(\mathbf{x})$.
-The cross-entropy with a two-hot target is thus a \emph{proper scoring rule}:
+The cross-entropy with a two-hot target is thus a \emph{proper scoring rule}~\parencite{Gneiting2007}:
 it is minimal exactly if the distribution of the layer equals the conditional
 expectation of the encoded target. The mean of this distribution is, by
 Equation~\eqref{eq:rgl-two-hot-mean}, the conditional expectation of the
 restricted target, $\sum_m \bar{\varpi}_{l,m}(\mathbf{x})\, v_{l,m} = \mathbb{E}[\tilde{t}_l \mid \mathbf{x}]$.
 
 This has two consequences. First, the mean of the distribution is the
-quantity that minimizes the mean squared error, which motivates the use of the
+quantity that minimizes the mean squared error~\parencite{Hastie2009}, which motivates the use of the
 mean for the readout (Section~\ref{sec:rgl-readout}). Second, the shortcut that was
 identified for FF with sampled negatives is not optimal. A layer that ignores the input
 $\mathbf{x}$ and assigns a high goodness to the candidates around the marginal
@@ -208,7 +208,7 @@ where $\mathbf{z}_{l,m}$ and $\mathbf{a}_{l,m}$ are the pre-activation and the
 activity for the candidate $v_{l,m}$, and the rectification needs no separate
 treatment, because $a_{l,m,j}$ is zero for all inactive units. The derivative of
 the loss with respect to the goodness of a candidate is, with the softmax and the
-cross-entropy and since the entries of $\boldsymbol{\varpi}_l$ sum to one,
+cross-entropy and since the entries of $\boldsymbol{\varpi}_l$ sum to one~\parencite{Bridle1990},
 \begin{equation}
     \label{eq:rgl-dL}
     \frac{\partial \ell_l^{(i)}}{\partial \mathcal{G}_{l,m}} = \chi \bigl(p_{l,m} - \varpi_{l,m}\bigr).
@@ -236,7 +236,7 @@ These expressions contain only the input of the layer, its own activity and
 its own goodness. The context $\mathbf{u}_l$ is formed from layers that are
 already frozen and is treated as a constant. No derivative is propagated into
 earlier layers, and no quantity of later layers is required. The update is
-therefore local in the sense of FF, and the gradient does not contain
+therefore local in the sense of FF~\parencite{hinton2022forward}, and the gradient does not contain
 information about the residual targets of later layers. A training step
 evaluates the goodness of all $M$ candidates for every sample of the mini-batch,
 so that its cost is $M$ times that of a single pair.
@@ -262,14 +262,13 @@ target, and sums to zero over the grid.
 \label{sec:rgl-optimization}
 
 The weights are initialized from a normal distribution with variance $2 /
-    (d_l + K)$ and the biases with zero. Training of a layer proceeds for $E$
+    (d_l + K)$~\parencite{He2015} and the biases with zero. Training of a layer proceeds for $E$
 epochs. In every epoch, the fit set is shuffled and processed in mini-batches
-of size $B$, and a final batch with fewer than two samples is skipped. The
-parameters are updated with the Adam optimizer
-% TODO: \cite{Kingma2015} in literatur.bib aufnehmen
+of size $B$~\parencite{Bottou2018}, and a final batch with fewer than two samples is skipped. The
+parameters are updated with the Adam optimizer \parencite{Kingma2015}
 whose first and second moment estimates are maintained separately for every
 layer. The learning rate is reduced during the training of a layer by a
-\emph{cosine decay}. In epoch $\mathrm{ep} \in \{1, \ldots, E\}$, it is
+\emph{cosine decay}~\parencite{He2019}. In epoch $\mathrm{ep} \in \{1, \ldots, E\}$, it is
 \begin{equation}
     \label{eq:rgl-lr}
     \eta = \eta_0 \left(\rho + (1 - \rho)\, \frac{1}{2} \left(1 + \cos\Bigl(\pi\, \frac{\mathrm{ep} - 1}{E - 1}\Bigr)\right)\right),
@@ -295,15 +294,14 @@ layer. The learning rate is reduced during the training of a layer by a
 \end{figure}
 
 Figure~\ref{fig:rgl-lr} shows the resulting course. The rate falls monotonically from $\eta_0$ in the first epoch to $\rho \eta_0$ in
-the last epoch, with the floor $\rho = 0.1$ and is constant within an epoch. The
-large steps in the beginning allow the layer to leave the random initialization,
+the last epoch, with the floor $\rho = 0.1$ and is constant within an epoch. The large steps in the beginning allow the layer to leave the random initialization,
 and the small steps in the end reduce the fluctuation of the weights that is
-caused by the noise of the mini-batches, such that the state at the end of the
+caused by the noise of the mini-batches~\parencite{Bengio2012}, such that the state at the end of the
 training is less dependent on the last few mini-batches.
 
 Two further measures stabilize the updates. The norm of the gradient of each
-parameter array is clipped to a maximum of $\Gamma_{\max}$ before the Adam update, and
-a multiplicative weight decay is applied to the weights $\mathbf{W}_l$ (not to the biases) after
+parameter array is clipped to a maximum of $\Gamma_{\max}$~\parencite{Bengio2013} before the Adam update, and
+a multiplicative weight decay~\parencite{Bjorck2021} is applied to the weights $\mathbf{W}_l$ (not to the biases) after
 the update. The decay is specified per epoch with the coefficient $\lambda_{\mathrm{wd}}$ and
 distributed evenly over the $N_{\mathrm{steps}} = \lceil n_{\mathrm{fit}} / B \rceil$ updates of an epoch,
 \begin{equation}
@@ -312,7 +310,7 @@ distributed evenly over the $N_{\mathrm{steps}} = \lceil n_{\mathrm{fit}} / B \r
 \end{equation}
 such that the total shrinkage per epoch does not depend on the batch size. As
 the decay is applied to the weights directly and not added to the gradient, it
-is not rescaled by Adam.
+is not rescaled by Adam~\parencite{Bjorck2021}.
 
 \subsection{Validation Checkpointing}
 \label{sec:rgl-checkpoint}
@@ -320,7 +318,7 @@ is not rescaled by Adam.
 The weights at the end of the training of a layer are not necessarily the ones
 that read out the best prediction, because the training objective is the
 cross-entropy and not the error of the readout. The weights of a layer are
-therefore selected on the validation set. Since the layer is trained on a
+therefore selected on the validation set~\parencite{Prechelt1998}. Since the layer is trained on a
 residual target, its validation error requires the residual of the validation
 samples. It is obtained by passing the validation samples through the frozen
 layers below in the same way as the fit set (Equation~\eqref{eq:rgl-residual}), starting with
@@ -340,7 +338,7 @@ computed from the validation set, and it does not enter the update. It only
 decides which of the states passed through during the training is kept. Since
 the validation set also serves the selection of the depth
 (Section~\ref{sec:rgl-depth}), its error is no longer an unbiased estimate of
-the error on unseen data, which is why the test portion is kept separate.
+the error on unseen data~\parencite{Varma2006}, which is why the test portion is kept separate.
 
 \begin{figure}[H]
     \centering
@@ -362,18 +360,18 @@ the error on unseen data, which is why the test portion is kept separate.
         \hline
         Layer & Retained epoch & $V_l$ (retained) & $V_l$ (last epoch) \\
         \hline
-        1 & 15 & 0.516 & 0.725 \\
-        2 & 5  & 0.523 & 0.761 \\
-        3 & 10 & 0.529 & 0.765 \\
+        1     & 15             & 0.516            & 0.725              \\
+        2     & 5              & 0.523            & 0.761              \\
+        3     & 10             & 0.529            & 0.765              \\
         \hline
     \end{tabular}
 \end{table}
 
 The effect of the checkpointing is shown in Figure~\ref{fig:rgl-validation} and Table~\ref{tab:rgl-validation} for the
-Diabetes Progression data set, with 310 training and 44 validation samples. With the
+Diabetes Progression data set~\parencite{Efron2004}, with 310 training and 44 validation samples. With the
 default setting (learning rate $3\cdot10^{-3}$, weight decay 1), layer 1 overfitted
 only by about 1\,\%, which is too small to demonstrate the mechanism. The figure
 therefore uses a learning rate of $10^{-2}$, no weight decay, $E = 200$ epochs, and
 validation every 5 epochs. The validation error $V_l$ reaches its minimum early and
-then rises while the training cross-entropy keeps falling, so that the final weights
+then rises while the training cross-entropy keeps falling~\parencite{Prechelt1998}, so that the final weights
 are worse than the retained ones in every layer.
