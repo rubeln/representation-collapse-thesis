@@ -63,7 +63,7 @@
     "title": "Ein Kapitel hat immer ein Chapter",
     "rule": "\\\\chapter\\{.+\\}",
     "excludes": ["*"],
-    "includes": ["kapitel*.tex"],
+    "includes": ["chapter*.tex"],
     "mustContain": true
   }
 ]

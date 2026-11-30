@@ -176,7 +176,8 @@
 \RequirePackage{ifthen}								% Logische Bedingungen mit ifthenelse
 \RequirePackage{calc}								% Berechnung von Positionen
 \RequirePackage{setspace}							% Abstände korrigieren
-\RequirePackage{graphicx}							% Bilder einbinden
+\RequirePackage{graphicx}
+\RequirePackage{float}									% [H]: Gleitobjekte an der Stelle im Quelltext platzieren							% Bilder einbinden
 \RequirePackage{rotating}							% Seiten drehen
 \RequirePackage[inline]{enumitem}					% eigene Aufzählungen verwenden
 
@@ -203,6 +204,8 @@
 \RequirePackage[inline]{enumitem} 	  % Eigene Listen definieren können und diese auch innerhalb des Textes nutzen können
 
 \RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \usetikzlibrary{intersections,decorations.text}
 
 

@@ -2,7 +2,8 @@
 \label{chap:rgl}
 
 \usetikzlibrary{arrows.meta, positioning, calc}
-
+% TODO: This goes for the entire chapter 3: I need sources to refence for everything because this is a scientific work. Add empty citations for me to fill in at a later point in time.
+% TODO: Explain base training concept first and then go into details later instead of explaining how data is generated first
 This chapter describes how a neural network is trained for scalar regression
 with the Forward-Forward algorithm (FF) in such a way that the two problems
 identified in Chapter~2 are addressed: the lack of a natural construction of
@@ -31,8 +32,10 @@ every input, the candidates of a finite grid that do not coincide with the
 target serve as negative data. The target itself is not discretized, because
 the positive data is an interpolation between two neighboring candidates that
 reproduces the exact value (Section~\ref{sec:rgl-negatives}).
+% TODO: Mention inspiration with source here; There also needs to be an explanation that this is an optimized version of the solution proposed in chapter 2.2. The fundamentals of the solution are applied and known optimizations are added to the implementation of the findings.
 
 \paragraph{Overview.}
+% TODO: Mention that this is a simplified overview
 The network consists of $L$ layers, which are trained one after another
 (Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on the target $y$ but
 on the \emph{residual target} $t_l$ (Equation~\eqref{eq:sol-residual-target}),

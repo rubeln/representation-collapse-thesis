@@ -37,7 +37,7 @@ columns correspond to units.
 The weight matrix $\mathbf{W}_l \in \mathbb{R}^{n_l \times d_l}$ of layer $l$
 maps an input vector of dimension $d_l$ to $n_l$ units by left multiplication,
 such that every row belongs to one unit (e.g., $\mathbf{W}_l \mathbf{u}_l +
-\mathbf{b}_l$ for the input $\mathbf{u}_l$ and the bias $\mathbf{b}_l$). If a
+    \mathbf{b}_l$ for the input $\mathbf{u}_l$ and the bias $\mathbf{b}_l$). If a
 layer receives further input components, the matrix has additional columns
 (Section~\ref{sec:rgl-goodness}).
 
@@ -111,7 +111,7 @@ the preceding layer $l$, the activity vector of layer $l$ is normalized before
 it is passed on. Let $\mathbf{a}_l \in \mathbb{R}^{n_{l}}$ denote the
 activity vector of layer $l$, with $n_{l}$ units, and let $\mathbf{h}_l$
 denote the normalized vector that serves as input to layer $l+1$. Normalization
-by the L2 norm yields Equation~\eqref{eq:layer-norm}:
+by the L2 norm yields Equation~\eqref{eq:layer-norm}: 
 
 \begin{equation}
     \label{eq:layer-norm}

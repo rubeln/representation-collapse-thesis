@@ -32,8 +32,67 @@ mini-batch of $B$ samples is the mean over its samples. The loss is
 small if the candidates next to the target receive a much higher goodness than
 all other candidates of the same input.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/fig_rgl_softmax_twohot.pdf}
+    \caption{Two-hot target and layer distribution for one validation sample of
+        layer 1. Setting: $M = 41$, $\chi = 4$, $E = 100$ epochs, learning rate
+        $3\cdot10^{-3}$ with cosine decay, batch size 32, weight decay 1. The
+        grid values are standardised residuals. (a) Two-hot target $\boldsymbol{\varpi}_l$
+        with the target $r$. (b)--(d) Distribution $p_l(\mathbf{x})$ after
+        initialization, after epoch 1, and after training, with the readout
+        $\sum_m p_{l,m} v_{l,m}$.}
+    \label{fig:rgl-softmax-twohot}
+\end{figure}
+
+Figure~\ref{fig:rgl-softmax-twohot} shows this for one validation sample of
+layer 1 of a trained model on the Diabetes Progression data set. The two-hot target
+places its mass on the two candidates around the target, while the distribution
+$p_l$ spreads over the whole grid after initialization and concentrates around
+the target as training proceeds.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+                name=ff, width=0.47\textwidth, height=5cm,
+                title={(a) FF with threshold $\theta$},
+                xlabel={goodness $\mathcal{G}$}, ylabel={loss},
+                domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
+                xtick={1}, xticklabels={$\theta$},
+                legend style={font=\scriptsize, at={(0.5,-0.32)}, anchor=north},
+                grid=major, grid style={gray!25},
+            ]
+            \addplot[thick, blue] {ln(1+exp(1-x))};
+            \addlegendentry{positive}
+            \addplot[thick, red, dashed] {ln(1+exp(x-1))};
+            \addlegendentry{negative}
+        \end{axis}
+        \begin{axis}[
+                at={(ff.east)}, anchor=west, xshift=1.2cm,
+                width=0.47\textwidth, height=5cm,
+                title={(b) Symmetric, $\Delta = \mathcal{G}^{-} - \mathcal{G}^{+}$},
+                xlabel={$\Delta$},
+                domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
+                legend style={font=\scriptsize, at={(0.5,-0.32)}, anchor=north},
+                grid=major, grid style={gray!25},
+            ]
+            \addplot[thick, blue] {ln(1+exp(x))};
+            \addlegendentry{$\chi = 1$}
+            \addplot[thick, orange!80!black, dashed] {ln(1+exp(2*x))};
+            \addlegendentry{$\chi = 2$}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Loss of a pair with a single negative candidate. (a) The FF loss
+        evaluates the positive and the negative datum separately against the
+        threshold $\theta$ and thus depends on the absolute level of the
+        goodness. (b) The symmetric loss depends only on the difference
+        $\Delta$ of the two goodness values; the sharpness $\chi$ steepens it.}
+    \label{fig:rgl-loss-comparison}
+\end{figure}
+
 \paragraph{Relation to the loss of FF.}
-For a target on a grid point $\iota$, the loss can be written as
+Figure~\ref{fig:rgl-loss-comparison} contrasts the two forms. For a target on a grid point $\iota$, the loss can be written as
 \begin{equation}
     \label{eq:rgl-loss-pairwise}
     \ell_l^{(i)} = \log\Bigl(1 + \sum_{m \neq \iota} \exp\bigl(\chi\,(\mathcal{G}_{l,m} - \mathcal{G}_{l,\iota})\bigr)\Bigr).
@@ -41,7 +100,7 @@ For a target on a grid point $\iota$, the loss can be written as
 It is a sum over the negative candidates $m \neq \iota$ of the comparison between the
 goodness of a negative and that of the positive datum. For a single negative
 candidate, Equation~\eqref{eq:rgl-loss-pairwise} equals $\operatorname{softplus}\bigl(\chi(\mathcal{G}^{-} -
-\mathcal{G}^{+})\bigr)$, which is the \emph{symmetric} form of the FF loss that
+        \mathcal{G}^{+})\bigr)$, which is the \emph{symmetric} form of the FF loss that
 compares the two goodness values directly instead of each one with a
 threshold. Equation~\eqref{eq:rgl-loss} is the generalization to
 $M-1$ negatives and to a positive datum that is distributed over two candidates.
@@ -60,11 +119,40 @@ that is used for the prediction.
 The sharpness $\chi$ scales the goodness values before the softmax. A larger
 $\chi$ lets a given difference between two goodness values yield a larger
 difference of the probabilities, and the distribution $p_l$ becomes more
-concentrated around the candidate with the highest goodness. For $\chi \to \infty$, the readout
+concentrated around the candidate with the highest goodness, as
+Figure~\ref{fig:rgl-sharpness} illustrates. For $\chi \to \infty$, the readout
 of Section~\ref{sec:rgl-readout} converges to the selection of the candidate
 with the highest goodness. Since the goodness is the mean of squared
 activities and therefore has a data-dependent scale, $\chi$ and the scale of the weights act
 jointly on the sharpness of the distribution.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+                width=0.85\textwidth, height=5cm,
+                ybar, bar width=3pt, enlargelimits=0.04,
+                xlabel={candidate $m$}, ylabel={$p_{l,m}$},
+                xmin=0.5, xmax=15.5, ymin=0, xtick distance=2,
+                legend style={font=\scriptsize, legend columns=4, at={(0.5,1.05)}, anchor=south},
+                grid=major, grid style={gray!25},
+            ]
+            \addplot[fill=blue!30, draw=none] coordinates {(1,0.0550) (2,0.0582) (3,0.0631) (4,0.0696) (5,0.0767) (6,0.0825) (7,0.0847) (8,0.0825) (9,0.0767) (10,0.0696) (11,0.0631) (12,0.0582) (13,0.0550) (14,0.0531) (15,0.0521)};
+            \addlegendentry{$\chi=0.5$}
+            \addplot[fill=blue!55, draw=none] coordinates {(1,0.0262) (2,0.0330) (3,0.0455) (4,0.0673) (5,0.0993) (6,0.1327) (7,0.1479) (8,0.1327) (9,0.0993) (10,0.0673) (11,0.0455) (12,0.0330) (13,0.0262) (14,0.0228) (15,0.0212)};
+            \addlegendentry{$\chi=2$}
+            \addplot[fill=blue!80!black, draw=none] coordinates {(1,0.0004) (2,0.0009) (3,0.0032) (4,0.0153) (5,0.0721) (6,0.2305) (7,0.3551) (8,0.2305) (9,0.0721) (10,0.0153) (11,0.0032) (12,0.0009) (13,0.0004) (14,0.0002) (15,0.0001)};
+            \addlegendentry{$\chi=8$}
+            \addplot[fill=black, draw=none] coordinates {(1,0.0000) (2,0.0000) (3,0.0000) (4,0.0000) (5,0.0013) (6,0.1306) (7,0.7363) (8,0.1306) (9,0.0013) (10,0.0000) (11,0.0000) (12,0.0000) (13,0.0000) (14,0.0000) (15,0.0000)};
+            \addlegendentry{$\chi=32$}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Distribution $p_l$ for the same goodness values (a bump around
+        $m=7$, $\mathcal{G}_{l,m} = \exp(-(m-7)^2/18)$) and different sharpness
+        $\chi$. A larger $\chi$ concentrates the distribution on the candidate
+        with the highest goodness.}
+    \label{fig:rgl-sharpness}
+\end{figure}
 
 \subsection{Optimal Solution of the Objective}
 \label{sec:rgl-proper}
@@ -72,7 +160,7 @@ jointly on the sharpness of the distribution.
 The objective has the property that its minimizer is the quantity that is
 needed for the prediction, which is shown for the population version of the
 loss. For an input $\mathbf{x}$, let $\bar{\boldsymbol{\varpi}}_l(\mathbf{x}) =
-\mathbb{E}\bigl[\boldsymbol{\varpi}_l(t_l) \mid \mathbf{x}\bigr]$ be the expected
+    \mathbb{E}\bigl[\boldsymbol{\varpi}_l(t_l) \mid \mathbf{x}\bigr]$ be the expected
 two-hot distribution of the target given the input. Since the cross-entropy is
 linear in the target distribution, the expected loss given $\mathbf{x}$ is
 \begin{equation}
@@ -139,9 +227,9 @@ The gradients of the weights are then the sums over the samples and the candidat
 \begin{equation}
     \label{eq:rgl-grad-w}
     \begin{aligned}
-        \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l^{\mathrm{ctx}}} &= \frac{1}{B} \sum_{i=1}^{B} \Bigl(\sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}\Bigr) \bigl(\mathbf{u}_l^{(i)}\bigr)^{\top}, \\
-        \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l^{\mathrm{cand}}} &= \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}\, \boldsymbol{\varphi}_l(v_{l,m})^{\top}, \\
-        \frac{\partial \mathcal{L}_l}{\partial \mathbf{b}_l} &= \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}.
+        \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l^{\mathrm{ctx}}}  & = \frac{1}{B} \sum_{i=1}^{B} \Bigl(\sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}\Bigr) \bigl(\mathbf{u}_l^{(i)}\bigr)^{\top}, \\
+        \frac{\partial \mathcal{L}_l}{\partial \mathbf{W}_l^{\mathrm{cand}}} & = \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}\, \boldsymbol{\varphi}_l(v_{l,m})^{\top},          \\
+        \frac{\partial \mathcal{L}_l}{\partial \mathbf{b}_l}                 & = \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(i)}_{l,m}.
     \end{aligned}
 \end{equation}
 These expressions contain only the input of the layer, its own activity and
@@ -153,11 +241,28 @@ information about the residual targets of later layers. A training step
 evaluates the goodness of all $M$ candidates for every sample of the mini-batch,
 so that its cost is $M$ times that of a single pair.
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/fig_rgl_gradient_signal.pdf}
+    \caption{Local gradient signal of layer 1 for one training sample after epoch 1.
+        Setting: $M = 41$, $\chi = 4$, batch size 32, Diabetes Progression data set.
+        (a) Softmax distribution $p_{l,m}$, (b) two-hot target $\varpi_{l,m}$, and
+        (c) the gradient $\partial \mathcal{L}/\partial \mathcal{G}_{l,m} = \chi(p_{l,m} - \varpi_{l,m})$
+        with respect to the goodness of each candidate.}
+    \label{fig:rgl-gradient-signal}
+\end{figure}
+
+Figure~\ref{fig:rgl-gradient-signal} illustrates the local gradient for one sample
+of layer 1 after epoch 1. The gradient in panel (c) is the difference of the
+distribution (a) and the two-hot target (b), scaled by $\chi$. It is positive on the
+candidates that are overestimated, negative on the two candidates next to the
+target, and sums to zero over the grid.
+
 \subsection{Optimization}
 \label{sec:rgl-optimization}
 
 The weights are initialized from a normal distribution with variance $2 /
-(d_l + K)$ and the biases with zero. Training of a layer proceeds for $E$
+    (d_l + K)$ and the biases with zero. Training of a layer proceeds for $E$
 epochs. In every epoch, the fit set is shuffled and processed in mini-batches
 of size $B$, and a final batch with fewer than two samples is skipped. The
 parameters are updated with the Adam optimizer
@@ -169,7 +274,27 @@ layer. The learning rate is reduced during the training of a layer by a
     \label{eq:rgl-lr}
     \eta = \eta_0 \left(\rho + (1 - \rho)\, \frac{1}{2} \left(1 + \cos\Bigl(\pi\, \frac{\mathrm{ep} - 1}{E - 1}\Bigr)\right)\right),
 \end{equation}
-which falls monotonically from $\eta_0$ in the first epoch to $\rho \eta_0$ in
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+                width=0.8\textwidth, height=5cm,
+                xlabel={epoch $\mathrm{ep}$}, ylabel={$\eta / \eta_0$},
+                xmin=1, xmax=50, ymin=0, ymax=1.1,
+                xtick={1,10,20,30,40,50}, ytick={0,0.1,0.5,1},
+                grid=major, grid style={gray!25},
+            ]
+            \addplot[thick, blue, const plot mark mid, domain=1:50, samples=50]
+            {0.1 + 0.9*0.5*(1+cos(deg(pi*(x-1)/49)))};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Cosine decay of the learning rate (Equation~\eqref{eq:rgl-lr}) for
+        $E = 50$ epochs and $\rho = 0.1$. The rate is constant within an epoch and
+        falls from $\eta_0$ to $\rho\eta_0$.}
+    \label{fig:rgl-lr}
+\end{figure}
+
+Figure~\ref{fig:rgl-lr} shows the resulting course. The rate falls monotonically from $\eta_0$ in the first epoch to $\rho \eta_0$ in
 the last epoch, with the floor $\rho = 0.1$ and is constant within an epoch. The
 large steps in the beginning allow the layer to leave the random initialization,
 and the small steps in the end reduce the fluctuation of the weights that is
@@ -216,3 +341,39 @@ decides which of the states passed through during the training is kept. Since
 the validation set also serves the selection of the depth
 (Section~\ref{sec:rgl-depth}), its error is no longer an unbiased estimate of
 the error on unseen data, which is why the test portion is kept separate.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/fig_rgl_validation_checkpoint.pdf}
+    \caption{Validation error $V_l$ (left axis) and training cross-entropy (right axis)
+        over the epochs for layers 1 to 3. The star marks the retained epoch with the
+        lowest $V_l$, and the square the last epoch. Setting: learning rate $10^{-2}$,
+        weight decay 0, $E = 200$, validation every 5 epochs.}
+    \label{fig:rgl-validation}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Retained epoch, validation error of the retained weights $V_l$, and
+        validation error at the last epoch for each layer (same setting as in
+        Figure~\ref{fig:rgl-validation}).}
+    \label{tab:rgl-validation}
+    \begin{tabular}{lccc}
+        \hline
+        Layer & Retained epoch & $V_l$ (retained) & $V_l$ (last epoch) \\
+        \hline
+        1 & 15 & 0.516 & 0.725 \\
+        2 & 5  & 0.523 & 0.761 \\
+        3 & 10 & 0.529 & 0.765 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The effect of the checkpointing is shown in Figure~\ref{fig:rgl-validation} and Table~\ref{tab:rgl-validation} for the
+Diabetes Progression data set, with 310 training and 44 validation samples. With the
+default setting (learning rate $3\cdot10^{-3}$, weight decay 1), layer 1 overfitted
+only by about 1\,\%, which is too small to demonstrate the mechanism. The figure
+therefore uses a learning rate of $10^{-2}$, no weight decay, $E = 200$ epochs, and
+validation every 5 epochs. The validation error $V_l$ reaches its minimum early and
+then rises while the training cross-entropy keeps falling, so that the final weights
+are worse than the retained ones in every layer.

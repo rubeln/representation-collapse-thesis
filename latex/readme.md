@@ -81,20 +81,20 @@ Die Vorlage enthält eine Reihe von Dateien, die Sie teilweise nach Ihren Bedür
 
 Anpassen müssen Sie die folgenden Dateien
 
-  * `thesis.tex` - Hauptdokument. Hier müssen Sie weitere Kapitel aus dem Ordner `kapitel` inkludieren.
+  * `thesis.tex` - Hauptdokument. Hier müssen Sie weitere Kapitel aus dem Ordner `chapter` inkludieren.
   * `docinfo.tex` - Bibliografische Informationen zur Arbeit, müssen Sie mit Ihren Daten füllen
   * `hma.cls` - Dokumentenklasse für die Abschlussarbeit
-  * `kapitel/abkuerzungen.tex` - Liste der in der Arbeit verwendeten Abkürzungen
-  * `kapitel/glossar.tex` - Einträge für ein Glossar
-  * `kapitel/symbole.tex` - Einträge für ein Symbol und Einheitenverzeichnis
-  * `kapitel/kapitel1.tex` - Beispiel für ein Kapitel
-  * `kapitel/kapitel2.tex` - Weiteres Beispiel für ein Kapitel
-  * `kapitel/kapitel3.tex` - Weiteres Beispiel für ein Kapitel
-  * `kapitel/kapitel4.tex` - Weiteres Beispiel für ein Kapitel
-  * `kapitel/anhang-a.tex` - Beispiel für einen Anhang
-  * `kapitel/anhang-b.tex` - Beispiel für einen Anhang
+  * `chapters/abkuerzungen.tex` - Liste der in der Arbeit verwendeten Abkürzungen
+  * `chapters/glossar.tex` - Einträge für ein Glossar
+  * `chapters/symbole.tex` - Einträge für ein Symbol und Einheitenverzeichnis
+  * `chapters/chapter1.tex` - Beispiel für ein Kapitel
+  * `chapters/chapter2.tex` - Weiteres Beispiel für ein Kapitel
+  * `chapters/chapter3.tex` - Weiteres Beispiel für ein Kapitel
+  * `chapters/chapter4.tex` - Weiteres Beispiel für ein Kapitel
+  * `chapters/anhang-a.tex` - Beispiel für einen Anhang
+  * `chapters/anhang-b.tex` - Beispiel für einen Anhang
   * `literatur.bib` - Literaturdatenbank im BibTeX-Format
-  * `bilder/unterschrift.png` - Gescannte Unterschrift für die digitale Abgabe
+  * `img/unterschrift.png` - Gescannte Unterschrift für die digitale Abgabe
 
 Weitere Kapitel können hinzugefügt werden und dann vom Hauptdokument `thesis.tex` inkludiert.
 
@@ -108,8 +108,8 @@ Die Vorlage ist für doppelseitigen Druck optimiert. Wenn Sie die Arbeit einseit
 
 Es gibt drei Ordner
 
-  * `/kapitel` - Ablageort für die einzelnen Kapitel
-  * `/bilder` - Ablageort für die verwendeten Bilder
+  * `/chapter` - Ablageort für die einzelnen Kapitel
+  * `/img` - Ablageort für die verwendeten Bilder
   * `/src` - Ablageort für die verwendeten Quelltexte von Programmen, die in der Arbeit gezeigt werden sollen.
   * `/pdfs` - Ablageort für die einzubindende PDF Dokumente
 
