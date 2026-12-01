@@ -82,8 +82,8 @@ already provided. The training error then plateaus after the first few layers
 and does not improve with further depth, whereas in a network trained with
 backpropagation, additional layers typically reduce the error further. Lazy
 depth is therefore the symptom, and dimensional collapse, as described in the
-following paragraphs, is its mechanism: a layer whose input has lost most of its
-directions has little left to learn, and since its own objective is already
+following paragraphs, is its mechanism: a layer whose input has lost most of
+its directions has little left to learn, and since its own objective is already
 satisfied by few directions, it has no incentive to develop the others.
 
 \paragraph{Greedy layer-wise training.}
@@ -95,8 +95,8 @@ contrast, every layer $l$ has its own local objective $\mathcal{L}^{(l)}$ (cf.
 Equation~\eqref{eq:ff-loss}), which is computed exclusively from the activity
 of this layer, while its input $\mathbf{h}^{(l-1)}$ is treated as a constant
 (stop-gradient, Appendix~\ref{app:derivatives}). In the limit of an
-infinitesimally small learning rate, the weight matrix $\mathbf{W}^{(l)}$ of layer
-$l$ then evolves according to the \emph{local gradient flow}
+infinitesimally small learning rate, the weight matrix $\mathbf{W}^{(l)}$ of
+layer $l$ then evolves according to the \emph{local gradient flow}
 (Equation~\eqref{eq:gr-greedy-flow}),
 \begin{equation}
     \label{eq:gr-greedy-flow}
@@ -115,17 +115,17 @@ If each layer is trained to predict the scalar target by a linear read-out of
 its representation, the prediction depends on the representation only through
 its projection onto the single direction given by the read-out weights. The
 gradient of the local error with respect to the representation of a sample is
-accordingly a multiple of this one direction. The update therefore mainly strengthens the
-variation of the representation along this direction, because this is the
-variation that reduces the training error. The remaining $n^{(l)} - 1$ directions
-are not required to reach a low training error and receive hardly any learning
-signal. Once the error has dropped quickly through this one direction, a layer
-that is optimized to predict the target as precisely and as early as possible
-has no incentive to develop the remaining directions, even though they could
-carry finer details of the target \parencite[Sec.~2.3]{NIPS2006}. A
-classification objective with $C$ classes, in contrast, requires the
-representation to separate several classes and thereby makes use of more
-directions.
+accordingly a multiple of this one direction. The update therefore mainly
+strengthens the variation of the representation along this direction, because
+this is the variation that reduces the training error. The remaining $n^{(l)} -
+    1$ directions are not required to reach a low training error and receive hardly
+any learning signal. Once the error has dropped quickly through this one
+direction, a layer that is optimized to predict the target as precisely and as
+early as possible has no incentive to develop the remaining directions, even
+though they could carry finer details of the target
+\parencite[Sec.~2.3]{NIPS2006}. A classification objective with $C$ classes, in
+contrast, requires the representation to separate several classes and thereby
+makes use of more directions.
 
 \paragraph{Dimensional collapse.}
 The representations of a layer can be regarded as a cloud of points in a space
@@ -200,17 +200,18 @@ Second, the subsequent layer cannot repair what the first layer has lost. This
 can be illustrated with two stacked linear layers, as analyzed in the cited
 work. Let $\mathbf{W}^{(1)}$ denote the weight matrix of the first layer and
 $\mathbf{W}^{(2)}$ that of the second layer, such that an input $\mathbf{x}$ is
-mapped to $\mathbf{h}^{(1)} = \mathbf{W}^{(1)} \mathbf{x}$ and then to $\mathbf{h}^{(2)} =
-    \mathbf{W}^{(2)} \mathbf{h}^{(1)} = \mathbf{W}^{(2)} \mathbf{W}^{(1)} \mathbf{x}$, where the
-normalization between the layers is omitted. A matrix
-maps all inputs into a subspace of the output space, and the \emph{rank} of the
-matrix is the dimension of this subspace (Appendix~\ref{app:matrices}). It
-equals the number of independent directions that the matrix can transmit. If
-$\mathbf{W}^{(1)}$ has the rank $q$, all outputs $\mathbf{h}^{(1)}$ lie in an
-$q$-dimensional subspace, no matter how rich the input is. The second layer can
-only act on these outputs and therefore cannot create an output with more than
-$q$ independent directions. For the product of two matrices, this is expressed
-by the \emph{rank inequality} (Equation~\eqref{eq:gr-rank-inequality}),
+mapped to $\mathbf{h}^{(1)} = \mathbf{W}^{(1)} \mathbf{x}$ and then to
+$\mathbf{h}^{(2)} = \mathbf{W}^{(2)} \mathbf{h}^{(1)} = \mathbf{W}^{(2)}
+    \mathbf{W}^{(1)} \mathbf{x}$, where the normalization between the layers is
+omitted. A matrix maps all inputs into a subspace of the output space, and the
+\emph{rank} of the matrix is the dimension of this subspace
+(Appendix~\ref{app:matrices}). It equals the number of independent directions
+that the matrix can transmit. If $\mathbf{W}^{(1)}$ has the rank $q$, all
+outputs $\mathbf{h}^{(1)}$ lie in an $q$-dimensional subspace, no matter how
+rich the input is. The second layer can only act on these outputs and therefore
+cannot create an output with more than $q$ independent directions. For the
+product of two matrices, this is expressed by the \emph{rank inequality}
+(Equation~\eqref{eq:gr-rank-inequality}),
 \begin{equation}
     \label{eq:gr-rank-inequality}
     \operatorname{rank}(\mathbf{W}^{(2)} \mathbf{W}^{(1)}) \leq \min\bigl(\operatorname{rank}(\mathbf{W}^{(1)}), \operatorname{rank}(\mathbf{W}^{(2)})\bigr).
@@ -236,21 +237,23 @@ by a subsequent layer. Based on the findings of
 Section~\ref{sec:greedy-representation-learning} and the supporting analysis of
 Jing et al.~\parencite{Jing2022}, it is concluded that a source for the lack of
 performance of FF lies in lazy depth, caused by dimensional collapse, which
-results from its greedy, local, forward-only training. It does not necessarily result from the general
-design of FF as a classification algorithm that requires positive and negative
-data. Since the three steps hold for forward-only networks in general, the
-problem is not specific to FF but relates to the general issue of forward-only
-neural networks, of which FF is naturally a part. This conclusion is
-plausible but not proven for FF, and whether it applies to the networks
-considered in this thesis can be verified by inspecting the spread along the
-principal directions after training (cf. Figure~\ref{fig:TODO}).
+results from its greedy, local, forward-only training. It does not necessarily
+result from the general design of FF as a classification algorithm that
+requires positive and negative data. Since the three steps hold for
+forward-only networks in general, the problem is not specific to FF but relates
+to the general issue of forward-only neural networks, of which FF is naturally
+a part. This conclusion is plausible but not proven for FF, and whether it
+applies to the networks considered in this thesis can be verified by inspecting
+the spread along the principal directions after training (cf.
+Figure~\ref{fig:TODO}).
 
-This finding determines how FF is pursued further. If lazy depth is
-caused by the greedy, local structure and not by the use of positive and
-negative data, then an improvement of FF has to counteract the collapse within
-this structure, instead of only changing the way in which negative data is
-generated. Because the cause is shared by all forward-only networks, such an
-improvement is expected to benefit them as well. The next section therefore
-presents solutions that address only the identified problem of lazy depth and
-its cause, the dimensional collapse, and leave the remaining design of the network, i.e., local training
-without a global error signal, untouched which will be proven effective for neural networks trained with FF in Chapter~\ref{chap:rgl}.
+This finding determines how FF is pursued further. If lazy depth is caused by
+the greedy, local structure and not by the use of positive and negative data,
+then an improvement of FF has to counteract the collapse within this structure,
+instead of only changing the way in which negative data is generated. Because
+the cause is shared by all forward-only networks, such an improvement is
+expected to benefit them as well. The next section therefore presents solutions
+that address only the identified problem of lazy depth and its cause, the
+dimensional collapse, and leave the remaining design of the network, i.e.,
+local training without a global error signal, untouched which will be proven
+effective for neural networks trained with FF in Chapter~\ref{chap:rgl}.
