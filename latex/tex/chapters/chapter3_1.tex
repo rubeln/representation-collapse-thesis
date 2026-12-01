@@ -4,53 +4,58 @@
 \subsection{Data Preparation}
 \label{sec:rgl-preprocessing}
 
-The data consist of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with
-an input $\mathbf{x}_i \in \mathbb{R}^{d}$ and a scalar target
-$y_{\mathrm{raw},i} \in \mathbb{R}$. The dataset is split randomly into a
-training portion and a test portion~\parencite{Hastie2009}. From the training portion, a further part
-is held out as a \emph{validation set}. The remaining samples form the
-\emph{fit set} $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on
-which all weights and all calibration constants of the network are determined.
-The validation set does not influence the weights directly. It is used to select
-the weights of a layer among the states that occur during its training
-and to select the depth of the cascade~\parencite{Hastie2009}, which will be further explained respectively in Section~\ref{sec:rgl-checkpoint} and Section~\ref{sec:rgl-depth}. The test portion is used exclusively for the
-final assessment~\parencite{Hastie2009}. In the experiments of this thesis, $20\,\%$ of the data form
-the test portion, $10\,\%$ the validation set, and $70\,\%$ the fit set. The fit
-set is therefore part of the training portion, namely the part that remains after
-the validation set has been held out.
+The data consist of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input
+$\mathbf{x}_i \in \mathbb{R}^{d}$ and a scalar target $y_{\mathrm{raw},i} \in
+    \mathbb{R}$. The dataset is split randomly into a training portion and a test
+portion~\parencite{Hastie2009}. From the training portion, a further part is
+held out as a \emph{validation set}. The remaining samples form the \emph{fit
+    set} $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on which all
+weights and all calibration constants of the network are determined. The
+validation set does not influence the weights directly. It is used to select
+the weights of a layer among the states that occur during its training and to
+select the depth of the cascade~\parencite{Hastie2009}, which will be further
+explained respectively in Section~\ref{sec:rgl-checkpoint} and
+Section~\ref{sec:rgl-depth}. The test portion is used exclusively for the final
+assessment~\parencite{Hastie2009}. In the experiments of this thesis, $20\,\%$
+of the data form the test portion, $10\,\%$ the validation set, and $70\,\%$
+the fit set. The fit set is therefore part of the training portion, namely the
+part that remains after the validation set has been held out.
 
-\paragraph{Standardization.} The input features are standardized to zero mean and unit variance~\parencite{LeCun1998} with the
-statistics of the entire training portion (fit set and validation set). The
-target is standardized analogously with the mean $\mu_y$ and the standard
-deviation $\tau_y$ of the training portion, such that $y = (y_{\mathrm{raw}} -
-    \mu_y) / \tau_y$. Predictions $\hat{y}$ of the network are transformed back to the original scale by $\hat{y}_{\mathrm{raw}} =
-    \tau_y \hat{y} + \mu_y$. All quantities in the remainder of this chapter refer
-to the standardized values.
+\paragraph{Standardization.} The input features are standardized to zero mean and unit
+variance~\parencite{LeCun1998} with the statistics of the entire training
+portion (fit set and validation set). The target is standardized analogously
+with the mean $\mu_y$ and the standard deviation $\tau_y$ of the training
+portion, such that $y = (y_{\mathrm{raw}} - \mu_y) / \tau_y$. Predictions
+$\hat{y}$ of the network are transformed back to the original scale by
+$\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} + \mu_y$. All quantities in the
+remainder of this chapter refer to the standardized values.
 
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
 % Note: Training: Each sample is paired with every candidate (x, v_m). The candidates next to the true target are positive. The target is split between the two neighbouring grid points ("two-hot"), so their weighted mean equals the target exactly. All other candidates are negative. This means you don't need random negative sampling or a margin.
 In FF classification, a layer is shown the input together with a label and
-returns a goodness that is high if the label fits the input~\parencite{hinton2022forward}. In the RGL, the
-label is replaced by a \emph{candidate value} $v$, a hypothetical target
-value, and the layer answers the question ``if the answer were $v$, does this
-look right for this input?''. The layer never receives the true value at
-inference, so it has to test guesses. Several candidates are required for two
-reasons. At inference, the true value is unknown, and the goodness is evaluated
-for all candidates to obtain the goodness landscape from which the prediction is
-read (Section~\ref{sec:rgl-readout}). During training, the true target is the
+returns a goodness that is high if the label fits the
+input~\parencite{hinton2022forward}. In the RGL, the label is replaced by a
+\emph{candidate value} $v$, a hypothetical target value, and the layer answers
+the question ``if the answer were $v$, does this look right for this input?''.
+The layer never receives the true value at inference, so it has to test
+guesses. Several candidates are required for two reasons. At inference, the
+true value is unknown, and the goodness is evaluated for all candidates to
+obtain the goodness landscape from which the prediction is read
+(Section~\ref{sec:rgl-readout}). During training, the true target is the
 positive datum, and the other candidates serve as the negative data of the same
 input (Section~\ref{sec:rgl-negatives}). Since the incorrect values are a
 continuum, a finite set of candidates stands in for them.
 
 Every layer scores candidate values on a finite \emph{candidate grid}, which
-discretizes the continuous target range so that the goodness can be evaluated on a
-finite set of values~\parencite{Torgo1997}. The grid
-is not fixed in advance but is adapted to the residual target $t^{(l)}$ that the
-layer has to model. Let $\operatorname{Q}_{\alpha}(\cdot)$ denote the $\alpha$-quantile (Appendix~\ref{app:statistics}) of
-the residual targets $\{t^{(l)}_i\}_{i \in \mathcal{D}_{\mathrm{fit}}}$ of the fit
-set. The range of the layer is spanned by the quantiles $\alpha_0 = 0.001$ and $1 -
-    \alpha_0$, widened by a fraction $\upsilon = 0.05$ of their distance on both sides~\parencite{Hyndman1996},
+discretizes the continuous target range so that the goodness can be evaluated
+on a finite set of values~\parencite{Torgo1997}. The grid is not fixed in
+advance but is adapted to the residual target $t^{(l)}$ that the layer has to
+model. Let $\operatorname{Q}_{\alpha}(\cdot)$ denote the $\alpha$-quantile
+(Appendix~\ref{app:statistics}) of the residual targets $\{t^{(l)}_i\}_{i \in
+        \mathcal{D}_{\mathrm{fit}}}$ of the fit set. The range of the layer is spanned
+by the quantiles $\alpha_0 = 0.001$ and $1 - \alpha_0$, widened by a fraction
+$\upsilon = 0.05$ of their distance on both sides~\parencite{Hyndman1996},
 \begin{equation}
     \label{eq:rgl-range}
     v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}) - \upsilon\, w^{(l)}, \qquad
@@ -85,28 +90,35 @@ narrower, and it resolves it in the same number of steps.
 \subsection{Positive and Negative Data}
 \label{sec:rgl-negatives}
 
-In FF, a layer is trained to separate positive from negative data~\parencite{hinton2022forward}. In the RGL, a
-data point is a pair $(\mathbf{x}, v)$ of an input and a candidate value. The
-pair of a sample $i$ with its residual target is the \emph{positive} datum.
-Since the set of incorrect candidates is a continuum and cannot be enumerated
-(Section~\ref{sec:classification-regression-problem}), the \emph{negative} data of the same input are the candidates of the
-grid, i.e., all values $v^{(l)}_m$ except for those that represent the target~\parencite{hinton2022forward}. No
-negative values are drawn at random~\parencite{hinton2022forward}, and no distance or margin has to be
-chosen~\parencite{Hadsell2006}. The negative data comprise values that are close to the target as well
-as values that are far away, and each of them contributes to the objective
+In FF, a layer is trained to separate positive from negative
+data~\parencite{hinton2022forward}. In the RGL, a data point is a pair
+$(\mathbf{x}, v)$ of an input and a candidate value. The pair of a sample $i$
+with its residual target is the \emph{positive} datum. Since the set of
+incorrect candidates is a continuum and cannot be enumerated
+(Section~\ref{sec:classification-regression-problem}), the \emph{negative} data
+of the same input are the candidates of the grid, i.e., all values $v^{(l)}_m$
+except for those that represent the target~\parencite{hinton2022forward}. No
+negative values are drawn at random~\parencite{hinton2022forward}, and no
+distance or margin has to be chosen~\parencite{Hadsell2006}. The negative data
+comprise values that are close to the target as well as values that are far
+away, and each of them contributes to the objective
 (Section~\ref{sec:rgl-loss}).
 
 \paragraph{Two-hot encoding of the positive datum.}
-The residual target $t^{(l)}_i$ generally does not coincide with a grid
-point. The idea is therefore to split the positive role between the two grid
-points next to the target, each in proportion to its proximity: the closer the
-target is to a grid point, the more of the positive role this point takes. This is
+The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
+The idea is therefore to split the positive role between the two grid points
+next to the target, each in proportion to its proximity: the closer the target
+is to a grid point, the more of the positive role this point takes. This is
 expressed by a distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}) \in
-    \mathbb{R}^{M}$ over the grid in which only the two grid points enclosing the target carry mass.
-Figure~\ref{fig:rgl-two-hot} illustrates the construction~\parencite{Schrittwieser2020}. Let $\tilde{t}^{(l)} = \operatorname{clip}(t^{(l)}, v^{(l)}_{\min}, v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range
-of the layer, $\iota = \min(\lfloor (\tilde{t}^{(l)} - v^{(l)}_{\min}) / \Delta^{(l)} \rfloor + 1,\; M-1)$ the
-index of the grid point to its left, and $\vartheta = (\tilde{t}^{(l)} - v^{(l)}_\iota) / \Delta^{(l)} \in
-    [0, 1]$ the relative position within this cell. Then
+    \mathbb{R}^{M}$ over the grid in which only the two grid points enclosing the
+target carry mass. Figure~\ref{fig:rgl-two-hot} illustrates the
+construction~\parencite{Schrittwieser2020}. Let $\tilde{t}^{(l)} =
+    \operatorname{clip}(t^{(l)}, v^{(l)}_{\min},
+    v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range of
+the layer, $\iota = \min(\lfloor (\tilde{t}^{(l)} - v^{(l)}_{\min}) /
+    \Delta^{(l)} \rfloor + 1,\; M-1)$ the index of the grid point to its left, and
+$\vartheta = (\tilde{t}^{(l)} - v^{(l)}_\iota) / \Delta^{(l)} \in [0, 1]$ the
+relative position within this cell. Then
 \begin{equation}
     \label{eq:rgl-two-hot}
     \varpi^{(l)}_\iota(t^{(l)}) = 1 - \vartheta, \qquad \varpi^{(l)}_{\iota+1}(t^{(l)}) = \vartheta, \qquad \varpi^{(l)}_m(t^{(l)}) = 0 \ \text{otherwise}.
@@ -164,28 +176,30 @@ encoding avoids.
 
 If the target lies exactly on a grid point, the encoding reduces to a single
 positive candidate. The distinction between positive and negative candidates is
-therefore graded: the two candidates next to the target share the positive
-role in proportion to their proximity, and all other candidates are negative.
+therefore graded: the two candidates next to the target share the positive role
+in proportion to their proximity, and all other candidates are negative.
 
 \paragraph{Relation to the discretization of the target.}
-Chapter~\ref{sec:classification-regression-problem} identified three drawbacks of casting regression as classification with bins~\parencite{Torgo1997}: the
-precision is bounded by the bin width, the ordinal structure is lost, and values
-outside of the range cannot be predicted. The grid of the RGL resembles
-such bins, and it is therefore necessary to state how the construction relates to
-these drawbacks. The first drawback is avoided, because the target is encoded
-by the two-hot distribution with the exact mean of
+Chapter~\ref{sec:classification-regression-problem} identified three drawbacks
+of casting regression as classification with bins~\parencite{Torgo1997}: the
+precision is bounded by the bin width, the ordinal structure is lost, and
+values outside of the range cannot be predicted. The grid of the RGL resembles
+such bins, and it is therefore necessary to state how the construction relates
+to these drawbacks. The first drawback is avoided, because the target is
+encoded by the two-hot distribution with the exact mean of
 Equation~\eqref{eq:rgl-two-hot-mean} and the prediction is a mean over the grid
-instead of a selected bin (Section~\ref{sec:rgl-readout}), so that
-the precision is not bounded by $\Delta^{(l)}$. The second drawback is reduced, as
+instead of a selected bin (Section~\ref{sec:rgl-readout}), so that the
+precision is not bounded by $\Delta^{(l)}$. The second drawback is reduced, as
 neighboring candidates receive similar codes (Section~\ref{sec:rgl-bump}) and
-the encoding of the target assigns its mass to the neighbors of the target~\parencite{Schrittwieser2020}. The
-loss does, however, not penalize a wrong candidate more strongly if it is
-farther away, such that an ordinal structure is only encouraged by the
-smoothness of the code and not enforced. The third drawback is not removed. A
-single layer cannot predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ (targets outside are
-clipped), which is only partly compensated by the summation over the cascade and
-by the gain of the calibration (Section~\ref{sec:rgl-calibration}). The range is,
-however, determined by the data and is not a design parameter that has to be
-chosen in advance. The successive refinement of intervals in the approach of
-Liu et al.~\parencite{Liu2026} is related to the cascade of the RGL
+the encoding of the target assigns its mass to the neighbors of the
+target~\parencite{Schrittwieser2020}. The loss does, however, not penalize a
+wrong candidate more strongly if it is farther away, such that an ordinal
+structure is only encouraged by the smoothness of the code and not enforced.
+The third drawback is not removed. A single layer cannot predict beyond its
+range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ (targets outside are clipped), which
+is only partly compensated by the summation over the cascade and by the gain of
+the calibration (Section~\ref{sec:rgl-calibration}). The range is, however,
+determined by the data and is not a design parameter that has to be chosen in
+advance. The successive refinement of intervals in the approach of Liu et
+al.~\parencite{Liu2026} is related to the cascade of the RGL
 (Section~\ref{sec:rgl-residual}).

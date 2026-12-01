@@ -18,44 +18,47 @@ Hinton's original formulation of FF classifies a sample by appending every
 possible label to it and selecting the label that yields the highest goodness
 \cite{hinton2022forward}. For a continuous target, this enumeration is not
 possible, which was identified as the first problem in Chapter~2. The RGL
-transfers the idea to the continuum. Every layer is given the input $\mathbf{x}$
-together with a \emph{candidate value} $v \in \mathbb{R}$ and assesses whether
-$v$ is a plausible target for $\mathbf{x}$. For a fixed input, the goodness of a
-layer is therefore a function of the candidate~\parencite{hinton2022forward}, which is called the
-\emph{goodness landscape} of the input. Training shapes this landscape such
-that the true target obtains a higher goodness than the other candidates of the
-same input, and at inference, the landscape is converted into a prediction. In
-contrast to the classification setting, the negative data are not sampled: for
-every input, the candidates of a finite grid that do not coincide with the
-target serve as negative data. The target itself is not discretized, because
-the positive data is an interpolation between two neighboring candidates that
-reproduces the exact value~\parencite{Schrittwieser2020} (Section~\ref{sec:rgl-negatives}).
+transfers the idea to the continuum. Every layer is given the input
+$\mathbf{x}$ together with a \emph{candidate value} $v \in \mathbb{R}$ and
+assesses whether $v$ is a plausible target for $\mathbf{x}$. For a fixed input,
+the goodness of a layer is therefore a function of the
+candidate~\parencite{hinton2022forward}, which is called the \emph{goodness
+    landscape} of the input. Training shapes this landscape such that the true
+target obtains a higher goodness than the other candidates of the same input,
+and at inference, the landscape is converted into a prediction. In contrast to
+the classification setting, the negative data are not sampled: for every input,
+the candidates of a finite grid that do not coincide with the target serve as
+negative data. The target itself is not discretized, because the positive data
+is an interpolation between two neighboring candidates that reproduces the
+exact value~\parencite{Schrittwieser2020} (Section~\ref{sec:rgl-negatives}).
 
 The RGL is an optimized version of the solution proposed in
-Section~\ref{sec:solution}. Its two principles, residual cascade targets and input
-skip connections, are applied as introduced there, and further optimizations are
-added to the implementation of these findings, such as the population code of
-the candidates~\parencite{Pouget2000}, the two-hot encoding of the
-target~\parencite{Schrittwieser2020} and the calibrated
-readout~\parencite{Hastie2009}.
-The idea of discretizing the target range into candidates is inspired by the
-binning of Liu et al.~\parencite{Liu2026}.
+Section~\ref{sec:solution}. Its two principles, residual cascade targets and
+input skip connections, are applied as introduced there, and further
+optimizations are added to the implementation of these findings, such as the
+population code of the candidates~\parencite{Pouget2000}, the two-hot encoding
+of the target~\parencite{Schrittwieser2020} and the calibrated
+readout~\parencite{Hastie2009}. The idea of discretizing the target range into
+candidates is inspired by the binning of Liu et al.~\parencite{Liu2026}.
 
 \paragraph{Overview.}
-The following overview is simplified. It omits the normalization of the hand-over
-representation, the calibration of the readout, and the selection of weights and
-depth on the validation set, which are described in the following sections.
-The network consists of $L$ layers, which are trained one after another~\parencite{NIPS2006}
-(Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on the target $y$ but
-on the \emph{residual target} $t^{(l)}$ (Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001},
-i.e., the part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its
-landscape is trained to favor $t^{(l)}$ over the other candidates, and the goodness-weighted mean of the
-candidates~\parencite{Rothe2016}, calibrated by a gain and an offset~\parencite{Hastie2009}, is the local prediction $r^{(l)}$ of the layer. After the training of a
-layer, its weights are frozen, its prediction is subtracted from the residual
-target, and the next layer is trained on the remaining residual with a candidate
-range that is adapted to it. The input $\mathbf{x}$ is passed to every layer in
-addition to the representation of its predecessor~\parencite{He2016,Huang2017}. The following sections
-describe the individual components in the order in which they are needed:
+The following overview is simplified. It omits the normalization of the
+hand-over representation, the calibration of the readout, and the selection of
+weights and depth on the validation set, which are described in the following
+sections. The network consists of $L$ layers, which are trained one after
+another~\parencite{NIPS2006} (Figure~\ref{fig:rgl-overview}). Layer $l$ is not
+trained on the target $y$ but on the \emph{residual target} $t^{(l)}$
+(Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001}, i.e., the
+part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its landscape is
+trained to favor $t^{(l)}$ over the other candidates, and the goodness-weighted
+mean of the candidates~\parencite{Rothe2016}, calibrated by a gain and an
+offset~\parencite{Hastie2009}, is the local prediction $r^{(l)}$ of the layer.
+After the training of a layer, its weights are frozen, its prediction is
+subtracted from the residual target, and the next layer is trained on the
+remaining residual with a candidate range that is adapted to it. The input
+$\mathbf{x}$ is passed to every layer in addition to the representation of its
+predecessor~\parencite{He2016,Huang2017}. The following sections describe the
+individual components in the order in which they are needed:
 Section~\ref{sec:rgl-data} the data, the candidates and the contrast,
 Section~\ref{sec:rgl-layer} the structure of a single layer,
 Section~\ref{sec:rgl-training} its local training, and
