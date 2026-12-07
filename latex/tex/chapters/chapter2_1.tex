@@ -1,9 +1,17 @@
 \section{The Problem with Forward-Forward Algorithm for Regression}
+\label{sec:problem}
 
 This section presents the problems that arise when the Forward-Forward
 algorithm is applied to regression tasks. Two problems are distinguished: the
 construction of negative data for continuous targets, and the learning dynamics
-of greedy, layer-wise training.
+of greedy, layer-wise training. The first problem results from the design of FF
+as a classification algorithm and concerns the data that is presented to the
+layers. The second problem results from the local training that defines FF and
+concerns how the layers learn. Since it persists even if the first problem is
+solved, it is the main problem of this chapter and constrains which remedies
+are possible. The section closes with this conclusion in
+Section~\ref{sec:relevance-ff}, and Section~\ref{sec:alternatives} examines
+which existing approaches are compatible with it.
 
 \subsection{Classification to Regression Problem}
 \label{sec:classification-regression-problem}
@@ -250,10 +258,14 @@ Figure~\ref{fig:TODO}).
 This finding determines how FF is pursued further. If lazy depth is caused by
 the greedy, local structure and not by the use of positive and negative data,
 then an improvement of FF has to counteract the collapse within this structure,
-instead of only changing the way in which negative data is generated. Because
-the cause is shared by all forward-only networks, such an improvement is
-expected to benefit them as well. The next section therefore presents solutions
-that address only the identified problem of lazy depth and its cause, the
-dimensional collapse, and leave the remaining design of the network, i.e.,
-local training without a global error signal, untouched which will be proven
-effective for neural networks trained with FF in Chapter~\ref{chap:rgl}.
+instead of only changing the way in which negative data is generated. A remedy
+that delivers a global error signal to every layer would remove the cause but
+also the local training that defines FF. Because the cause is shared by all
+forward-only networks, a remedy that works within the local structure is
+expected to benefit them as well. The next section therefore identifies the approach that best meets this
+requirement, and Section~\ref{sec:solution} then
+presents measures that address only the identified problem of lazy depth and
+its cause, the dimensional collapse, and leave the remaining design of the
+network, i.e., local training without a global error signal, untouched, which
+will be proven effective for neural networks trained with FF in
+Chapter~\ref{chap:rgl}.
