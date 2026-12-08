@@ -51,7 +51,9 @@ Every layer scores candidate values on a finite \emph{candidate grid}, which
 discretizes the continuous target range so that the goodness can be evaluated
 on a finite set of values~\parencite{Torgo1997}. The grid is not fixed in
 advance but is adapted to the residual target $t^{(l)}$ that the layer has to
-model. Let $\operatorname{Q}_{\alpha}(\cdot)$ denote the $\alpha$-quantile
+model.
+
+Let $\operatorname{Q}_{\alpha}(\cdot)$ denote the $\alpha$-quantile
 (Appendix~\ref{app:statistics}) of the residual targets $\{t^{(l)}_i\}_{i \in
         \mathcal{D}_{\mathrm{fit}}}$ of the fit set. The range of the layer is spanned
 by the quantiles $\alpha_0 = 0.001$ and $1 - \alpha_0$, widened by a fraction
@@ -140,6 +142,7 @@ the mean is $0.7 \cdot 2 + 0.3 \cdot 3 = 2.3$. A one-hot encoding of the nearest
 bin would instead return $2$ and thus the error of $0.3$ that the two-hot
 encoding avoids.
 
+% TODO: add as y-axis description what varpi actually is
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}

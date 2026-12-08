@@ -9,7 +9,8 @@ of the weights on the validation set.
 
 \subsection{Contrastive Objective}
 \label{sec:rgl-loss}
-
+% TODO: Redundant walk-throughs of the figures: Figure 3.4 already shows the target vs. $p_l$ spreading/concentrating, Figure 3.5 compares thresholded FF vs. difference-based loss, and Figure 3.6 shows sharpness $\chi$ concentrating probabilities. You don't need long prose explanations repeating what the captions and plots already show—point to the figures concisely.
+% TODO: Repetition of readout alignment and sharpness scaling: The tie-in to comparing candidates at inference (Section 3.4.1) and the joint role of $\chi$ and weight scale can each be stated in one crisp line rather than extended commentary.
 For an input $\mathbf{x}$, the layer yields the goodness
 $\mathcal{G}^{(l)}_m(\mathbf{x}) = \mathcal{G}^{(l)}(\mathbf{x}, v^{(l)}_m)$ of
 every candidate of the grid. The goodness values of one input are converted
@@ -164,6 +165,11 @@ distribution.
 \subsection{Optimal Solution of the Objective}
 \label{sec:rgl-proper}
 
+% Implement all the following TODOs:
+% TODO: Entropy / KL decomposition steps: Instead of walking through why the entropy term doesn't depend on the layer and why $D_{\text{KL}} \ge 0$ vanishes at equality, cite [29] and [32] and state directly that the population loss is minimized when $p_l(x) = \overline{\varpi}_l(x)$.
+% TODO: Why the mean minimizes MSE: Rather than re-explaining that the conditional expectation minimizes squared error, cite [11] (and point forward to Section 3.4.1) in a single clause.
+% TODO: Input-ignoring ("shortcut") explanation: You can compress the paragraph on $\mathbb{E}_x D_{\text{KL}}(\overline{\varpi}_l(x) \parallel p_l)$ into one sentence noting that ignoring $x$ incurs a non-negative KL penalty unless the target distribution is independent of $x$.
+% Finite-capacity caveat: Keep the final disclaimer short—it's good academic practice to note that this holds for the population minimizer under sufficient capacity, not necessarily for finite width, data, or steps.
 The objective has the property that its minimizer is the quantity that is
 needed for the prediction, which is shown for the population version of the
 loss. For an input $\mathbf{x}$, let
@@ -206,6 +212,7 @@ finite fit set with a finite number of updates, attains it.
 \subsection{Local Gradient}
 \label{sec:rgl-gradient}
 
+% TODO: Keep the compact closed-form expression for $\delta_{l,m}^{(i)}$ and the parameter gradients $\frac{\partial \mathcal{L}_l}{\partial W_l^{\text{ctx}}}$, $\frac{\partial \mathcal{L}_l}{\partial W_l^{\text{cand}}}$, and $\frac{\partial \mathcal{L}_l}{\partial b_l}$, while trimming the prose explanation (since Figure 3.7 already illustrates the sign/behavior of the gradient).
 For a mini-batch of $B$ samples, the gradient of the loss $\mathcal{L}^{(l)}$
 can be computed in closed form from quantities of the layer. The goodness is a
 function of the activity of this layer only, and the context $\mathbf{u}^{(l)}$

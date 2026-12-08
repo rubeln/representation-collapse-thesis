@@ -38,6 +38,14 @@ symbol $t$ without a layer index denotes the continuous training time. The data
 of a mini-batch or of a dataset are collected in matrices whose rows correspond
 to samples and whose columns correspond to units.
 
+\paragraph{Layer context.}
+The superscript $(l)$ means that a variable is considered in the context of
+layer $l$. This context is sufficient to leave out the superscript in the List
+of Symbols, where $\mathbf{W}$ stands for $\mathbf{W}^{(l)}$. The superscript is
+kept there only where it refers to a specific layer other than the current one
+(e.g., $\hat{y}^{(k)}$ and $\mathbf{P}^{(2)}$) or where it distinguishes a
+symbol from a similar one (e.g., $d^{(l)}$ and $d$, $t^{(l)}$ and $t$).
+
 \paragraph{Weight matrices.}
 The weight matrix $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)} \times d^{(l)}}$ of
 layer $l$ maps an input vector of dimension $d^{(l)}$ to $n^{(l)}$ units by
