@@ -38,6 +38,39 @@ the argmax of the goodness over the candidates cannot identify an interior
 target. This holds independently of the weights and cannot be repaired by
 training.
 
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=11cm, y=2.2cm]
+        \draw[->] (-0.04,0) -- (1.06,0) node[right, font=\small] {$v$};
+        \foreach \k in {0,...,15} {
+                \pgfmathsetmacro{\m}{\k/15}
+                \draw[gray!70, thin, domain=0:1, samples=80, smooth]
+                plot (\x, {exp(-0.5*((\x-\m)/0.05)^2)});
+            }
+        % grid candidates
+        \foreach \j in {0,...,40} {
+                \draw (\j/40,0.025) -- (\j/40,-0.025);
+            }
+        \node[font=\small, below] at (0,-0.08) {$v^{(l)}_{\min}$};
+        \node[font=\small, below] at (1,-0.08) {$v^{(l)}_{\max}$};
+        % a single candidate and its code
+        \pgfmathsetmacro{\cc}{0.46}
+        \draw[dashed] (\cc,0) -- (\cc,1.12);
+        \node[font=\scriptsize, above] at (\cc,1.12) {candidate $v$};
+        \foreach \k in {0,...,15} {
+                \pgfmathsetmacro{\m}{\k/15}
+                \pgfmathsetmacro{\v}{exp(-0.5*((\cc-\m)/0.05)^2)}
+                \fill (\m,\v) circle (1.8pt);
+            }
+    \end{tikzpicture}
+    \caption{Population code of a candidate value for $K = 16$. Each curve is
+        the response $\varphi^{(l)}_s(v)$ of one component over the candidate range
+        $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ of the layer. The dots mark the code vector
+        $\boldsymbol{\varphi}^{(l)}(v)$ of one candidate, and the short marks on the
+        axis are the $M = 41$ candidates of the grid.}
+    \label{fig:rgl-bumps}
+\end{figure}
+
 Both disadvantages are removed by a \emph{population code}. A population code
 represents one number by the joint activity of many components, each of which
 is tuned to a different value, like a thermometer or place-cell
@@ -76,39 +109,6 @@ place where FF places the one-hot label. The bumps do not describe the sample.
 In the California housing dataset~\parencite{Pace1997}, for instance, the $d =
     8$ housing features form the context $\mathbf{x}$, whereas the candidate $v$ is
 a hypothetical house value, and the bumps merely encode this guess.
-
-\begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}[x=11cm, y=2.2cm]
-        \draw[->] (-0.04,0) -- (1.06,0) node[right, font=\small] {$v$};
-        \foreach \k in {0,...,15} {
-                \pgfmathsetmacro{\m}{\k/15}
-                \draw[gray!70, thin, domain=0:1, samples=80, smooth]
-                plot (\x, {exp(-0.5*((\x-\m)/0.05)^2)});
-            }
-        % grid candidates
-        \foreach \j in {0,...,40} {
-                \draw (\j/40,0.025) -- (\j/40,-0.025);
-            }
-        \node[font=\small, below] at (0,-0.08) {$v^{(l)}_{\min}$};
-        \node[font=\small, below] at (1,-0.08) {$v^{(l)}_{\max}$};
-        % a single candidate and its code
-        \pgfmathsetmacro{\cc}{0.46}
-        \draw[dashed] (\cc,0) -- (\cc,1.12);
-        \node[font=\scriptsize, above] at (\cc,1.12) {candidate $v$};
-        \foreach \k in {0,...,15} {
-                \pgfmathsetmacro{\m}{\k/15}
-                \pgfmathsetmacro{\v}{exp(-0.5*((\cc-\m)/0.05)^2)}
-                \fill (\m,\v) circle (1.8pt);
-            }
-    \end{tikzpicture}
-    \caption{Population code of a candidate value for $K = 16$. Each curve is
-        the response $\varphi^{(l)}_s(v)$ of one component over the candidate range
-        $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ of the layer. The dots mark the code vector
-        $\boldsymbol{\varphi}^{(l)}(v)$ of one candidate, and the short marks on the
-        axis are the $M = 41$ candidates of the grid.}
-    \label{fig:rgl-bumps}
-\end{figure}
 
 The code makes the dependence of the pre-activation on the candidate nonlinear.
 The candidate contribution to a unit is a weighted sum of Gaussians, which can
