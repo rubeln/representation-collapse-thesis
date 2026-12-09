@@ -1,15 +1,36 @@
 \section{Data, Candidates and Contrast}
 \label{sec:rgl-data}
 
+Training a layer by contrast requires pairs of data that the layer can tell
+apart: positive data that fit together and negative data that do not. In the
+classification setting of FF, such pairs arise by appending a correct or a
+wrong label to the input~\parencite{hinton2022forward}. A regression dataset,
+in contrast, provides only the correct pair, namely a sample with its target
+value, and the wrong values form a continuum that cannot be enumerated. This
+section therefore describes the preparation that is carried out before the
+first weight is updated, and part of which is repeated for every layer of the
+cascade. First, the data are split and standardized, so that the later
+selection steps have held-out data and all layers work on a common scale
+(Section~\ref{sec:rgl-preprocessing}). Second, the continuous target range is
+discretized into a grid of candidate values that stand in for the continuum of
+wrong values (Section~\ref{sec:rgl-range}). Third, every sample is paired with
+all of these candidates, and the pairs are divided into positive and negative
+data (Section~\ref{sec:rgl-negatives}). The second and the third step depend on
+the target of the layer and are therefore performed anew for every layer,
+because the target changes along the cascade (Section~\ref{sec:rgl-residual}).
+
 \subsection{Data Preparation}
 \label{sec:rgl-preprocessing}
 
-The data consist of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input
-$\mathbf{x}_i \in \mathbb{R}^{d}$ and a scalar target $y_{\mathrm{raw},i} \in
-    \mathbb{R}$. The dataset is split randomly into a training portion and a test
-portion~\parencite{Hastie2009}. From the training portion, a further part is
-held out as a \emph{validation set}. The remaining samples form the \emph{fit
-    set} $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on which all
+The preparation of the data is the first step of the training. The data consist
+of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input $\mathbf{x}_i \in
+    \mathbb{R}^{d}$ and a scalar target $y_{\mathrm{raw},i} \in \mathbb{R}$. The
+dataset is split randomly into a training portion and a test
+portion~\parencite{Hastie2009}. The split is made first, because the selection
+steps later in the training need data on which the network has not been fitted.
+From the training portion, a further part is held out as a \emph{validation
+    set}. The remaining samples form the \emph{fit set}
+$\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on which all
 weights and all calibration constants of the network are determined. The
 validation set does not influence the weights directly. It is used to select
 the weights of a layer among the states that occur during its training and to
@@ -21,26 +42,33 @@ of the data form the test portion, $10\,\%$ the validation set, and $70\,\%$
 the fit set. The fit set is therefore part of the training portion, namely the
 part that remains after the validation set has been held out.
 
-\paragraph{Standardization.} The input features are standardized to zero mean and unit
-variance~\parencite{LeCun1998} with the statistics of the entire training
-portion (fit set and validation set). The target is standardized analogously
-with the mean $\mu_y$ and the standard deviation $\tau_y$ of the training
-portion, such that $y = (y_{\mathrm{raw}} - \mu_y) / \tau_y$. Predictions
-$\hat{y}$ of the network are transformed back to the original scale by
-$\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} + \mu_y$. All quantities in the
-remainder of this chapter refer to the standardized values.
+\paragraph{Standardization.} The goodness is a sum of squared activities, and the candidate range and the
+widths of the population code are derived from the scale of the target. The
+scale of the data therefore enters the training directly, and the raw units of
+a dataset (for instance prices or counts) would make the same hyperparameters
+behave differently from dataset to dataset. The input features are thus
+standardized to zero mean and unit variance~\parencite{LeCun1998} with the
+statistics of the entire training portion (fit set and validation set), so that
+no information of the test portion enters the training. The target is
+standardized analogously with the mean $\mu_y$ and the standard deviation
+$\tau_y$ of the training portion, such that $y = (y_{\mathrm{raw}} - \mu_y) /
+    \tau_y$. Predictions $\hat{y}$ of the network are transformed back to the
+original scale by $\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} + \mu_y$. All
+quantities in the remainder of this chapter refer to the standardized values.
 
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
 % Note: Training: Each sample is paired with every candidate (x, v_m). The candidates next to the true target are positive. The target is split between the two neighbouring grid points ("two-hot"), so their weighted mean equals the target exactly. All other candidates are negative. This means you don't need random negative sampling or a margin.
-In FF classification, a layer is shown the input together with a label and
-returns a goodness that is high if the label fits the
-input~\parencite{hinton2022forward}. In the RGL, the label is replaced by a
-\emph{candidate value} $v$, a hypothetical target value, and the layer answers
-the question ``if the answer were $v$, does this look right for this input?''.
-The layer never receives the true value at inference, so it has to test
-guesses. Several candidates are required for two reasons. At inference, the
-true value is unknown, and the goodness is evaluated for all candidates to
+With the data prepared, the next step is carried out at the beginning of the
+training of every layer, before its weights are initialized: the candidates
+that the layer will score are defined. In FF classification, a layer is shown
+the input together with a label and returns a goodness that is high if the
+label fits the input~\parencite{hinton2022forward}. In the RGL, the label is
+replaced by a \emph{candidate value} $v$, a hypothetical target value, and the
+layer answers the question ``if the answer were $v$, does this look right for
+this input?''. The layer never receives the true value at inference, so it has
+to test guesses. Several candidates are required for two reasons. At inference,
+the true value is unknown, and the goodness is evaluated for all candidates to
 obtain the goodness landscape from which the prediction is read
 (Section~\ref{sec:rgl-readout}). During training, the true target is the
 positive datum, and the other candidates serve as the negative data of the same
@@ -51,7 +79,10 @@ Every layer scores candidate values on a finite \emph{candidate grid}, which
 discretizes the continuous target range so that the goodness can be evaluated
 on a finite set of values~\parencite{Torgo1997}. The grid is not fixed in
 advance but is adapted to the residual target $t^{(l)}$ that the layer has to
-model.
+model. This is necessary because every layer of the cascade models a different
+residual (Section~\ref{sec:rgl-residual}): a grid that suits the first layer
+would be far too wide for a deeper layer, whose residual is smaller, and most
+of its candidates would be wasted on values that do not occur.
 
 Let $\operatorname{Q}_{\alpha}(\cdot)$ denote the $\alpha$-quantile
 (Appendix~\ref{app:statistics}) of the residual targets $\{t^{(l)}_i\}_{i \in
@@ -73,7 +104,10 @@ symmetric around zero, the range follows the distribution of the residual. A
 skewed target is therefore not truncated on its long side, and no candidates are
 provided for values that cannot occur on its short side.
 
-The grid consists of $M$ equidistant candidates~\parencite{Torgo1997},
+Within this range, the grid consists of $M$ equidistant
+candidates~\parencite{Torgo1997}, which keeps the construction of the two-hot
+encoding in Section~\ref{sec:rgl-negatives} simple, since every cell has the
+same width,
 \begin{equation}
     \label{eq:rgl-grid}
     v^{(l)}_m = v^{(l)}_{\min} + (m - 1)\, \Delta^{(l)}, \quad m = 1,\ldots,M,
@@ -92,11 +126,14 @@ narrower, and it resolves it in the same number of steps.
 \subsection{Positive and Negative Data}
 \label{sec:rgl-negatives}
 
-In FF, a layer is trained to separate positive from negative
-data~\parencite{hinton2022forward}. In the RGL, a data point is a pair
-$(\mathbf{x}, v)$ of an input and a candidate value. The pair of a sample $i$
-with its residual target is the \emph{positive} datum. Since the set of
-incorrect candidates is a continuum and cannot be enumerated
+Once the grid of a layer is fixed, the training data of the layer can be
+assembled. In FF, a layer is trained to separate positive from negative
+data~\parencite{hinton2022forward}, so this is the step in which the contrast
+is established, and it is the replacement for the sampling of negative data in
+the original algorithm. In the RGL, a data point is a pair $(\mathbf{x}, v)$ of
+an input and a candidate value. The pair of a sample $i$ with its residual
+target is the \emph{positive} datum. Since the set of incorrect candidates is a
+continuum and cannot be enumerated
 (Section~\ref{sec:classification-regression-problem}), the \emph{negative} data
 of the same input are the candidates of the grid, i.e., all values $v^{(l)}_m$
 except for those that represent the target~\parencite{hinton2022forward}. No
@@ -143,12 +180,15 @@ away, and each of them contributes to the objective
 
 \paragraph{Two-hot encoding of the positive datum.}
 The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
-The idea is therefore to split the positive role between the two grid points
-next to the target, each in proportion to its proximity: the closer the target
-is to a grid point, the more of the positive role this point takes. This is
-expressed by a distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}) \in
-    \mathbb{R}^{M}$ over the grid in which only the two grid points enclosing the
-target carry mass. Figure~\ref{fig:rgl-two-hot} illustrates the
+Assigning the positive role to the nearest grid point would bound the precision
+of the whole method by the grid spacing. Following the two-hot encoding that
+Schrittwieser et al.~\parencite{Schrittwieser2020} use to regress scalar values
+with a classification loss, the positive role is therefore split between the
+two grid points next to the target, each in proportion to its proximity: the
+closer the target is to a grid point, the more of the positive role this point
+takes. This is expressed by a distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)})
+    \in \mathbb{R}^{M}$ over the grid in which only the two grid points enclosing
+the target carry mass. Figure~\ref{fig:rgl-two-hot} illustrates the
 construction~\parencite{Schrittwieser2020}. Let $\tilde{t}^{(l)} =
     \operatorname{clip}(t^{(l)}, v^{(l)}_{\min},
     v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range of

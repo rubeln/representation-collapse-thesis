@@ -1,18 +1,28 @@
 \section{Residual Cascade and Inference}
 \label{sec:rgl-cascade}
 
-The preceding sections describe a single layer. This section defines how the
-prediction of a trained layer is read out from its goodness landscape, how the
-layers are connected by residual targets, and how the cascade is used for
-inference.
+The preceding sections describe the training of a single layer. The contrastive
+training yields a goodness landscape, but not yet a prediction, and a single
+layer that is trained greedily and locally cannot be expected to explain the
+target completely. The remaining steps of the training therefore follow each
+other as follows. The prediction of the trained layer is read out from its
+landscape (Section~\ref{sec:rgl-readout}) and corrected by a calibration
+(Section~\ref{sec:rgl-calibration}). The layer is then frozen, and what it has
+not explained becomes the target of the next layer
+(Section~\ref{sec:rgl-residual}). When all layers are trained, the number of
+layers that is used for the prediction is selected, which also defines the
+inference (Section~\ref{sec:rgl-depth}).
 
 \subsection{Readout by Candidate Scoring}
 \label{sec:rgl-readout}
 
-The local prediction of a layer is obtained from the same candidates and the
-same distribution that are used in its training. For an input $\mathbf{x}$, the
-goodness of all grid candidates (Equation~\eqref{eq:rgl-grid}) is evaluated,
-converted into the distribution $\mathbf{p}^{(l)}(\mathbf{x})$ by the softmax
+The first step after the training of a layer is to convert its landscape into a
+number, because the contrastive objective only ranks candidates and does not
+output a value itself. The local prediction of a layer is obtained from the
+same candidates and the same distribution that are used in its training. For an
+input $\mathbf{x}$, the goodness of all grid candidates
+(Equation~\eqref{eq:rgl-grid}) is evaluated, converted into the distribution
+$\mathbf{p}^{(l)}(\mathbf{x})$ by the softmax
 (Equation~\eqref{eq:rgl-softmax}), and the \emph{raw readout} is the mean of
 the candidates under this distribution,
 \begin{equation}
@@ -49,13 +59,14 @@ and not $M$ products with the complete weight matrix.
 \subsection{Calibration of the Readout}
 \label{sec:rgl-calibration}
 
-The raw readout $\hat{v}^{(l)}$ is not necessarily an unbiased estimate of the
-residual target. The mean of a distribution with a non-vanishing spread is
-generally drawn towards the center of the range~\parencite{Galton1886}, so that
-extreme values of the target are underestimated, and the range restricts the
-readout to $[v^{(l)}_{\min}, v^{(l)}_{\max}]$. Each layer is therefore equipped
-with a \emph{gain} $g^{(l)}$ and an \emph{offset} $o^{(l)}$, and its local
-prediction is
+The readout is corrected in a short step that follows the restoration of the
+weights, because the raw readout $\hat{v}^{(l)}$ is not necessarily an unbiased
+estimate of the residual target. The mean of a distribution with a
+non-vanishing spread is generally drawn towards the center of the
+range~\parencite{Galton1886}, so that extreme values of the target are
+underestimated, and the range restricts the readout to $[v^{(l)}_{\min},
+        v^{(l)}_{\max}]$. Each layer is therefore equipped with a \emph{gain} $g^{(l)}$
+and an \emph{offset} $o^{(l)}$, and its local prediction is
 \begin{equation}
     \label{eq:rgl-local-prediction}
     r^{(l)}(\mathbf{x}) = g^{(l)}\, \hat{v}^{(l)}(\mathbf{x}) + o^{(l)} .
@@ -76,16 +87,26 @@ and in the degenerate case $\operatorname{Var}(\hat{v}^{(l)}) \approx 0$, in whi
 all readouts coincide, $g^{(l)} = 0$ and $o^{(l)} = \overline{t}^{(l)}$ are used. The
 calibration is a fit of two scalar parameters and does not involve the weights
 of the layer or any gradient. It is therefore a closed-form
-step, not a backward pass. A gain larger than one expands the range of the
+step, not a backward pass. The calibration is also needed for the cascade,
+because the residual target of the next layer is computed from the calibrated
+prediction (Section~\ref{sec:rgl-residual}), and a biased prediction would leave
+a systematic error in it. A gain larger than one expands the range of the
 readout, and since the calibrated prediction is not restricted to $[v^{(l)}_{\min}, v^{(l)}_{\max}]$,
 the gain can compensate the restriction of the range to some extent.
 
 \subsection{Residual Targets and the Cascade}
 \label{sec:rgl-residual}
 
-After a layer has been trained and calibrated, it is frozen. The residual
-target of the next layer is the residual target of the current layer minus its
-local prediction
+A layer that is trained greedily and locally explains only a part of the
+target, and later layers cannot correct it through a backward error signal.
+Instead, the part that remains unexplained is passed on as the target of the
+next layer, in the manner of gradient boosting, where a sequence of models is
+fitted to the residuals of its predecessors~\parencite{Friedman2001}. This is
+the principle of residual cascade targets introduced in
+Section~\ref{sec:residual-cascade-targets}, and it ensures that deeper layers
+receive a task that remains relevant. After a layer has been trained and
+calibrated, it is frozen. The residual target of the next layer is the residual
+target of the current layer minus its local prediction
 (Equation~\eqref{eq:sol-next-target})~\parencite{Friedman2001},
 \begin{equation}
     \label{eq:rgl-residual}
@@ -156,7 +177,11 @@ layers fitting noise.
 \subsection{Training Procedure}
 \label{sec:rgl-procedure}
 
-The complete procedure for a dataset is summarized as follows. All weights and
+The steps described in the preceding sections follow a fixed order in which
+each step depends on the result of the previous one: the grid needs the
+residual target, the training needs the grid, the calibration needs the
+retained weights, and the next residual target needs the calibration. The
+complete procedure for a dataset is summarized as follows. All weights and
 calibration constants are determined on the fit set, and no step requires a
 backward pass through more than one layer.
 \begin{enumerate}
@@ -188,12 +213,12 @@ backward pass through more than one layer.
 \subsection{Depth Selection and Inference}
 \label{sec:rgl-depth}
 
-All $L$ layers of the cascade are trained, but the prediction of the network
-does not have to use all of them. Since deeper layers fit increasingly small
-residuals, they may fit noise of the fit set~\parencite{Hastie2009}, whereas
-the fit-set error cannot reveal this
-(Equation~\eqref{eq:rgl-variance-reduction}). The number of layers is therefore
-selected on the validation set,
+The last step of the training takes place after all $L$ layers have been
+trained and frozen. The prediction of the network does not have to use all of
+them. Since deeper layers fit increasingly small residuals, they may fit noise
+of the fit set~\parencite{Hastie2009}, whereas the fit-set error cannot reveal
+this (Equation~\eqref{eq:rgl-variance-reduction}). The number of layers is
+therefore selected on the validation set,
 \begin{equation}
     \label{eq:rgl-depth}
     k^{*} = \operatorname*{arg\,min}_{k \in \{1, \ldots, L\}} \frac{1}{|\mathcal{D}_{\mathrm{val}}|}

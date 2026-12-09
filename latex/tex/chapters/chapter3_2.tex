@@ -4,17 +4,24 @@
 A layer $l \in \{1,\ldots,L\}$ with $n^{(l)}$ units answers one question: how
 well does a candidate value $v$ fit the input $\mathbf{x}$? Its input therefore
 consists of two parts, the \emph{context}, which carries the information about
-the sample, and an encoding of the candidate value. This section defines both
-parts, the goodness that is computed from them, and the representation that a
-layer hands over to its successor.
+the sample, and an encoding of the candidate value. With the candidates fixed
+(Section~\ref{sec:rgl-data}), this section follows the path of one pair
+$(\mathbf{x}, v)$ through a layer: the candidate is encoded
+(Section~\ref{sec:rgl-bump}), combined with the context
+(Section~\ref{sec:rgl-context}), and turned into a goodness
+(Section~\ref{sec:rgl-goodness}). It concludes with the representation that the
+layer hands over to its successor once it is trained
+(Section~\ref{sec:rgl-hand-over}).
 
 \subsection{Population Coding of the Candidate Value}
 \label{sec:rgl-bump}
 
-In the classification setting of FF, the label is appended to the input as a
-one-hot vector~\parencite{hinton2022forward}, which allocates one input channel
-per class. A scalar candidate could analogously be appended as a single
-additional input component. This has two disadvantages.
+The first computation of a layer is the encoding of the candidate, because the
+layer can only distinguish candidates if they enter it in a form that it can
+process. In the classification setting of FF, the label is appended to the
+input as a one-hot vector~\parencite{hinton2022forward}, which allocates one
+input channel per class. A scalar candidate could analogously be appended as a
+single additional input component. This has two disadvantages.
 
 The first disadvantage is that a single channel is outweighed by the $d$
 feature channels, so that the candidate has little influence on the activity of
@@ -71,7 +78,8 @@ training.
     \label{fig:rgl-bumps}
 \end{figure}
 
-Both disadvantages are removed by a \emph{population code}. A population code
+Both disadvantages are removed by a \emph{population code}, and the candidate
+is therefore encoded in this way before it enters the layer. A population code
 represents one number by the joint activity of many components, each of which
 is tuned to a different value, like a thermometer or place-cell
 encoding~\parencite{Pouget2000,OKeefe1971}. The components are not neurons of
@@ -97,7 +105,9 @@ candidate is the vector $\boldsymbol{\varphi}^{(l)}(v) = (\varphi^{(l)}_1(v), \l
     \varphi^{(l)}_K(v))^{\top} \in \mathbb{R}^{K}$. The number of components $K$ is
 independent of the number of grid points $M$ of Section~\ref{sec:rgl-range}; the
 code of the grid candidates is $\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ for $m =
-    1,\ldots,M$.
+    1,\ldots,M$. Since the code is a fixed function of the candidate, these
+codes are computed once, as soon as the range of the layer has been determined,
+and remain constant during its training.
 
 As an example, consider $K = 5$ on the range $[0, 1]$ with centers at $0$,
 $0.25$, $0.5$, $0.75$ and $1$. A candidate $v = 0.5$ yields roughly the code
@@ -124,8 +134,11 @@ a smooth dependence on the candidate~\parencite{Moody1989}.
 
 \subsection{Context and Input Skip Connection}
 \label{sec:rgl-context}
-
-The \emph{context} $\mathbf{u}^{(l)} \in \mathbb{R}^{d^{(l)}}$ of layer $l$
+The second input of a layer is the context. It is assembled when the training of
+the preceding layer is completed and before the training of the layer itself
+begins, and it is where the input skip connections of
+Section~\ref{sec:input-skip-connections} are realized. The \emph{context}
+$\mathbf{u}^{(l)} \in \mathbb{R}^{d^{(l)}}$ of layer $l$
 contains the information about the sample that is independent of the candidate.
 For the first layer, it is the input itself. For all deeper layers, it is the
 concatenation of the representation $\mathbf{h}^{(l-1)} \in
@@ -140,12 +153,29 @@ so that $d^{(1)} = d$ and $d^{(l)} = n^{(l-1)} + d$ for $l > 1$. The concatenati
 $\mathbf{x}$ is the input skip connection of
 Section~\ref{sec:input-skip-connections}~\parencite{He2016,Huang2017}.
 Every layer therefore has access to the unaltered input, even if the preceding
-layers suppressed some of its directions.
+layers suppressed some of its directions. The skip connection is placed at the
+beginning of a layer, i.e., at its input, and not at its end as in the additive
+shortcuts of residual networks~\parencite{He2016}. The reason is that every
+layer is trained on a local objective that is computed from its own goodness.
+Only information that enters the layer can shape this goodness, whereas an input
+that is added behind the layer would bypass it. With the concatenation at the
+input, the layer can furthermore decide through its weights how much it relies
+on the input and how much on the representation of its predecessor.
 
 \subsection{Pre-Activation and Goodness}
 \label{sec:rgl-goodness}
-
-The weight matrix of layer $l$ is $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)}
+Given the context and the code of the candidate, the layer has to produce one
+number that states how well the pair fits. This number is the goodness, the
+quantity that FF contrasts between positive and negative data. Hinton's
+goodness, the squared activity of a layer, was kept for the RGL because it is
+computed from the activity of the layer alone and thereby permits purely local
+training~\parencite{hinton2022forward}. The activity is produced by a single
+layer of ReLU units that receives the context and the code of the candidate side
+by side. Its weights are divided into one block for each of them, because the
+context is the same for all candidates of a sample and the code of a candidate
+is the same for all samples. This division is exploited when the grid is
+evaluated efficiently (Section~\ref{sec:rgl-readout}). Formally, the weight
+matrix of layer $l$ is $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)}
         \times (d^{(l)} + K)}$ and is composed of two blocks, $\mathbf{W}^{(l)} =
     [\,\mathbf{W}^{(l)}_{\mathrm{ctx}} \;\; \mathbf{W}^{(l)}_{\mathrm{cand}}\,]$.
 Here, $d^{(l)}$ is the dimension of the context $\mathbf{u}^{(l)}$
@@ -198,8 +228,11 @@ target obtains a higher goodness than the other candidates of the same input.
 
 \subsection{Hand-Over of the Representation}
 \label{sec:rgl-hand-over}
-
-Layer $l+1$ receives a representation of layer $l$ in its context. This
+This step takes place once the training of layer $l$ is completed and the layer
+is frozen (Section~\ref{sec:rgl-residual}), and before the training of layer
+$l+1$ begins. A deeper layer is supposed to build on what its predecessor has
+learned, and layer $l+1$ therefore receives a representation of layer $l$ in
+its context. This
 representation must not depend on a candidate, because the correct candidate is
 not known when it has to be computed: during training, the candidates are the
 values of the grid, and at inference, the true value is the unknown quantity.
