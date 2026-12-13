@@ -1,0 +1,58 @@
+\chapter{Additional Plots and Tables}
+\label{AnhangB}
+
+This appendix collects plots and tables that support the analysis in the main
+text. They are not needed to follow the argument itself.
+
+\section{Effective Rank after Training}
+\label{app:effective-rank}
+
+Table~\ref{tab:spectrum-collapse} compares the effective rank of each hidden
+layer after training with its value at initialization for ten datasets. Values
+below one indicate a collapse of the effectively used directions. Note: Forward-Once
+and FF (distance-aware) are explained in Chapter~4, which is still work in
+progress.
+
+In the deeper layers, the collapse is confirmed for both training schemes. In
+$L_2$, the ratio is below one on all ten datasets for Forward-Once (median
+0.57) and on eight for FF (median 0.92). In $L_3$, it is below one on nine
+datasets for Forward-Once (median 0.60) and on all ten for FF (median 0.86).
+The reduction is weaker for FF, whose ratio in $L_2$ exceeds that of
+Forward-Once on every dataset. In $L_1$, no consistent reduction is visible. The
+ratio is below one on seven datasets for Forward-Once (median 0.96) but on only
+one for FF (median 1.13). This agrees with the expectation in
+Section~\ref{sec:relevance-ff} that the collapse is weak in the first layer and
+grows with depth. Individual values fluctuate
+strongly, e.g., 1.55 for Forward-Once on Bike Sharing in $L_3$ and 0.18 on
+Superconductivity in $L_2$, so the medians describe the trend.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Effective rank after training relative to initialization,
+        $r_\mathrm{trained}/r_\mathrm{init}$, for each hidden layer $L_1$--$L_3$.
+        The effective rank is $\exp$ of the entropy of the normalized covariance
+        eigenvalues of a layer's representation on the training split. Values below
+        one mean that training reduced the number of effectively used directions.
+        Forward-Once uses hidden widths 72--40--24, FF 64--32--16.}
+    \label{tab:spectrum-collapse}
+    \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{3}{c}{Forward-Once} & \multicolumn{3}{c}{FF (distance-aware)} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        Dataset & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ \\
+        \midrule
+        California Housing & 0.72 & 0.36 & 0.38 & 1.14 & 1.12 & 0.95 \\
+        Diabetes & 0.97 & 0.66 & 0.40 & 1.17 & 0.90 & 0.90 \\
+        Energy Efficiency (heating) & 1.02 & 0.54 & 0.67 & 1.01 & 0.87 & 0.91 \\
+        Energy Efficiency (cooling) & 0.91 & 0.50 & 0.58 & 1.00 & 0.88 & 0.88 \\
+        Superconductivity & 0.42 & 0.18 & 0.19 & 0.78 & 0.65 & 0.63 \\
+        Concrete & 0.90 & 0.67 & 0.84 & 1.04 & 0.90 & 0.88 \\
+        Airfoil & 1.13 & 0.56 & 0.31 & 1.17 & 1.05 & 0.77 \\
+        Wine Quality & 0.99 & 0.57 & 0.61 & 1.23 & 0.93 & 0.84 \\
+        Bike Sharing & 0.95 & 0.71 & 1.55 & 1.11 & 0.94 & 0.70 \\
+        Auto MPG & 1.18 & 0.64 & 0.71 & 1.51 & 0.94 & 0.64 \\
+        \midrule
+        Median & 0.96 & 0.57 & 0.60 & 1.13 & 0.92 & 0.86 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
