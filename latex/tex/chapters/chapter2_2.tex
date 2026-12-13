@@ -1,0 +1,67 @@
+\section{From Greedy Local Objectives to Residual Boosting}
+\label{sec:alternatives}
+
+The preceding section traced the failure of FF for regression to the greedy,
+local structure of its training. A remedy must therefore be compatible with
+this structure. This section derives the requirements such a remedy has to
+meet and identifies the boosting principle as the direction best suited to
+them. The other established approaches are discussed afterwards, since they
+mark the boundaries of this choice.
+
+\subsection{Requirements for a Remedy}
+\label{sec:remedy-requirements}
+
+A remedy has to meet three requirements. First, it has to preserve the local
+training of FF: every layer is updated from its own objective and from the
+output of its predecessor, without an error signal that is propagated
+backwards~\parencite{hinton2022forward}. Without this property, the method
+would no longer be an instance of FF. Second, it has to counteract lazy depth,
+i.e., the effect that layers added to a locally trained network hardly
+contribute to the prediction
+(Section~\ref{sec:greedy-representation-learning}). Third, it has to be
+applicable to a continuous target
+(Section~\ref{sec:classification-regression-problem}).
+
+\subsection{Boosting as the Direction for Further Investigation}
+\label{sec:boosting-direction}
+
+Boosting builds a prediction as an additive model whose components are fitted
+one after another, each to the part of the target that the preceding components
+have not yet explained~\parencite{Friedman2001,Buehlmann2007}. The training
+signal of a component is computed solely from the outputs of the preceding
+components, which are available in the forward pass. Local training is thereby
+preserved, which meets the first requirement. Because every component is fitted
+to a remaining error, it stays relevant for as long as an error remains. This
+counteracts the lack of incentive identified as a cause of lazy depth and meets
+the second requirement. The residuals of a continuous target are continuous,
+so the principle applies directly to regression and meets the third
+requirement. The principle has also been transferred to neural networks.
+GrowNet~\parencite{Badirli2020} uses shallow neural networks as weak learners in
+a gradient boosting framework, and AdaNet~\parencite{Cortes2017} adaptively
+grows the structure of a network by adding subnetworks. Boosting does not
+prevent the loss of information about the input along the layers, which is why
+it is complemented by a second measure in Section~\ref{sec:solution}. For these reasons, the boosting principle is the
+direction that this thesis investigates further.
+
+\subsection{Other Approaches to Training Without Backpropagation}
+\label{sec:alternatives-backprop}
+
+Direct feedback alignment (DFA) and target propagation (TP) are established
+alternatives to backpropagation. In DFA, the error at the output of the network
+is sent directly to every hidden layer via fixed random feedback
+connections~\parencite{NIPS2016_DFA}. In TP, every layer receives a target
+instead of a gradient, and these targets are computed from the output side of
+the network backwards~\parencite{Lee2015_TP}. Both methods avoid the weight
+symmetry of backpropagation, but both start from a quantity that is defined at
+the output of the entire network, the error or the target, and deliver it to
+the layers. They therefore retain a global error correction instance. FF does
+not have such an instance, since every layer judges its own activity by its
+goodness. Adopting DFA or TP would hence replace FF by a different learning
+algorithm, which is why they are not pursued in this thesis.
+
+Energy-based models for regression, which score pairs of input and candidate
+target value, avoid the discretization of the target~\parencite{Gustafsson2020}.
+They are trained end-to-end on a single global loss and do not address the
+layer-wise dynamics that cause lazy depth. They are therefore complementary to
+the boosting direction, since they can contribute to the construction of
+negative data, but they do not replace it.

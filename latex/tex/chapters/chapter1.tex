@@ -1,0 +1,141 @@
+\chapter{Introduction}
+
+This chapter covers preliminary knowledge needed for the following chapters and
+introduces the basic concept of neural networks trained with the
+Forward-Forward algorithm (FF).
+
+\section{Notation and Background}
+
+\subsection{Mathematical Conventions}
+\label{sec:math-conventions}
+
+This subsection collects the notational conventions that are used throughout
+the thesis. All symbols are additionally listed in the List of Symbols, and the
+mathematical helper functions and operators are defined in
+Appendix~\ref{AnhangA}.
+
+\paragraph{Scalars, vectors and matrices.}
+Scalars are written in regular type (e.g., $a$), vectors in bold lowercase
+letters (e.g., $\mathbf{a}$), and matrices in bold uppercase letters (e.g.,
+$\mathbf{A}$). Vectors are column vectors. The $j$-th component of a vector is
+written $a_j$, and the entry in row $j$ and column $k$ of a matrix is written
+$A_{jk}$. The set of real numbers is $\mathbb{R}$, and $\mathbb{R}^{n}$ and
+$\mathbb{R}^{m \times n}$ denote real vectors and matrices of the given
+dimensions.
+
+\paragraph{Indices.}
+The index $l \in \{1, \ldots, L\}$ denotes the layer of a network and is
+written as a superscript in parentheses (e.g., $\mathbf{W}^{(l)}$). The indices
+$j$ and $k$ denote units or components of a vector, and the index $k$
+additionally denotes a layer in sums over layers, whereas the index $i$ denotes
+a sample. Quantities of a specific sample $i$ carry the sample index as a
+subscript (e.g., $\mathbf{x}_i$ or $\mathbf{h}^{(l)}_i$). If a quantity carries
+several subscripts, the sample index comes first (e.g., $p^{(l)}_{i,m}$). Since
+the layer index occupies the superscript, a power of an indexed quantity is
+written with parentheses (e.g., $(a^{(l)}_j)^2$). Quantities of the validation
+set carry the subscript $\mathrm{val}$ (e.g., $t^{(l)}_{\mathrm{val}}$). The
+symbol $t$ without a layer index denotes the continuous training time. The data
+of a mini-batch or of a dataset are collected in matrices whose rows correspond
+to samples and whose columns correspond to units.
+
+\paragraph{Layer context.}
+The superscript $(l)$ means that a variable is considered in the context of
+layer $l$. This context is sufficient to leave out the superscript in the List
+of Symbols, where $\mathbf{W}$ stands for $\mathbf{W}^{(l)}$. The superscript is
+kept there only where it refers to a specific layer other than the current one
+(e.g., $\hat{y}^{(k)}$ and $\mathbf{P}^{(2)}$) or where it distinguishes a
+symbol from a similar one (e.g., $d^{(l)}$ and $d$, $t^{(l)}$ and $t$).
+
+\paragraph{Weight matrices.}
+The weight matrix $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)} \times d^{(l)}}$ of
+layer $l$ maps an input vector of dimension $d^{(l)}$ to $n^{(l)}$ units by
+left multiplication, such that every row belongs to one unit (e.g.,
+$\mathbf{W}^{(l)} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$ for the input
+$\mathbf{u}^{(l)}$ and the bias $\mathbf{b}^{(l)}$). If a layer receives
+further input components, the matrix has additional columns
+(Section~\ref{sec:rgl-goodness}).
+
+\paragraph{Standardized and predicted quantities.}
+Unless stated otherwise, the symbols $\mathbf{x}$ and $y$ refer to the
+standardized input and target. A hat denotes a prediction (e.g., $\hat{y}$).
+
+\subsection{The Forward-Forward Algorithm}
+
+The Forward-Forward algorithm is motivated by the observation that
+backpropagation has no known counterpart in the biological brain. Hinton
+therefore proposed an alternative learning procedure that is biologically more
+plausible and that may, in addition, offer advantages over
+backpropagation~\cite{hinton2022forward}. Since the algorithm dispenses with
+backpropagation entirely, it belongs to the class of forward-only neural
+networks.
+
+FF replaces the forward and backward pass of backpropagation by two forward
+passes. The \emph{positive pass} processes real data, whereas the
+\emph{negative pass} processes negative data, i.e., fake or corrupted samples.
+How negative data is generated depends on the task at hand. Both passes are
+evaluated by a \emph{goodness function}. The objective is to obtain a high
+goodness for positive data and a low goodness for negative data in each layer.
+For this purpose, each layer of the network is informed by the forward pass
+about which samples are positive and which are negative.
+
+Consider a feedforward network with $L$ hidden layers and an input $\mathbf{x}
+    \in \mathbb{R}^d$ with class label $c \in \{1,\ldots,C\}$. For a layer $l \in
+    \{1,\ldots,L\}$, let $a^{(l)}_j$ denote the activity of hidden unit $j$ before
+normalization. The goodness $\mathcal{G}^{(l)}$ of layer $l$ is defined as the
+sum of the squared activities $(a^{(l)}_j)^2$ of that layer. It is converted
+into the probability $p(\text{positive} \mid \mathbf{x})$ that the input is
+positive data, as given in Equation~\eqref{eq:ff-probability}:
+
+\begin{equation}
+    \label{eq:ff-probability}
+    p(\text{positive} \mid \mathbf{x}) = \sigma\left(\sum_{j} \bigl(a^{(l)}_j\bigr)^2 - \theta\right),
+\end{equation}
+
+where $\theta$ is a threshold that is subtracted from the goodness and $\sigma$
+is the sigmoid function. The resulting value $p \in [0, 1]$ is the probability
+that the activity vector $\mathbf{a}^{(l)}$ was generated by a positive rather
+than a negative sample. If $p$ is close to $1$ ($\mathcal{G}^{(l)} \gg
+    \theta$), the network classifies the input as positive with high confidence. If
+$p$ is close to $0$ ($\mathcal{G}^{(l)} \ll \theta$), it classifies the input
+as negative with high confidence. Training aims at pushing $p$ towards these
+interval boundaries so that positive and negative data are separated
+unambiguously.
+
+The probability $p$ is used to construct a layer-wise loss function
+$\mathcal{L}^{(l)}$, from which the gradients for local weight updates are
+computed. Equation~\eqref{eq:ff-loss} shows a generalized form of this loss:
+
+\begin{equation}
+    \label{eq:ff-loss}
+    \mathcal{L}^{(l)} = -\log p(\text{positive} \mid \mathbf{x}^+)
+    - \log\left(1 - p(\text{positive} \mid \mathbf{x}^-)\right),
+\end{equation}
+
+where $\mathbf{x}^+$ denotes a positive and $\mathbf{x}^-$ a negative sample.
+The two terms compete directly with each other. The loss is used to update the
+weights of the respective layer by gradient descent with an optimizer suited to
+the task.
+
+Before each forward pass, the input vector is normalized, as described in the
+following section.
+
+\subsection{Normalization Between Layers}
+\label{sec:ff-layer-norm}
+
+To prevent layer $l+1$ from merely learning the patterns already extracted by
+the preceding layer $l$, the activity vector of layer $l$ is normalized before
+it is passed on. Let $\mathbf{a}^{(l)} \in \mathbb{R}^{n^{(l)}}$ denote the
+activity vector of layer $l$, with $n^{(l)}$ units, and let $\mathbf{h}^{(l)}$
+denote the normalized vector that serves as input to layer $l+1$. Normalization
+by the L2 norm yields Equation~\eqref{eq:layer-norm}:
+
+\begin{equation}
+    \label{eq:layer-norm}
+    \mathbf{h}^{(l)} = \frac{\mathbf{a}^{(l)}}{\left\lVert \mathbf{a}^{(l)} \right\rVert_2}.
+\end{equation}
+
+As a result, $\mathbf{h}^{(l)}$ has unit length. The magnitude of the activity
+vector, and thus the goodness of layer $l$, is discarded, while its direction
+is retained. Layer $l+1$ therefore receives no information about the goodness
+of the preceding layer and has to compute its own goodness from the pattern
+alone. This is discussed further in Section~\ref{sec:relevance-ff}.
