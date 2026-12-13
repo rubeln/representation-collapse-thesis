@@ -1,4 +1,4 @@
-\section{The Problem with Forward-Forward Algorithm for Regression}
+\section{Problems of Applying the Forward-Forward Algorithm to Regression}
 \label{sec:problem}
 
 This section presents the problems that arise when the Forward-Forward
@@ -13,7 +13,7 @@ are possible. The section closes with this conclusion in
 Section~\ref{sec:relevance-ff}, and Section~\ref{sec:alternatives} examines
 which existing approaches are compatible with it.
 
-\subsection{Classification to Regression Problem}
+\subsection{From Classification to Regression Problem}
 \label{sec:classification-regression-problem}
 Applying FF to regression tasks is considerably less straightforward than
 applying it to classification tasks. In the original formulation when working
@@ -202,7 +202,9 @@ exclusively on its own objective. From the perspective of one layer, the
 training thus corresponds to the single-layer case, in which the directions
 that suffice for the local objective are amplified fastest, and no later layer
 asks for the remaining ones. The spread of the representation is therefore
-already strongly skewed after the first layer.
+skewed towards the few directions that suffice for the local objective. This
+skew need not be pronounced after the first layer, since the loss of directions
+develops gradually.
 
 Second, the subsequent layer cannot repair what the first layer has lost. This
 can be illustrated with two stacked linear layers, as analyzed in the cited
@@ -226,12 +228,13 @@ product of two matrices, this is expressed by the \emph{rank inequality}
 \end{equation}
 No choice of $\mathbf{W}^{(2)}$ can thus restore a direction that $\mathbf{W}^{(1)}$ has
 removed. Since the number of independent directions of a representation cannot
-exceed the rank of the transformation that produced it, a collapse in the first
-layer is passed on to all subsequent layers. Moreover, the second layer is
-itself trained greedily on an input that is already skewed, such that its own
-strong directions are amplified again and the effect accumulates with every
-layer. This agrees with the observation that the collapse grows with the depth
-of the network \parencite[Appendix~C]{Jing2022}.
+exceed the rank of the transformation that produced it, any reduction in the
+first layer is passed on to all subsequent layers, however small it is.
+Moreover, the second layer is itself trained greedily on an input that is
+already skewed, such that its own strong directions are amplified again and the
+effect accumulates with every layer. The collapse is therefore expected to be
+weak in the first layer and to grow with the depth of the network, which agrees
+with the observation of \parencite[Appendix~C]{Jing2022}.
 
 Third, the normalization between the layers does not counteract the collapse.
 L2 normalization and layer normalization rescale the activity vector of a
@@ -250,10 +253,12 @@ result from the general design of FF as a classification algorithm that
 requires positive and negative data. Since the three steps hold for
 forward-only networks in general, the problem is not specific to FF but relates
 to the general issue of forward-only neural networks, of which FF is naturally
-a part. This conclusion is plausible but not proven for FF, and whether it
-applies to the networks considered in this thesis can be verified by inspecting
-the spread along the principal directions after training (cf.
-Figure~\ref{fig:TODO}).
+a part. This conclusion is plausible but not proven for FF. Appendix~\ref{app:effective-rank}
+confirms that dimensional collapse occurs in the deeper layers of the networks
+considered in this thesis, for both Forward-Once and FF, and that it is weaker
+for FF (Table~\ref{tab:spectrum-collapse}). In the first layer, no consistent
+reduction is found, which is in line with a collapse that builds up with depth
+rather than appearing immediately.
 
 This finding determines how FF is pursued further. If lazy depth is caused by
 the greedy, local structure and not by the use of positive and negative data,
@@ -262,8 +267,8 @@ instead of only changing the way in which negative data is generated. A remedy
 that delivers a global error signal to every layer would remove the cause but
 also the local training that defines FF. Because the cause is shared by all
 forward-only networks, a remedy that works within the local structure is
-expected to benefit them as well. The next section therefore identifies the approach that best meets this
-requirement, and Section~\ref{sec:solution} then
+expected to benefit them as well. The next section therefore identifies the
+approach that best meets this requirement, and Section~\ref{sec:solution} then
 presents measures that address only the identified problem of lazy depth and
 its cause, the dimensional collapse, and leave the remaining design of the
 network, i.e., local training without a global error signal, untouched, which

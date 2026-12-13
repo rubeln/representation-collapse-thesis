@@ -392,7 +392,7 @@ intoc=true]%
 \newcommand{\hsmakoerperschaftdegenitiv}{Technischen Hochschule Mannheim}
 
 %%Dokumentinformationen
-\newcommand{\hsmaabstracttitlede}{Abstrakt}
+\newcommand{\hsmaabstracttitlede}{Zusammenfassung}
 \newcommand{\hsmaabstracttitleen}{Abstract}
 
 \newcommand{\hsmaautorbib}{\hsmaautornname, \hsmaautorvname} % Autor Nachname, Vorname
