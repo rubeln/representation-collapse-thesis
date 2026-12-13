@@ -72,7 +72,7 @@ def _cached(name: str):
             path = os.path.join(CACHE_DIR, f"{name}.npz")
             if os.path.exists(path):
                 with np.load(path) as z:
-                    print(f"  {name}: aus Cache geladen ({path})")
+                    print(f"  {name}: loaded from cache ({path})")
                     return z["X"], z["Y"]
             X, Y = fn()
             os.makedirs(CACHE_DIR, exist_ok=True)
@@ -96,36 +96,36 @@ def _synth(n: int, p: int, q: int = 1, noise: float = 0.3):
 
 @_cached("diabetes")
 def load_diabetes():
-    """10 Features | Ziel: Krankheitsverlauf (skaliert)"""
+    """10 features | target: disease progression (scaled)"""
     try:
         from sklearn.datasets import load_diabetes as _ld
         d = _ld()
-        print("  Diabetes: geladen via sklearn.datasets")
+        print("  Diabetes: loaded via sklearn.datasets")
         return d.data.astype(np.float64), d.target.astype(np.float64)
     except Exception as e:
-        print(f"  Diabetes: Fallback synthetisch ({e})")
+        print(f"  Diabetes: synthetic fallback ({e})")
         return _synth(442, 10)
 
 
 @_cached("energy_efficiency")
 def load_energy_efficiency():
-    """8 Features | Ziele: Heating Load (Y1), Cooling Load (Y2)"""
+    """8 features | targets: Heating Load (Y1), Cooling Load (Y2)"""
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases"
            "/00242/ENB2012_data.xlsx")
     try:
         import pandas as pd
         df = pd.read_excel(io.BytesIO(_fetch(url)), engine="openpyxl")
-        print("  Energy Efficiency: geladen via UCI")
+        print("  Energy Efficiency: loaded via UCI")
         return (df.iloc[:, :8].values.astype(np.float64),
                 df.iloc[:, 8:10].values.astype(np.float64))
     except Exception as e:
-        print(f"  Energy Efficiency: Fallback synthetisch ({e})")
+        print(f"  Energy Efficiency: synthetic fallback ({e})")
         return _synth(768, 8, q=2)
 
 
 @_cached("superconductivity")
 def load_superconductivity():
-    """81 Features | Ziel: Kritische Temperatur"""
+    """81 features | target: critical temperature"""
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases"
            "/00464/superconduct.zip")
     try:
@@ -133,78 +133,78 @@ def load_superconductivity():
         zf = zipfile.ZipFile(io.BytesIO(_fetch(url)))
         with zf.open("train.csv") as f:
             df = pd.read_csv(f)
-        print("  Superconductivity: geladen via UCI")
+        print("  Superconductivity: loaded via UCI")
         return (df.iloc[:, :-1].values.astype(np.float64),
                 df.iloc[:, -1].values.astype(np.float64))
     except Exception as e:
-        print(f"  Superconductivity: Fallback synthetisch ({e})")
+        print(f"  Superconductivity: synthetic fallback ({e})")
         return _synth(5000, 81)
 
 
 @_cached("california_housing")
 def load_california_housing():
-    """8 Features | Ziel: Medianhaeuserpreise (MedHouseVal, in $100,000s)"""
+    """8 features | target: median house price (MedHouseVal, in $100,000s)"""
     try:
         from sklearn.datasets import fetch_california_housing
         d = fetch_california_housing()
-        print("  California Housing: geladen via sklearn.datasets")
+        print("  California Housing: loaded via sklearn.datasets")
         return d.data.astype(np.float64), d.target.astype(np.float64)
     except Exception as e:
-        print(f"  California Housing: Fallback synthetisch ({e})")
+        print(f"  California Housing: synthetic fallback ({e})")
         return _synth(20640, 8)
 
 
 @_cached("concrete")
 def load_concrete():
-    """8 Features | Ziel: Druckfestigkeit (MPa)"""
+    """8 features | target: compressive strength (MPa)"""
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases"
            "/concrete/compressive/Concrete_Data.xls")
     try:
         import pandas as pd
         df = pd.read_excel(io.BytesIO(_fetch(url)), engine="xlrd")
-        print("  Concrete: geladen via UCI")
+        print("  Concrete: loaded via UCI")
         return (df.iloc[:, :8].values.astype(np.float64),
                 df.iloc[:, 8].values.astype(np.float64))
     except Exception as e:
-        print(f"  Concrete: Fallback synthetisch ({e})")
+        print(f"  Concrete: synthetic fallback ({e})")
         return _synth(1030, 8)
 
 
 @_cached("airfoil")
 def load_airfoil():
-    """5 Features | Ziel: Schalldruckpegel (dB)"""
+    """5 features | target: sound pressure level (dB)"""
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases"
            "/00291/airfoil_self_noise.dat")
     try:
         import pandas as pd
         df = pd.read_csv(io.BytesIO(_fetch(url)), sep="\t", header=None)
-        print("  Airfoil: geladen via UCI")
+        print("  Airfoil: loaded via UCI")
         return (df.iloc[:, :5].values.astype(np.float64),
                 df.iloc[:, 5].values.astype(np.float64))
     except Exception as e:
-        print(f"  Airfoil: Fallback synthetisch ({e})")
+        print(f"  Airfoil: synthetic fallback ({e})")
         return _synth(1503, 5)
 
 
 @_cached("wine_quality")
 def load_wine_quality():
-    """11 Features | Ziel: Weinqualitaet (0-10)"""
+    """11 features | target: wine quality (0-10)"""
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases"
            "/wine-quality/winequality-red.csv")
     try:
         import pandas as pd
         df = pd.read_csv(io.BytesIO(_fetch(url)), sep=";")
-        print("  Wine Quality: geladen via UCI")
+        print("  Wine Quality: loaded via UCI")
         return (df.iloc[:, :11].values.astype(np.float64),
                 df.iloc[:, 11].values.astype(np.float64))
     except Exception as e:
-        print(f"  Wine Quality: Fallback synthetisch ({e})")
+        print(f"  Wine Quality: synthetic fallback ({e})")
         return _synth(1599, 11)
 
 
 @_cached("bike_sharing")
 def load_bike_sharing():
-    """12 Features | Ziel: Anzahl Fahrradverleihungen (cnt)"""
+    """12 features | target: number of bike rentals (cnt)"""
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases"
            "/00275/Bike-Sharing-Dataset.zip")
     try:
@@ -214,17 +214,17 @@ def load_bike_sharing():
             df = pd.read_csv(f)
         feats = ["season", "yr", "mnth", "hr", "holiday", "weekday",
                  "workingday", "weathersit", "temp", "atemp", "hum", "windspeed"]
-        print("  Bike Sharing: geladen via UCI")
+        print("  Bike Sharing: loaded via UCI")
         return (df[feats].values.astype(np.float64),
                 df["cnt"].values.astype(np.float64))
     except Exception as e:
-        print(f"  Bike Sharing: Fallback synthetisch ({e})")
+        print(f"  Bike Sharing: synthetic fallback ({e})")
         return _synth(17379, 12)
 
 
 @_cached("auto_mpg")
 def load_auto_mpg():
-    """7 Features | Ziel: Kraftstoffverbrauch (mpg)"""
+    """7 features | target: fuel consumption (mpg)"""
     url = ("https://archive.ics.uci.edu/ml/machine-learning-databases"
            "/auto-mpg/auto-mpg.data")
     try:
@@ -236,11 +236,11 @@ def load_auto_mpg():
         df = df.drop(columns=["car_name"]).dropna()
         feat_cols = ["cylinders", "displacement", "horsepower", "weight",
                      "acceleration", "model_year", "origin"]
-        print("  Auto MPG: geladen via UCI")
+        print("  Auto MPG: loaded via UCI")
         return (df[feat_cols].values.astype(np.float64),
                 df["mpg"].values.astype(np.float64))
     except Exception as e:
-        print(f"  Auto MPG: Fallback synthetisch ({e})")
+        print(f"  Auto MPG: synthetic fallback ({e})")
         return _synth(392, 7)
 
 
@@ -293,18 +293,18 @@ def main(args) -> None:
 
     print("=" * 66)
     print("  Forward-Forward regression - data splits")
-    print(f"  Ausgabe: {DATA_DIR}/")
+    print(f"  Output: {DATA_DIR}/")
     print("=" * 66)
 
     for dname, loader, onames in DATASETS:
         if wanted and dname not in wanted:
             continue
-        print(f"\n{'=' * 66}\n  Datensatz: {dname}\n{'=' * 66}")
+        print(f"\n{'=' * 66}\n  Dataset: {dname}\n{'=' * 66}")
         X, Y = loader()
         for y, oname in iter_outputs(Y, onames):
             generate(X, y, dname, oname)
 
-    print(f"\n{'=' * 66}\n  Fertig. Daten in {DATA_DIR}/\n{'=' * 66}")
+    print(f"\n{'=' * 66}\n  Done. Data in {DATA_DIR}/\n{'=' * 66}")
 
 
 def parse_args():
