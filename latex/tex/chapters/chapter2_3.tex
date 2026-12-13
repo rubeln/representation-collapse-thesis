@@ -231,13 +231,11 @@ the residual targets presuppose that every layer is able to learn a useful part
 of the residual. Chapter~\ref{chap:rgl} therefore realizes both principles in a
 layer that scores candidate values, whose grid supplies the negative data, and
 complements them with further mechanisms: a normalization of the representation
-that is handed over to the next layer, a calibration of the local prediction by
-a gain and an offset, and a selection of the weights of each layer and of the
-depth of the cascade on a validation set. The last mechanism accounts for a
-limitation of the residual targets. With the calibration, the error of the
-cascade on the fit set cannot increase with the number of layers
-(Equation~\eqref{eq:rgl-variance-reduction}), but deeper layers fit
-increasingly small residuals and may fit noise that does not generalize. The
+that is handed over to the next layer, and a selection of the weights of each
+layer and of the depth of the cascade on a validation set. The last mechanism
+accounts for a limitation of the residual targets. Deeper layers fit
+increasingly small residuals and may fit noise that does not generalize, and
+nothing guarantees that every layer reduces the error of the cascade. The
 validation set decides how many layers are used. Together with the residual
 targets and the input skip connections, these mechanisms form the complete
 training procedure of the RGL.

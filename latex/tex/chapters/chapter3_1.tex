@@ -31,24 +31,26 @@ steps later in the training need data on which the network has not been fitted.
 From the training portion, a further part is held out as a \emph{validation
     set}. The remaining samples form the \emph{fit set}
 $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on which all
-weights and all calibration constants of the network are determined. The
+weights of the network are determined. The
 validation set does not influence the weights directly. It is used to select
 the weights of a layer among the states that occur during its training and to
 select the depth of the cascade~\parencite{Hastie2009}, which will be further
 explained respectively in Section~\ref{sec:rgl-checkpoint} and
-Section~\ref{sec:rgl-depth}. The test portion is used exclusively for the final
+Section~\ref{sec:rgl-depth}. 
+The test portion is used exclusively for the final % TODO: explain why there is a split of 70/20/10 and if the split is random seed or not
 assessment~\parencite{Hastie2009}. In the experiments of this thesis, $20\,\%$
 of the data form the test portion, $10\,\%$ the validation set, and $70\,\%$
 the fit set. The fit set is therefore part of the training portion, namely the
 part that remains after the validation set has been held out.
 
-\paragraph{Standardization.} The goodness is a sum of squared activities, and the candidate range and the
+\paragraph{Standardization.} The goodness is formed from squared activities, and the candidate range and the
 widths of the population code are derived from the scale of the target. The
 scale of the data therefore enters the training directly, and the raw units of
 a dataset (for instance prices or counts) would make the same hyperparameters
 behave differently from dataset to dataset. The input features are thus
 standardized to zero mean and unit variance~\parencite{LeCun1998} with the
-statistics of the entire training portion (fit set and validation set), so that
+statistics of the entire training portion (fit set and validation set), % TODO: Die Standardisierung nutzt auch das Validierungsset, das später Gewichte und Tiefe auswählt, und widerspricht der Aussage, alle Kalibrierungskonstanten würden auf dem Fit-Set bestimmt. Sauberer: nur Fit-Set. Geben Sie außerdem an, wie kategoriale Merkmale und fehlende Werte behandelt werden.
+so that
 no information of the test portion enters the training. The target is
 standardized analogously with the mean $\mu_y$ and the standard deviation
 $\tau_y$ of the training portion, such that $y = (y_{\mathrm{raw}} - \mu_y) /
@@ -58,7 +60,6 @@ quantities in the remainder of this chapter refer to the standardized values.
 
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
-% Note: Training: Each sample is paired with every candidate (x, v_m). The candidates next to the true target are positive. The target is split between the two neighbouring grid points ("two-hot"), so their weighted mean equals the target exactly. All other candidates are negative. This means you don't need random negative sampling or a margin.
 With the data prepared, the next step is carried out at the beginning of the
 training of every layer, before its weights are initialized: the candidates
 that the layer will score are defined. In FF classification, a layer is shown
@@ -87,26 +88,24 @@ of its candidates would be wasted on values that do not occur.
 Let $\operatorname{Q}_{\alpha}(\cdot)$ denote the $\alpha$-quantile
 (Appendix~\ref{app:statistics}) of the residual targets $\{t^{(l)}_i\}_{i \in
         \mathcal{D}_{\mathrm{fit}}}$ of the fit set. The range of the layer is spanned
-by the quantiles $\alpha_0 = 0.001$ and $1 - \alpha_0$, widened by a fraction
-$\upsilon = 0.05$ of their distance on both sides~\parencite{Hyndman1996},
+by the quantiles $\alpha_0 = 0.001$ and $1 - \alpha_0$,
 \begin{equation}
     \label{eq:rgl-range}
-    v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}) - \upsilon\, w^{(l)}, \qquad
-    v^{(l)}_{\max} = \operatorname{Q}_{1-\alpha_0}(t^{(l)}) + \upsilon\, w^{(l)}, \qquad
-    w^{(l)} = \operatorname{Q}_{1-\alpha_0}(t^{(l)}) - \operatorname{Q}_{\alpha_0}(t^{(l)}),
+    v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}), \qquad
+    v^{(l)}_{\max} = \operatorname{Q}_{1-\alpha_0}(t^{(l)}).
 \end{equation}
-where the distance $w^{(l)}$ is enlarged to a minimum of $10^{-3}$, centered at the
-midpoint of the quantiles, if the residual is practically constant. The use of
-quantiles instead of the extreme values makes the range robust against single
-outliers~\parencite{Huber2009}, and the widening ensures that the targets at the boundary of the data
-are located in the interior of the range. In contrast to a window that is
-symmetric around zero, the range follows the distribution of the residual. A
+The use of quantiles instead of the extreme values makes the range robust % TODO: Zu berücksichtigen: Bei kleinen Datensätzen ist diese Robustheit nicht gegeben: Mit der Definition (A.18) ist Q_0,001 für nfit < 1000 genau das Minimum und Q_0,999 genau das Maximum (Diabetes: nfit = 310). Ein einzelner Ausreißer bestimmt dann den Bereich. Entweder α0 abhängig von nfit wählen oder die Aussage einschränken. Prüfen Sie auch, ob der Code Typ-1-Quantile oder interpolierte Quantile (NumPy-Standard) verwendet.
+against single outliers~\parencite{Huber2009}. The price is that the residual
+targets of at most $0.1\,\%$ of the samples on each side lie beyond the range
+and are assigned to its boundary (Section~\ref{sec:rgl-negatives}). In contrast
+to a window that is symmetric around zero, the range follows the distribution
+of the residual. A
 skewed target is therefore not truncated on its long side, and no candidates are
 provided for values that cannot occur on its short side.
 
 Within this range, the grid consists of $M$ equidistant
-candidates~\parencite{Torgo1997}, which keeps the construction of the two-hot
-encoding in Section~\ref{sec:rgl-negatives} simple, since every cell has the
+candidates~\parencite{Torgo1997}, which keeps the assignment of the positive
+candidate in Section~\ref{sec:rgl-negatives} simple, since every cell has the
 same width,
 \begin{equation}
     \label{eq:rgl-grid}
@@ -119,9 +118,9 @@ that encode each single candidate (Section~\ref{sec:rgl-bump}). The same grid is
 training, where it provides the candidates that are contrasted, and during
 inference, where it is scanned for the prediction. Since the range is derived
 from the residual of the layer, the resolution of the grid adapts to the layer.
-A deeper layer models a residual whose variance has been reduced by its
-predecessors (Section~\ref{sec:rgl-residual}), so that its range is generally
-narrower, and it resolves it in the same number of steps.
+A deeper layer models a residual of which its predecessors have already
+explained a part (Section~\ref{sec:rgl-residual}), so that its range is
+generally narrower, and it resolves it in the same number of steps.
 
 \subsection{Positive and Negative Data}
 \label{sec:rgl-negatives}
@@ -131,12 +130,12 @@ assembled. In FF, a layer is trained to separate positive from negative
 data~\parencite{hinton2022forward}, so this is the step in which the contrast
 is established, and it is the replacement for the sampling of negative data in
 the original algorithm. In the RGL, a data point is a pair $(\mathbf{x}, v)$ of
-an input and a candidate value. The pair of a sample $i$ with its residual
-target is the \emph{positive} datum. Since the set of incorrect candidates is a
-continuum and cannot be enumerated
+an input and a candidate value. The pair of a sample $i$ with the grid
+candidate that is nearest to its residual target is the \emph{positive} datum.
+Since the set of incorrect candidates is a continuum and cannot be enumerated
 (Section~\ref{sec:classification-regression-problem}), the \emph{negative} data
-of the same input are the candidates of the grid, i.e., all values $v^{(l)}_m$
-except for those that represent the target~\parencite{hinton2022forward}. No
+of the same input are the remaining candidates of the grid, i.e., all values
+$v^{(l)}_m$ except for the positive one~\parencite{hinton2022forward}. No
 negative values are drawn at random~\parencite{hinton2022forward}, and no
 distance or margin has to be chosen~\parencite{Hadsell2006}. The negative data
 comprise values that are close to the target as well as values that are far
@@ -148,7 +147,7 @@ away, and each of them contributes to the objective
     \begin{tikzpicture}
         \begin{axis}[
                 width=0.85\textwidth, height=5.5cm,
-                ybar, bar width=9pt, enlargelimits=0.08,
+                enlargelimits=0.08,
                 xlabel={grid value $v^{(l)}_m$}, ylabel={positive share $\varpi^{(l)}_m(t^{(l)})$},
                 ylabel style={font=\small},
                 xmin=-0.6, xmax=6.6, ymin=0, ymax=1.05,
@@ -156,93 +155,94 @@ away, and each of them contributes to the objective
                 legend style={font=\scriptsize, legend columns=3, at={(0.5,1.05)}, anchor=south},
                 grid=major, grid style={gray!25},
             ]
-            \addplot[fill=blue!55, draw=none] coordinates {(0,0) (1,0) (2,0.7) (3,0.3) (4,0) (5,0) (6,0)};
-            \addlegendentry{two-hot}
-            \addlegendimage{red, dashed, thick}
-            \addlegendentry{one-hot (nearest bin)}
+            \addplot[ybar, area legend, bar width=9pt, fill=blue!55, draw=none] coordinates {(2,1)};
+            \addlegendentry{positive candidate}
+            \addplot[only marks, mark=*, mark size=2pt, gray] coordinates {(0,0) (1,0) (3,0) (4,0) (5,0) (6,0)};
+            \addlegendentry{negative candidates}
             \addlegendimage{black, thick, dashed}
             \addlegendentry{target $\tilde{t}^{(l)} = 2.3$}
-            \draw[red, dashed, thick] (axis cs:1.75,0) rectangle (axis cs:2.25,1);
             \draw[black, thick, dashed] (axis cs:2.3,0) -- (axis cs:2.3,1.05);
-            \node[font=\scriptsize, anchor=south] at (axis cs:2,0.72) {$1-\vartheta$};
-            \node[font=\scriptsize, anchor=south] at (axis cs:3,0.32) {$\vartheta$};
-            \node[font=\scriptsize, text=gray] at (axis cs:5,0.15) {negative candidates};
-            \draw[<->] (axis cs:2,0.93) -- node[above, font=\scriptsize] {$\Delta^{(l)}$} (axis cs:3,0.93);
+            \draw[<->] (axis cs:2,0.55) -- (axis cs:2.3,0.55);
+            \node[font=\scriptsize, anchor=west] at (axis cs:2.4,0.55) {$\leq \Delta^{(l)}/2$};
+            \draw[<->] (axis cs:3,0.93) -- node[above, font=\scriptsize] {$\Delta^{(l)}$} (axis cs:4,0.93);
         \end{axis}
     \end{tikzpicture}
-    \caption{Two-hot encoding of a target between two grid points ($M = 7$,
-        $\Delta^{(l)} = 1$). The two enclosing grid points share the positive role with the weights
-        $1-\vartheta = 0.7$ and $\vartheta = 0.3$, and their weighted mean is the
-        target. All other grid points are negative candidates. A one-hot encoding
-        of the nearest bin (dashed) would place the whole mass on the value $2$.}
-    \label{fig:rgl-two-hot}
+    \caption{One-hot assignment of the positive datum ($M = 7$,
+        $\Delta^{(l)} = 1$). The grid candidate that is nearest to the target is
+        the positive datum, and all other grid candidates are the negative data of
+        the same input. The positive candidate deviates from the target by at
+        most $\Delta^{(l)}/2$.}
+    \label{fig:rgl-positive-negative}
 \end{figure}
 
-\paragraph{Two-hot encoding of the positive datum.}
+\paragraph{Positive datum.}
 The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
-Assigning the positive role to the nearest grid point would bound the precision
-of the whole method by the grid spacing. Following the two-hot encoding that
-Schrittwieser et al.~\parencite{Schrittwieser2020} use to regress scalar values
-with a classification loss, the positive role is therefore split between the
-two grid points next to the target, each in proportion to its proximity: the
-closer the target is to a grid point, the more of the positive role this point
-takes. This is expressed by a distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)})
-    \in \mathbb{R}^{M}$ over the grid in which only the two grid points enclosing
-the target carry mass. Figure~\ref{fig:rgl-two-hot} illustrates the
-construction~\parencite{Schrittwieser2020}. Let $\tilde{t}^{(l)} =
-    \operatorname{clip}(t^{(l)}, v^{(l)}_{\min},
-    v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range of
-the layer, $\iota = \min(\lfloor (\tilde{t}^{(l)} - v^{(l)}_{\min}) /
-    \Delta^{(l)} \rfloor + 1,\; M-1)$ the index of the grid point to its left, and
-$\vartheta = (\tilde{t}^{(l)} - v^{(l)}_\iota) / \Delta^{(l)} \in [0, 1]$ the
-relative position within this cell. Then
+The positive role is therefore assigned to the grid point that is nearest to
+it. Let $\tilde{t}^{(l)} = \operatorname{clip}(t^{(l)}, v^{(l)}_{\min},
+    v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range
+of the layer. Since the grid is equidistant, the index of the nearest grid point
+is obtained by rounding,
 \begin{equation}
-    \label{eq:rgl-two-hot}
-    \varpi^{(l)}_\iota(t^{(l)}) = 1 - \vartheta, \qquad \varpi^{(l)}_{\iota+1}(t^{(l)}) = \vartheta, \qquad \varpi^{(l)}_m(t^{(l)}) = 0 \ \text{otherwise}.
+    \label{eq:rgl-positive-index}
+    \iota^{(l)}(t^{(l)}) = \operatorname{round}\!\left(\frac{\tilde{t}^{(l)} - v^{(l)}_{\min}}{\Delta^{(l)}}\right) + 1 ,
 \end{equation}
-The entries are non-negative and sum to one, and the mean of the grid under this
-distribution reproduces the target without any discretization error~\parencite{Schrittwieser2020},
+where $\operatorname{round}$ rounds to the nearest integer, and no search over
+the grid is required. The positive datum is represented by the one-hot
+distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}) \in \mathbb{R}^{M}$ over the
+grid,
 \begin{equation}
-    \label{eq:rgl-two-hot-mean}
-    \sum_{m=1}^{M} \varpi^{(l)}_m(t^{(l)})\, v^{(l)}_m = (1 - \vartheta)\, v^{(l)}_\iota + \vartheta\, v^{(l)}_{\iota+1} = \tilde{t}^{(l)}.
+    \label{eq:rgl-onehot}
+    \varpi^{(l)}_m(t^{(l)}) = \mathbb{1}\bigl[m = \iota^{(l)}(t^{(l)})\bigr],
 \end{equation}
-In words, Equation~\eqref{eq:rgl-two-hot} gives the weight $1-\vartheta$ to the left
-neighbor and $\vartheta$ to the right neighbor, so that the nearer point
-receives the larger weight, and Equation~\eqref{eq:rgl-two-hot-mean} states that
-the weighted average of the two points is the target itself. As an example,
-take $M = 7$ grid points $v^{(l)}_m = m - 1$ with $\Delta^{(l)} = 1$ and a target
-$\tilde{t}^{(l)} = 2.3$. Then $\iota = 3$ and $\vartheta = 0.3$, so that the grid
-point $2$ receives the weight $0.7$, the grid point $3$ the weight $0.3$, and
-the mean is $0.7 \cdot 2 + 0.3 \cdot 3 = 2.3$. A one-hot encoding of the nearest
-bin would instead return $2$ and thus the error of $0.3$ that the two-hot
-encoding avoids.
-
-If the target lies exactly on a grid point, the encoding reduces to a single
-positive candidate. The distinction between positive and negative candidates is
-therefore graded: the two candidates next to the target share the positive role
-in proportion to their proximity, and all other candidates are negative.
+where $\mathbb{1}$ is the indicator function (Appendix~\ref{app:elementary}).
+Its entries are non-negative and sum to one, and the objective of
+Section~\ref{sec:rgl-loss} is written in terms of this distribution. The
+positive candidate deviates from the restricted target by at most half of the
+grid spacing,
+\begin{equation}
+    \label{eq:rgl-discretization-error}
+    \bigl\lvert v^{(l)}_{\iota^{(l)}(t^{(l)})} - \tilde{t}^{(l)} \bigr\rvert \le \frac{\Delta^{(l)}}{2},
+\end{equation}
+and a target outside of the range is assigned to the nearest boundary of the
+range. As an example, take $M = 7$ grid points $v^{(l)}_m = m - 1$ with
+$\Delta^{(l)} = 1$ and a target $\tilde{t}^{(l)} = 2.3$. Then $\iota = 3$, so
+that the grid point $v^{(l)}_3 = 2$ is the positive candidate, the other six
+grid points are negative, and the deviation of the positive candidate from the
+target is $0.3$ (Figure~\ref{fig:rgl-positive-negative}). If the target lies
+exactly on a grid point, the deviation vanishes. This deviation is the price of the simple contrast. It does not
+restrict the prediction to the grid, because the prediction of a layer is not
+the positive candidate but the mean of the candidates
+(Section~\ref{sec:rgl-readout}), and what remains of the deviation is part of
+the residual target of the next layer, which is computed from the prediction of
+the layer and not from the grid point (Section~\ref{sec:rgl-residual}).
 
 \paragraph{Relation to the discretization of the target.}
 Section~\ref{sec:classification-regression-problem} identified three drawbacks
 of casting regression as classification with bins~\parencite{Torgo1997}: the
 precision is bounded by the bin width, the ordinal structure is lost, and
 values outside of the range cannot be predicted. The grid of the RGL resembles
-such bins, and it is therefore necessary to state how the construction relates
-to these drawbacks. The first drawback is avoided, because the target is
-encoded by the two-hot distribution with the exact mean of
-Equation~\eqref{eq:rgl-two-hot-mean} and the prediction is a mean over the grid
-instead of a selected bin (Section~\ref{sec:rgl-readout}), so that the
-precision is not bounded by $\Delta^{(l)}$. The second drawback is reduced, as
-neighboring candidates receive similar codes (Section~\ref{sec:rgl-bump}) and
-the encoding of the target assigns its mass to the neighbors of the
-target~\parencite{Schrittwieser2020}. The loss does, however, not penalize a
-wrong candidate more strongly if it is farther away, such that an ordinal
-structure is only encouraged by the smoothness of the code and not enforced.
-The third drawback is not removed. A single layer cannot predict beyond its
-range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ (targets outside are clipped), which
-is only partly compensated by the summation over the cascade and by the gain of
-the calibration (Section~\ref{sec:rgl-calibration}). The range is, however,
-determined by the data and is not a design parameter that has to be chosen in
-advance. The successive refinement of intervals in the approach of Liu et
-al.~\parencite{Liu2026} is related to the cascade of the RGL
+such bins, and the positive datum is the nearest bin. It is therefore necessary
+to state how the construction relates to these drawbacks. The first drawback is
+reduced, but not removed. The prediction is a mean over the grid instead of a
+selected bin (Section~\ref{sec:rgl-readout}), so that it can take any value
+within the range and is not restricted to the grid points. The target of the
+objective, however, is the nearest grid point, so that the minimizer of the
+objective reproduces the conditional expectation of the target only up to the
+deviation of Equation~\eqref{eq:rgl-discretization-error}
+(Section~\ref{sec:rgl-proper}). What the grid does not resolve remains in the
+residual of the layer, and the next layer works on a grid that is adapted to
+this residual and is generally finer (Section~\ref{sec:rgl-residual}). The
+second drawback is reduced, as neighboring candidates receive similar codes
+(Section~\ref{sec:rgl-bump}) and thereby similar goodness values. The loss
+does, however, not penalize a wrong candidate more strongly if it is farther
+away, % TODO: [Vorschlag] Genau dieses Problem adressiert HL-Gauss, also ein Gauß-förmig geglättetes Ziel statt Two-Hot (Imani & White 2018; Farebrother et al. 2024, "Stop Regressing"). Als Alternative erwähnen, idealerweise als Ablation testen.
+such that an ordinal structure is only encouraged by the smoothness of the
+code and not enforced. The third drawback is not removed. A single layer cannot
+predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ (targets outside are
+assigned to its boundary), which is only partly compensated by the summation
+over the cascade, because the part of an extreme target that a layer cannot
+reach remains in its residual (Section~\ref{sec:rgl-residual}). The range is,
+however, determined by the data and is not a design parameter that has to be
+chosen in advance. The successive refinement of intervals in the approach of
+Liu et al.~\parencite{Liu2026} is related to the cascade of the RGL
 (Section~\ref{sec:rgl-residual}).

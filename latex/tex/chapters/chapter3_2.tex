@@ -43,7 +43,7 @@ values~\parencite{Boyd2004}. The goodness of a true value in the interior of the
 therefore never be strictly larger than that of both boundary candidates, and
 the argmax of the goodness over the candidates cannot identify an interior
 target. This holds independently of the weights and cannot be repaired by
-training.
+training. % TODO: Das hier ist sehr gut! Prüfen Sie die Annahme "non-negative weights": Bei negativen Gewichten rho_j ist die Summe nicht mehr konvex; präzisieren Sie, ob dieser Fall ausgeschlossen wird oder die Aussage nur für gemischte Vorzeichen gilt.
 
 \begin{figure}[H]
     \centering
@@ -92,27 +92,26 @@ candidate range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ of the layer
 \begin{equation}
     \label{eq:rgl-bump}
     \varphi^{(l)}_s(v) = \exp\!\left(-\frac{1}{2}
-    \left(\frac{\operatorname{clip}(v, v^{(l)}_{\min}, v^{(l)}_{\max}) - \zeta^{(l)}_s}{\omega^{(l)}}\right)^{\!2}\right),
+    \left(\frac{v - \zeta^{(l)}_s}{\omega^{(l)}}\right)^{\!2}\right),
     \qquad
     \zeta^{(l)}_s = v^{(l)}_{\min} + (s-1)\,\frac{v^{(l)}_{\max} - v^{(l)}_{\min}}{K-1},
 \end{equation}
-for $s = 1,\ldots,K$, where $\operatorname{clip}$ (Appendix~\ref{app:elementary}) restricts $v$ to $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, such that
-candidates outside the range are treated like the nearest boundary of the range.
-The width $\omega^{(l)} = \tfrac{3}{4}\,(\zeta^{(l)}_2 - \zeta^{(l)}_1)$ is a fixed fraction of
+for $s = 1,\ldots,K$. The width $\omega^{(l)} = \tfrac{3}{4}\,(\zeta^{(l)}_2 - \zeta^{(l)}_1)$ is a fixed fraction of
 the distance between two neighboring centers~\parencite{Moody1989}, so that neighboring bumps overlap
 and every candidate is encoded by several active components. The code of a
 candidate is the vector $\boldsymbol{\varphi}^{(l)}(v) = (\varphi^{(l)}_1(v), \ldots,
     \varphi^{(l)}_K(v))^{\top} \in \mathbb{R}^{K}$. The number of components $K$ is
 independent of the number of grid points $M$ of Section~\ref{sec:rgl-range}; the
 code of the grid candidates is $\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ for $m =
-    1,\ldots,M$. Since the code is a fixed function of the candidate, these
-codes are computed once, as soon as the range of the layer has been determined,
-and remain constant during its training.
+    1,\ldots,M$. Only these candidates are encoded, and all of them lie within
+the range of the layer. Since the code is a fixed function of the candidate,
+these codes are computed once, as soon as the range of the layer has been
+determined, and remain constant during its training.
 
-As an example, consider $K = 5$ on the range $[0, 1]$ with centers at $0$,
-$0.25$, $0.5$, $0.75$ and $1$. A candidate $v = 0.5$ yields roughly the code
-$(0.0, 0.3, 1.0, 0.3, 0.0)$, and $v = 0.6$ yields roughly $(0.0, 0.1, 0.8, 0.6,
-    0.0)$. The number $v$ is thus turned into $K$ numbers, which are appended to
+As an example, consider $K = 5$ on the range $[0, 1]$ with centers at $0$, % TODO: try to make sure that the numbers kinda fit to eq:rgl_bumb
+$0.25$, $0.5$, $0.75$ and $1$, and thus the width $\omega = 0.1875$. A
+candidate $v = 0.5$ yields roughly the code $(0.03, 0.41, 1.00, 0.41, 0.03)$,
+and $v = 0.6$ yields roughly $(0.01, 0.18, 0.87, 0.73, 0.10)$. The number $v$ is thus turned into $K$ numbers, which are appended to
 the context and multiplied with the learned weights
 $\mathbf{W}^{(l)}_{\mathrm{cand}}$ (Section~\ref{sec:rgl-goodness}) at the
 place where FF places the one-hot label. The bumps do not describe the sample.
@@ -184,12 +183,13 @@ population code (Equation~\eqref{eq:rgl-bump}). The \emph{context block}
 $\mathbf{W}^{(l)}_{\mathrm{ctx}} \in \mathbb{R}^{n^{(l)} \times d^{(l)}}$ acts
 on the context, and the \emph{candidate block}
 $\mathbf{W}^{(l)}_{\mathrm{cand}} \in \mathbb{R}^{n^{(l)} \times K}$ acts on
-the code of the candidate. With the bias $\mathbf{b}^{(l)} \in
-    \mathbb{R}^{n^{(l)}}$, the pre-activation for the pair $(\mathbf{x}, v)$ is
+the code of the candidate. The units have no bias, so that the weights are the
+only parameters of the layer, and the pre-activation for the pair
+$(\mathbf{x}, v)$ is
 \begin{equation}
     \label{eq:rgl-preactivation}
-    \mathbf{z}^{(l)}(\mathbf{x}, v) = \mathbf{W}^{(l)} \bigl[\,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\,\bigr] + \mathbf{b}^{(l)}
-    = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v) + \mathbf{b}^{(l)} .
+    \mathbf{z}^{(l)}(\mathbf{x}, v) = \mathbf{W}^{(l)} \bigl[\,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\,\bigr]
+    = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v) .
 \end{equation}
 The activity of the layer is $\mathbf{a}^{(l)}(\mathbf{x}, v) =
     \operatorname{ReLU}(\mathbf{z}^{(l)}(\mathbf{x}, v))$~\parencite{LeCun2015}, and the \emph{goodness}
@@ -209,7 +209,7 @@ For a fixed input $\mathbf{x}$, the map $v \mapsto
     \mathcal{G}^{(l)}(\mathbf{x}, v)$ is the \emph{goodness landscape} of layer $l$
 for this input. Its shape is controlled by two parts of
 Equation~\eqref{eq:rgl-preactivation}. The context term
-$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$ depends
+$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ depends
 on the sample, but not on the candidate, and selects which units are active.
 The candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}}
     \boldsymbol{\varphi}^{(l)}(v)$ depends on the candidate, but not on the sample,
@@ -238,9 +238,9 @@ not known when it has to be computed: during training, the candidates are the
 values of the grid, and at inference, the true value is the unknown quantity.
 The representation is therefore formed from the \emph{candidate-free
     pre-activation} $\mathbf{z}^{(l)}_{\mathrm{ctx}} =
-    \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$, which is
+    \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$, which is
 Equation~\eqref{eq:rgl-preactivation} with the code of the candidate set to
-zero. It is rectified and normalized,
+zero. It is rectified and normalized, % TODO: [Wichtig] Der Kandidatencode ist beim Training nie null (mehrere Gauß-Komponenten sind immer aktiv). Die weitergereichte Repräsentation ReLU(W_ctx u + b) wurde so nie trainiert. Da die Summe der Komponenten im Inneren annähernd konstant ist, lässt sich außerdem ein konstanter Anteil fast beliebig zwischen b und W_cand verschieben, ohne die Goodness stark zu ändern, wohl aber h. Begründen Sie die Wahl und vergleichen Sie Alternativen, z. B. Mittel über alle Kandidaten oder Auswertung bei v̂.
 \begin{equation}
     \label{eq:rgl-hand-over}
     \mathbf{h}^{(l)} = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})\bigr),
@@ -249,7 +249,8 @@ zero. It is rectified and normalized,
 \end{equation}
 where $\mu(\mathbf{a})$ and $\tau(\mathbf{a})$ are the mean and the population
 standard deviation (division by the number of components) of the components of $\mathbf{a}$ and $\varepsilon = 10^{-8}$ ensures
-numerical stability~\parencite{Wu2018}. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
+numerical stability~\parencite{Wu2018}.% TODO: [Quelle] Gl. (3.10) ist Layer Normalization ohne lernbare Parameter. Die Primärquelle ist Ba, Kiros & Hinton (2016), "Layer Normalization", nicht Group Normalization [32]. Füge die Quelle dem literature.bib hinzu, falls noch nicht da
+ As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
 removes the magnitude of the activity, so that the next layer cannot read the goodness of its
 predecessor but has to form its own. In contrast to the normalization by the L2
 norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Wu2018}, which

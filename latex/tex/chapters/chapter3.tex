@@ -12,15 +12,18 @@ FF, namely a goodness function, a contrast between positive and negative data,
 and strictly local weight updates without any error signal that is propagated
 backwards~\parencite{hinton2022forward}. The two principles of Section~\ref{sec:solution}, residual cascade
 targets and input skip connections, are realized as part of the architecture.
-The version presented in this chapter is an optimized variant of the solution
-found in the course of this research. A basic implementation that consists
+The version presented in this chapter is a reduced variant of the solution
+found in the course of this research. It contains the components that are
+required to apply the two principles to scalar regression by the scoring of
+candidate values, and it leaves out further refinements that are not necessary
+for the mechanism. A basic implementation that consists
 only of input skip connections and residual cascade targets already improves
 considerably on basic FF and addresses the lazy depth problem. The RGL
-extends this basis by further components that are beneficial for the
-performance, and it serves to demonstrate the potential of the proposed
-solution. The comparison between the basic implementation and the optimized
-version, together with further methods, is carried out in Chapter~4 in order
-to assess the position of the algorithm relative to the state of the art.
+extends this basis by the scoring of candidate values, and it serves to
+demonstrate the potential of the proposed solution. The comparison between the
+basic implementation and the RGL, together with further methods, is carried out
+in Chapter~4 in order to assess the position of the algorithm relative to the
+state of the art.
 
 \paragraph{Idea.}
 Hinton's original formulation of FF classifies a sample by appending every
@@ -36,19 +39,21 @@ candidate~\parencite{hinton2022forward}, which is called the \emph{goodness
 target obtains a higher goodness than the other candidates of the same input,
 and at inference, the landscape is converted into a prediction. In contrast to
 the classification setting, the negative data are not sampled: for every input,
-the candidates of a finite grid that do not coincide with the target serve as
-negative data. The target itself is not discretized, because the positive data
-is an interpolation between two neighboring candidates that reproduces the
-exact value~\parencite{Schrittwieser2020} (Section~\ref{sec:rgl-negatives}).
+the candidates of a finite grid except for the one that is nearest to the
+target serve as negative data. The target is discretized only for this
+contrast. The prediction is not a grid value but the mean of the candidates
+weighted by their goodness~\parencite{Rothe2016}, so that it is not restricted
+to the grid (Sections~\ref{sec:rgl-negatives} and~\ref{sec:rgl-readout}).
 
 The two principles of Section~\ref{sec:solution}, residual cascade targets and
-input skip connections, are applied as introduced there. The further
-optimizations of the RGL include the population code of the
-candidates~\parencite{Pouget2000}, the two-hot encoding of the
-target~\parencite{Schrittwieser2020} and the calibrated
-readout~\parencite{Hastie2009}. The idea of discretizing the target range into
-candidates is inspired by the binning of Liu et al.~\parencite{Liu2026}.
+input skip connections, are applied as introduced there. The further components
+of the RGL are the population code of the candidates~\parencite{Pouget2000},
+the contrast of all candidates of an input by a softmax~\parencite{Bridle1990}
+and the readout by the goodness-weighted mean of the
+candidates~\parencite{Rothe2016}. The idea of discretizing the target range
+into candidates is inspired by the binning of Liu et al.~\parencite{Liu2026}.
 
+% TODO: add further description regarding layer width or that n^(l) is freely choosable
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[
@@ -80,7 +85,7 @@ candidates is inspired by the binning of Liu et al.~\parencite{Liu2026}.
         \node[tnode] (T2) at (5.2,3.0)  {$t^{(2)} = t^{(1)} - r^{(1)}$};
         \node[tnode] (T3) at (10.4,3.0) {$t^{(L)} = t^{(L-1)} - r^{(L-1)}$};
         \foreach \i in {1,2,3} {
-                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$t^{(\i)}$} ([xshift=-0.5cm]L\i.north);
+                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$t^{(\i)}$} ([xshift=-0.5cm]L\i.north); % TODO t^(3) should be t^(L)
             }
         \foreach \i/\j in {1/2, 2/3} {
                 \draw[->] ([xshift=0.5cm]L\i.north) -- node[lab, right, pos=0.45] {$r^{(\i)}$} (T\j.south west);
@@ -98,9 +103,9 @@ candidates is inspired by the binning of Liu et al.~\parencite{Liu2026}.
 
 \paragraph{Overview.}
 The following overview is simplified. It omits the normalization of the
-hand-over representation, the calibration of the readout, and the selection of
-weights and depth on the validation set, which are described in the following
-sections. The network consists of $L$ layers, which are trained one after
+hand-over representation and the selection of weights and depth on the
+validation set, which are described in the following sections. The network
+consists of $L$ layers, which are trained one after
 another~\parencite{NIPS2006}, since no error signal is passed backwards and the
 input and the target of a layer therefore depend only on layers that are
 already finished (Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on
@@ -108,15 +113,14 @@ the target $y$ but on the \emph{residual target} $t^{(l)}$
 (Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001}, i.e., the
 part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its landscape is
 trained to favor $t^{(l)}$ over the other candidates, and the goodness-weighted
-mean of the candidates~\parencite{Rothe2016}, calibrated by a gain and an
-offset~\parencite{Hastie2009}, is the local prediction $r^{(l)}$ of the layer.
-After the training of a layer, its weights are frozen, its prediction is
-subtracted from the residual target, and the next layer is trained on the
-remaining residual with a candidate range that is adapted to it. The input
-$\mathbf{x}$ is passed to every layer in addition to the representation of its
-predecessor~\parencite{He2016,Huang2017}. The following sections describe the
-individual components in the order in which they are needed:
-Section~\ref{sec:rgl-data} the data, the candidates and the contrast,
+mean of the candidates~\parencite{Rothe2016} is the local prediction $r^{(l)}$
+of the layer. After the training of a layer, its weights are frozen, its
+prediction is subtracted from the residual target, and the next layer is
+trained on the remaining residual with a candidate range that is adapted to it.
+The input $\mathbf{x}$ is passed to every layer in addition to the
+representation of its predecessor~\parencite{He2016,Huang2017}. The following
+sections describe the individual components in the order in which they are
+needed: Section~\ref{sec:rgl-data} the data, the candidates and the contrast,
 Section~\ref{sec:rgl-layer} the structure of a single layer,
 Section~\ref{sec:rgl-training} its local training, and
 Section~\ref{sec:rgl-cascade} the readout, the cascade and the inference.

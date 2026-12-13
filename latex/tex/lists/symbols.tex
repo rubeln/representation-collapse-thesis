@@ -53,12 +53,6 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Corr}{name=\ensuremath{\operatorname{Corr}},
-	sort={c04},
-	description={Empirical correlation over the fit set},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:chi}{name=\ensuremath{\chi},
 	sort={c05},
 	description={Sharpness (inverse temperature) of the softmax over the grid},
@@ -80,7 +74,7 @@
 
 \newglossaryentry{symb:Dfit}{name=\ensuremath{\mathcal{D}_{\mathrm{fit}}},
 	sort={d03},
-	description={Fit set on which all weights and calibration constants are determined},
+	description={Fit set on which all weights are determined},
 	unit={},
 	type=symbolslist}
 
@@ -121,21 +115,9 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:ep}{name=\ensuremath{\mathrm{ep}},
-	sort={e03},
-	description={Current epoch},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:E}{name=\ensuremath{E},
 	sort={e04},
 	description={Number of training epochs},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Eval}{name=\ensuremath{E_{\mathrm{val}}},
-	sort={e05},
-	description={Number of epochs between validation checkpoints},
 	unit={},
 	type=symbolslist}
 
@@ -151,9 +133,9 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:eta}{name=\ensuremath{\eta, \eta_0},
+\newglossaryentry{symb:eta}{name=\ensuremath{\eta},
 	sort={e08},
-	description={Current and initial learning rate},
+	description={Learning rate (constant during the training of a layer)},
 	unit={},
 	type=symbolslist}
 
@@ -171,12 +153,6 @@
 	type=symbolslist}
 
 % --- g
-\newglossaryentry{symb:gl}{name=\ensuremath{g},
-	sort={g01},
-	description={Gain of the calibration of the readout of layer $l$},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:Gl}{name=\ensuremath{\mathcal{G}},
 	sort={g02},
 	description={Goodness of layer $l$ for an input and a candidate value, $\mathcal{G}_m(\mathbf{x}) = \mathcal{G}(\mathbf{x}, v_m)$ and $\mathcal{G}_{i,m} = \mathcal{G}_m(\mathbf{x}_i)$},
@@ -186,12 +162,6 @@
 \newglossaryentry{symb:Gpm}{name=\ensuremath{\mathcal{G}^{+}, \mathcal{G}^{-}},
 	sort={g03},
 	description={Goodness of a positive and of a negative datum},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Gmax}{name=\ensuremath{\Gamma_{\max}},
-	sort={g04},
-	description={Maximum gradient norm for gradient clipping},
 	unit={},
 	type=symbolslist}
 
@@ -223,7 +193,7 @@
 
 \newglossaryentry{symb:iota}{name=\ensuremath{\iota},
 	sort={i02},
-	description={Index of the grid candidate to the left of the residual target},
+	description={Index of the positive candidate, i.e., the grid candidate nearest to the residual target, $\iota^{(l)}(t^{(l)})$},
 	unit={},
 	type=symbolslist}
 
@@ -290,12 +260,6 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:lwd}{name=\ensuremath{\lambda_{\mathrm{wd}}},
-	sort={l07},
-	description={Weight decay strength per epoch},
-	unit={},
-	type=symbolslist}
-
 % --- m
 \newglossaryentry{symb:m}{name=\ensuremath{m},
 	sort={m01},
@@ -334,19 +298,7 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Nsteps}{name=\ensuremath{N_{\mathrm{steps}}},
-	sort={n03},
-	description={Number of parameter updates per epoch},
-	unit={},
-	type=symbolslist}
-
 % --- o
-\newglossaryentry{symb:ol}{name=\ensuremath{o},
-	sort={o01},
-	description={Offset of the calibration of the readout of layer $l$},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:omega}{name=\ensuremath{\omega},
 	sort={o02},
 	description={Width of the Gaussian components of the population code of layer $l$},
@@ -378,21 +330,15 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Pi}{name=\ensuremath{\pi},
-	sort={p05},
-	description={Circle constant},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:varpi}{name=\ensuremath{\boldsymbol{\varpi}},
 	sort={p06},
-	description={Two-hot distribution over the grid that encodes a residual target, $\boldsymbol{\varpi} \in \mathbb{R}^{M}$, entries $\varpi_m$; $\varpi_{i,m} = \varpi_m(t^{(l)}_i)$ for sample $i$},
+	description={One-hot distribution over the grid that encodes the positive candidate of a residual target, $\boldsymbol{\varpi} \in \mathbb{R}^{M}$, entries $\varpi_m$; $\varpi_{i,m} = \varpi_m(t^{(l)}_i)$ for sample $i$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:varpibar}{name=\ensuremath{\bar{\boldsymbol{\varpi}}},
 	sort={p07},
-	description={Expected two-hot distribution of the residual target given the input},
+	description={Expected one-hot distribution of the positive candidate given the input},
 	unit={},
 	type=symbolslist}
 
@@ -412,7 +358,7 @@
 % --- r
 \newglossaryentry{symb:rl}{name=\ensuremath{r},
 	sort={r01},
-	description={Local prediction of layer $l$},
+	description={Local prediction of layer $l$ (mean of the grid candidates under $\mathbf{p}$)},
 	unit={},
 	type=symbolslist}
 
@@ -425,12 +371,6 @@
 \newglossaryentry{symb:ReLU}{name=\ensuremath{\operatorname{ReLU}},
 	sort={r03},
 	description={Rectified linear unit, $\operatorname{ReLU}(z) = \max(0, z)$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:rho}{name=\ensuremath{\rho},
-	sort={r04},
-	description={Relative learning rate floor of the cosine schedule},
 	unit={},
 	type=symbolslist}
 
@@ -484,12 +424,6 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:tmean}{name=\ensuremath{\overline{t}^{(l)}},
-	sort={t04},
-	description={Mean of the residual targets of layer $l$ over the fit set},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:tau}{name=\ensuremath{\tau(\mathbf{a})},
 	sort={t05},
 	description={Population standard deviation over the units of an activity vector},
@@ -508,22 +442,10 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:vartheta}{name=\ensuremath{\vartheta},
-	sort={t08},
-	description={Relative position of the residual target within its grid cell, $\vartheta \in [0,1]$},
-	unit={},
-	type=symbolslist}
-
 % --- u
 \newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}},
 	sort={u01},
 	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}^{(1)} = \mathbf{x}$, $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)}; \mathbf{x}]$ for $l > 1$)},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:upsilon}{name=\ensuremath{\upsilon},
-	sort={u02},
-	description={Fraction by which the candidate range is widened on both sides},
 	unit={},
 	type=symbolslist}
 
@@ -546,18 +468,6 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:vhat}{name=\ensuremath{\hat{v}},
-	sort={v05},
-	description={Raw readout of layer $l$ (mean of the grid candidates under $\mathbf{p}$)},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:vhatmean}{name=\ensuremath{\overline{\hat{v}}},
-	sort={v06},
-	description={Mean of the raw readouts of layer $l$ over the fit set},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:val}{name=\ensuremath{(\cdot)_{\mathrm{val}}},
 	sort={v07},
 	description={Quantity of the validation set, e.g.\ $t^{(l)}_{\mathrm{val}}$, $\mathbf{u}_{\mathrm{val}}$},
@@ -566,23 +476,11 @@
 
 \newglossaryentry{symb:Vl}{name=\ensuremath{V},
 	sort={v08},
-	description={Validation error of the raw readout of layer $l$},
-	unit={},
-	type=symbolslist}
-
-\newglossaryentry{symb:Var}{name=\ensuremath{\operatorname{Var}, \operatorname{Cov}},
-	sort={v09},
-	description={Empirical variance and covariance over the fit set},
+	description={Validation error of the readout of layer $l$},
 	unit={},
 	type=symbolslist}
 
 % --- w
-\newglossaryentry{symb:wl}{name=\ensuremath{w},
-	sort={w01},
-	description={Distance between the two quantiles that span the candidate range of layer $l$},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:Wl}{name=\ensuremath{\mathbf{W}},
 	sort={w02},
 	description={Weight matrix of layer $l$; in Chapter 3 composed of a context and a candidate block, $\mathbf{W} = [\mathbf{W}_{\mathrm{ctx}} \;\; \mathbf{W}_{\mathrm{cand}}]$},
