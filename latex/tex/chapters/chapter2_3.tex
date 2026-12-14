@@ -8,13 +8,14 @@ no incentive to provide information that is useful exclusively for subsequent
 layers. Second, information that a layer discards cannot be recovered by the
 subsequent layers, since these only receive its output.
 Section~\ref{sec:alternatives} identified the boosting principle as the most
-suitable direction, since it addresses this problem within local training. This section presents two measures that follow from these findings.
-\emph{Residual cascade targets} transfer the boosting principle to the layers
-of a network and thereby make every layer relevant for the final prediction
-without a global error signal, and \emph{input skip connections} prevent
-information about the input from being lost along the layers. Both measures are
-introduced here as principles. Their formal definition as part of the Residual
-Goodness Landscape (RGL) follows in Chapter~\ref{chap:rgl}.
+suitable direction, since it addresses this problem within local training. This
+section presents two measures that follow from these findings. \emph{Residual
+    cascade targets} transfer the boosting principle to the layers of a network and
+thereby make every layer relevant for the final prediction without a global
+error signal, and \emph{input skip connections} prevent information about the
+input from being lost along the layers. Both measures are introduced here as
+principles. Their formal definition as part of the Residual Goodness Landscape
+(RGL) follows in Chapter~\ref{chap:rgl}.
 
 \subsection{Residual Cascade Targets}
 \label{sec:residual-cascade-targets}
@@ -25,19 +26,20 @@ training, this global instance is absent, which changes the nature of the
 training substantially. Every layer must still contribute its own share to the
 final prediction, but its training signal may only be computed from quantities
 that are available at this layer. A solution thus requires a local training
-target that makes deeper layers significant for the final prediction as those
-layers get less significant because of lazy depth.
+target that keeps deeper layers relevant for the final prediction, although
+they would otherwise lose their relevance because of lazy depth.
 
 \paragraph{Relation to boosting and to other variants.}
 Fitting each component of an additive model to the residual of the preceding
 ones is the principle of boosting \parencite{Friedman2001,Buehlmann2007}, which
-builds on the boosting principle identified in Section~\ref{sec:boosting-direction}.
-In contrast to boosting, the components are not trained one after another but simultaneously
-from a single forward sweep, and every layer additionally passes its
-representation on to the next layer. The variant presented here is not the only
-possible realization of residual cascade targets. Any scheme in which the
-target of a layer depends on what the preceding layers have already explained
-makes deeper layers significant to the final prediction in the same way.
+builds on the boosting principle identified in
+Section~\ref{sec:boosting-direction}. In contrast to boosting, the components
+are not trained one after another but simultaneously from a single forward
+sweep, and every layer additionally passes its representation on to the next
+layer. The variant presented here is not the only possible realization of
+residual cascade targets. Any scheme in which the target of a layer depends on
+what the preceding layers have already explained makes deeper layers
+significant to the final prediction in the same way.
 
 Such a scheme can be applied to improve other variants of forward-only neural
 networks and is also the basis of the most recent FF approach to regression by
@@ -94,18 +96,19 @@ contributes by reducing the residual that remains for its successors.
 The residual targets counteract the greedy dimensional collapse, and thereby
 the lazy depth, described in Section~\ref{sec:greedy-representation-learning},
 in which every layer amplifies the few directions that suffice to solve the
-identical task. The argument does not depend on how a layer forms its local
-prediction $r^{(l)}$. Let $\mathcal{F}^{(l)}$ denote the set of functions of
-the representation of layer $l$ that the layer can use for its prediction, such
-that sums and multiples of its members are again members (e.g., all linear
-read-outs). Consider a mini-batch of $B$ samples, indexed by $i$, let
-$\mathbf{h}^{(l)}_i \in \mathbb{R}^{n^{(l)}}$ denote the representation of
-sample $i$ in layer $l$, i.e., the vector of the $n^{(l)}$ unit outputs that
-layer $l$ passes on, and let $e^{(l)}_i$ denote the local error of this sample.
-If the layer has exhausted $\mathcal{F}^{(l)}$, its prediction is the best
-member of $\mathcal{F}^{(l)}$ in the sense of the squared error, and no member
-can reduce the error any further. This is only the case if the local error is
-uncorrelated with every member,
+identical task. The following argument is made for an idealized layer, and the
+assumption that it requires is stated at its end and compared with the RGL. Let
+$\mathcal{F}^{(l)}$ denote the set of functions of the representation of layer
+$l$ that the layer can use for its prediction, such that sums and multiples of
+its members are again members (e.g., all linear read-outs). Consider a
+mini-batch of $B$ samples, indexed by $i$, let $\mathbf{h}^{(l)}_i \in
+    \mathbb{R}^{n^{(l)}}$ denote the representation of sample $i$ in layer $l$,
+i.e., the vector of the $n^{(l)}$ unit outputs that layer $l$ passes on, and
+let $e^{(l)}_i$ denote the local error of this sample. If the layer has
+exhausted $\mathcal{F}^{(l)}$, its prediction is the best member of
+$\mathcal{F}^{(l)}$ in the sense of the squared error, and no member can reduce
+the error any further. This is only the case if the local error is uncorrelated
+with every member,
 \begin{equation}
     \label{eq:sol-orthogonality}
     \sum_{i=1}^{B} e^{(l)}_i \, f\bigl(\mathbf{h}^{(l)}_i\bigr) = 0
@@ -131,14 +134,35 @@ thus removed from the target of its successors. The next layer can only reduce
 the error by representing aspects of the input that its predecessor did not
 capture, such that the direction rewarded by the objective differs from layer to
 layer. Without residual targets, all layers are trained on the same target and
-therefore amplify the same few directions. This holds for any local forward-only
-network whose layers form a prediction of their own, independent of the
-architecture, the objective and the form of the prediction. The argument is
-subject to the same restriction as the analysis in
+therefore amplify the same few directions. The argument requires that the
+prediction of a layer is the squared-error optimum within a linear space
+$\mathcal{F}^{(l)}$ of functions of its representation, as it is for a linear
+read-out that is trained to convergence. It is subject to the same restriction
+as the analysis in
 Section~\ref{sec:greedy-representation-learning}: it describes the qualitative
 behavior in an idealized situation in which a layer has exhausted
 $\mathcal{F}^{(l)}$, and it does not constitute a proof that the collapse is
 prevented.
+
+% Note: proof-read
+The RGL does not satisfy the assumption of this argument. Its local prediction
+is the mean of the candidates under a softmax over goodness values
+(Equation~\eqref{eq:rgl-local-prediction}) and not a linear read-out of a
+representation, its layers are trained with a cross-entropy over candidates and
+not with a squared error, and the weights are retained by validation
+checkpointing and not at the convergence of a squared-error problem. The
+Equations~\eqref{eq:sol-orthogonality} and~\eqref{eq:sol-head-converged}
+therefore do not follow for the RGL, and the residual of a layer is not shown
+to be uncorrelated with everything that the layer can express. What remains for
+the RGL is the population result of Section~\ref{sec:rgl-proper}: if a layer
+attains the minimizer of its objective with sufficient capacity, its prediction
+equals the conditional expectation of the residual target up to the resolution
+of the candidate grid, so that the conditional mean of the next target given
+the input is of the order of the grid spacing. Whatever the layer can express
+of the input is then removed from the target of its successors, but only in
+this idealized case. That the residual targets reduce the collapse in the RGL
+is therefore a motivation that has to be checked by the depth profiles of the
+experiments and not a consequence of the argument above.
 
 \subsection{Input Skip Connections}
 \label{sec:input-skip-connections}
@@ -167,17 +191,28 @@ predecessor and $\mathbf{x}$ to model the aspects of the residual target for
 which these features are insufficient.
 
 \paragraph{Effect in the linear model.}
+% Note: proof-read
 The consequence can be illustrated with the two stacked linear layers of the
 preceding section, $\mathbf{h}^{(1)} = \mathbf{W}^{(1)} \mathbf{x}$ and
 $\mathbf{h}^{(2)} = \mathbf{W}^{(2)} \mathbf{h}^{(1)}$, as considered by Jing
 et al.~\parencite{Jing2022}, with $\mathbf{x} \in \mathbb{R}^{d}$ and square
 weight matrices. With a skip connection, the input of the second layer is the
-concatenation of $\mathbf{h}^{(1)}$ and $\mathbf{x}$. The weight matrix of the
-second layer is therefore split into two blocks, $\mathbf{W}^{(2)} =
-    [\mathbf{P}^{(2)} \;\; \mathbf{S}^{(2)}]$. The block $\mathbf{P}^{(2)}$ acts on
-the representation $\mathbf{h}^{(1)}$ of the \emph{p}receding layer, and the
-block $\mathbf{S}^{(2)}$ acts on the input $\mathbf{x}$ that is passed on by
-the \emph{s}kip connection. The second representation is then
+concatenation of $\mathbf{h}^{(1)}$ and $\mathbf{x}$. This input always carries
+the full information about the input of the network, because
+$[\mathbf{h}^{(1)};\, \mathbf{x}] = [\mathbf{W}^{(1)};\, \mathbf{I}_d]\,
+    \mathbf{x}$, and the matrix $[\mathbf{W}^{(1)};\, \mathbf{I}_d]$ has the full
+column rank $d$ for every $\mathbf{W}^{(1)}$, since its lower block is the
+identity. However far the first layer has collapsed, no direction of
+$\mathbf{x}$ is lost at the input of the second layer, whereas the input
+$\mathbf{h}^{(1)} = \mathbf{W}^{(1)} \mathbf{x}$ of the chain has at most the
+rank of $\mathbf{W}^{(1)}$.
+
+What the second layer transmits depends on its weights. Its weight matrix is
+split into two blocks, $\mathbf{W}^{(2)} = [\mathbf{P}^{(2)} \;\;
+        \mathbf{S}^{(2)}]$. The block $\mathbf{P}^{(2)}$ acts on the representation
+$\mathbf{h}^{(1)}$ of the \emph{p}receding layer, and the block
+$\mathbf{S}^{(2)}$ acts on the input $\mathbf{x}$ that is passed on by the
+\emph{s}kip connection. The second representation is then
 (Equation~\eqref{eq:sol-skip-linear})
 \begin{equation}
     \label{eq:sol-skip-linear}
@@ -198,19 +233,25 @@ for two matrices $\mathbf{A}$ and $\mathbf{B}$ yields
     \operatorname{rank}\bigl(\mathbf{P}^{(2)} \mathbf{W}^{(1)} + \mathbf{S}^{(2)}\bigr)
     \geq \operatorname{rank}\bigl(\mathbf{S}^{(2)}\bigr) - q .
 \end{equation}
-If the skip block $\mathbf{S}^{(2)}$ transmits all $d$ directions of
-the input, the right-hand side equals $d - q$, which is the number of directions
-that the first layer has lost. The second layer thus recovers at least as many
-directions as were removed. In the extreme case of a completely collapsed first
-layer, $\mathbf{W}^{(1)} = \mathbf{0}$, the second layer still transmits everything
-that $\mathbf{S}^{(2)}$ transmits.
-Moreover, $\mathbf{S}^{(2)}$ is not multiplied with a second trainable
-matrix, so that it is plausibly not subject to the coupling of two matrices
-that causes the implicit regularization towards low rank
-(Section~\ref{sec:greedy-representation-learning}). Its dynamics resemble those
-of a single layer, which amplifies the strong directions but does not remove
-any. As in the preceding analysis, this reasoning is restricted to the linear
-model and serves as an explanation, not as a proof for the nonlinear network.
+% Note: proof-read
+If the skip block $\mathbf{S}^{(2)}$ can transmit all $d$ directions of
+the input, which requires that the second layer has at least $d$ units, the
+right-hand side equals $d - q$. The second layer then transmits at least as many
+directions as the first layer has lost. The bound is a count and does not state
+that the lost directions are the ones that return. It shows that the rank of the
+first layer no longer limits the second layer. In the extreme case of a
+completely collapsed first layer, $\mathbf{W}^{(1)} = \mathbf{0}$, the second
+layer still transmits everything that $\mathbf{S}^{(2)}$ transmits.
+Moreover, $\mathbf{S}^{(2)}$ acts directly on the input and not on the output
+of a preceding layer, so that it is not part of the chain through which the
+skew of the first layer is passed on and compounded
+(Section~\ref{sec:relevance-ff}). The local objective of the second layer still
+favors the few directions that suffice for it, so the skip connection does not
+remove this skew. The single-layer analysis of Jing et
+al.~\parencite[Sec.~5.1]{Jing2022} suggests, however, that a skew of this kind
+amplifies the strong directions but does not remove any. As in the preceding
+analysis, this reasoning is restricted to the linear model and serves as an
+explanation, not as a proof for the nonlinear network.
 
 \paragraph{Combined effect.}
 The two measures complement each other. The residual targets define \emph{what}

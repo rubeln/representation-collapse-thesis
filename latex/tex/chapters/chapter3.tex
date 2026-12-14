@@ -53,7 +53,6 @@ and the readout by the goodness-weighted mean of the
 candidates~\parencite{Rothe2016}. The idea of discretizing the target range
 into candidates is inspired by the binning of Liu et al.~\parencite{Liu2026}.
 
-% TODO: add further description regarding layer width or that n^(l) is freely choosable
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[
@@ -84,20 +83,24 @@ into candidates is inspired by the binning of Liu et al.~\parencite{Liu2026}.
         \node[tnode] (T1) at (0,3.0)    {$t^{(1)} = y$};
         \node[tnode] (T2) at (5.2,3.0)  {$t^{(2)} = t^{(1)} - r^{(1)}$};
         \node[tnode] (T3) at (10.4,3.0) {$t^{(L)} = t^{(L-1)} - r^{(L-1)}$};
-        \foreach \i in {1,2,3} {
-                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$t^{(\i)}$} ([xshift=-0.5cm]L\i.north); % TODO t^(3) should be t^(L)
+        \foreach \i/\n in {1/1, 2/2, 3/L} {
+                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$t^{(\n)}$} ([xshift=-0.5cm]L\i.north);
             }
         \foreach \i/\j in {1/2, 2/3} {
                 \draw[->] ([xshift=0.5cm]L\i.north) -- node[lab, right, pos=0.45] {$r^{(\i)}$} (T\j.south west);
             }
         \node[lab, anchor=south] at (5.2,3.5) {residual targets (training only)};
     \end{tikzpicture}
+    % Note: proof-read
     \caption{Structure of the Residual Goodness Landscape. Every layer scores
         pairs of an input $\mathbf{x}$ and a candidate value $v$ by its goodness
         $\mathcal{G}^{(l)}$. Layer $l$ is trained on the residual target $t^{(l)}$ and
         its local prediction $r^{(l)}$ is read out from its goodness landscape. The
         representation $\mathbf{h}^{(l)}$ passed to the next layer does not depend
-        on a candidate, and the input $\mathbf{x}$ reaches every layer directly.}
+        on a candidate, and the input $\mathbf{x}$ reaches every layer directly.
+        The dots stand for omitted layers, so that the figure is exact for $L = 3$
+        and continues in the same way for larger $L$. The number of units
+        $n^{(l)}$ can be chosen freely for every layer.}
     \label{fig:rgl-overview}
 \end{figure}
 
@@ -118,10 +121,15 @@ of the layer. After the training of a layer, its weights are frozen, its
 prediction is subtracted from the residual target, and the next layer is
 trained on the remaining residual with a candidate range that is adapted to it.
 The input $\mathbf{x}$ is passed to every layer in addition to the
-representation of its predecessor~\parencite{He2016,Huang2017}. The following
-sections describe the individual components in the order in which they are
-needed: Section~\ref{sec:rgl-data} the data, the candidates and the contrast,
-Section~\ref{sec:rgl-layer} the structure of a single layer,
+representation of its predecessor~\parencite{He2016,Huang2017}. The number of
+units $n^{(l)}$ of a layer is a free hyperparameter, and the layers need not
+have the same width, because the layers are connected only through the
+representation $\mathbf{h}^{(l)}$ of dimension $n^{(l)}$, which enters the
+context of the next layer (Section~\ref{sec:rgl-context}). In the experiments
+of this thesis, $L = 3$ layers with the widths $64$, $32$ and $16$ are used.
+The following sections describe the individual components in the order in which
+they are needed: Section~\ref{sec:rgl-data} the data, the candidates and the
+contrast, Section~\ref{sec:rgl-layer} the structure of a single layer,
 Section~\ref{sec:rgl-training} its local training, and
 Section~\ref{sec:rgl-cascade} the readout, the cascade and the inference.
 

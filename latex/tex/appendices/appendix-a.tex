@@ -247,15 +247,19 @@ $\mathcal{D}$, the mean squared error is
 where $|\mathcal{D}|$ is the number of samples in $\mathcal{D}$.
 
 \paragraph{Empirical quantile.}
-For a sample $a_1, \ldots, a_n$ with empirical distribution function $\hat{F}(x) =
-\frac{1}{n} \sum_{k=1}^{n} \mathbb{1}[a_k \le x]$, the $\alpha$-quantile for $\alpha \in (0, 1)$ is
+For a sample $a_1, \ldots, a_n$ with the sorted values $a_{(1)} \le \ldots \le
+a_{(n)}$ and $\alpha \in (0, 1)$, the $\alpha$-quantile is defined by linear
+interpolation between neighboring sorted values. With $h = (n-1)\alpha + 1$, $j =
+\lfloor h \rfloor$ and $\gamma = h - j$,
 \begin{equation}
     \label{eq:app-quantile}
-    \operatorname{Q}_\alpha(a) = \inf\{x \in \mathbb{R} : \hat{F}(x) \ge \alpha\},
+    \operatorname{Q}_\alpha(a) = (1 - \gamma)\, a_{(j)} + \gamma\, a_{(j+1)},
 \end{equation}
-i.e., the smallest value below which at least a fraction $\alpha$ of the sample lies.
-In contrast to the extreme values of the sample, the quantile does not change
-substantially if a single sample is replaced by an outlier.
+which is the default definition of NumPy. The quantile lies between the smallest
+and the largest value and is a robust substitute for them, since a single outlier does not determine it if $(n-1)\alpha \ge 1$ and $(n-1)(1-\alpha) \ge 1$. For smaller
+$n$, the quantile is an interpolation between the two smallest or the two
+largest values and changes substantially if one of these values is replaced by an
+outlier.
 
 \section{Derivatives}
 \label{app:derivatives}

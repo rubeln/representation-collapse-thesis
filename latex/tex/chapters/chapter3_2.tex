@@ -36,14 +36,17 @@ constants $f_j$ and $\varrho_j$, the goodness
 \end{equation}
 is a convex function of $v$ (Appendix~\ref{app:convex})~\parencite{Boyd2004}. This follows because $z \mapsto
     \operatorname{ReLU}(z)^2$ has the continuous, non-decreasing derivative $z
-    \mapsto 2\operatorname{ReLU}(z)$ and is therefore convex, and because convexity
-is preserved by an affine substitution and by sums with non-negative weights~\parencite{Boyd2004}.
+    \mapsto 2\operatorname{ReLU}(z)$ and is therefore convex, because convexity
+is preserved by the affine substitution $v \mapsto f_j + \varrho_j v$ for every
+real $\varrho_j$, irrespective of its sign, and because a sum of convex functions
+with non-negative coefficients is convex~\parencite{Boyd2004}. The coefficients of
+the sum are $1/n^{(l)} > 0$, whereas the weights $\varrho_j$ may have any sign.
 A convex function on an interval does not exceed the larger of its two boundary
 values~\parencite{Boyd2004}. The goodness of a true value in the interior of the candidate range can
 therefore never be strictly larger than that of both boundary candidates, and
 the argmax of the goodness over the candidates cannot identify an interior
 target. This holds independently of the weights and cannot be repaired by
-training. % TODO: Das hier ist sehr gut! Prüfen Sie die Annahme "non-negative weights": Bei negativen Gewichten rho_j ist die Summe nicht mehr konvex; präzisieren Sie, ob dieser Fall ausgeschlossen wird oder die Aussage nur für gemischte Vorzeichen gilt.
+training.
 
 \begin{figure}[H]
     \centering
@@ -108,16 +111,18 @@ the range of the layer. Since the code is a fixed function of the candidate,
 these codes are computed once, as soon as the range of the layer has been
 determined, and remain constant during its training.
 
-As an example, consider $K = 5$ on the range $[0, 1]$ with centers at $0$, % TODO: try to make sure that the numbers kinda fit to eq:rgl_bumb
-$0.25$, $0.5$, $0.75$ and $1$, and thus the width $\omega = 0.1875$. A
-candidate $v = 0.5$ yields roughly the code $(0.03, 0.41, 1.00, 0.41, 0.03)$,
-and $v = 0.6$ yields roughly $(0.01, 0.18, 0.87, 0.73, 0.10)$. The number $v$ is thus turned into $K$ numbers, which are appended to
-the context and multiplied with the learned weights
-$\mathbf{W}^{(l)}_{\mathrm{cand}}$ (Section~\ref{sec:rgl-goodness}) at the
-place where FF places the one-hot label. The bumps do not describe the sample.
-In the California housing dataset~\parencite{Pace1997}, for instance, the $d =
-    8$ housing features form the context $\mathbf{x}$, whereas the candidate $v$ is
-a hypothetical house value, and the bumps merely encode this guess.
+As an example, consider $K = 5$ on the range $[0, 1]$ with centers at $0$,
+$0.25$, $0.5$, $0.75$ and $1$, and thus the width $\omega = 0.75 \cdot 0.25 =
+    0.1875$. According to Equation~\eqref{eq:rgl-bump}, a candidate $v = 0.5$
+yields the code $(0.03, 0.41, 1.00, 0.41, 0.03)$, and $v = 0.6$ yields $(0.01,
+    0.18, 0.87, 0.73, 0.10)$, rounded to two decimals. The number $v$ is thus
+turned into $K$ numbers, which are appended to the context and multiplied with
+the learned weights $\mathbf{W}^{(l)}_{\mathrm{cand}}$
+(Section~\ref{sec:rgl-goodness}) at the place where FF places the one-hot
+label. The bumps do not describe the sample. In the California housing
+dataset~\parencite{Pace1997}, for instance, the $d = 8$ housing features form
+the context $\mathbf{x}$, whereas the candidate $v$ is a hypothetical house
+value, and the bumps merely encode this guess.
 
 The code makes the dependence of the pre-activation on the candidate nonlinear.
 The candidate contribution to a unit is a weighted sum of Gaussians, which can
@@ -209,22 +214,22 @@ For a fixed input $\mathbf{x}$, the map $v \mapsto
     \mathcal{G}^{(l)}(\mathbf{x}, v)$ is the \emph{goodness landscape} of layer $l$
 for this input. Its shape is controlled by two parts of
 Equation~\eqref{eq:rgl-preactivation}. The context term
-$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ depends
-on the sample, but not on the candidate, and selects which units are active.
-The candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}}
-    \boldsymbol{\varphi}^{(l)}(v)$ depends on the candidate, but not on the sample,
-and shifts the activity of every unit as a function of $v$. The landscape is
-the superposition of both effects, and the ReLU is where they interact: a unit
-is strongly active only if the context and the candidate term together push its
-pre-activation above zero. The bumps alone therefore do not determine the
-goodness. If, for example, a unit has large weights on the bumps around a value
-$v^{*}$ and the context of a sample puts it close to its threshold, only
-candidates near $v^{*}$ activate it. Other units do the same for other values,
-and the goodness is high at those candidates for which many units that are
-active in the context are also tuned to the candidate. This is how the
-landscape obtains its peak at the true value. The training objective of
-Section~\ref{sec:rgl-training} aims at a landscape in which the true residual
-target obtains a higher goodness than the other candidates of the same input.
+$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ depends on the sample, but
+not on the candidate, and selects which units are active. The candidate term
+$\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$ depends on the
+candidate, but not on the sample, and shifts the activity of every unit as a
+function of $v$. The landscape is the superposition of both effects, and the
+ReLU is where they interact: a unit is strongly active only if the context and
+the candidate term together push its pre-activation above zero. The bumps alone
+therefore do not determine the goodness. If, for example, a unit has large
+weights on the bumps around a value $v^{*}$ and the context of a sample puts it
+close to its threshold, only candidates near $v^{*}$ activate it. Other units
+do the same for other values, and the goodness is high at those candidates for
+which many units that are active in the context are also tuned to the
+candidate. This is how the landscape obtains its peak at the true value. The
+training objective of Section~\ref{sec:rgl-training} aims at a landscape in
+which the true residual target obtains a higher goodness than the other
+candidates of the same input.
 
 \subsection{Hand-Over of the Representation}
 \label{sec:rgl-hand-over}
@@ -240,7 +245,7 @@ The representation is therefore formed from the \emph{candidate-free
     pre-activation} $\mathbf{z}^{(l)}_{\mathrm{ctx}} =
     \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$, which is
 Equation~\eqref{eq:rgl-preactivation} with the code of the candidate set to
-zero. It is rectified and normalized, % TODO: [Wichtig] Der Kandidatencode ist beim Training nie null (mehrere Gauß-Komponenten sind immer aktiv). Die weitergereichte Repräsentation ReLU(W_ctx u + b) wurde so nie trainiert. Da die Summe der Komponenten im Inneren annähernd konstant ist, lässt sich außerdem ein konstanter Anteil fast beliebig zwischen b und W_cand verschieben, ohne die Goodness stark zu ändern, wohl aber h. Begründen Sie die Wahl und vergleichen Sie Alternativen, z. B. Mittel über alle Kandidaten oder Auswertung bei v̂.
+zero. It is rectified and normalized,
 \begin{equation}
     \label{eq:rgl-hand-over}
     \mathbf{h}^{(l)} = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})\bigr),
@@ -249,11 +254,36 @@ zero. It is rectified and normalized, % TODO: [Wichtig] Der Kandidatencode ist b
 \end{equation}
 where $\mu(\mathbf{a})$ and $\tau(\mathbf{a})$ are the mean and the population
 standard deviation (division by the number of components) of the components of $\mathbf{a}$ and $\varepsilon = 10^{-8}$ ensures
-numerical stability~\parencite{Wu2018}.% TODO: [Quelle] Gl. (3.10) ist Layer Normalization ohne lernbare Parameter. Die Primärquelle ist Ba, Kiros & Hinton (2016), "Layer Normalization", nicht Group Normalization [32]. Füge die Quelle dem literature.bib hinzu, falls noch nicht da
- As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
+numerical stability. This is layer normalization without learnable
+parameters~\parencite{Ba2016}. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
 removes the magnitude of the activity, so that the next layer cannot read the goodness of its
 predecessor but has to form its own. In contrast to the normalization by the L2
-norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Wu2018}, which
+norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Ba2016}, which
 yields components of zero mean and unit variance.
 The representation $\mathbf{h}^{(l)}$ is computed once the layer is trained
 and is not altered by the training of later layers.
+
+% Note: proof-read
+\paragraph{Choice of the candidate-free representation.}
+The code of the candidate is never zero during the training of a layer: for
+every candidate, several components of the population code are active, and
+their sum is almost constant inside the candidate range (about $1.9$ for the
+width of Equation~\eqref{eq:rgl-bump}). The layer is therefore only trained on
+pre-activations of the form $\mathbf{z}^{(l)}_{\mathrm{ctx}} +
+    \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$, and
+$\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ is an activity that it
+has never been trained on. Since the units have no bias, the almost constant
+part of the candidate term acts like a bias of every unit, which is learned in
+the candidate block only and is missing in $\mathbf{h}^{(l)}$. The
+representation is therefore not guaranteed to be shaped by the goodness
+objective in the same way as the activities that enter the goodness. The
+candidate-free pre-activation was chosen because it needs neither a candidate
+nor the true target, it is available at inference after a single matrix
+product, and training and inference use the same representation. Alternatives
+are the mean of the rectified activities over all grid candidates, the same
+mean weighted by the distribution $\mathbf{p}^{(l)}$, and the evaluation at the
+local prediction $r^{(l)}$. These stay within the range of candidate values
+that the layer was trained on, but they require an evaluation of the activities
+for $M$ candidates or an additional evaluation per sample. They are not
+compared with the chosen representation in this thesis, so that it remains open
+whether the choice matters for the accuracy.

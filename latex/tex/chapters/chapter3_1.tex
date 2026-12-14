@@ -31,17 +31,29 @@ steps later in the training need data on which the network has not been fitted.
 From the training portion, a further part is held out as a \emph{validation
     set}. The remaining samples form the \emph{fit set}
 $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on which all
-weights of the network are determined. The
-validation set does not influence the weights directly. It is used to select
-the weights of a layer among the states that occur during its training and to
-select the depth of the cascade~\parencite{Hastie2009}, which will be further
-explained respectively in Section~\ref{sec:rgl-checkpoint} and
-Section~\ref{sec:rgl-depth}. 
-The test portion is used exclusively for the final % TODO: explain why there is a split of 70/20/10 and if the split is random seed or not
-assessment~\parencite{Hastie2009}. In the experiments of this thesis, $20\,\%$
-of the data form the test portion, $10\,\%$ the validation set, and $70\,\%$
-the fit set. The fit set is therefore part of the training portion, namely the
-part that remains after the validation set has been held out.
+weights of the network are determined. The validation set does not influence
+the weights directly. It is used to select the weights of a layer among the
+states that occur during its training and to select the depth of the
+cascade~\parencite{Hastie2009}, which will be further explained respectively in
+Section~\ref{sec:rgl-checkpoint} and Section~\ref{sec:rgl-depth}. The test
+portion is used exclusively for the final assessment~\parencite{Hastie2009}. In
+the experiments of this thesis, $20\,\%$ of the data form the test portion,
+$10\,\%$ the validation set, and $70\,\%$ the fit set. The fit set is therefore
+part of the training portion, namely the part that remains after the validation
+set has been held out.
+
+The split is random. The samples are permuted with a fixed random seed, the
+first $20\,\%$ form the test portion, and the validation set is a random
+$12.5\,\%$ of the remaining training portion, which amounts to $10\,\%$ of the
+data. The seed makes the split reproducible, and a single split per dataset is
+used. The test share of $20\,\%$ is a common choice for a hold-out split. % TODO: add source with examples of the same split
+ The
+share of the validation set is a conventional choice and a compromise: the
+validation set has to be large enough to select the weights and the depth
+reliably, whereas every sample that is held out is no longer available for
+fitting the weights. For the Diabetes Progression dataset with $442$ samples,
+the split yields $310$ fit, $44$ validation and $88$ test samples, so that the
+validation error of a small dataset is a noisy criterion.
 
 \paragraph{Standardization.} The goodness is formed from squared activities, and the candidate range and the
 widths of the population code are derived from the scale of the target. The
@@ -49,14 +61,28 @@ scale of the data therefore enters the training directly, and the raw units of
 a dataset (for instance prices or counts) would make the same hyperparameters
 behave differently from dataset to dataset. The input features are thus
 standardized to zero mean and unit variance~\parencite{LeCun1998} with the
-statistics of the entire training portion (fit set and validation set), % TODO: Die Standardisierung nutzt auch das Validierungsset, das später Gewichte und Tiefe auswählt, und widerspricht der Aussage, alle Kalibrierungskonstanten würden auf dem Fit-Set bestimmt. Sauberer: nur Fit-Set. Geben Sie außerdem an, wie kategoriale Merkmale und fehlende Werte behandelt werden.
-so that
+statistics of the entire training portion (fit set and validation set), so that
 no information of the test portion enters the training. The target is
 standardized analogously with the mean $\mu_y$ and the standard deviation
 $\tau_y$ of the training portion, such that $y = (y_{\mathrm{raw}} - \mu_y) /
     \tau_y$. Predictions $\hat{y}$ of the network are transformed back to the
 original scale by $\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} + \mu_y$. All
 quantities in the remainder of this chapter refer to the standardized values.
+
+The statistics are thus not computed on the fit set alone, which is a deviation
+from a strict separation of the data: the validation set, which later selects
+weights and depth, is not entirely independent of the preprocessing. The
+influence is limited to a mean and a standard deviation per feature and for the
+target, which are computed without a model and without a selection step, and no
+weight of the network is determined on the validation set. A strictly clean
+variant would compute the statistics on the fit set only.
+
+All features of the datasets used in this thesis are numeric. Features that
+encode categories by integers, for example the season or the weather situation
+in the Bike Sharing dataset, are treated like the other numeric features and
+are standardized, and no one-hot encoding is applied. Samples with missing
+values are removed before the split, which affects only the Auto MPG dataset
+(missing horsepower values). % TODO: add source
 
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
@@ -94,8 +120,24 @@ by the quantiles $\alpha_0 = 0.001$ and $1 - \alpha_0$,
     v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}), \qquad
     v^{(l)}_{\max} = \operatorname{Q}_{1-\alpha_0}(t^{(l)}).
 \end{equation}
-The use of quantiles instead of the extreme values makes the range robust % TODO: Zu berücksichtigen: Bei kleinen Datensätzen ist diese Robustheit nicht gegeben: Mit der Definition (A.18) ist Q_0,001 für nfit < 1000 genau das Minimum und Q_0,999 genau das Maximum (Diabetes: nfit = 310). Ein einzelner Ausreißer bestimmt dann den Bereich. Entweder α0 abhängig von nfit wählen oder die Aussage einschränken. Prüfen Sie auch, ob der Code Typ-1-Quantile oder interpolierte Quantile (NumPy-Standard) verwendet.
-against single outliers~\parencite{Huber2009}. The price is that the residual
+% Note: Proof-read
+The use of quantiles instead of the extreme values makes the range robust
+against single outliers~\parencite{Huber2009}, provided that the fit set is
+large. The quantile is computed by linear interpolation between the sorted
+values (Appendix~\ref{app:statistics}), as it is the default of NumPy. For
+$n_{\mathrm{fit}} \le 1000$, the position of $\operatorname{Q}_{\alpha_0}$ lies
+below the second smallest value, and that of $\operatorname{Q}_{1-\alpha_0}$
+above the second largest value. The range is then an interpolation between the two most
+extreme residual targets on each side, and a single outlier determines it
+substantially. For the Diabetes Progression dataset with
+$n_{\mathrm{fit}} = 310$, for instance, $\operatorname{Q}_{\alpha_0}$ lies
+$31\,\%$ of the way from the smallest to the second smallest value. The
+robustness is therefore given only for $n_{\mathrm{fit}} \gtrsim
+    1/\alpha_0 = 1000$ samples. For smaller datasets, an outlier widens the range,
+so that the spacing $\Delta^{(l)}$ of the grid grows and some of the candidates
+lie in a region without targets. The value $\alpha_0$ is not adapted to
+$n_{\mathrm{fit}}$. If robustness is also required for small datasets, $\alpha_0$
+would have to be chosen larger. The price of the quantiles is that the residual
 targets of at most $0.1\,\%$ of the samples on each side lie beyond the range
 and are assigned to its boundary (Section~\ref{sec:rgl-negatives}). In contrast
 to a window that is symmetric around zero, the range follows the distribution
@@ -179,8 +221,8 @@ away, and each of them contributes to the objective
 The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
 The positive role is therefore assigned to the grid point that is nearest to
 it. Let $\tilde{t}^{(l)} = \operatorname{clip}(t^{(l)}, v^{(l)}_{\min},
-    v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range
-of the layer. Since the grid is equidistant, the index of the nearest grid point
+    v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range of
+the layer. Since the grid is equidistant, the index of the nearest grid point
 is obtained by rounding,
 \begin{equation}
     \label{eq:rgl-positive-index}
@@ -229,20 +271,25 @@ within the range and is not restricted to the grid points. The target of the
 objective, however, is the nearest grid point, so that the minimizer of the
 objective reproduces the conditional expectation of the target only up to the
 deviation of Equation~\eqref{eq:rgl-discretization-error}
-(Section~\ref{sec:rgl-proper}). What the grid does not resolve remains in the
+(Section~\ref{sec:rgl-proper}). % Note: proof-read
+What the grid does not resolve remains in the
 residual of the layer, and the next layer works on a grid that is adapted to
 this residual and is generally finer (Section~\ref{sec:rgl-residual}). The
 second drawback is reduced, as neighboring candidates receive similar codes
 (Section~\ref{sec:rgl-bump}) and thereby similar goodness values. The loss
 does, however, not penalize a wrong candidate more strongly if it is farther
-away, % TODO: [Vorschlag] Genau dieses Problem adressiert HL-Gauss, also ein Gauß-förmig geglättetes Ziel statt Two-Hot (Imani & White 2018; Farebrother et al. 2024, "Stop Regressing"). Als Alternative erwähnen, idealerweise als Ablation testen.
-such that an ordinal structure is only encouraged by the smoothness of the
-code and not enforced. The third drawback is not removed. A single layer cannot
-predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ (targets outside are
-assigned to its boundary), which is only partly compensated by the summation
-over the cascade, because the part of an extreme target that a layer cannot
-reach remains in its residual (Section~\ref{sec:rgl-residual}). The range is,
-however, determined by the data and is not a design parameter that has to be
-chosen in advance. The successive refinement of intervals in the approach of
-Liu et al.~\parencite{Liu2026} is related to the cascade of the RGL
+away, such that an ordinal structure is only encouraged by the smoothness of
+the code and not enforced. This is the problem that HL-Gauss addresses by
+replacing the one-hot target with a Gaussian that is centered at the target and
+integrated over the grid cells, so that the candidates near the target share
+the positive role~\parencite{Imani2018,Farebrother2024}. This construction is
+an alternative to the one-hot positive datum, and it is not part of the RGL as
+presented here. The third drawback is not removed. A single layer cannot
+predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ (targets outside
+are assigned to its boundary), which is only partly compensated by the
+summation over the cascade, because the part of an extreme target that a layer
+cannot reach remains in its residual (Section~\ref{sec:rgl-residual}). The
+range is, however, determined by the data and is not a design parameter that
+has to be chosen in advance. The successive refinement of intervals in the
+approach of Liu et al.~\parencite{Liu2026} is related to the cascade of the RGL
 (Section~\ref{sec:rgl-residual}).

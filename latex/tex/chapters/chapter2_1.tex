@@ -60,26 +60,28 @@ for regression in this thesis.
 \label{sec:greedy-representation-learning}
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\textwidth]{img/Airfoil_Sound_Pressure_mse.png}
+    \includegraphics[width=1.0\textwidth]{img/Airfoil_Sound_Pressure_mse.png} % TODO: update figure
     \caption{Training and test mean squared error (standardized targets) of a
-        forward-only regressor and a regressor of the same architecture trained
-        with Adam on the Airfoil dataset.}
+        forward-only regressor and a regressor of the same architecture of 64,
+        32 and 16 neurons for the three hidden layers trained with Adam on the
+        Airfoil dataset.}
     \label{fig:airfoil_fo_vs_adam}
 \end{figure}
 
 Even if the construction of negative data for continuous targets is set aside,
 FF for regression suffers from a second, more fundamental difficulty, which
 concerns the learning dynamics themselves. In preliminary experiments, the
-training mean squared error of FF-based regressors was observed to plateau
-after very few epochs when comparing it to an Adam regressor as seen in an
-example shown in Figure~\ref{fig:airfoil_fo_vs_adam}, which indicates that the
-network stops extracting additional information early. This subsection argues
-that this behavior is a consequence of the local, greedy, layer-wise training
-of FF. Since no global error gradient as in backpropagation reaches the layers,
-every layer is optimized solely to solve its own task as well and as early as
-possible. This drives its representation towards a low-dimensional subspace, a
-phenomenon known as \emph{dimensional collapse}, which the subsequent layers
-are unable to reverse.
+training error of forward-only regressors plateaued after a small fraction of
+the training, while that of an Adam-trained regressor with the same
+architecture kept decreasing (Figure~\ref{fig:airfoil_fo_vs_adam}). This
+indicates that the network stops extracting additional information early. This
+subsection argues that this behavior is a consequence of the local, greedy,
+layer-wise training of FF. Since no global error gradient as in backpropagation
+reaches the layers, every layer is optimized solely to solve its own task as
+well and as early as possible. This skews its representation towards the few
+directions that suffice for this task, and since the subsequent layers cannot
+restore what is lost, the skew accumulates across the layers into a
+low-dimensional subspace, a phenomenon known as \emph{dimensional collapse}.
 
 \paragraph{Lazy depth.}
 The observable consequence of this behavior is called \emph{lazy depth} in this
@@ -118,22 +120,32 @@ even if a later layer would require it. Since the subsequent layer only
 receives the output of the preceding layer, information that has been discarded
 once cannot be recovered.
 
-This effect is aggravated by the nature of the local objective in regression.
-If each layer is trained to predict the scalar target by a linear read-out of
-its representation, the prediction depends on the representation only through
-its projection onto the single direction given by the read-out weights. The
-gradient of the local error with respect to the representation of a sample is
-accordingly a multiple of this one direction. The update therefore mainly
-strengthens the variation of the representation along this direction, because
-this is the variation that reduces the training error. The remaining $n^{(l)} -
-    1$ directions are not required to reach a low training error and receive hardly
-any learning signal. Once the error has dropped quickly through this one
-direction, a layer that is optimized to predict the target as precisely and as
-early as possible has no incentive to develop the remaining directions, even
-though they could carry finer details of the target
-\parencite[Sec.~2.3]{NIPS2006}. A classification objective with $C$ classes, in
-contrast, requires the representation to separate several classes and thereby
-makes use of more directions.
+% Note: source that would proof that this argument is valid for not only linear read-out 
+% but on a broader term would make this cleaner
+This effect is aggravated if the local objective is a regression loss on a
+linear read-out. The following argument makes this assumption explicitly: it
+applies to forward-only networks in which each layer is trained to predict the
+scalar target with a squared error through a linear read-out of its own
+representation, such as the forward-only regressor of
+Figure~\ref{fig:airfoil_fo_vs_adam}. It does not apply to the goodness
+objective of FF or to the cross-entropy over candidate values of the RGL
+(Chapter~\ref{chap:rgl}), since neither has this form. For these objectives,
+the argument of this subsection is limited to the greedy structure and to the
+implicit regularization described below. If each layer is trained to predict
+the scalar target by a linear read-out of its representation, the prediction
+depends on the representation only through its projection onto the single
+direction given by the read-out weights. The gradient of the local error with
+respect to the representation of a sample is accordingly a multiple of this one
+direction. The update therefore mainly strengthens the variation of the
+representation along this direction, because this is the variation that reduces
+the training error. The remaining $n^{(l)} - 1$ directions are not required to
+reach a low training error and receive hardly any learning signal. Once the
+error has dropped quickly through this one direction, a layer that is optimized
+to predict the target as precisely and as early as possible has no incentive to
+develop the remaining directions, even though they could carry finer details of
+the target \parencite[Sec.~2.3]{NIPS2006}. A classification objective with $C$
+classes, in contrast, requires the representation to separate several classes
+and thereby makes use of more directions.
 
 \paragraph{Dimensional collapse.}
 The representations of a layer can be regarded as a cloud of points in a space
@@ -195,18 +207,31 @@ the larger class of forward-only networks, of which FF is one member. The steps
 are therefore formulated for FF and subsequently stated for forward-only
 networks in general.
 
-First, in end-to-end training, a layer is at least rewarded by the following
-layers for preserving directions that they need, and the collapse occurs
-nevertheless. In FF, this feedback is absent, since every layer is trained
-exclusively on its own objective. From the perspective of one layer, the
-training thus corresponds to the single-layer case, in which the directions
-that suffice for the local objective are amplified fastest, and no later layer
-asks for the remaining ones. The spread of the representation is therefore
-skewed towards the few directions that suffice for the local objective. This
-skew need not be pronounced after the first layer, since the loss of directions
-develops gradually.
+% Note: proof-read
+First, the local objective skews the spread of the representation of a layer
+towards the directions that it needs itself. In end-to-end training, a layer is
+at least rewarded by the following layers for preserving directions that they
+need, and the collapse occurs nevertheless \parencite[Sec.~5]{Jing2022}. In FF,
+this feedback is absent, since every layer is trained exclusively on its own
+objective with a stop-gradient on its input (Equation~\eqref{eq:gr-greedy-flow}).
+The update of a layer therefore reinforces the directions that reduce its own
+local loss, and no later layer asks for the remaining ones. For a local
+regression objective with a linear read-out, this is a single direction, as
+argued in Section~\ref{sec:greedy-representation-learning}. This step does not
+claim that one layer collapses on its own. The single-layer analysis of Jing et
+al.~\parencite[Sec.~5.1]{Jing2022} shows only that strong directions are
+amplified faster than weak ones while none of them vanishes, and the same holds
+here: the first step produces a skew of the spread, not yet a loss of
+directions. The collapse in the sense of Jing et al. is a property of coupled
+layers and is addressed in the next step. The skew is also expected to be
+modest after the first layer, since a direction loses its variation only
+gradually.
 
-Second, the subsequent layer cannot repair what the first layer has lost. This
+Second, the skew is passed on and accumulates across the layers, which turns it
+into a collapse. In FF, the layers are not coupled by gradients as in the
+analysis of Jing et al.~\parencite{Jing2022}, but they are coupled by their
+inputs, since every layer is trained on the output of its predecessor. The
+subsequent layer cannot repair what the first layer has lost. This
 can be illustrated with two stacked linear layers, as analyzed in the cited
 work. Let $\mathbf{W}^{(1)}$ denote the weight matrix of the first layer and
 $\mathbf{W}^{(2)}$ that of the second layer, such that an input $\mathbf{x}$ is
@@ -226,20 +251,34 @@ product of two matrices, this is expressed by the \emph{rank inequality}
     \label{eq:gr-rank-inequality}
     \operatorname{rank}(\mathbf{W}^{(2)} \mathbf{W}^{(1)}) \leq \min\bigl(\operatorname{rank}(\mathbf{W}^{(1)}), \operatorname{rank}(\mathbf{W}^{(2)})\bigr).
 \end{equation}
+% TODO: this is not directly correct. The direction can be restored with ReLU and specific normalization but the information can not be restored. Decide for yourself if argumenting with matrix rank would make sense when a small variance is the actual indicative factor of dimensional collapse.
 No choice of $\mathbf{W}^{(2)}$ can thus restore a direction that $\mathbf{W}^{(1)}$ has
 removed. Since the number of independent directions of a representation cannot
 exceed the rank of the transformation that produced it, any reduction in the
 first layer is passed on to all subsequent layers, however small it is.
 Moreover, the second layer is itself trained greedily on an input that is
-already skewed, such that its own strong directions are amplified again and the
-effect accumulates with every layer. The collapse is therefore expected to be
+already skewed. Its local objective again amplifies the few directions that
+suffice for it, now starting from a representation in which the others are
+already weak, and nothing in its objective restores them. The skew of the first
+step therefore compounds with every layer, so that directions are not only
+amplified unevenly but become negligible in the deeper layers. The collapse is therefore expected to be
 weak in the first layer and to grow with the depth of the network, which agrees
 with the observation of \parencite[Appendix~C]{Jing2022}.
 
-Third, the normalization between the layers does not counteract the collapse.
-L2 normalization and layer normalization rescale the activity vector of a
-sample as a whole (Section~\ref{sec:ff-layer-norm}), but they do not change
-which directions carry the variation of the representation.
+Third, the normalization between the layers cannot restore a lost direction
+either, but it is not neutral with respect to the distribution of the
+variation. L2 normalization rescales the activity vector of every sample with
+its own factor, and layer normalization additionally subtracts the mean over
+the units (Section~\ref{sec:ff-layer-norm}). Both operations act on every
+sample separately and cannot increase the rank of the matrix of
+representations, so that the rank inequality above is unaffected. They can,
+however, change the covariance spectrum, because the samples are weighted
+differently and, for layer normalization, the direction of the mean is removed,
+and thereby the share of the variation that the directions carry. Whether the
+normalization weakens the collapse is therefore an empirical question. In the
+trained networks of Chapter~\ref{chap:rgl}, the layer normalization raises the
+effective rank slightly, but it leaves it far below the width of the layers
+(Appendix~\ref{app:effective-rank-norm}).
 
 Taken together, every layer quickly learns the few directions that suffice for
 its local objective. The remaining directions, which would carry the finer
@@ -253,10 +292,11 @@ result from the general design of FF as a classification algorithm that
 requires positive and negative data. Since the three steps hold for
 forward-only networks in general, the problem is not specific to FF but relates
 to the general issue of forward-only neural networks, of which FF is naturally
-a part. This conclusion is plausible but not proven for FF. Appendix~\ref{app:effective-rank}
-confirms that dimensional collapse occurs in the deeper layers of the networks
-considered in this thesis, for both Forward-Once and FF, and that it is weaker
-for FF (Table~\ref{tab:spectrum-collapse}). In the first layer, no consistent
+a part. This conclusion is plausible but not proven for FF.
+Appendix~\ref{app:effective-rank} confirms that dimensional collapse occurs in
+the deeper layers of the networks considered in this thesis, for both
+Forward-Once and FF, and that it is weaker for FF
+(Table~\ref{tab:spectrum-collapse}). In the first layer, no consistent
 reduction is found, which is in line with a collapse that builds up with depth
 rather than appearing immediately.
 

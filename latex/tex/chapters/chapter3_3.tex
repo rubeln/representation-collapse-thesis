@@ -3,17 +3,17 @@
 
 With the data prepared (Section~\ref{sec:rgl-data}) and the structure of the
 layer defined (Section~\ref{sec:rgl-layer}), the layer can be trained. The
-weights $\mathbf{W}^{(l)}$ of layer $l$ are determined
-by a local objective that is computed exclusively from the goodness values of
-this layer, while all layers below are frozen. The order of this section
-follows the course of the training. A training step starts with an objective
-that states what a good goodness landscape is (Section~\ref{sec:rgl-loss}),
-whose optimum is examined in Section~\ref{sec:rgl-proper} to make sure that it
-asks for the right thing. The objective is then turned into a change of the
-weights by its gradient (Section~\ref{sec:rgl-gradient}), and this step is
-repeated over many epochs by an optimizer (Section~\ref{sec:rgl-optimization}).
-During these epochs, the validation set decides which state of the weights is
-kept (Section~\ref{sec:rgl-checkpoint}). Afterwards, the layer is read out
+weights $\mathbf{W}^{(l)}$ of layer $l$ are determined by a local objective
+that is computed exclusively from the goodness values of this layer, while all
+layers below are frozen. The order of this section follows the course of the
+training. A training step starts with an objective that states what a good
+goodness landscape is (Section~\ref{sec:rgl-loss}), whose optimum is examined
+in Section~\ref{sec:rgl-proper} to make sure that it asks for the right thing.
+The objective is then turned into a change of the weights by its gradient
+(Section~\ref{sec:rgl-gradient}), and this step is repeated over many epochs by
+an optimizer (Section~\ref{sec:rgl-optimization}). During these epochs, the
+validation set decides which state of the weights is kept
+(Section~\ref{sec:rgl-checkpoint}). Afterwards, the layer is read out
 (Section~\ref{sec:rgl-cascade}).
 
 \subsection{Contrastive Objective}
@@ -108,19 +108,20 @@ leaves unexplained is passed on as the residual target of the next layer
             \addlegendentry{$\chi = 2$}
         \end{axis}
     \end{tikzpicture}
-    \caption{Loss of a pair with a single negative candidate. (a) The FF loss % TODO: mention what G+ and G- are
-        evaluates the positive and the negative datum separately against the
-        threshold $\theta$ and thus depends on the absolute level of the
-        goodness. (b) The symmetric loss depends only on the difference
+    \caption{Loss of a pair with a single negative candidate. $\mathcal{G}^{+}$ and
+        $\mathcal{G}^{-}$ denote the goodness of the positive and of the negative
+        datum with sample data. (a) The FF loss evaluates the positive and the negative
+        datum separately against the threshold $\theta$ and thus depends on the absolute
+        level of the goodness. (b) The symmetric loss depends only on the difference
         $\mathcal{G}^{-} - \mathcal{G}^{+}$ of the two goodness values; the sharpness $\chi$ steepens it.}
     \label{fig:rgl-loss-comparison}
 \end{figure}
 
 \paragraph{Relation to the loss of FF.}
 The loss takes the place of the threshold-based loss of the original FF, and
-Figure~\ref{fig:rgl-loss-comparison} contrasts the two forms. With
-$\iota = \iota^{(l)}(t^{(l)}_i)$ the index of the positive candidate, the loss
-can be written as
+Figure~\ref{fig:rgl-loss-comparison} contrasts the two forms. With $\iota =
+    \iota^{(l)}(t^{(l)}_i)$ the index of the positive candidate, the loss can be
+written as
 \begin{equation}
     \label{eq:rgl-loss-pairwise}
     \ell^{(l)}_i = \log\Bigl(1 + \sum_{m \neq \iota} \exp\bigl(\chi\,(\mathcal{G}^{(l)}_{i,m} - \mathcal{G}^{(l)}_{i,\iota})\bigr)\Bigr).
@@ -136,7 +137,38 @@ invariant to an addition of the same constant to all goodness values of an
 input~\parencite{Bridle1990}. The loss therefore depends only on the
 differences between the candidates of the same input, and no threshold has to
 be chosen. These are the differences that the readout evaluates at inference
-(Section~\ref{sec:rgl-readout}). % TODO: [Vorschlag] Reviewer werden fragen, was an diesem Verfahren noch FF ist und was es von einem lokalen Kreuzentropie-Klassifikator bzw. einem layerweise trainierten Energy-Based Model unterscheidet (M Auswertungen statt zweier Forward-Pässe, kein Schwellwert). Eine kurze, offene Abgrenzung stärkt die Arbeit.
+(Section~\ref{sec:rgl-readout}).
+
+% Note: proof-read
+\paragraph{Delimitation from related formulations.}
+The change of the loss raises the question of what is still FF in this
+procedure. The RGL keeps the defining properties named at the beginning of this
+chapter: the goodness is the squared activity of a layer, a layer learns by the
+contrast between positive and negative data of the same input, and every layer
+is trained locally without an error signal that is propagated
+backwards~\parencite{hinton2022forward}. It differs from the original in three
+respects. A layer evaluates the goodness of $M$ candidates for every input and
+not of two data in two forward passes, which is inexpensive because of the
+factorization of the pre-activation (Section~\ref{sec:rgl-readout}). There is
+no threshold, so that the loss depends only on differences of goodness values.
+And the negative data are all other candidates of the grid and not sampled.
+
+Two other readings of the construction are possible. Each layer can be seen as
+a locally trained energy-based model with the negative goodness as the energy,
+which scores pairs of an input and a candidate value as energy-based models for
+regression do~\parencite{Gustafsson2020}, but with one model per layer instead
+of one trained end-to-end. It also resembles a local cross-entropy classifier
+over the $M$ cells of the grid, as used in local layer-wise
+learning~\parencite{Nokland2019}. The difference to such a classifier is where
+the candidate enters. A local classifier predicts the cell from the activity of
+the layer through an auxiliary output weight matrix. In the RGL, the candidate
+is an input of the layer, as the label is in FF, and the scores are the
+goodness values of the layer itself, so that no additional output weights
+exist. Whether the RGL is still called FF depends on how narrowly FF is
+defined. If FF is understood as the threshold-based loss on two forward passes,
+the RGL is a different method. If it is understood as goodness, contrast
+between positive and negative data, and local learning, it is an instance of
+it, and this thesis uses the second understanding.
 
 \begin{figure}[H]
     \centering
@@ -188,9 +220,8 @@ an input $\mathbf{x}$, let $\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) =
     \mathbb{E}\bigl[\boldsymbol{\varpi}^{(l)}(t^{(l)}) \mid \mathbf{x}\bigr]$ be
 the expected one-hot distribution of the positive datum given the input, i.e.,
 $\bar{\varpi}^{(l)}_m(\mathbf{x})$ is the probability that the candidate $m$ is
-the one nearest to the target. Since the
-cross-entropy is linear in the target distribution, the expected loss given
-$\mathbf{x}$ is
+the one nearest to the target. Since the cross-entropy is linear in the target
+distribution, the expected loss given $\mathbf{x}$ is
 \begin{equation}
     \label{eq:rgl-proper}
     \mathbb{E}\bigl[\ell^{(l)} \mid \mathbf{x}\bigr] = - \sum_{m=1}^{M} \bar{\varpi}^{(l)}_m(\mathbf{x}) \log p^{(l)}_m(\mathbf{x})
@@ -214,9 +245,9 @@ of the mean squared error~\parencite{Hastie2009}, which motivates the readout
 by the mean (Section~\ref{sec:rgl-readout}). The readout reproduces the
 conditional expectation of the target up to the deviation of at most
 $\Delta^{(l)}/2$, which is the price of the one-hot positive datum
-(Section~\ref{sec:rgl-negatives}). Second, the shortcut that was
-identified for FF with sampled negatives is not optimal: a layer that ignores
-$\mathbf{x}$ incurs the non-negative penalty $\mathbb{E}_{\mathbf{x}}\,
+(Section~\ref{sec:rgl-negatives}). Second, the shortcut that was identified for
+FF with sampled negatives is not optimal: a layer that ignores $\mathbf{x}$
+incurs the non-negative penalty $\mathbb{E}_{\mathbf{x}}\,
     D_{\mathrm{KL}}(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\|\,
     \mathbf{p}^{(l)})$, which vanishes only if the distribution of the positive
 candidate does not depend on $\mathbf{x}$. These statements hold for the
@@ -273,7 +304,24 @@ earlier layers, and no quantity of later layers is required. The update is
 therefore local in the sense of FF~\parencite{hinton2022forward}, and the gradient does not contain
 information about the residual targets of later layers. A training step
 evaluates the goodness of all $M$ candidates for every sample of the mini-batch,
-so that its cost is $M$ times that of a single pair. % TODO: [Vorschlag] Das wirkt wie ein Widerspruch zu 3.4.1: Wird auch im Training die kandidatenfreie Pre-Activation einmal berechnet und je Kandidat nur W_cand φ addiert, ist der Forward-Pass weit billiger als M volle Auswertungen. Kosten genauer angeben, am besten mit gemessenen Trainingszeiten.
+but this costs far less than $M$ evaluations of the layer. % Note: proof-read
+As in the readout
+(Section~\ref{sec:rgl-readout}), the candidate-free term
+$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ of
+Equation~\eqref{eq:rgl-preactivation} is computed once per sample, and the
+candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ is
+computed once per step for all $M$ candidates and shared by all samples. Only
+the element-wise part scales with $M$, namely the addition of both terms, the
+rectification, the squaring and the average over the units. A step therefore
+costs about $B\, n^{(l)} d^{(l)} + M K n^{(l)}$ multiply-adds in matrix
+products and $B\, M\, n^{(l)}$ element-wise operations, instead of
+$B\, M\, n^{(l)} (d^{(l)} + K)$ multiply-adds for $M$ evaluations of the complete weight matrix.
+The gradient of Equation~\eqref{eq:rgl-grad-w} has the same structure, since its
+matrix products act on the sums over the candidates. The memory of a step is
+dominated by the $B \times M \times n^{(l)}$ array of activities. As a measurement, the training of the three layers on the Diabetes Progression dataset ($M = 41$, $B = 32$, widths $64$, $32$, $16$, $E = 100$) requires about $1.9\cdot10^{9}$ floating-point operations in total, of which $59\,\%$ are element-wise operations. The wall-clock time is not reported, because it varied between two runs of the same code.
+The operations were counted by
+counting a matrix product with $2k$ operations per output entry of inner dimension $k$ and any other
+arithmetic operation with one operation per element.
 
 \begin{figure}[H]
     \centering
@@ -300,22 +348,21 @@ the sequence of loss, gradient and update for $E$ epochs. The weights are
 initialized from a normal distribution with variance $2 / (d^{(l)} +
     K)$~\parencite{He2015}, which was derived for ReLU units and keeps the scale of
 the activities, and thus of the goodness, from growing or vanishing at the
-beginning. In every epoch, the fit
-set is shuffled and processed in mini-batches of size
-$B$~\parencite{Bottou2018}. Mini-batches are used because a step evaluates all
-$M$ candidates of every sample, so that processing the whole fit set at once
-would be costly, and the shuffling prevents that the updates depend on the
-order of the samples. An incomplete final batch is dropped, so that an epoch
-consists of $\lfloor n_{\mathrm{fit}} / B \rfloor$ updates with batches of
-equal size. The
-parameters are updated with the Adam optimizer \parencite{Kingma2015}, which
-scales the step of every parameter by estimates of the moments of its gradient
-and thereby requires little tuning for gradients of different scale, as they
-occur here due to the data-dependent scale of the goodness. Its moment
-estimates are maintained separately for every layer. The learning rate $\eta$ is
-constant during the training of a layer, and neither a regularization of the
-weights nor a clipping of the gradient is applied. Which state of the weights is
-kept is decided on the validation set (Section~\ref{sec:rgl-checkpoint}).
+beginning. In every epoch, the fit set is shuffled and processed in
+mini-batches of size $B$~\parencite{Bottou2018}. Mini-batches are used because
+a step evaluates all $M$ candidates of every sample, so that processing the
+whole fit set at once would be costly, and the shuffling prevents that the
+updates depend on the order of the samples. An incomplete final batch is
+dropped, so that an epoch consists of $\lfloor n_{\mathrm{fit}} / B \rfloor$
+updates with batches of equal size. The parameters are updated with the Adam
+optimizer \parencite{Kingma2015}, which scales the step of every parameter by
+estimates of the moments of its gradient and thereby requires little tuning for
+gradients of different scale, as they occur here due to the data-dependent
+scale of the goodness. Its moment estimates are maintained separately for every
+layer. The learning rate $\eta$ is constant during the training of a layer, and
+neither a regularization of the weights nor a clipping of the gradient is
+applied. Which state of the weights is kept is decided on the validation set
+(Section~\ref{sec:rgl-checkpoint}).
 
 \subsection{Validation Checkpointing}
 \label{sec:rgl-checkpoint}
@@ -332,9 +379,8 @@ obtained by passing the validation samples through the frozen layers below in
 the same way as the fit set (Equation~\eqref{eq:rgl-residual}), starting with
 $t^{(1)}_{\mathrm{val}} = y_{\mathrm{val}}$, such that every validation sample
 has a residual target $t^{(l)}_{\mathrm{val}}$ and a context
-$\mathbf{u}^{(l)}_{\mathrm{val}}$ for layer $l$. With the readout
-$r^{(l)}$ of Equation~\eqref{eq:rgl-local-prediction}, the validation error of
-layer $l$ is
+$\mathbf{u}^{(l)}_{\mathrm{val}}$ for layer $l$. With the readout $r^{(l)}$ of
+Equation~\eqref{eq:rgl-local-prediction}, the validation error of layer $l$ is
 \begin{equation}
     \label{eq:rgl-val-error}
     V^{(l)} = \frac{1}{|\mathcal{D}_{\mathrm{val}}|} \sum_{i \in \mathcal{D}_{\mathrm{val}}}
@@ -362,7 +408,7 @@ residual target of the next layer (Section~\ref{sec:rgl-residual}).
     \label{fig:rgl-validation}
 \end{figure}
 
-\begin{table}[H] % TODO: Überprüfe, ob folgendes Feedback überhaupt noch gültig ist: [Wichtig] Bitte genau ansehen: Schicht 2 und 3 haben mit 0,523 und 0,529 praktisch denselben Validierungsfehler wie Schicht 1 (0,516), obwohl sie nur noch das Residuum modellieren. V ist zwar der Fehler vor der Kalibrierung, das kann aber heißen, dass die tieferen Schichten hier kaum etwas beitragen, also gerade Lazy Depth. Geben Sie den kalibrierten Fehler der Kaskade ŷ(k) für k = 1, 2, 3 und das gewählte k* an, auch für das Standardsetting.
+\begin{table}[H]
     \centering
     \caption{Retained epoch, validation error of the retained weights $V^{(l)}$, and
         validation error at the last epoch for each layer (same setting as in
@@ -381,10 +427,31 @@ residual target of the next layer (Section~\ref{sec:rgl-residual}).
 
 The effect of the checkpointing is shown in Figure~\ref{fig:rgl-validation} and
 Table~\ref{tab:rgl-validation} for the Diabetes Progression
-dataset~\parencite{Efron2004}, with 310 fit and 44 validation samples. % TODO: Die Überfitting-Demonstration nutzt bewusst extreme Hyperparameter (eta_0=1e-2, kein Weight Decay) - gut transparent gemacht. Ein Halbsatz zum Standardsetting würde den Bezug zur Praxiswahl herstellen; prüfen Sie zudem die Datensatzgröße: Diabetes Progression hat üblicherweise 442 Beispiele.
-In layer 1, the validation error flattens out early and rises only slightly after
-the retained epoch 53. In layers 2 and 3, it reaches its minimum after 3 and
-8 epochs and rises afterwards, while the training cross-entropy keeps
-falling~\parencite{Prechelt1998}. The final weights are therefore worse than
-the retained ones in every layer, by about $4\,\%$, $14\,\%$ and $10\,\%$ in
-the validation error.
+dataset~\parencite{Efron2004}, whose $442$ samples are split into $310$ fit,
+$44$ validation and $88$ test samples (Section~\ref{sec:rgl-preprocessing}).
+The setting is the default setting of the implementation, without any
+regularization of the weights, so that the overfitting in the later epochs
+becomes visible. In layer 1, the validation error flattens out early and rises
+only slightly after the retained epoch 53. In layers 2 and 3, it reaches its
+minimum after 3 and 8 epochs and rises afterwards, while the training
+cross-entropy keeps falling~\parencite{Prechelt1998}. The final weights are
+therefore worse than the retained ones in every layer, by about $4\,\%$,
+$14\,\%$ and $10\,\%$ in the validation error.
+
+% Note: proof-read
+The values of the table also show how much the deeper layers contribute on this
+dataset. Since $\hat{y}^{(k)} - y = r^{(k)} - t^{(k)}$ for the cascade
+truncated after layer $k$ (Section~\ref{sec:rgl-residual}), the validation
+error $V^{(k)}$ of the retained layer $k$ is exactly the validation error of
+this cascade. It is $0.543$, $0.528$ and $0.530$ for $k = 1, 2, 3$. The second
+layer reduces the validation error by about $3\,\%$, and the third layer does
+not reduce it further, so that the depth selection of
+Section~\ref{sec:rgl-depth} chooses $k^{*} = 2$. The mean squared residual on
+the fit set falls only from $0.394$ after layer 1 to $0.392$ and $0.384$ after
+layers 2 and 3, and the test error of the truncated cascades, $0.606$, $0.611$
+and $0.620$, does not improve with depth either. With $44$ validation samples,
+differences of this size are within the noise. On this dataset, the deeper
+layers thus contribute hardly anything beyond the first layer, which is the
+symptom of lazy depth that the cascade is meant to counteract. It is not
+removed here, and whether depth helps across datasets has to be judged on the
+results of Chapter~4.
