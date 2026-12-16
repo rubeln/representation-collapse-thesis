@@ -24,7 +24,32 @@ because the target changes along the cascade (Section~\ref{sec:rgl-residual}).
 \subsection{Data Preparation}
 \label{sec:rgl-preprocessing}
 
-% TODO: a small figure illustrating the split of the dataset
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+            seg/.style={draw, minimum height=0.8cm, font=\small, inner sep=0pt},
+            lab/.style={font=\scriptsize}
+        ]
+        % full dataset (total width 10 cm = 100 %)
+        \node[seg, minimum width=2cm, fill=orange!45, anchor=south west] (te) at (0,1.8) {test};
+        \node[seg, minimum width=8cm, fill=gray!20, anchor=south west] (tr) at (2,1.8) {training portion};
+        \node[lab, anchor=south] at (te.north) {$20\,\%$};
+        \node[lab, anchor=south] at (tr.north) {$80\,\%$};
+        % split of the training portion
+        \node[seg, minimum width=1cm, fill=green!40, anchor=south west] (va) at (2,0) {val.};
+        \node[seg, minimum width=7cm, fill=blue!40, anchor=south west] (fi) at (3,0) {fit set $\mathcal{D}_{\mathrm{fit}}$};
+        \node[lab, anchor=north] at (va.south) {$10\,\%$};
+        \node[lab, anchor=north] at (fi.south) {$70\,\%$};
+        \draw[dashed, gray] (tr.south west) -- (va.north west);
+        \draw[dashed, gray] (tr.south east) -- (fi.north east);
+    \end{tikzpicture}
+    \caption{Split of a dataset. The test portion is separated first. From the
+        remaining training portion, a validation set of $12.5\,\%$ (i.e., $10\,\%$
+        of all samples) is held out, and the rest forms the fit set on which all
+        weights are determined. The validation set selects the weights of each layer
+        and the depth of the cascade.}
+    \label{fig:rgl-split}
+\end{figure}
 
 The preparation of the data is the first step of the training. The data consist
 of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input $\mathbf{x}_i \in
@@ -55,7 +80,11 @@ compromise: the validation set has to be large enough to select the weights and
 the depth reliably, whereas every sample that is held out is no longer
 available for fitting the weights. For the Diabetes Progression dataset with
 $442$ samples, the split yields $310$ fit, $44$ validation and $88$ test
-samples, so that the validation error of a small dataset is a noisy criterion.% TODO: add source with examples of the same split
+samples, so that the validation error of a small dataset is a noisy criterion.
+There is no general rule for the sizes of the three parts, as they depend on
+the signal-to-noise ratio and on the number of samples~\parencite{Hastie2009}.
+Figure~\ref{fig:rgl-split} illustrates the split.
+% TODO: add a source with examples of the same 70/10/20 split
 
 \paragraph{Standardization.} The goodness is formed from squared activities, and the candidate range and the
 widths of the population code are derived from the scale of the target. The
@@ -78,9 +107,13 @@ the target, which are computed without a model and without a selection step,
 and no weight of the network is determined on the validation set. A strictly
 clean variant would compute the statistics on the fit set only. All features of
 the datasets used in this thesis are numeric. Features that encode categories
-by integers are treated like the other numeric features and are standardized,
-and no one-hot encoding is applied. Samples with missing values are removed
-before the split.% TODO: add source% TODO: There is one-hot encoding now. Double check if this is still relevant for standardization
+by integers are treated like the other numeric features and are standardized.
+No one-hot encoding of the input features is applied, so that the input
+dimension $d$ equals the number of columns of the dataset. This is not to be
+confused with the one-hot distribution of the positive datum, which concerns
+the target and is introduced in Section~\ref{sec:rgl-negatives}. Samples with
+missing values are removed before the split, which is a common procedure if
+only few samples are affected~\parencite[Section~9.6]{Hastie2009}.
 
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
@@ -117,15 +150,15 @@ by the quantiles $\alpha_0 = 0.001$ and $1 - \alpha_0$,
     v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}), \qquad
     v^{(l)}_{\max} = \operatorname{Q}_{1-\alpha_0}(t^{(l)}).
 \end{equation}
-% Note: Proof-read
 The use of quantiles instead of the extreme values makes the range robust
 against single outliers~\parencite{Huber2009}, provided that the fit set is
 large. The quantile is computed by linear interpolation between the sorted
 values (Appendix~\ref{app:statistics}). For $n_{\mathrm{fit}} \le 1000$, the
-position of $\operatorname{Q}_{\alpha_0}$ lies below the second smallest value,
-and that of $\operatorname{Q}_{1-\alpha_0}$ above the second largest value. The
-range is then an interpolation between the two most extreme residual targets on
-each side, and a single outlier determines it substantially.
+position of $\operatorname{Q}_{\alpha_0}$ lies between the smallest and the
+second smallest value, and that of $\operatorname{Q}_{1-\alpha_0}$ between the
+second largest and the largest value. The range is then an interpolation
+between the two most extreme residual targets on each side, so that a single
+outlier substantially determines it.
 
 For the Diabetes Progression dataset with $n_{\mathrm{fit}} = 310$, for
 instance, $\operatorname{Q}_{\alpha_0}$ lies $31\,\%$ of the way from the
@@ -135,12 +168,13 @@ an outlier widens the range, so that the spacing $\Delta^{(l)}$ of the grid
 grows and some of the candidates lie in a region without targets. The value
 $\alpha_0$ is not adapted to $n_{\mathrm{fit}}$. If robustness is also required
 for small datasets, $\alpha_0$ would have to be chosen larger. The price of the
-quantiles is that the residual targets of at most $0.1\,\%$ of the samples on
+quantiles is that the residual targets of about $0.1\,\%$ of the samples on
 each side lie beyond the range and are assigned to its boundary
-(Section~\ref{sec:rgl-negatives}). In contrast to a window that is symmetric
-around zero, the range follows the distribution of the residual. A skewed
-target is therefore not truncated on its long side, and no candidates are
-provided for values that cannot occur on its short side.
+(Section~\ref{sec:rgl-negatives}). For $n_{\mathrm{fit}} \le 1000$, this is the
+single most extreme sample on each side. In contrast to a window that is
+symmetric around zero, the range follows the distribution of the residual. A
+skewed target is therefore not truncated on its long side, and no candidates
+are provided for values that cannot occur on its short side.
 
 Within this range, the grid consists of $M$ equidistant
 candidates~\parencite{Torgo1997}, which keeps the assignment of the positive
@@ -215,46 +249,44 @@ away, and each of them contributes to the objective
 \end{figure}
 
 \paragraph{Positive datum.}
-% TODO: Rewrite this paragraph by using less equations and more names of processes
 The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
-The positive role is therefore assigned to the grid point that is nearest to
-it. Let $\tilde{t}^{(l)} = \operatorname{clip}(t^{(l)}, v^{(l)}_{\min},
-    v^{(l)}_{\max})$~\parencite{Dixon1960} be the target restricted to the range of
-the layer. Since the grid is equidistant, the index of the nearest grid point
-is obtained by rounding,
-\begin{equation}
-    \label{eq:rgl-positive-index}
-    \iota^{(l)}(t^{(l)}) = \operatorname{round}\!\left(\frac{\tilde{t}^{(l)} - v^{(l)}_{\min}}{\Delta^{(l)}}\right) + 1 ,
-\end{equation}
-where $\operatorname{round}$ rounds to the nearest integer, and no search over
-the grid is required. The positive datum is represented by the one-hot
-distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}) \in \mathbb{R}^{M}$ over the
-grid,
+The assignment of the positive datum therefore consists of three steps. First,
+the target is \emph{clipped} to the range of the layer~\parencite{Dixon1960},
+which yields the restricted target $\tilde{t}^{(l)} =
+    \operatorname{clip}(t^{(l)}, v^{(l)}_{\min}, v^{(l)}_{\max})$. Second, the
+restricted target is \emph{rounded} to the nearest grid point. Since the grid
+is equidistant, the index $\iota^{(l)}(t^{(l)})$ of this grid point follows
+from the distance of the target to $v^{(l)}_{\min}$ in units of $\Delta^{(l)}$,
+so that no search over the grid is required. Third, the result is
+\emph{encoded} as a one-hot distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)})
+    \in \mathbb{R}^{M}$ over the grid,
 \begin{equation}
     \label{eq:rgl-onehot}
     \varpi^{(l)}_m(t^{(l)}) = \mathbb{1}\bigl[m = \iota^{(l)}(t^{(l)})\bigr],
 \end{equation}
 where $\mathbb{1}$ is the indicator function (Appendix~\ref{app:elementary}).
 Its entries are non-negative and sum to one, and the objective of
-Section~\ref{sec:rgl-loss} is written in terms of this distribution. The
-positive candidate deviates from the restricted target by at most half of the
-grid spacing,
+Section~\ref{sec:rgl-loss} is written in terms of this distribution. Because of
+the rounding, the positive candidate deviates from the restricted target by at
+most half of the grid spacing,
 \begin{equation}
     \label{eq:rgl-discretization-error}
     \bigl\lvert v^{(l)}_{\iota^{(l)}(t^{(l)})} - \tilde{t}^{(l)} \bigr\rvert \le \frac{\Delta^{(l)}}{2},
 \end{equation}
-and a target outside of the range is assigned to the nearest boundary of the
-range. As an example, take $M = 7$ grid points $v^{(l)}_m = m - 1$ with
-$\Delta^{(l)} = 1$ and a target $\tilde{t}^{(l)} = 2.3$. Then $\iota = 3$, so
-that the grid point $v^{(l)}_3 = 2$ is the positive candidate, the other six
-grid points are negative, and the deviation of the positive candidate from the
-target is $0.3$ (Figure~\ref{fig:rgl-positive-negative}). If the target lies
-exactly on a grid point, the deviation vanishes. This deviation is the price of the simple contrast. It does not
-restrict the prediction to the grid, because the prediction of a layer is not
-the positive candidate but the mean of the candidates
-(Section~\ref{sec:rgl-readout}), and what remains of the deviation is part of
-the residual target of the next layer, which is computed from the prediction of
-the layer and not from the grid point (Section~\ref{sec:rgl-residual}).
+and because of the clipping, a target outside of the range is assigned to the
+nearest boundary of the range. In the example of
+Figure~\ref{fig:rgl-positive-negative}, the grid consists of $M = 7$ points with
+$\Delta^{(l)} = 1$, and the target $\tilde{t}^{(l)} = 2.3$ is rounded to the
+third grid point $v^{(l)}_3 = 2$. This point is the positive candidate, the
+other six grid points are the negative candidates, and the deviation is $0.3$.
+If the target lies exactly on a grid point, the deviation vanishes.
+
+This deviation is the price of the simple contrast. It does not restrict the
+prediction to the grid, because the prediction of a layer is not the positive
+candidate but the mean of the candidates (Section~\ref{sec:rgl-readout}). What
+remains of the deviation is part of the residual target of the next layer,
+which is computed from the prediction of the layer and not from the grid point
+(Section~\ref{sec:rgl-residual}).
 
 \paragraph{Relation to the discretization of the target.}
 Section~\ref{sec:classification-regression-problem} identified three drawbacks
