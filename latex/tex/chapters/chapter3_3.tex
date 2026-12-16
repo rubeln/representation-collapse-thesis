@@ -54,7 +54,7 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{img/fig_rgl_softmax_onehot.pdf}
+    \includegraphics[width=\textwidth]{img/rgl/fig_rgl_softmax_onehot.pdf}
     \caption{One-hot target and layer distribution for one validation sample of
         layer 1. Setting: $M = 41$, $\chi = 4$, $E = 100$ epochs,
         $\eta = 3\cdot10^{-3}$ (constant), $B = 32$. The grid values are
@@ -325,7 +325,7 @@ arithmetic operation with one operation per element.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{img/fig_rgl_gradient_signal.pdf}
+    \includegraphics[width=\textwidth]{img/rgl/fig_rgl_gradient_signal.pdf}
     \caption{Local gradient signal of layer 1 for one training sample after epoch 1.
         Setting: $M = 41$, $\chi = 4$, $B = 32$, Diabetes Progression dataset.
         (a) Softmax distribution $p^{(l)}_{i,m}$, (b) one-hot target $\varpi^{(l)}_{i,m}$, and
@@ -400,7 +400,7 @@ residual target of the next layer (Section~\ref{sec:rgl-residual}).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{img/fig_rgl_validation_checkpoint.pdf}
+    \includegraphics[width=\textwidth]{img/rgl/fig_rgl_validation_checkpoint.pdf}
     \caption{Validation error $V^{(l)}$ (left axis) and training cross-entropy (right axis)
         over the epochs for layers 1 to 3. The star marks the retained epoch with the
         lowest $V^{(l)}$, and the square the last epoch. Setting: $\eta = 3\cdot10^{-3}$

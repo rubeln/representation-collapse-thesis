@@ -1,28 +1,17 @@
-\chapter{Experiments} % Empirical Evaluation
+\chapter{Experiments}
 \label{chap:experiments}
 
-- used datasets and training algorithms
-- RMSE/MAE comparison 
-    -> calculate error increase of each dataset
-    -> FLOPs and memory comparison secondary 
-- FFR vs RGL
-- Additional things to track: 
-    - Effective rank across layers ($L_1, L_2, \dots, L_L$): You already use effective rank (exponential of entropy of normalized covariance eigenvalues) in Appendix B. Tracking it across all variants—and comparing trained vs. initialization ratios as well as pre-LN vs. post-LN—directly tests whether residual targets, skip connections, or an anti-collapse regularizer preserve dimensionality in deeper layers.
-        -> Not as proof but useful diagnostic
-    - per layer error residual reduction profile
-    - Predictive distribution entropy & sharpness/concentration: Measure the entropy of the softmax distribution $p^{(l)}(x)$ (or effective number of active candidates) to see if landscapes stay overly diffuse, collapse onto a single spike, or stay well-spread.
+This chapter evaluates the Residual Goodness Landscape (RGL) of
+Chapter~\ref{chap:rgl} empirically. Four questions are addressed. How much does
+each enhancement of FF for regression contribute, from FF with distance-aware
+negative sampling to the RGL (Section~\ref{sec:exp-performance})? Do the
+enhancements reduce lazy depth and dimensional collapse, the problems that
+motivated them (Section~\ref{sec:exp-depth})? Do they also help other
+forward-only networks and networks trained with backpropagation
+(Section~\ref{sec:exp-transfer})? What do the methods cost in computation and
+memory (Section~\ref{sec:exp-cost})? The limitations of the experimental design
+are summarized in Section~\ref{sec:exp-discussion}.
 
-- Maybe in Extra chapter: Conclusion
+\input{chapters/chapter4_1}
 
-\section{Experimental Settings} % with ablation study included
-
-In the experiments
-of this thesis, $L = 3$ layers with the widths $64$, $32$ and $16$ are used.
-
-- how predict.py works with 5 different values and mean RMSE and MAE
-
-\section{Results} % \section{Results}
-
-% \subsection{Results of XY}
-
-\subsection{Performance Evaluation}
+\input{chapters/chapter4_2}

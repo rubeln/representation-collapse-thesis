@@ -1,0 +1,376 @@
+\section{Results}
+\label{sec:exp-results}
+
+The results are presented in five parts: the predictive performance of all methods,
+the lazy depth and dimensional collapse, the transfer to the Forward-Once and
+backpropagation families, the computational cost, and a discussion of the
+limitations.
+
+\subsection{Predictive Performance}
+\label{sec:exp-performance}
+
+Table~\ref{tab:exp-results} lists the nRMSE of all methods. On Diabetes, Wine
+Quality and Appliances Energy, every method reaches between $0.74$ and $0.94$,
+so these targets are dominated by variation that none of the methods explains.
+On Concrete, Airfoil, Bike Sharing, Energy Efficiency, Machine Tool Wear and
+UJIIndoorLoc, the target is a smooth function of the inputs, the best errors are
+below $0.25$, and the methods differ strongly.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Normalized RMSE on the test split (standardized target, depth
+        $L=3$, one training run per target, lower is better). The best method of
+        each target is printed in bold. $\dagger$: checkpoint selected on the test
+        split, so the error is optimistic. Mean: arithmetic mean over the $14$
+        targets. Rel.\ MSE: geometric mean over the targets of the $\mathrm{MSE}$
+        divided by that of FF-Base.}
+    \label{tab:exp-results}
+    \scriptsize
+    \setlength{\tabcolsep}{2.4pt}
+    \begin{tabular}{@{}lcccccccccc@{}}
+        \toprule
+        & \multicolumn{3}{c}{Adam} & \multicolumn{3}{c}{Forward-Once} & \multicolumn{4}{c}{FF} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-11}
+        Dataset & Base$^\dagger$ & ResC$^\dagger$ & ResC+ & Base$^\dagger$ & ResC$^\dagger$ & ResC+ & Base & ResDA & RGL & RGL+ \\
+        \midrule
+        California Housing & 0.441 & \textbf{0.439} & 0.463 & 0.542 & 0.516 & 0.451 & 0.543 & 0.561 & 0.466 & 0.455 \\
+        Diabetes & 0.788 & 0.858 & 0.844 & 0.779 & \textbf{0.758} & 0.938 & 0.774 & 0.786 & 0.787 & 0.811 \\
+        Energy Eff. (heating) & \textbf{0.041} & 0.047 & 0.050 & 0.289 & 0.254 & 0.046 & 0.275 & 0.251 & 0.067 & 0.075 \\
+        Energy Eff. (cooling) & \textbf{0.067} & 0.074 & 0.105 & 0.323 & 0.292 & 0.098 & 0.308 & 0.295 & 0.181 & 0.198 \\
+        Superconductivity & \textbf{0.292} & 0.317 & 0.296 & 0.635 & 0.500 & 0.300 & 0.497 & 0.508 & 0.313 & 0.314 \\
+        Concrete & 0.251 & 0.244 & \textbf{0.239} & 0.599 & 0.415 & 0.244 & 0.422 & 0.388 & 0.281 & 0.291 \\
+        Airfoil & 0.216 & \textbf{0.202} & 0.235 & 0.715 & 0.615 & 0.239 & 0.560 & 0.561 & 0.412 & 0.386 \\
+        Wine Quality & \textbf{0.739} & 0.763 & 0.817 & 0.779 & 0.773 & 0.783 & 0.789 & 0.783 & 0.781 & 0.770 \\
+        Bike Sharing & \textbf{0.213} & 0.222 & 0.224 & 0.671 & 0.639 & 0.231 & 0.690 & 0.670 & 0.240 & 0.242 \\
+        Auto MPG & \textbf{0.378} & 0.381 & 0.477 & 0.526 & 0.427 & 0.464 & 0.475 & 0.448 & 0.417 & 0.419 \\
+        Appliances Energy & \textbf{0.761} & 0.781 & 0.791 & 0.854 & 0.846 & 0.767 & 0.908 & 0.906 & 0.800 & 0.807 \\
+        Machine Tool Wear & \textbf{0.078} & 0.116 & 0.154 & 0.304 & 0.244 & 0.189 & 0.330 & 0.338 & 0.160 & 0.312 \\
+        UJIIndoorLoc (long.) & 0.077 & 0.542 & 0.099 & 0.199 & 0.114 & 0.096 & 0.133 & 0.171 & 0.069 & \textbf{0.066} \\
+        UJIIndoorLoc (lat.) & 0.100 & 0.498 & 0.109 & 0.142 & 0.142 & 0.121 & 0.202 & 0.240 & 0.117 & \textbf{0.090} \\
+        \midrule
+        Mean & 0.317 & 0.392 & 0.350 & 0.526 & 0.467 & 0.355 & 0.493 & 0.493 & 0.364 & 0.374 \\
+        Rel.\ MSE & 0.24 & 0.45 & 0.33 & 1.14 & 0.84 & 0.34 & 1.00 & 1.03 & 0.39 & 0.43 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Enhancements of FF.}
+The first step does not help: FF-ResDA has the same mean nRMSE as FF-Base
+($0.493$), an $\mathrm{MSE}$ ratio of $1.03$, and is better on only $7$ of $14$
+targets. Skip connections and a residual readout alone do not change the
+outcome. A possible reason is that the layers of FF-ResDA are still trained on
+the label $y$ with the negatives $y \pm \Delta$ and only the ridge heads, which
+are fitted afterward, see residuals, whereas in the RGL the residual target is
+part of every layer's objective.
+
+The RGL changes the picture. FF-RGL has a lower $\mathrm{MSE}$ than FF-Base on
+$13$ of $14$ targets; the geometric mean ratio is $0.39$, a reduction of about
+$61\,\%$ (mean nRMSE $0.493 \to 0.364$). The reduction is largest where the
+target is nearly a deterministic function of the inputs (ratio $0.06$ for the
+heating load, $0.12$ for Bike Sharing, $0.23$ for Machine Tool Wear, $0.27$ and
+$0.34$ for UJIIndoorLoc) and vanishes on noise-dominated targets ($1.04$ for
+Diabetes, $0.98$ for Wine Quality). The refinements of RGL+ add no consistent
+gain ($\mathrm{MSE}$ ratio $1.08$ to FF-RGL, better on $5$ of $14$ targets):
+they help on Airfoil ($0.412 \to 0.386$) and UJIIndoorLoc (latitude,
+$0.117 \to 0.090$) and hurt on Machine Tool Wear ($0.160 \to 0.312$). The RGL
+of Chapter~\ref{chap:rgl} is therefore sufficient for the mechanism. The step
+from FF-ResDA to FF-RGL changes several components at once (residual targets,
+candidate scoring, optimizer, validation checkpointing), and no ablation of the
+RGL itself is part of the experiments, so the gain cannot be attributed to a
+single component.
+
+\paragraph{Comparison with other schemes.}
+Among the methods without test-split selection, FF-RGL, FO-ResC+ and Adam-ResC+
+form a group (mean nRMSE $0.364$, $0.355$, $0.350$). The $\mathrm{MSE}$ ratio of
+FF-RGL is $1.15$ to FO-ResC+ (lower on $6$ of $14$ targets) and $1.19$ to
+Adam-ResC+ (lower on $4$), so the RGL is about $15$ to $20\,\%$ worse than
+regression cascades with local or global gradients, although it has no
+regression head and no squared-error objective. FO-ResC+ is the best forward-only
+method on $8$ targets and RGL or RGL+ on $5$. Adam-Base has the lowest mean
+nRMSE ($0.317$) and is best on $8$ targets, but it selects its checkpoint on the
+test split, so this advantage cannot be separated from the selection bias. Among
+the six unmarked methods, Adam-ResC+ is best on $5$ targets, FO-ResC+ on $4$, the
+RGL variants on $4$ and FF-Base on one.
+
+\subsection{Lazy Depth and Dimensional Collapse}
+\label{sec:exp-depth}
+
+Figure~\ref{fig:exp-error-ratio} shows $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ for
+all methods and targets. The median is $1.05$ for FF-Base and $1.03$ for
+FF-ResDA: the first layer alone achieves the error of the full network, and the
+deeper layers remove only $4\,\%$ and $3\,\%$ of the error of layer 1 in the
+median. This is the lazy depth of Section~\ref{sec:greedy-representation-learning}.
+For the RGL, the median is $1.18$, and the ratio exceeds $1.5$ on $5$ targets
+(heating load $7.2$, Bike Sharing $2.5$, cooling load $2.1$, Concrete $1.8$,
+Airfoil $1.7$), against $2$ targets for FF-Base and none for FF-ResDA. The deeper
+layers of the RGL remove $15\,\%$ of the error of layer 1 in the median, as for
+Adam-ResC+ ($15\,\%$) and more than for FO-ResC+ ($9\,\%$). On Diabetes, Wine
+Quality and Appliances Energy, however, the ratio stays near $1$, as already
+observed for Diabetes in Chapter~\ref{chap:rgl}. Lazy depth is therefore
+reduced, not eliminated. Figure~\ref{fig:exp-overlay} shows the same effect over
+the layers: the curves of FF-Base are flat after layer 1, whereas those of the RGL
+still decrease from layer 1 to layer 2 on several targets (both Energy Efficiency
+targets, Concrete, Airfoil, Bike Sharing).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{img/layer_error/layer1_error_ratio.pdf}
+    \caption{Error of the first layer relative to the full network,
+        $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ on the test split. Values above
+        $1$ (blue) mean that the deeper layers improve the prediction, values
+        around $1$ indicate lazy depth. Colors are clipped outside $1/4$ to $4$
+        (hatched). For Base methods, the error of layer 1 is obtained by a
+        linear probe, for the other methods it is the error of the cascade of
+        depth $1$.}
+    \label{fig:exp-error-ratio}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.64\textwidth]{img/layer_error/overlay/overlay_ff_distance_aware.pdf}\\[1mm]
+    \includegraphics[width=0.64\textwidth]{img/layer_error/overlay/overlay_ff_rgl.pdf}
+    \caption{Error over the layers for all targets, relative to the error of the
+        training mean (a value of $1$), logarithmic scale. Top: FF-Base (readout
+        on layers 1 to 3), bottom: FF-RGL (cascade of depth $k$). Solid:
+        training data, dashed: test data.}
+    \label{fig:exp-overlay}
+\end{figure}
+
+In the Forward-Once family, the Base method shows a different symptom. The
+median ratio of FO-Base is $0.84$, and on $8$ of $14$ targets it is below $1$
+($0.50$ to $0.72$ on seven of them): the representation after the last layer is
+decoded less well than that of the first. The deeper layers thus degrade the
+representation, the stronger form of what Section~\ref{sec:relevance-ff}
+expects from a collapse that grows with depth. With skip connections and
+residual targets, the median rises to $1.04$ (FO-ResC) and $1.10$ (FO-ResC+).
+Adam-Base shows the opposite of lazy depth: median $3.29$, a ratio above $1.5$ on
+$9$ targets, and $69\,\%$ of the error of the layer-1 probe removed by the
+deeper layers. Since the probe on an untrained layer 1 is a weak reference, this
+is an upper bound, but it shows that backpropagation uses the depth that
+forward-only schemes leave unused.
+
+\paragraph{Spectra.}
+Table~\ref{tab:exp-spectrum} gives the median effective rank per layer for the
+ten datasets with spectra for all three FF variants, and
+Figure~\ref{fig:exp-spectrum} shows an example. The effective rank is low for all
+variants (between $5$ and $17$ for layers of $64$, $32$ and $16$ units; at most
+about half of the width). FF-Base and FF-ResDA show the pattern expected for
+dimensional collapse (Section~\ref{sec:relevance-ff}): the effective rank falls
+from layer 1 to layer 3 to $38\,\%$ and $46\,\%$ of its layer-1 value, and the
+first direction carries more variance in deeper layers (FF-Base: $18\,\%$,
+$25\,\%$, $32\,\%$). The RGL does not show this decrease. Its effective rank is
+$7.4$, $9.3$ and $7.8$; in layer 3 it is higher than for both other variants
+($49\,\%$ of the width against $40\,\%$ and $30\,\%$), in layer 1 it is the
+lowest. The layers of the RGL are thus not less collapsed in absolute terms, but
+the collapse does not grow with depth. This agrees with
+Section~\ref{sec:rgl-residual}, which noted that skip connections do not prevent
+the collapse within a layer, and it shows that the improvement of the RGL is not
+explained by a restoration of the spectrum. A more plausible mechanism is that a
+layer trained on the residual of the shallower layers has a task that these have
+not solved, and is rewarded for representing the directions this task needs.
+Spectra only show whether a representation is isotropic, not whether it is
+useful for the target, so this reading is a hypothesis. Effective ranks of
+FF-Base and FF-ResDA (L2 normalization) and of the RGL (layer normalization)
+differ in normalization, and differences of one or two units are not interpreted.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Median effective rank of the hidden layers $L_1$ to $L_3$ (widths
+        $64$, $32$, $16$) and median share of the largest covariance eigenvalue
+        over the ten datasets with spectra for all variants (RGL over all
+        $14$ targets: $10.2$, $11.0$, $8.8$).}
+    \label{tab:exp-spectrum}
+    \footnotesize
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        & \multicolumn{3}{c}{Effective rank} & \multicolumn{3}{c}{Share of largest eigenvalue} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        Method & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ \\
+        \midrule
+        FF-Base  & 16.8 & 11.7 & 6.4 & 0.18 & 0.25 & 0.32 \\
+        FF-ResDA & 10.6 &  6.3 & 4.9 & 0.33 & 0.41 & 0.51 \\
+        FF-RGL   &  7.4 &  9.3 & 7.8 & 0.38 & 0.33 & 0.30 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{img/spectrum/ff_da_Concrete_Compressive_Strength.pdf}\\[1mm]
+    \includegraphics[width=0.72\textwidth]{img/spectrum/ff_rgl_Concrete_Compressive_Strength.pdf}
+    \caption{Normalized covariance spectrum (a) and cumulative explained variance
+        (b) of the three hidden layers on Concrete. Top: FF-Base, dotted: the
+        untrained network with the same initialization. Bottom: FF-RGL.}
+    \label{fig:exp-spectrum}
+\end{figure}
+
+\subsection{Transfer to Forward-Once and Backpropagation}
+\label{sec:exp-transfer}
+
+Table~\ref{tab:exp-ladder} compares the steps of the three families. In the
+Forward-Once family, both steps help. The residual cascade lowers the
+$\mathrm{MSE}$ on all $14$ targets (ratio $0.74$), the optimized variant lowers
+it further on $11$ targets (ratio $0.41$), and FO-ResC+ has $30\,\%$ of the
+$\mathrm{MSE}$ of FO-Base
+(better on $12$ targets), a gain of similar size as that of the RGL over FF-Base
+($0.39$). The Forward-Once and FF families differ in their objective but share the greedy, local
+structure, which agrees with the conclusion of Section~\ref{sec:relevance-ff}
+that lazy depth stems from this structure and that a remedy within it helps
+forward-only networks in general. The Base variants with the strongest signs of
+lazy depth or degradation (FO-Base $0.84$, FF-Base $1.05$,
+Figure~\ref{fig:exp-error-ratio}) gain the most.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Effect of the individual steps on the test $\mathrm{MSE}$: ratio of
+        the $\mathrm{MSE}$ of the second to that of the first method as geometric
+        mean and median over the $14$ targets, and number of targets with a lower
+        $\mathrm{MSE}$. A ratio below $1$ is an improvement. $\dagger$: both
+        methods select the checkpoint on the test split, $\ddagger$: only the
+        first one does.}
+    \label{tab:exp-ladder}
+    \footnotesize
+    \begin{tabular}{@{}llccc@{}}
+        \toprule
+        Family & Step & Geo.\ mean & Median & Improved \\
+        \midrule
+        Adam         & Base $\to$ ResC$^\dagger$       & 1.87 & 1.14 & 3/14 \\
+                     & ResC $\to$ ResC+$^\ddagger$     & 0.74 & 1.07 & 5/14 \\
+                     & Base $\to$ ResC+$^\ddagger$     & 1.38 & 1.18 & 1/14 \\
+        \midrule
+        Forward-Once & Base $\to$ ResC$^\dagger$       & 0.74 & 0.79 & 14/14 \\
+                     & ResC $\to$ ResC+$^\ddagger$     & 0.41 & 0.65 & 11/14 \\
+                     & Base $\to$ ResC+$^\ddagger$     & 0.30 & 0.31 & 12/14 \\
+        \midrule
+        FF           & Base $\to$ ResDA                & 1.03 & 1.00 & 7/14 \\
+                     & ResDA $\to$ RGL                 & 0.38 & 0.45 & 13/14 \\
+                     & RGL $\to$ RGL+                  & 1.08 & 1.01 & 5/14 \\
+                     & Base $\to$ RGL                  & 0.39 & 0.42 & 13/14 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+In the Adam family, no step improves the error. The residual cascade is worse
+than the plain network (ratio $1.87$, better on $3$ targets), and the optimized
+cascade beats Adam-Base on one target only. The geometric mean of the first step
+is dominated by two failures of Adam-ResC on UJIIndoorLoc, where its
+$\mathrm{MSE}$ is $21$ and $30$ times that of Adam-ResC+; without them it is
+$1.14$, equal to the median. The optimized cascade beats the plain cascade in the
+geometric mean ($0.74$) but not in the median ($1.07$), again because of these
+outliers. The medians thus support the conclusion that the enhancements do not
+help backpropagation, but the size of the disadvantage is uncertain, since
+Adam-Base and Adam-ResC select their checkpoint on the test split, which favors
+the plain network in the third row.
+
+Three explanations are consistent with these findings. First, backpropagation
+supplies what the enhancements add. The gradient of a layer in an end-to-end
+network contains the error signals of all subsequent layers, so that a layer is
+rewarded for information that is only useful downstream
+(Section~\ref{sec:greedy-representation-learning}). Lazy depth hardly occurs:
+the deeper layers of Adam-Base remove $69\,\%$ of the layer-1 probe error
+(Section~\ref{sec:exp-depth}), those of FF-Base $4\,\%$. This is supported by the
+controlled pair: FO-ResC+ without any gradient across layers matches Adam-ResC+
+(geometric mean $\mathrm{MSE}$ ratio $1.03$, median $0.99$, better on $7$ of $14$
+targets). Once residual targets and skip connections give every layer its own
+task, the global error signal adds hardly anything, in line with reports that
+local objectives can approach end-to-end training when every layer has a
+sufficiently informative task \parencite{Nokland2019, Belilovsky2019}. Second, in
+the cascade every layer additionally receives the gradient of its own head, which
+rewards it for predicting the residual itself and not only for supplying
+features to the deeper layers, as in gradient boosting \parencite{Friedman2001};
+in an end-to-end network, this auxiliary objective is not needed and may compete
+with the global one. Third, the optimized Adam cascade inherits techniques whose
+purpose is to counteract collapse in local training (variance and covariance
+penalty, normalization), which may have no function when the gradient itself
+keeps the directions needed downstream. The experiments cannot separate these
+explanations, since no variant isolates the cascade structure or the
+regularizer; all three remain hypotheses.
+
+\subsection{Computational Cost}
+\label{sec:exp-cost}
+
+Table~\ref{tab:exp-cost} lists the cost on California Housing as a medium-sized
+example, with the median over all targets of the training cost relative to
+FF-Base. The training cost of the RGL ($91.8$ GFLOPs) is $2.4$ times that of
+FF-Base in the median, about $0.5$ times that of Adam-ResC+ and about $0.4$ times
+that of Adam-Base (medians of per-target ratios). The ordering reflects the work
+per update and the number of epochs ($66$ per layer for FF-Base, $100$ for the
+RGL, $200$ for the Adam-based and forward-once methods): FF-Base processes one
+positive and two negative samples per update, the RGL scores $41$ candidates per
+sample, and end-to-end networks need a forward and a backward pass. The training
+cost of the RGL is thus of the same order as that of the other methods.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Computational cost on California Housing ($n=\num{20640}$, $d=8$).
+        Train: operations of the training script in GFLOPs, and the median over
+        the $14$ targets of this value relative to FF-Base. Inference: operations
+        per sample. State: parameters, optimizer state and buffers. Peak: peak
+        heap of one update step.}
+    \label{tab:exp-cost}
+    \footnotesize
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        Method & Train [GFLOPs] & Rel.\ to FF-Base & Inference [kFLOPs] & State [KiB] & Peak [MiB] \\
+        \midrule
+        Adam-Base  & 212.9 & 5.72 &   6.4 &  75 &  0.14 \\
+        Adam-ResC  & 243.3 & 6.60 &   7.4 &  86 &  0.13 \\
+        Adam-ResC+ & 157.7 & 4.09 &   6.5 &  86 &  0.32 \\
+        FO-Base    &  71.4 & 1.92 &   6.6 &  25 &  0.05 \\
+        FO-ResC    &  83.7 & 2.27 &   7.8 &  29 &  0.06 \\
+        FO-ResC+   & 123.8 & 3.44 &   6.5 &  86 &  0.26 \\
+        FF-Base    &  37.1 & 1.00 &   6.7 &  25 & 24.38 \\
+        FF-ResDA   &  43.7 & 1.19 &   7.5 &  28 & 51.60 \\
+        FF-RGL     &  91.8 & 2.36 & 173.1 & 139 &  1.41 \\
+        FF-RGL+    &  95.7 & 2.51 & 173.2 & 142 &  1.43 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The inference cost shows the price of the candidate scoring. The RGL needs about
+$173$ kFLOPs per sample, $24$ times the value of FF-Base in the median (between
+$4$ and $27$ times, the smallest factor for UJIIndoorLoc with its $520$ inputs),
+whereas all other methods need $6$ to $8$ kFLOPs on this dataset, because the
+goodness of every layer is evaluated for all $M=41$ candidates
+(Section~\ref{sec:rgl-training}). The RGL also has the largest model state
+($139$ KiB against $25$ KiB for FF-Base), as it keeps two moment estimates of the
+optimizer per weight and the precomputed candidate codes.
+
+The memory per update step behaves the opposite way. FF-Base and FF-ResDA reach
+$24$ and $52$ MiB on California Housing and up to $191$ and $272$ MiB on
+UJIIndoorLoc, since this implementation processes the positive and negative data
+of the whole training split at once, so that memory grows with the number of
+samples. The peak of the RGL is $1.4$ to $1.9$ MiB for all targets, bounded by the
+activity array of one mini-batch of $B \times M \times n$ values
+(Section~\ref{sec:rgl-optimization}). Methods without candidates need between
+$0.05$ and $0.32$ MiB on California Housing. The difference to FF-Base is a
+property of the implementation, not of the algorithm, since FF-Base could also be
+trained on mini-batches.
+
+\subsection{Discussion and Limitations}
+\label{sec:exp-discussion}
+
+The RGL reduces the $\mathrm{MSE}$ of FF with distance-aware negative sampling by
+about $60\,\%$ on $13$ of $14$ targets and comes within $15$ to $20\,\%$ of the
+$\mathrm{MSE}$ of forward-only and backpropagated regression cascades. The
+enhancements carry over to the Forward-Once family, where they reduce the
+$\mathrm{MSE}$ by about $70\,\%$, and do not improve the Adam family, in which lazy
+depth hardly occurs. The RGL reduces the dependence of the error on depth, but it
+does not remove the low effective rank of the layers, and lazy depth remains on
+several targets. The price is an inference cost that is about $24$ times higher
+than for FF-Base.
+
+These statements are limited as follows. Every network is trained once on one
+split, so differences of about $10\,\%$ in $\mathrm{MSE}$ may lie within the
+variation caused by the seed, which was not measured. Four methods select their
+checkpoint on the test split, which limits in particular any claim about
+Adam-Base, the strongest method in Table~\ref{tab:exp-results}. The
+hyperparameters were not tuned systematically, and the training budgets differ
+between the methods. The gains of the RGL cannot be attributed to individual
+components, as no ablation of the RGL itself was carried out. The $\mathrm{MSE}$
+is the only error measure. Finally, the benchmarks are small tabular datasets
+with at most about $21\,000$ samples and networks of three layers, and it is
+unknown whether the findings hold for larger networks or other data. A comparison
+with the FFR of Liu et al.~\parencite{Liu2026}, the other FF approach to
+regression, has not been carried out.
+% TODO: RGL vs. FFR (Liu et al. 2026) after the implementation of FFR is available.
