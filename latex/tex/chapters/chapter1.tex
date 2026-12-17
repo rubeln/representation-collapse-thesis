@@ -1,10 +1,207 @@
 \chapter{Introduction}
+\label{chap:introduction}
 
-This chapter covers preliminary knowledge needed for the following chapters and
-introduces the basic concept of neural networks trained with the
-\gls{ff} algorithm.
+This chapter motivates the thesis, states the problem that it addresses, and
+delimits what it does and does not claim. It then summarizes the contributions
+and the structure of the thesis, and it collects the notation and the
+preliminary knowledge on the \gls{ff} algorithm on which the following chapters
+build.
+
+\section{Motivation}
+\label{sec:motivation}
+
+Backpropagation is the standard procedure for training neural
+networks~\parencite{LeCun2015}. It computes the gradient of a single global
+loss with respect to every weight by propagating an error signal backwards
+through the network. The procedure is effective, but it makes demands that are
+not always met: the activities of the forward pass have to be stored for the
+backward pass, every operation on the path has to be differentiable and known,
+and there is no known counterpart in the biological
+brain~\parencite{hinton2022forward}. These properties have motivated learning
+procedures that update the weights without a backward pass. In this thesis, a
+network whose layers are trained from a local objective and from the output of
+their predecessor, so that no error signal crosses a layer boundary, is called a
+\emph{forward-only network}. Procedures of this kind include the
+Forward-Forward algorithm of Hinton~\parencite{hinton2022forward} and further
+forward-only learning rules~\parencite{Caillon2025}.
+
+The \gls{ff} algorithm replaces the forward and the backward pass of
+backpropagation by two forward passes: one with real data, for which every
+layer is trained to produce a high goodness, and one with negative data, for
+which it is trained to produce a low goodness
+(Section~\ref{sec:notation-background})~\parencite{hinton2022forward}. It was
+introduced and demonstrated for the classification of images, where negative
+data are obtained by pairing an input with a wrong label.
+
+Much of applied machine learning, however, is regression, i.e., the prediction
+of a continuous quantity from tabular measurements, such as the energy use of a
+building, the strength of a material, the wear of a tool or the position of a
+device. Apart from the recent \gls{ffr} of Liu et al.~\parencite{Liu2026}, \gls{ff} has
+hardly been applied to real-world regression data. Whether forward-only
+training is competitive on such tasks, and what limits it, is therefore an open
+question.
+
+\section{Problem Statement}
+\label{sec:problem-statement}
+
+Two problems arise when \gls{ff} is applied to regression. The first is a
+consequence of its design as a classification algorithm: the set of wrong labels
+cannot be enumerated for a continuous target, so that it is not obvious how
+negative data should be constructed
+(Section~\ref{sec:classification-regression-problem}). This problem has to be
+solved to apply \gls{ff} to regression at all, but it can be solved, as the
+method of Chapter~\ref{chap:rgl} shows, and it is not the focus of this thesis.
+
+The second problem concerns the learning dynamics and persists even if the first
+one is solved. In preliminary experiments, the layers added to an \gls{ff}
+network for regression contributed hardly anything to the prediction of the
+first layer. The training error plateaued after the first layer and did not
+improve with further depth, whereas additional layers typically reduce the
+error of a network trained with backpropagation. In the experiments of
+Chapter~\ref{chap:experiments}, the deeper layers of the \gls{ff} baseline
+remove only about $4\,\%$ of the error of the first layer in the median over
+$14$ targets (Section~\ref{sec:exp-depth}). This thesis calls this symptom
+\emph{lazy depth}: the layers are trained and cost parameters and computation,
+but they are \enquote{lazy} in that they add little to what the first layers
+have already provided.
+
+The proposed mechanism behind lazy depth is \emph{dimensional collapse}, i.e.,
+the concentration of the representations of a layer on a few directions of its
+space, while the others carry hardly any variation. Dimensional collapse is
+known from contrastive self-supervised learning, where it occurs although
+negative data prevent a complete collapse~\parencite{Jing2022}. In a forward-only
+network, every layer is optimized greedily for its own objective and therefore
+amplifies the few directions that suffice for it. The following layers receive
+nothing but its output and cannot recover a direction that was lost, so that
+the skew is passed on and grows with depth
+(Section~\ref{sec:relevance-ff}). This chain of arguments is plausible, and the
+experiments of this thesis are consistent with it, but it is not proven
+(Section~\ref{sec:exp-discussion}).
+
+The weakness matters for two reasons. First, it limits what a forward-only
+network gains from its depth, and a network that cannot use its depth starts at
+a disadvantage compared with one that is trained end to end. Second, its cause
+is the greedy, local structure that defines forward-only training and not a
+detail of \gls{ff}. It is therefore expected to affect forward-only networks in
+general, and a remedy must work within this structure: a remedy that delivers
+a global error signal to every layer would remove the cause, but it would also
+remove what makes the network forward-only
+(Section~\ref{sec:remedy-requirements}).
+
+\paragraph{Aim of the thesis.}
+The aim of this thesis is \emph{not} to solve dimensional collapse in
+forward-only training. Its aim is to point out this weakness, to make it
+measurable, and to show measures that counteract it within local training and
+thereby improve the predictive performance. Whether these measures remove the
+collapse is not claimed. The evidence presented here is that they keep it from
+growing with depth, that they reduce lazy depth, and that the error decreases
+substantially.
+
+\section{Contributions}
+\label{sec:contributions}
+
+The thesis makes the following contributions.
+
+\begin{enumerate}
+    \item \emph{Diagnosis.} It argues that lazy depth and dimensional collapse
+          are consequences of greedy, local training, by transferring the
+          analysis of Jing et al.~\parencite{Jing2022} from contrastive learning
+          to forward-only networks, and it documents lazy depth and the growth of
+          the collapse with depth for \gls{ff} on regression benchmarks
+          (Sections~\ref{sec:greedy-representation-learning}
+          and~\ref{sec:relevance-ff}).
+    \item \emph{Measures.} It derives requirements for a remedy that is
+          compatible with local training and presents two measures that meet
+          them: \emph{residual cascade targets}, which transfer the boosting
+          principle to the layers of a network, and \emph{input skip
+          connections}, which keep information about the input available at
+          every depth (Sections~\ref{sec:alternatives} and~\ref{sec:solution}).
+    \item \emph{Realization.} It develops the \gls{rgl}, an \gls{ff} network for
+          scalar regression that scores candidate target values by their
+          goodness, so that negative data arise from the candidates themselves
+          and the two measures become part of the architecture
+          (Chapter~\ref{chap:rgl}).
+    \item \emph{Evaluation.} It compares ten methods from three families
+          (backpropagation, Forward-Once and \gls{ff}) on twelve tabular
+          datasets with fourteen targets, with respect to error, lazy depth,
+          effective rank of the representations, and cost
+          (Chapter~\ref{chap:experiments}).
+\end{enumerate}
+
+\paragraph{Main findings.}
+The \gls{rgl} reduces the mean squared error of the \gls{ff} baseline by about
+$61\,\%$ (geometric mean over the targets) and is better on $13$ of $14$
+targets. Skip connections and a residual readout alone do not bring this gain:
+it appears when the residual target is part of the objective of every layer.
+The effective rank of the layers of the \gls{rgl} does not decrease with depth,
+as it does for the \gls{ff} baseline, and its deeper layers are used more, but
+the absolute rank remains low and lazy depth remains on several targets. The
+same measures reduce the error of a forward-only regressor by about $70\,\%$,
+whereas they do not improve a network trained with backpropagation, in which
+lazy depth hardly occurs. The \gls{rgl} remains about $15$ to $20\,\%$ behind
+regression cascades with a trained regression head, its inference is about $24$
+times more expensive than that of the \gls{ff} baseline, and it is not better
+than the \gls{ffr} on the three datasets that both evaluations share, with the
+reservation that the comparison relies on published numbers obtained under a
+different protocol.
+
+\section{Scope and Delimitation}
+\label{sec:scope}
+
+The findings of this thesis are subject to the following delimitations.
+
+\begin{itemize}
+    \item \emph{Setting.} The thesis considers scalar regression on small
+          tabular datasets (at most about $21\,000$ samples) with fully
+          connected networks of three hidden layers. It is unknown whether the
+          findings hold for classification, for larger networks or for other
+          data.
+    \item \emph{No solution of dimensional collapse.} The absolute effective
+          rank of all trained layers stays low, and lazy depth is reduced, not
+          eliminated.
+    \item \emph{No causal claim.} The error decreases and the collapse does not
+          grow with depth, but it is not shown that the first is caused by the
+          second. A spectrum shows whether a representation is isotropic, not
+          whether it is useful for the target, and backpropagated networks have
+          a similarly low rank without lazy depth. No ablation of the \gls{rgl}
+          itself is part of the experiments.
+    \item \emph{Limited statistical evidence.} Every network is trained once on
+          one split. Differences below about $10\,\%$ in the mean squared error
+          are not interpreted, and four baselines select their checkpoint on the
+          test split.
+    \item \emph{No claim of superiority.} The thesis does not claim that the
+          \gls{rgl} is the best way to apply the two measures, or that it
+          outperforms backpropagation or the \gls{ffr}.
+    \item \emph{Not covered.} The biological plausibility of the methods,
+          efficiency on dedicated hardware and wall-clock time are not
+          investigated.
+\end{itemize}
+
+\section{Structure of the Thesis}
+\label{sec:structure}
+
+The remainder of this chapter (Section~\ref{sec:notation-background})
+introduces the notation and the \gls{ff} algorithm.
+Chapter~\ref{chap:limitations} analyzes why \gls{ff} is difficult to apply to
+regression. It identifies the construction of negative data and the lazy depth
+caused by dimensional collapse as the two problems
+(Section~\ref{sec:problem}), derives requirements for a remedy and identifies
+the boosting principle as the most suitable direction
+(Section~\ref{sec:alternatives}), and presents the two measures
+(Section~\ref{sec:solution}). Chapter~\ref{chap:rgl} describes the \gls{rgl},
+which realizes the measures in an \gls{ff} network. Chapter~\ref{chap:experiments}
+evaluates the method empirically, covering predictive performance, lazy depth
+and dimensional collapse, transfer to other training schemes, cost, the
+comparison with the \gls{ffr}, and the limitations of the experimental design.
+Appendix~\ref{AnhangA} defines the mathematical functions and operators, and
+Appendix~\ref{app:effective-rank} provides additional results on the effective
+rank.
 
 \section{Notation and Background}
+\label{sec:notation-background}
+
+This section collects the notation of the thesis and introduces the \gls{ff}
+algorithm and the normalization between its layers.
 
 \subsection{Mathematical Conventions}
 \label{sec:math-conventions}

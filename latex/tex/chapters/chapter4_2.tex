@@ -164,7 +164,8 @@ forward-only schemes leave unused.
 
 \paragraph{Spectra.}
 Table~\ref{tab:exp-spectrum} gives the median effective rank per layer for the
-ten datasets with spectra for all three \gls{ff} variants, and
+ten datasets with spectra for all methods shown, i.e., the three \gls{ff} variants and
+the Base methods of the other two families, and
 Figure~\ref{fig:exp-spectrum} shows an example. The effective rank is low for all
 variants (between $5$ and $17$ for layers of $64$, $32$ and $16$ units; at most
 about half of the width). \gls{ffbase} and \gls{ffresda} show the pattern expected for
@@ -179,9 +180,33 @@ within a layer. The \gls{rgl} does not show this decrease. Its effective rank is
 $7.4$, $9.3$ and $7.8$; in layer 3 it is higher than for both other variants
 ($49\,\%$ of the width against $40\,\%$ and $30\,\%$), in layer 1 it is the
 lowest. The layers of the \gls{rgl} are thus not less collapsed in absolute terms, but
-the collapse does not grow with depth.
+the collapse does not grow with depth. The number of directions that are needed
+for $99\,\%$ of the variance points the same way: in layer 3, the median is $14$
+of $16$ for the \gls{rgl} and $11$ for both \gls{ffbase} and \gls{ffresda}.
 
-Figure~\ref{fig:exp-spectrum} shows the three variants on Concrete. In
+The comparison with the untrained networks of the same initialization
+(Table~\ref{tab:exp-spectrum}) shows where the collapse arises. In
+\gls{ffbase}, training changes the spectrum little (effective rank in layer 3:
+$7.5$ untrained, $6.4$ trained), so that its low rank in deeper layers is largely
+a property of the narrowing layers and the initialization, not of the
+goodness training. In \gls{ffresda}, training reduces layers 2 and 3 clearly
+($10.2 \to 6.3$ and $7.8 \to 4.9$). The Base networks of the other two families
+have the lowest ranks in layer 3 ($3.7$ for \gls{fobase}, $3.8$ for
+\gls{adambase}) and a first direction with $56\,\%$ and $58\,\%$ of the variance.
+This also holds for \gls{adambase}, which does not show lazy depth
+(Section~\ref{sec:exp-depth}), so that a low and decreasing effective rank of
+the deeper layers is not sufficient for lazy depth. A possible reason is that
+the layers before a scalar output need few directions, so that a low rank is not
+harmful per se. The effective rank therefore says whether the collapse grows
+with depth, but not whether the layers are useful, which has to be taken into
+account when reading the improvement of the \gls{rgl}. The layer-3 rank of the
+\gls{rgl} ($7.8$) is as high as that of the untrained \gls{ffbase} and
+\gls{ffresda} ($7.5$, $7.8$) and higher than that of the other trained networks of the
+table. An untrained reference is not yet available for the \gls{rgl}, so that
+it is unknown whether its training changes the rank at all.
+% TODO: Compute the spectra of the untrained RGL (same initialization) and add the row to Table~\ref{tab:exp-spectrum}.
+
+Figure~\ref{fig:exp-spectrum} shows the three \gls{ff} variants on Concrete. In
 \gls{ffbase}, the spectra of layers 1 and 2 have a knee at about the eighth
 eigenvalue, followed by a slowly decaying tail that is close to that of the
 untrained network (dotted), and the spectrum of layer 3 falls by several orders
@@ -192,13 +217,9 @@ steep drop of the last layer, and layers 2 and 3 reach most of their variance
 after about eight directions. The spectra of the \gls{rgl} are smooth and
 decay without a knee, the three layers nearly coincide, and the last eigenvalue
 of layer 3 is about $10^{-2}$ of the total variance, against about $10^{-5}$ for \gls{ffbase}
-(read from the figure). The steep drop of \gls{ffbase} in layer 3 is
-not a general feature of the datasets, however: the number of directions that
-are needed for $99\,\%$ of the variance of layer 3 is similar for the three
-variants in the median over the ten datasets ($13$, $14$ and $14$ of $16$ for
-\gls{ffbase}, \gls{ffresda} and \gls{rgl}). The difference between the variants thus
-lies in how the variance is distributed over the directions and not in a
-number of nearly vanished directions. % TODO: add the number of directions for 99 % of the variance (dims_99 of the spectrum summaries) to Table~\ref{tab:exp-spectrum}; the values above are taken from the summary files and are not yet in the table.
+(read from the figure). This is one dataset, and the steep drop of \gls{ffbase}
+is not necessarily representative of the median in
+Table~\ref{tab:exp-spectrum}.
 
 The results agree with Section~\ref{sec:rgl-residual} and show that the
 improvement of the \gls{rgl} is not explained by a restoration of the spectrum. A more plausible mechanism is that a
@@ -208,7 +229,7 @@ Spectra only show whether a representation is isotropic, not whether it is
 useful for the target, so this reading is a hypothesis. Effective ranks of
 \gls{ffbase} and \gls{ffresda} (L2 normalization) and of the \gls{rgl} (layer normalization)
 differ in normalization, and differences of one or two units are not interpreted.
-The spectra of \gls{ffbase} are still missing for Appliances Energy, Machine Tool
+The spectra of \gls{ffbase}, \gls{fobase} and \gls{adambase} are still missing for Appliances Energy, Machine Tool
 Wear and UJIIndoorLoc (both targets), which is why
 Table~\ref{tab:exp-spectrum} is restricted to ten datasets.
 
@@ -220,27 +241,39 @@ Table~\ref{tab:exp-spectrum} is restricted to ten datasets.
 \begin{table}[htbp]
     \centering
     \caption{Median effective rank of the hidden layers $L_1$ to $L_3$ (widths
-        $64$, $32$, $16$) and median share of the largest covariance eigenvalue
-        over the ten datasets with spectra for all variants (\acrshort{rgl} over all
-        $14$ targets: $10.2$, $11.0$, $8.8$).}
+        $64$, $32$, $16$), median share of the largest covariance eigenvalue and
+        median number of directions for $99\,\%$ of the variance, over the ten
+        datasets with spectra for all methods (\acrshort{rgl} over all
+        $14$ targets: effective rank $10.2$, $11.0$, $8.8$). Untrained: the
+        network with the same initialization.}
     \label{tab:exp-spectrum}
     \footnotesize
-    \begin{tabular}{@{}lcccccc@{}}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lccccccccc@{}}
         \toprule
-        & \multicolumn{3}{c}{Effective rank} & \multicolumn{3}{c}{Share of largest eigenvalue} \\
-        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
-        Method & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ \\
+        & \multicolumn{3}{c}{Effective rank} & \multicolumn{3}{c}{Share of largest eigenvalue} & \multicolumn{3}{c}{Directions for $99\,\%$} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+        Method & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ \\
         \midrule
-        \acrshort{ffbase}  & 16.8 & 11.7 & 6.4 & 0.18 & 0.25 & 0.32 \\
-        \acrshort{ffresda} & 10.6 &  6.3 & 4.9 & 0.33 & 0.41 & 0.51 \\
-        \acrshort{ffrgl}   &  7.4 &  9.3 & 7.8 & 0.38 & 0.33 & 0.30 \\
+        \acrshort{ffbase}  & 16.8 & 11.7 & 6.4 & 0.18 & 0.25 & 0.32 & 38.5 & 25.0 & 11.0 \\
+        \acrshort{ffresda} & 10.6 &  6.3 & 4.9 & 0.33 & 0.41 & 0.51 & 28.5 & 18.0 & 11.0 \\
+        \acrshort{ffrgl}   &  7.4 &  9.3 & 7.8 & 0.38 & 0.33 & 0.30 & 26.5 & 23.5 & 14.0 \\
+        \acrshort{fobase}  &  8.6 &  5.8 & 3.7 & 0.33 & 0.52 & 0.56 & 27.0 & 18.0 &  7.5 \\
+        \acrshort{adambase} & 9.0 &  7.6 & 3.8 & 0.38 & 0.44 & 0.58 & 27.5 & 19.5 &  9.0 \\
+        \midrule
+        \multicolumn{10}{@{}l}{Untrained} \\
+        \acrshort{ffbase}  & 15.5 & 13.1 & 7.5 & 0.23 & 0.25 & 0.33 & 39.0 & 27.0 & 13.0 \\
+        \acrshort{ffresda} & 10.1 & 10.2 & 7.8 & 0.29 & 0.31 & 0.29 & 28.5 & 25.0 & 14.0 \\
+        \acrshort{fobase}  &  9.7 &  8.7 & 4.4 & 0.29 & 0.33 & 0.49 & 30.0 & 22.0 &  9.0 \\
+        \acrshort{adambase} & 10.1 & 10.0 & 6.7 & 0.29 & 0.34 & 0.38 & 24.0 & 24.0 & 12.0 \\
+        \acrshort{ffrgl}   & --- & --- & --- & --- & --- & --- & --- & --- & --- \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.7\textwidth]{img/spectrum/ff_da_Concrete_Compressive_Strength.pdf}\\[1mm]
+    \includegraphics[width=0.7\textwidth]{img/spectrum/ff_basic_Concrete_Compressive_Strength.pdf}\\[1mm]
     \includegraphics[width=0.7\textwidth]{img/spectrum/ff_resda_Concrete_Compressive_Strength.pdf}\\[1mm]
     \includegraphics[width=0.7\textwidth]{img/spectrum/ff_rgl_Concrete_Compressive_Strength.pdf}
     \caption{Normalized covariance spectrum (a) and cumulative explained variance

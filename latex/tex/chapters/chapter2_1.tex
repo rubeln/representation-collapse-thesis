@@ -60,30 +60,50 @@ for regression in this thesis.
 \label{sec:greedy-representation-learning}
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_layer_error_California_Housing.pdf} % TODO: update text according to figure
-    \caption{Training and test mean squared error (standardized targets) of a
-        forward-only regressor and a regressor of the same architecture of 64,
-        32 and 16 neurons for the three hidden layers trained with Adam on the
-        Airfoil dataset.}
-    \label{fig:airfoil_fo_vs_adam}
+    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_training_mse_California_Housing.png}
+    \caption{Error of a ridge readout on the layers trained so far during the
+        greedy layer-wise training of \gls{ff} with distance-aware negative
+        sampling on California Housing (standardized target; solid: training,
+        dashed: test). Dotted vertical lines: start of the next layer, which
+        enters the readout. Gray: mean local goodness loss of the layer in
+        training (right axis). Architecture of $64$, $32$ and $16$ units.}
+    \label{fig:ff-training-mse}
 \end{figure}
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_training_mse_California_Housing.png} % TODO: incoorporate and mention in the text
-    \caption{Training and test mean squared error (standardized targets) of a
-        forward-only regressor and a regressor of the same architecture of 64,
-        32 and 16 neurons for the three hidden layers trained with Adam on the
-        Airfoil dataset.}
-    \label{fig:airfoil_fo_vs_adam}
+    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_layer_error_California_Housing.pdf}
+    \caption{Error of a ridge readout (linear probe) on the input, on each of
+        the three hidden layers separately, and of the network output (readout
+        on all layers) for the network of Figure~\ref{fig:ff-training-mse}
+        (standardized target; solid: training, dashed: test).}
+    \label{fig:ff-layer-probe}
 \end{figure}
 
 Even if the construction of negative data for continuous targets is set aside,
 \gls{ff} for regression suffers from a second, more fundamental difficulty, which
 concerns the learning dynamics themselves. In preliminary experiments, the
-training error of forward-only regressors plateaued after a small fraction of
-the training, while that of an Adam-trained regressor with the same
-architecture kept decreasing (Figure~\ref{fig:airfoil_fo_vs_adam}). This
-indicates that the network stops extracting additional information early. This
+error of \gls{ff} with distance-aware negative sampling hardly decreased during
+the training of a layer, and the layers added little to the prediction of the
+first one. Figure~\ref{fig:ff-training-mse} shows this on California Housing.
+The local goodness loss of every layer has reached its plateau after about ten
+epochs. The training error of the readout on the layers trained so far then
+falls only from about $0.317$ to $0.309$ during the $66$ epochs of the first
+layer, and it stays almost constant during the second and third layer (the
+training error even rises slightly in the second). Most of the improvement
+occurs at the transitions, when a new layer enters the readout, and the final
+errors ($0.292$ on the training and $0.295$ on the test data) are only about
+$8\,\%$ below the error at the start of training. Moreover,
+Figure~\ref{fig:ff-layer-probe} shows that the deeper layers do not represent
+the target better than the first. A linear probe on the first layer has an error
+of about $0.31$, below the $0.39$ of the input, but those of the second and the
+third layer ($0.37$ and $0.44$) are higher, the latter even above the input,
+and the readout on all layers ($0.29$) is only slightly better than that on the
+first layer alone. The training and test curves are close, so that this is not
+a matter of overfitting. A network trained end to end with the same architecture
+does not show this behavior, as Section~\ref{sec:exp-depth} will show for the
+benchmark datasets of this thesis. Both figures are one run on one dataset, and
+a linear probe only measures what is linearly decodable, so they are an
+illustration and not a proof. This
 subsection argues that this behavior is a consequence of the local, greedy,
 layer-wise training of \gls{ff}. Since no global error gradient as in backpropagation
 reaches the layers, every layer is optimized solely to solve its own task as
@@ -135,8 +155,8 @@ This effect is aggravated if the local objective is a regression loss on a
 linear read-out. The following argument makes this assumption explicitly: it
 applies to forward-only networks in which each layer is trained to predict the
 scalar target with a squared error through a linear read-out of its own
-representation, such as the forward-only regressor of
-Figure~\ref{fig:airfoil_fo_vs_adam}. It does not apply to the goodness
+representation, such as the forward-only regressors of
+Section~\ref{sec:exp-methods}. It does not apply to the goodness
 objective of \gls{ff} or to the cross-entropy over candidate values of the \gls{rgl}
 (Chapter~\ref{chap:rgl}), since neither has this form. For these objectives,
 the argument of this subsection is limited to the greedy structure and to the

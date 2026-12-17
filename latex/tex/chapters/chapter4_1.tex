@@ -62,8 +62,8 @@ left open.
 The methods form three families that differ in how error information reaches a
 layer, and each family is built up in steps (Table~\ref{tab:exp-methods}). In
 the \emph{Adam} family, a global loss is minimized by backpropagation. In the
-\emph{Forward-Once} family, which contains the forward-only regressor of
-Figure~\ref{fig:airfoil_fo_vs_adam}, every layer is updated by a local rule
+\emph{Forward-Once} family, which contains the forward-only regressors
+of Section~\ref{sec:greedy-representation-learning}, every layer is updated by a local rule
 without a gradient across layer boundaries. In the \emph{\gls{ff}} family, every layer
 is trained with a goodness function and positive and negative data. All networks
 have three hidden layers of $64$, $32$ and $16$ units.
