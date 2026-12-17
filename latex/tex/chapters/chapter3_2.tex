@@ -18,7 +18,7 @@ layer hands over to its successor once it is trained
 
 The first computation of a layer is the encoding of the candidate, because the
 layer can only distinguish candidates if they enter it in a form that it can
-process. In the classification setting of FF, the label is appended to the
+process. In the classification setting of \gls{ff}, the label is appended to the
 input as a one-hot vector~\parencite{hinton2022forward}, which allocates one
 input channel per class. A scalar candidate could analogously be appended as a
 single additional input component. This has two disadvantages.
@@ -118,7 +118,7 @@ yields the code $(0.03, 0.41, 1.00, 0.41, 0.03)$, and $v = 0.6$ yields $(0.01,
     0.18, 0.87, 0.73, 0.10)$, rounded to two decimals. The number $v$ is thus
 turned into $K$ numbers, which are appended to the context and multiplied with
 the learned weights $\mathbf{W}^{(l)}_{\mathrm{cand}}$
-(Section~\ref{sec:rgl-goodness}) at the place where FF places the one-hot
+(Section~\ref{sec:rgl-goodness}) at the place where \gls{ff} places the one-hot
 label. The bumps do not describe the sample. In the California housing
 dataset~\parencite{Pace1997}, for instance, the $d = 8$ housing features form
 the context $\mathbf{x}$, whereas the candidate $v$ is a hypothetical house
@@ -170,11 +170,11 @@ on the input and how much on the representation of its predecessor.
 \label{sec:rgl-goodness}
 Given the context and the code of the candidate, the layer has to produce one
 number that states how well the pair fits. This number is the goodness, the
-quantity that FF contrasts between positive and negative data. Hinton's
-goodness, the squared activity of a layer, was kept for the RGL because it is
+quantity that \gls{ff} contrasts between positive and negative data. Hinton's
+goodness, the squared activity of a layer, was kept for the \gls{rgl} because it is
 computed from the activity of the layer alone and thereby permits purely local
 training~\parencite{hinton2022forward}. The activity is produced by a single
-layer of ReLU units that receives the context and the code of the candidate side
+layer of \gls{relu} units that receives the context and the code of the candidate side
 by side. Its weights are divided into one block for each of them, because the
 context is the same for all candidates of a sample and the code of a candidate
 is the same for all samples. This division is exploited when the grid is
@@ -204,7 +204,7 @@ The activity of the layer is $\mathbf{a}^{(l)}(\mathbf{x}, v) =
     \mathcal{G}^{(l)}(\mathbf{x}, v) = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \bigl(a^{(l)}_j(\mathbf{x}, v)\bigr)^2
     = \frac{1}{n^{(l)}} \bigl\lVert \mathbf{a}^{(l)}(\mathbf{x}, v) \bigr\rVert_2^2 .
 \end{equation}
-In contrast to the sum of squares used in the original FF
+In contrast to the sum of squares used in the original \gls{ff}
 (Equation~\eqref{eq:ff-probability})~\parencite{hinton2022forward}, the goodness is averaged over the units,
 so that its scale does not depend on the width of the layer~\parencite{LeCun1998}. This does not alter
 the principle, because the factor $1/n^{(l)}$ is a rescaling that is compensated by
@@ -219,7 +219,7 @@ not on the candidate, and selects which units are active. The candidate term
 $\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$ depends on the
 candidate, but not on the sample, and shifts the activity of every unit as a
 function of $v$. The landscape is the superposition of both effects, and the
-ReLU is where they interact: a unit is strongly active only if the context and
+\gls{relu} is where they interact: a unit is strongly active only if the context and
 the candidate term together push its pre-activation above zero. The bumps alone
 therefore do not determine the goodness. If, for example, a unit has large
 weights on the bumps around a value $v^{*}$ and the context of a sample puts it

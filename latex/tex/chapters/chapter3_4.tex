@@ -89,7 +89,7 @@ in the residual $t^{(l+1)}$ and becomes part of the target of the next layer.
 There is, however, no guarantee that the error of the cascade on the fit set
 decreases with every layer, and the fit-set error does not indicate whether
 additional layers improve the prediction of unseen data~\parencite{Hastie2009}.
-The RGL contains no mechanism that decides on this: every layer is trained for a
+The \gls{rgl} contains no mechanism that decides on this: every layer is trained for a
 fixed number of epochs (Section~\ref{sec:rgl-optimization}), and the prediction
 uses all layers (Section~\ref{sec:rgl-inference}). The error of the truncated
 cascades on held-out data, i.e., the depth profile, can be computed afterwards
@@ -124,7 +124,7 @@ with the input, independent of what its predecessors have suppressed, as
 proposed in
 Section~\ref{sec:input-skip-connections}~\parencite{He2016,Huang2017}. As
 stated in Section~\ref{sec:solution}, the skip connections do not prevent the
-collapse within an individual layer~\parencite{Jing2022}. The RGL therefore
+collapse within an individual layer~\parencite{Jing2022}. The \gls{rgl} therefore
 adds the normalization of the hand-over representation
 (Equation~\eqref{eq:rgl-hand-over})~\parencite{Ba2016}, which keeps a layer
 from reading the goodness of its predecessor. It does not select the weights of

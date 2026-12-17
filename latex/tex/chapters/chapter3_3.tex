@@ -80,7 +80,7 @@ leaves unexplained is passed on as the residual target of the next layer
     \begin{tikzpicture}
         \begin{axis}[
                 name=ff, width=0.47\textwidth, height=5cm,
-                title={(a) FF with threshold $\theta$},
+                title={(a) \acrshort{ff} with threshold $\theta$},
                 xlabel={goodness $\mathcal{G}$}, ylabel={loss},
                 domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
                 xtick={1}, xticklabels={$\theta$},
@@ -109,15 +109,15 @@ leaves unexplained is passed on as the residual target of the next layer
     \end{tikzpicture}
     \caption{Loss of a pair with a single negative candidate. $\mathcal{G}^{+}$ and
         $\mathcal{G}^{-}$ denote the goodness of the positive and of the negative
-        datum with sample data. (a) The FF loss evaluates the positive and the negative
+        datum with sample data. (a) The \acrshort{ff} loss evaluates the positive and the negative
         datum separately against the threshold $\theta$ and thus depends on the absolute
         level of the goodness. (b) The symmetric loss depends only on the difference
         $\mathcal{G}^{-} - \mathcal{G}^{+}$ of the two goodness values; the sharpness $\chi$ steepens it.}
     \label{fig:rgl-loss-comparison}
 \end{figure}
 
-\paragraph{Relation to the loss of FF.}
-The loss takes the place of the threshold-based loss of the original FF, and
+\paragraph{Relation to the loss of \acrshort{ff}.}
+The loss takes the place of the threshold-based loss of the original \gls{ff}, and
 Figure~\ref{fig:rgl-loss-comparison} contrasts the two forms. With $\iota =
     \iota^{(l)}(t^{(l)}_i)$ the index of the positive candidate, the loss can be
 written as
@@ -128,9 +128,9 @@ written as
 For a single negative candidate, Equation~\eqref{eq:rgl-loss-pairwise} equals
 $\operatorname{softplus}\bigl(\chi(\mathcal{G}^{-} - \mathcal{G}^{+})\bigr)$
 (Appendix~\ref{app:elementary}), which is the pairwise logistic
-loss~\parencite{Burges2005} and the \emph{symmetric} form of the FF loss.
+loss~\parencite{Burges2005} and the \emph{symmetric} form of the \gls{ff} loss.
 Equation~\eqref{eq:rgl-loss} generalizes it to $M-1$ negatives. In contrast to
-the loss of the original FF (Equation~\eqref{eq:ff-loss})~\parencite{hinton2022forward},
+the loss of the original \gls{ff} (Equation~\eqref{eq:ff-loss})~\parencite{hinton2022forward},
 which compares each goodness with a threshold $\theta$, the softmax is
 invariant to an addition of the same constant to all goodness values of an
 input~\parencite{Bridle1990}. The loss therefore depends only on the
@@ -140,8 +140,8 @@ be chosen. These are the differences that the readout evaluates at inference
 
 % Note: proof-read
 \paragraph{Delimitation from related formulations.}
-The change of the loss raises the question of what is still FF in this
-procedure. The RGL keeps the defining properties named at the beginning of this
+The change of the loss raises the question of what is still \gls{ff} in this
+procedure. The \gls{rgl} keeps the defining properties named at the beginning of this
 chapter: the goodness is the squared activity of a layer, a layer learns by the
 contrast between positive and negative data of the same input, and every layer
 is trained locally without an error signal that is propagated
@@ -160,12 +160,12 @@ of one trained end-to-end. It also resembles a local cross-entropy classifier
 over the $M$ cells of the grid, as used in local layer-wise
 learning~\parencite{Nokland2019}. The difference to such a classifier is where
 the candidate enters. A local classifier predicts the cell from the activity of
-the layer through an auxiliary output weight matrix. In the RGL, the candidate
-is an input of the layer, as the label is in FF, and the scores are the
+the layer through an auxiliary output weight matrix. In the \gls{rgl}, the candidate
+is an input of the layer, as the label is in \gls{ff}, and the scores are the
 goodness values of the layer itself, so that no additional output weights
-exist. Whether the RGL is still called FF depends on how narrowly FF is
-defined. If FF is understood as the threshold-based loss on two forward passes,
-the RGL is a different method. If it is understood as goodness, contrast
+exist. Whether the \gls{rgl} is still called \gls{ff} depends on how narrowly \gls{ff} is
+defined. If \gls{ff} is understood as the threshold-based loss on two forward passes,
+the \gls{rgl} is a different method. If it is understood as goodness, contrast
 between positive and negative data, and local learning, it is an instance of
 it, and this thesis uses the second understanding.
 
@@ -245,7 +245,7 @@ by the mean (Section~\ref{sec:rgl-readout}). The readout reproduces the
 conditional expectation of the target up to the deviation of at most
 $\Delta^{(l)}/2$, which is the price of the one-hot positive datum
 (Section~\ref{sec:rgl-negatives}). Second, the shortcut that was identified for
-FF with sampled negatives is not optimal: a layer that ignores $\mathbf{x}$
+\gls{ff} with sampled negatives is not optimal: a layer that ignores $\mathbf{x}$
 incurs the non-negative penalty $\mathbb{E}_{\mathbf{x}}\,
     D_{\mathrm{KL}}(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\|\,
     \mathbf{p}^{(l)})$, which vanishes only if the distribution of the positive
@@ -257,7 +257,7 @@ finite width, a finite fit set, or a finite number of updates.
 \label{sec:rgl-gradient}
 
 The loss of a mini-batch has to be turned into a change of the weights. Since
-FF does not propagate an error signal backwards, this has to be possible
+\gls{ff} does not propagate an error signal backwards, this has to be possible
 without any quantity of other layers. In every training step, directly after
 the loss is computed, the gradient is therefore derived from the layer alone.
 For a mini-batch of $B$ samples, the gradient of the loss $\mathcal{L}^{(l)}$
@@ -300,7 +300,7 @@ These expressions contain only the input of the layer, its own activity and
 its own goodness. The context $\mathbf{u}^{(l)}$ is formed from layers that are
 already frozen and is treated as a constant. No derivative is propagated into
 earlier layers, and no quantity of later layers is required. The update is
-therefore local in the sense of FF~\parencite{hinton2022forward}, and the gradient does not contain
+therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}, and the gradient does not contain
 information about the residual targets of later layers. A training step
 evaluates the goodness of all $M$ candidates for every sample of the mini-batch,
 but this costs far less than $M$ evaluations of the layer. % Note: proof-read
@@ -345,7 +345,7 @@ The gradient of the preceding subsection is applied in the training loop of a
 layer. The loop starts with the initialization of the weights and then repeats
 the sequence of loss, gradient and update for $E$ epochs. The weights are
 initialized from a normal distribution with variance $2 / (d^{(l)} +
-    K)$~\parencite{He2015}, which was derived for ReLU units and keeps the scale of
+    K)$~\parencite{He2015}, which was derived for \gls{relu} units and keeps the scale of
 the activities, and thus of the goodness, from growing or vanishing at the
 beginning. In every epoch, the fit set is shuffled and processed in
 mini-batches of size $B$~\parencite{Bottou2018}. Mini-batches are used because
@@ -367,7 +367,7 @@ The training of a layer is deliberately kept simple. The number of epochs $E$
 is fixed in advance and is the same for every layer, and the weights after the
 last epoch are the weights of the layer, which is then frozen
 (Section~\ref{sec:rgl-residual}). Only the fit set enters the training of a
-layer. The RGL of this chapter thereby consists of the residual cascade targets
+layer. The \gls{rgl} of this chapter thereby consists of the residual cascade targets
 and the input skip connections, together with the scoring of candidate values,
 and it does not rely on further training enhancements.
 % TODO: the depth profile of the Diabetes example (symptom of lazy depth) was computed with validation checkpointing and has to be recomputed for the training with a fixed number of epochs before it can be quoted here.

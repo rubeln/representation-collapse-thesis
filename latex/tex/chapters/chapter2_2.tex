@@ -1,7 +1,7 @@
 \section{From Greedy Local Objectives to Residual Boosting}
 \label{sec:alternatives}
 
-The preceding section traced the failure of FF for regression to the greedy,
+The preceding section traced the failure of \gls{ff} for regression to the greedy,
 local structure of its training. A remedy must therefore be compatible with
 this structure. This section derives the requirements such a remedy has to meet
 and identifies the boosting principle as the direction best suited to them. The
@@ -12,10 +12,10 @@ boundaries of this choice.
 \label{sec:remedy-requirements}
 
 A remedy has to meet three requirements. First, it has to preserve the local
-training of FF: every layer is updated from its own objective and from the
+training of \gls{ff}: every layer is updated from its own objective and from the
 output of its predecessor, without an error signal that is propagated
 backwards~\parencite{hinton2022forward}. Without this property, the method
-would no longer be an instance of FF. Second, it has to counteract lazy depth,
+would no longer be an instance of \gls{ff}. Second, it has to counteract lazy depth,
 i.e., the effect that layers added to a locally trained network hardly
 contribute to the prediction
 (Section~\ref{sec:greedy-representation-learning}). Third, it has to be
@@ -49,17 +49,17 @@ direction that this thesis investigates further.
 \subsection{Alternative Training Approaches Without Backpropagation}
 \label{sec:alternatives-backprop}
 
-Direct feedback alignment (DFA) and target propagation (TP) are established
-alternatives to backpropagation. In DFA, the error at the output of the network
+\Gls{dfa} and \gls{tp} are established
+alternatives to backpropagation. In \gls{dfa}, the error at the output of the network
 is sent directly to every hidden layer via fixed random feedback
-connections~\parencite{NIPS2016_DFA}. In TP, every layer receives a target
+connections~\parencite{NIPS2016_DFA}. In \gls{tp}, every layer receives a target
 instead of a gradient, and these targets are computed from the output side of
 the network backwards~\parencite{Lee2015_TP}. Both methods avoid the weight
 symmetry of backpropagation, but both start from a quantity that is defined at
 the output of the entire network, the error or the target, and deliver it to
-the layers. They therefore retain a global error correction instance. FF does
+the layers. They therefore retain a global error correction instance. \gls{ff} does
 not have such an instance, since every layer judges its own activity by its
-goodness. Adopting DFA or TP would hence replace FF by a different learning
+goodness. Adopting \gls{dfa} or \gls{tp} would hence replace \gls{ff} by a different learning
 algorithm, which is why they are not pursued in this thesis.
 
 Energy-based models for regression, which score pairs of input and candidate
@@ -77,7 +77,7 @@ network, and it is frozen afterwards, while the output weights are retrained on
 the remaining error. Residual targets, frozen predecessors and a connection of
 the input to every new unit are therefore already present in this algorithm,
 and the two principles of Section~\ref{sec:solution} can be regarded as their
-counterparts for layers trained with FF. The Residual Goodness Landscape (RGL)
+counterparts for layers trained with \gls{ff}. The \gls{rgl}
 of Chapter~\ref{chap:rgl} differs in three respects. First, it trains whole
 layers instead of single units, and the objective of a layer is a goodness
 contrast between positive and negative candidate values and not the covariance
@@ -88,14 +88,14 @@ Cascade-Correlation retrains output weights on the error of the network after
 every installed unit. Third, a layer receives only the representation of its
 predecessor and the input, and not the outputs of all earlier units.
 
-Local layer-wise learning shares the local structure of FF. Nøkland and
+Local layer-wise learning shares the local structure of \gls{ff}. Nøkland and
 Eidnes~\parencite{Nokland2019} train every layer with its own local loss, and
 Belilovsky et al.~\parencite{Belilovsky2019} train the layers of a network
 greedily one after another, each with an auxiliary classifier, and scale this
 to ImageNet. In both approaches, all layers are trained on the same target, the
 class label, through a local auxiliary head, so that the targets of deeper
-layers do not depend on what the preceding layers have explained. The RGL
+layers do not depend on what the preceding layers have explained. The \gls{rgl}
 differs by the residual targets and the input skip connections that address
 lazy depth, and by the fact that the candidate value enters the layer as an
-input, as the label does in FF, instead of being predicted by an auxiliary
-head, which keeps the goodness-based contrast of FF.
+input, as the label does in \gls{ff}, instead of being predicted by an auxiliary
+head, which keeps the goodness-based contrast of \gls{ff}.

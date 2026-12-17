@@ -14,8 +14,7 @@ section presents two measures that follow from these findings. \emph{Residual
 thereby make every layer relevant for the final prediction without a global
 error signal, and \emph{input skip connections} prevent information about the
 input from being lost along the layers. Both measures are introduced here as
-principles. Their formal definition as part of the Residual Goodness Landscape
-(RGL) follows in Chapter~\ref{chap:rgl}.
+principles. Their formal definition as part of the \gls{rgl} follows in Chapter~\ref{chap:rgl}.
 
 \subsection{Residual Cascade Targets}
 \label{sec:residual-cascade-targets}
@@ -42,12 +41,12 @@ what the preceding layers have already explained makes deeper layers
 significant to the final prediction in the same way.
 
 Such a scheme can be applied to improve other variants of forward-only neural
-networks and is also the basis of the most recent FF approach to regression by
+networks and is also the basis of the most recent \gls{ff} approach to regression by
 Liu et al.~\parencite{Liu2026}. In their approach, each layer is divided into
 bins that output a high goodness for a certain range of target values, and the
 subsequent layer repeats this principle for finer intervals. The deeper layers
 thus refine the prediction of the preceding layers and cannot become
-irrelevant, as it is the case for the FF layers analyzed in the preceding
+irrelevant, as it is the case for the \gls{ff} layers analyzed in the preceding
 section. To the knowledge of the author, the connection to dimensional collapse
 is not drawn there.
 
@@ -97,7 +96,7 @@ The residual targets counteract the greedy dimensional collapse, and thereby
 the lazy depth, described in Section~\ref{sec:greedy-representation-learning},
 in which every layer amplifies the few directions that suffice to solve the
 identical task. The following argument is made for an idealized layer, and the
-assumption that it requires is stated at its end and compared with the RGL. Let
+assumption that it requires is stated at its end and compared with the \gls{rgl}. Let
 $\mathcal{F}^{(l)}$ denote the set of functions of the representation of layer
 $l$ that the layer can use for its prediction, such that sums and multiples of
 its members are again members (e.g., all linear read-outs). Consider a
@@ -145,22 +144,22 @@ $\mathcal{F}^{(l)}$, and it does not constitute a proof that the collapse is
 prevented.
 
 % Note: proof-read
-The RGL does not satisfy the assumption of this argument. Its local prediction
+The \gls{rgl} does not satisfy the assumption of this argument. Its local prediction
 is the mean of the candidates under a softmax over goodness values
 (Equation~\eqref{eq:rgl-local-prediction}) and not a linear read-out of a
 representation, its layers are trained with a cross-entropy over candidates and
 not with a squared error, and every layer is trained for a fixed number of
 epochs and not to the convergence of a squared-error problem. The
 Equations~\eqref{eq:sol-orthogonality} and~\eqref{eq:sol-head-converged}
-therefore do not follow for the RGL, and the residual of a layer is not shown
+therefore do not follow for the \gls{rgl}, and the residual of a layer is not shown
 to be uncorrelated with everything that the layer can express. What remains for
-the RGL is the population result of Section~\ref{sec:rgl-proper}: if a layer
+the \gls{rgl} is the population result of Section~\ref{sec:rgl-proper}: if a layer
 attains the minimizer of its objective with sufficient capacity, its prediction
 equals the conditional expectation of the residual target up to the resolution
 of the candidate grid, so that the conditional mean of the next target given
 the input is of the order of the grid spacing. Whatever the layer can express
 of the input is then removed from the target of its successors, but only in
-this idealized case. That the residual targets reduce the collapse in the RGL
+this idealized case. That the residual targets reduce the collapse in the \gls{rgl}
 is therefore a motivation that has to be checked by the depth profiles of the
 experiments and not a consequence of the argument above.
 
@@ -262,8 +261,7 @@ suppressed a part of the input. The skip connections do not prevent the
 representation of an individual layer from collapsing, they only prevent this
 collapse from removing information for the subsequent layers.
 
-The two principles are the foundation of the \emph{Residual Goodness Landscape}
-(RGL) that is developed in the following chapter. They address the second
+The two principles are the foundation of the \gls{rgl} that is developed in the following chapter. They address the second
 problem of the preceding section, the lazy depth caused by dimensional collapse
 in greedy training, but not the first one, the missing construction of negative
 data for a continuous target. They are also not sufficient on their own. The
@@ -275,9 +273,9 @@ complements them with a normalization of the representation that is handed over
 to the next layer. A limitation of the residual targets remains open. Deeper
 layers fit increasingly small residuals and may fit noise that does not
 generalize, and nothing guarantees that every layer reduces the error of the
-cascade. The RGL does not select the weights of the layers or the depth of the
+cascade. The \gls{rgl} does not select the weights of the layers or the depth of the
 cascade on held-out data: every layer is trained for a fixed number of epochs,
 and the prediction uses all layers. Whether the depth helps is therefore
 assessed by the depth profiles of the experiments. Together with the residual
 targets and the input skip connections, the normalization forms the training
-procedure of the RGL.
+procedure of the \gls{rgl}.

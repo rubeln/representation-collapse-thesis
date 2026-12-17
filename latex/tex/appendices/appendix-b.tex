@@ -10,17 +10,17 @@ text. They are not needed to follow the argument itself.
 Table~\ref{tab:spectrum-collapse} compares the effective rank of each hidden
 layer after training with its value at initialization for ten datasets. Values
 below one indicate a collapse of the effectively used directions. Note: Forward-Once
-and FF (distance-aware) are explained in Chapter~4, which is still work in
+and \gls{ff} (distance-aware) are explained in Chapter~4, which is still work in
 progress.
 
 In the deeper layers, the collapse is confirmed for both training schemes. In
 $L_2$, the ratio is below one on all ten datasets for Forward-Once (median
-0.57) and on eight for FF (median 0.92). In $L_3$, it is below one on nine
-datasets for Forward-Once (median 0.60) and on all ten for FF (median 0.86).
-The reduction is weaker for FF, whose ratio in $L_2$ exceeds that of
+0.57) and on eight for \gls{ff} (median 0.92). In $L_3$, it is below one on nine
+datasets for Forward-Once (median 0.60) and on all ten for \gls{ff} (median 0.86).
+The reduction is weaker for \gls{ff}, whose ratio in $L_2$ exceeds that of
 Forward-Once on every dataset. In $L_1$, no consistent reduction is visible. The
 ratio is below one on seven datasets for Forward-Once (median 0.96) but on only
-one for FF (median 1.13). This agrees with the expectation in
+one for \gls{ff} (median 1.13). This agrees with the expectation in
 Section~\ref{sec:relevance-ff} that the collapse is weak in the first layer and
 grows with depth. Individual values fluctuate
 strongly, e.g., 1.55 for Forward-Once on Bike Sharing in $L_3$ and 0.18 on
@@ -33,11 +33,11 @@ Superconductivity in $L_2$, so the medians describe the trend.
         The effective rank (Appendix~\ref{app:erank}) is computed from the covariance
         eigenvalues of a layer's representation on the training split. Values below
         one mean that training reduced the number of effectively used directions.
-        Forward-Once uses hidden widths 72--40--24, FF 64--32--16.}
+        Forward-Once uses hidden widths 72--40--24, \acrshort{ff} 64--32--16.}
     \label{tab:spectrum-collapse}
     \begin{tabular}{lcccccc}
         \toprule
-        & \multicolumn{3}{c}{Forward-Once} & \multicolumn{3}{c}{FF (distance-aware)} \\
+        & \multicolumn{3}{c}{Forward-Once} & \multicolumn{3}{c}{\acrshort{ff} (distance-aware)} \\
         \cmidrule(lr){2-4} \cmidrule(lr){5-7}
         Dataset & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ \\
         \midrule
@@ -61,7 +61,7 @@ Superconductivity in $L_2$, so the medians describe the trend.
 \label{app:effective-rank-norm}
 
 Table~\ref{tab:spectrum-norm} compares the effective rank of the representation
-that a layer of the RGL (Chapter~\ref{chap:rgl}) hands to its successor before and
+that a layer of the \gls{rgl} (Chapter~\ref{chap:rgl}) hands to its successor before and
 after the layer normalization of Equation~\eqref{eq:rgl-hand-over}, i.e., of
 $\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ and of
 $\mathbf{h}^{(l)}$. The effective rank is that of Appendix~\ref{app:erank}, as in
@@ -77,20 +77,20 @@ the layers ($64$, $32$ and $16$ units), so that the effective rank remains low a
 normalization. Relative to the initialization, the median ratio of the effective
 rank after training to that at initialization is $0.71$, $0.93$ and $0.87$ after
 the normalization and $0.70$, $0.85$ and $0.85$ before it. In contrast to the
-networks of Table~\ref{tab:spectrum-collapse}, the ratio of the RGL is already below one
+networks of Table~\ref{tab:spectrum-collapse}, the ratio of the \gls{rgl} is already below one
 in $L_1$ on nine of ten datasets.
 
 \begin{table}[htbp]
     \centering
-    \caption{Effective rank of the representation that a layer of the RGL hands to
-        the next layer, before (ReLU) and after (LN) the layer normalization, for the
+    \caption{Effective rank of the representation that a layer of the \acrshort{rgl} hands to
+        the next layer, before \acrshort{relu} and after layer normalization, for the
         hidden layers $L_1$--$L_3$ with $64$, $32$ and $16$ units after training.}
     \label{tab:spectrum-norm}
     \begin{tabular}{lcccccc}
         \toprule
         & \multicolumn{2}{c}{$L_1$} & \multicolumn{2}{c}{$L_2$} & \multicolumn{2}{c}{$L_3$} \\
         \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
-        Dataset & ReLU & LN & ReLU & LN & ReLU & LN \\
+        Dataset & \acrshort{relu} & LN & \acrshort{relu} & LN & \acrshort{relu} & LN \\
         \midrule
         California Housing & 7.8 & 6.9 & 10.8 & 12.5 & 9.3 & 9.7 \\
         Diabetes & 8.7 & 10.3 & 6.5 & 9.4 & 7.4 & 8.9 \\

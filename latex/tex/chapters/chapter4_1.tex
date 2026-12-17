@@ -52,7 +52,7 @@ layer, and each family is built up in steps (Table~\ref{tab:exp-methods}). In
 the \emph{Adam} family, a global loss is minimized by backpropagation. In the
 \emph{Forward-Once} family, which contains the forward-only regressor of
 Figure~\ref{fig:airfoil_fo_vs_adam}, every layer is updated by a local rule
-without a gradient across layer boundaries. In the \emph{FF} family, every layer
+without a gradient across layer boundaries. In the \emph{\gls{ff}} family, every layer
 is trained with a goodness function and positive and negative data. All networks
 have three hidden layers of $64$, $32$ and $16$ units.
 
@@ -62,11 +62,11 @@ and a prediction per layer on the residual that the shallower layers leave.
 \emph{ResC+} adds the training techniques of an optimized variant, i.e.,
 normalization, a regularizer against collapse, mini-batches with a learning-rate
 schedule, weight decay, and a validation split for the selection of checkpoint
-and cascade depth. In the FF family, \emph{ResDA} adds skip connections and a
-residual readout to FF with distance-aware negative sampling, \emph{RGL}
+and cascade depth. In the \gls{ff} family, \emph{ResDA} adds skip connections and a
+residual readout to \gls{ff} with distance-aware negative sampling, \emph{\gls{rgl}}
 replaces the goodness training by the candidate scoring on residual targets of
-Chapter~\ref{chap:rgl}, and \emph{RGL+} adds further refinements. FO-ResC+ and
-Adam-ResC+ are a controlled pair: they share architecture, objective and
+Chapter~\ref{chap:rgl}, and \emph{\gls{rgl}+} adds further refinements. \gls{foresc+} and
+\gls{adamresc+} are a controlled pair: they share architecture, objective and
 techniques and differ only in whether the gradient is backpropagated or stopped
 at every layer boundary.
 
@@ -80,18 +80,18 @@ at every layer boundary.
         \toprule
         Family       & Method              & Description                                                                  \\
         \midrule
-        Adam         & Adam-Base$^\dagger$ & MLP with linear output neuron, per-sample Adam ($10^{-3}$), 200 epochs \\
-                     & Adam-ResC$^\dagger$ & Skip connections, one linear head per layer on the remaining residual, output is the sum of the heads, joint backpropagation \\
-                     & Adam-ResC+          & ResC with LayerNorm, leaky ReLU, variance and covariance penalty, mini-batches of $32$, cosine learning rate, weight decay, validation-selected checkpoint and depth \\
+        Adam         & \acrshort{adambase}$^\dagger$ & MLP with linear output neuron, per-sample Adam ($10^{-3}$), 200 epochs \\
+                     & \acrshort{adamresc}$^\dagger$ & Skip connections, one linear head per layer on the remaining residual, output is the sum of the heads, joint backpropagation \\
+                     & \acrshort{adamresc+}          & ResC with LayerNorm, leaky \acrshort{relu}, variance and covariance penalty, mini-batches of $32$, cosine learning rate, weight decay, validation-selected checkpoint and depth \\
         \midrule
-        Forward-Once & FO-Base$^\dagger$   & As Adam-Base, but each layer is updated by a local rule from the scalar output error, 200 epochs \\
-                     & FO-ResC$^\dagger$   & As Adam-ResC with local updates and stop-gradient at every layer boundary \\
-                     & FO-ResC+            & As Adam-ResC+ with strictly local gradients \\
+        Forward-Once & \acrshort{fobase}$^\dagger$   & As \acrshort{adambase}, but each layer is updated by a local rule from the scalar output error, 200 epochs \\
+                     & \acrshort{foresc}$^\dagger$   & As \acrshort{adamresc} with local updates and stop-gradient at every layer boundary \\
+                     & \acrshort{foresc+}            & As \acrshort{adamresc+} with strictly local gradients \\
         \midrule
-        FF           & FF-Base             & Label appended to $\mathbf{x}$, negatives $y \pm \Delta_{\mathrm{neg}}$, threshold loss ($\theta = 2$) on $\mathcal{G}=\sum_j a_j^2$, $66$ epochs per layer, one ridge head on all layers \\
-                     & FF-ResDA            & As FF-Base with skip connections and one ridge head per layer on the residual of the shallower layers; layers are still trained on $y$ \\
-                     & FF-RGL              & Chapter~\ref{chap:rgl}: $M=41$ candidates, $\chi=4$, $E=100$ epochs per layer \\
-                     & FF-RGL+             & As FF-RGL with two-hot targets, bias, cosine learning rate, weight decay, gradient clipping, padded candidate range, gain and offset calibration \\
+        \acrshort{ff}           & \acrshort{ffbase}             & Label appended to $\mathbf{x}$, negatives $y \pm \Delta_{\mathrm{neg}}$, threshold loss ($\theta = 2$) on $\mathcal{G}=\sum_j a_j^2$, $66$ epochs per layer, one ridge head on all layers \\
+                     & \acrshort{ffresda}            & As \acrshort{ffbase} with skip connections and one ridge head per layer on the residual of the shallower layers; layers are still trained on $y$ \\
+                     & \acrshort{ffrgl}              & Chapter~\ref{chap:rgl}: $M=41$ candidates, $\chi=4$, $E=100$ epochs per layer \\
+                     & \acrshort{ffrglplus}             & As \acrshort{ffrgl} with two-hot targets, bias, cosine learning rate, weight decay, gradient clipping, padded candidate range, gain and offset calibration \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -104,19 +104,19 @@ measured, and which limitations of the protocol apply to the results.
 
 \paragraph{Splits and training.}
 For every target, one split with seed $42$ is used, with $20\,\%$ of the samples
-as test set. The methods with a validation split (Adam-ResC+, FO-ResC+, FF-RGL,
-FF-RGL+) take it from the remaining $80\,\%$ ($10\,\%$ of all samples, as in
+as test set. The methods with a validation split (\gls{adamresc+}, \gls{foresc+}, \gls{ffrgl},
+\gls{ffrglplus}) take it from the remaining $80\,\%$ ($10\,\%$ of all samples, as in
 Section~\ref{sec:rgl-preprocessing}); all other methods train on the full
 $80\,\%$. Every network is trained once per target. The hyperparameters were
 fixed during the development of each method and not tuned per dataset.
 
 \paragraph{Metrics.}
-The error is the mean squared error ($\mathrm{MSE}$, Appendix~\ref{app:statistics}) on the test set, on the
+The error is the \gls{mse} on the test set, defined in Appendix~\ref{app:statistics}, on the
 standardized target, of the cascade of depth $L=3$ (not of the depth selected on
 the validation set, so that all depths refer to the same networks). Its square
-root is the \emph{normalized RMSE} (nRMSE), the RMSE in units of the standard
+root is the \gls{nrmse}, the \gls{rmse} in units of the standard
 deviation of the training target; predicting the training mean gives about $1$.
-Across datasets, nRMSE is averaged arithmetically and $\mathrm{MSE}$ ratios
+Across datasets, \gls{nrmse} is averaged arithmetically and $\mathrm{MSE}$ ratios
 geometrically. To measure the contribution of a layer, the error is evaluated
 after every layer: for cascades, as the error of the truncated cascade
 $\hat{y}^{(k)}$ (Section~\ref{sec:rgl-residual}); for Base methods, which have no
@@ -127,16 +127,16 @@ Probe and truncated cascade are not the same quantity, so the ratios of Base and
 cascade methods must be compared with care. Dimensional collapse is quantified by
 the effective rank of the covariance spectrum of the representation that a layer
 hands to its successor (Appendix~\ref{app:matrices}), i.e., after L2
-normalization for FF-Base and FF-ResDA and after layer normalization for the RGL.
+normalization for \gls{ffbase} and \gls{ffresda} and after layer normalization for the \gls{rgl}.
 Cost is measured in floating-point operations, counted by running one update and
 one inference on instrumented NumPy arrays, and in the size of the model state
-and the peak heap of one update. The FLOP totals include the evaluation passes
+and the peak heap of one update. The \gls{flop} totals include the evaluation passes
 of each training script, so they compare scripts, not algorithms alone.
 Wall-clock time is not reported.
 % TODO: MAE is not reported (see ToDo list): needs a re-run of fig_layer_error.py with an additional MAE output.
 
 \paragraph{Limitations of the protocol.}
-Adam-Base, Adam-ResC, FO-Base and FO-ResC (marked $\dagger$) keep the epoch with
+\gls{adambase}, \gls{adamresc}, \gls{fobase} and \gls{foresc} (marked $\dagger$) keep the epoch with
 the lowest test error out of $200$. This selection advantage, which the other six
 methods do not have, makes their errors optimistic: comparisons within one marked
 pair are not distorted, whereas a marked against an unmarked method is biased in

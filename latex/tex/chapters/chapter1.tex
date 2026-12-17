@@ -2,7 +2,7 @@
 
 This chapter covers preliminary knowledge needed for the following chapters and
 introduces the basic concept of neural networks trained with the
-Forward-Forward algorithm (FF).
+\gls{ff} algorithm.
 
 \section{Notation and Background}
 
@@ -69,7 +69,7 @@ backpropagation~\cite{hinton2022forward}. Since the algorithm dispenses with
 backpropagation entirely, it belongs to the class of forward-only neural
 networks.
 
-FF replaces the forward and backward pass of backpropagation by two forward
+\gls{ff} replaces the forward and backward pass of backpropagation by two forward
 passes. The \emph{positive pass} processes real data, whereas the
 \emph{negative pass} processes negative data, i.e., fake or corrupted samples.
 How negative data is generated depends on the task at hand. Both passes are

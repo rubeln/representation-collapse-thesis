@@ -3,12 +3,12 @@
 
 \usetikzlibrary{arrows.meta, positioning, calc}
 This chapter describes how a neural network is trained for scalar regression
-with the Forward-Forward algorithm (FF) in such a way that the two problems
+with the \gls{ff} algorithm in such a way that the two problems
 identified in Chapter~2 are addressed: the lack of a natural construction of
 negative data for a continuous target, and the lazy depth that
 results from dimensional collapse in greedy, local training. The method is referred to as the
-\emph{Residual Goodness Landscape} (RGL). It retains the defining properties of
-FF, namely a goodness function, a contrast between positive and negative data,
+\gls{rgl}. It retains the defining properties of
+\gls{ff}, namely a goodness function, a contrast between positive and negative data,
 and strictly local weight updates without any error signal that is propagated
 backwards~\parencite{hinton2022forward}. The two principles of Section~\ref{sec:solution}, residual cascade
 targets and input skip connections, are realized as part of the architecture.
@@ -18,18 +18,18 @@ required to apply the two principles to scalar regression by the scoring of
 candidate values, and adds further refinements that are not necessary
 for the mechanism. A basic implementation that consists
 only of input skip connections and residual cascade targets already improves
-considerably on basic FF and addresses the lazy depth problem. The RGL
+considerably on basic \gls{ff} and addresses the lazy depth problem. The \gls{rgl}
 extends this basis by the scoring of candidate values, and it serves to
 demonstrate the potential of the proposed solution. The comparison between the
-basic implementation and the RGL, together with further methods, is carried out
+basic implementation and the \gls{rgl}, together with further methods, is carried out
 in Chapter~4 in order to assess the position of the algorithm relative to the
 state of the art.
 
 \paragraph{Idea.}
-Hinton's original formulation of FF classifies a sample by appending every
+Hinton's original formulation of \gls{ff} classifies a sample by appending every
 possible label to it and selecting the label that yields the highest goodness
 \cite{hinton2022forward}. For a continuous target, this enumeration is not
-possible, which was identified as the first problem in Chapter~2. The RGL
+possible, which was identified as the first problem in Chapter~2. The \gls{rgl}
 transfers the idea to the continuum. Every layer is given the input
 $\mathbf{x}$ together with a \emph{candidate value} $v \in \mathbb{R}$ and
 assesses whether $v$ is a plausible target for $\mathbf{x}$. For a fixed input,
@@ -47,7 +47,7 @@ to the grid (Sections~\ref{sec:rgl-negatives} and~\ref{sec:rgl-readout}).
 
 The two principles of Section~\ref{sec:solution}, residual cascade targets and
 input skip connections, are applied as introduced there. The further components
-added as algorithmic enhancements to FF of the RGL are the population code of
+added as algorithmic enhancements to \gls{ff} of the \gls{rgl} are the population code of
 the candidates~\parencite{Pouget2000}, the contrast of all candidates of an
 input by a softmax~\parencite{Bridle1990} and the readout by the
 goodness-weighted mean of the candidates~\parencite{Rothe2016}. The idea of
