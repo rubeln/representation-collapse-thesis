@@ -99,6 +99,30 @@
 
 
 
+% Hilfsmittelverzeichnis / Directory of assistive devices
+% Wird auf der Erklaerungsseite (\signaturepage) ausgegeben.
+\def\hilfsmittelverzeichnis{%
+	\ifen
+		\vspace{1cm}
+
+		\noindent\textsf{\large\textbf{Hilfsmittelverzeichnis / \textit{Directory of Assistive Devices}}}
+
+		\vspace{0.25cm}
+		\noindent Bei der Erstellung dieser Arbeit wurde ein KI-Agent (KI-gestützter Programmierassistent) als Hilfsmittel eingesetzt. Er wurde dazu verwendet, Code-Implementierungen zu testen, und hat bei der Formulierung einzelner Teile der Arbeit unterstützt, jedoch nicht beim Verfassen ganzer Absätze. Die inhaltliche Verantwortung für die Arbeit liegt allein beim Verfasser.
+
+		\vspace{0.25cm}
+		\noindent\textit{An AI agent (an AI-based coding assistant) was used as an assistive device in the preparation of this thesis. It was used to test code implementations and assisted with the wording of parts of the thesis, but not with writing entire paragraphs. The author remains solely responsible for the content of the thesis.}
+	\else
+		\vspace{1cm}
+
+		\noindent\textsf{\large\textbf{Hilfsmittelverzeichnis}}
+
+		\vspace{0.25cm}
+		\noindent Bei der Erstellung dieser Arbeit wurde ein KI-Agent (KI-gestützter Programmierassistent) als Hilfsmittel eingesetzt. Er wurde dazu verwendet, Code-Implementierungen zu testen, und hat bei der Formulierung einzelner Teile der Arbeit unterstützt, jedoch nicht beim Verfassen ganzer Absätze. Die inhaltliche Verantwortung für die Arbeit liegt allein beim Verfasser.
+	\fi%
+}
+
+
 \def\signaturepage{%
 	% Erklärung zur Eigenhändigkeit
 	\thispagestyle{empty}
@@ -130,11 +154,14 @@
 		\vspace{1.2cm}
 	\else
 		% Digital - Unterschrift
-		\includegraphics[width=6cm]{img/unterschrift.png}
+		% \includegraphics[width=6cm]{img/unterschrift.png}
 	\fi%
 
 	%Name des Authors
 	\hsmaautor
+
+	% Hilfsmittelverzeichnis
+	\hilfsmittelverzeichnis
 
 
 	%%Lizenzvermerk oder Sperrvermerk

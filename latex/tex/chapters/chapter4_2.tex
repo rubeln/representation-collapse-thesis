@@ -3,15 +3,16 @@
 
 The results are presented in four parts: the predictive performance of all
 methods, the lazy depth and dimensional collapse, the transfer to the
-Forward-Once and backpropagation families, and the computational cost. The
+Forward-Only and backpropagation families, and the computational cost. The
 comparison with \gls{ffr} follows in Section~\ref{sec:exp-ffr}, and the
 discussion of the findings and of the limitations in
 Section~\ref{sec:exp-discussion}.
 
 \subsection{Predictive Performance}
 \label{sec:exp-performance}
-
-Table~\ref{tab:exp-results} lists the \gls{nrmse} of all methods. On Diabetes, Wine
+Table~\ref{tab:exp-results} lists the \gls{nrmse} of all methods; the paragraph
+\emph{Overall ranking} at the end of this subsection states what the numbers
+mean in total. On Diabetes, Wine
 Quality and Appliances Energy, every method reaches between $0.74$ and $0.94$,
 so these targets are dominated by variation that none of the methods explains.
 On Concrete, Airfoil, Bike Sharing, Energy Efficiency, Machine Tool Wear and
@@ -31,7 +32,7 @@ below $0.25$, and the methods differ strongly.
     \setlength{\tabcolsep}{2.4pt}
     \begin{tabular}{@{}lcccccccccc@{}}
         \toprule
-        & \multicolumn{3}{c}{Adam} & \multicolumn{3}{c}{Forward-Once} & \multicolumn{4}{c}{\acrshort{ff}} \\
+        & \multicolumn{3}{c}{Adam} & \multicolumn{3}{c}{Forward-Only} & \multicolumn{4}{c}{\acrshort{ff}} \\
         \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-11}
         Dataset & Base$^\dagger$ & ResC$^\dagger$ & ResC+ & Base$^\dagger$ & ResC$^\dagger$ & ResC+ & Base & ResDA & \acrshort{rgl} & \acrshort{rgl}+ \\
         \midrule
@@ -101,9 +102,53 @@ test split, so this advantage cannot be separated from the selection bias. Among
 the six unmarked methods, \gls{adamresc+} is best on $5$ targets, \gls{foresc+} on $4$, the
 \gls{rgl} variants on $4$ and \gls{ffbase} on one.
 
+\paragraph{Overall ranking.}
+The numbers answer the central questions of the chapter as follows. Within the
+\gls{ff} family, the \gls{rgl} is the clear winner: it is the only enhancement of
+\gls{ffbase} that lowers the error substantially, from a geometric mean
+$\mathrm{MSE}$ ratio of $1.00$ over $1.03$ (\gls{ffresda}) to $0.39$ (\gls{rgl}) and
+$0.43$ (\gls{rgl}+). The expected ordering \gls{ffbase} $>$ \gls{ffresda}
+$>$ \gls{ffrgl} (in error) is therefore only half confirmed: \gls{ffrgl} is
+clearly better than \gls{ffresda} ($13$ of $14$ targets), but \gls{ffresda} is
+not better than \gls{ffbase}, so that the skip connections and the residual
+readout alone do not yet show a gain. In the Forward-Only family, in contrast,
+every enhancement improves the error, as the mean \gls{nrmse} falls from
+$0.526$ (\gls{fobase}) over $0.467$ (\gls{foresc}) to $0.355$ (\gls{foresc+}), and
+\gls{foresc+} beats the \gls{rgl} on average, although by a small margin. In the Adam family,
+the residual cascade does the opposite: \gls{adamresc} ($0.392$) is worse than
+\gls{adambase} ($0.317$), and the optimized \gls{adamresc+} ($0.350$) recovers
+only part of the loss, so that the enhancements do not improve backpropagation
+(Section~\ref{sec:exp-transfer}).
+
+Relative to the established method, the \gls{rgl} does not win. \gls{adambase}
+has the lowest mean \gls{nrmse} ($0.317$) and the lowest $\mathrm{MSE}$ relative
+to \gls{ffbase} ($0.24$), against $0.39$ for the \gls{rgl} and $0.43$ for \gls{rgl}+. The
+\gls{rgl} is better than \gls{adambase} on UJIIndoorLoc (longitude) and equal on Diabetes,
+and \gls{rgl}+ is better on both UJIIndoorLoc targets, all other targets go to
+\gls{adambase}. Since \gls{adambase} selects its checkpoint on the test split,
+part of this advantage is selection bias. The comparison that is free of this bias is the one
+among the unmarked methods, and there the \gls{rgl} is in the group of the
+optimized cascades, about $15$ to $20\,\%$ behind them in $\mathrm{MSE}$. In
+total, the \gls{rgl} turns a forward-only \gls{ff} network that gains nothing from depth
+into one that is competitive with locally and globally trained regression
+cascades, without reaching the strongest backpropagated network.
+
 \subsection{Lazy Depth and Dimensional Collapse}
 \label{sec:exp-depth}
-
+The main finding of this subsection is that the enhancements reduce the
+collapse of the forward-only networks, and that this is visible in both
+families. In the \gls{ff} family, the \gls{rgl} is the first variant in which the
+effective rank of the layers does not fall with depth and in which the deeper
+layers remove a considerable share of the error of layer 1, whereas \gls{ffbase}
+and \gls{ffresda} show the collapse that grows with depth and use their deeper layers
+hardly at all. In the Forward-Only family, the residual cascades remove the
+degradation of the deeper layers that \gls{fobase} shows. The collapse of the
+layers is lowered, but it is not eliminated: the effective ranks stay low in
+absolute terms, and lazy depth remains on the noise-dominated targets. The
+direct measurement of the spectra covers the \gls{ff} variants and the Base
+networks only; for the Forward-Only cascades, the reduction is shown by the
+error of the layers, not by the spectrum.
+% TODO: compute the spectra of FO-ResC and FO-ResC+ (fig_spectrum of fo_basic / fo_progressive_residual_regression) and add them to Table~\ref{tab:exp-spectrum}; only then can the sentence above be strengthened to a statement on the effective rank of the Forward-Only cascades.
 Figure~\ref{fig:exp-error-ratio} shows $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ for
 all methods and targets. The median is $1.05$ for \gls{ffbase} and slightly higher
 for \gls{ffresda}. % TODO: Figure 4.1 is still WIP. Insert the final median of FF-ResDA here (and the removed share of the error of layer 1 below) and re-check the counts of targets above 1.5 once the figure is final; the text treats FF-ResDA as having a somewhat higher median than FF-Base.
@@ -149,7 +194,7 @@ targets, Concrete, Airfoil, Bike Sharing).
     \label{fig:exp-overlay}
 \end{figure}
 
-In the Forward-Once family, the Base method shows a different symptom. The
+In the Forward-Only family, the Base method shows a different symptom. The
 median ratio of \gls{fobase} is $0.84$, and on $8$ of $14$ targets it is below $1$
 ($0.50$ to $0.72$ on seven of them): the representation after the last layer is
 decoded less well than that of the first. The deeper layers thus degrade the
@@ -233,11 +278,6 @@ The spectra of \gls{ffbase}, \gls{fobase} and \gls{adambase} are still missing f
 Wear and UJIIndoorLoc (both targets), which is why
 Table~\ref{tab:exp-spectrum} is restricted to ten datasets.
 
-% TODO(collapse): The current evidence supports a weaker statement than "solves dimensional collapse": the collapse does not grow with depth, but the absolute rank stays low and the link between rank and accuracy is not shown. The following data and plots would strengthen (or falsify) the argument, in the order of priority:
-% 1. Ablation of the RGL for the mechanism: Plot effective rank per layer (as Table~\ref{tab:exp-spectrum}) and the ratio MSE^(1)/MSE^(L) for all of them. This decides whether the residual target is what stops the collapse from growing with depth.
-% 4. Rank versus lazy depth: scatter plot over all targets and layers of the change of the effective rank from layer 1 to layer 3 against MSE^(1)/MSE^(L) for the FF family. If collapse causes lazy depth, they correlate.
-% 5. Rank during training: effective rank of every layer per epoch (FF-Base vs. RGL) shows when the collapse emerges and whether it is a property of the objective or of the initialization (the untrained network is already close to FF-Base in layers 1 and 2).
-
 \begin{table}[htbp]
     \centering
     \caption{Median effective rank of the hidden layers $L_1$ to $L_3$ (widths
@@ -283,16 +323,16 @@ Table~\ref{tab:exp-spectrum} is restricted to ten datasets.
     \label{fig:exp-spectrum}
 \end{figure}
 
-\subsection{Transfer to Forward-Once and Backpropagation Networks}
+\subsection{Transfer to Forward-Only and Backpropagation Networks}
 \label{sec:exp-transfer}
 
 Table~\ref{tab:exp-ladder} compares the steps of the three families. In the
-Forward-Once family, both steps help. The residual cascade lowers the
+Forward-Only family, both steps help. The residual cascade lowers the
 $\mathrm{MSE}$ on all $14$ targets (ratio $0.74$), the optimized variant lowers
 it further on $11$ targets (ratio $0.41$), and \gls{foresc+} has $30\,\%$ of the
 $\mathrm{MSE}$ of \gls{fobase}
 (better on $12$ targets), a gain of similar size as that of the \gls{rgl} over \gls{ffbase}
-($0.39$). The Forward-Once and \gls{ff} families differ in their objective but share the greedy, local
+($0.39$). The Forward-Only and \gls{ff} families differ in their objective but share the greedy, local
 structure, which agrees with the conclusion of Section~\ref{sec:relevance-ff}
 that lazy depth stems from this structure and that a remedy within it helps
 forward-only networks in general. The Base variants with the strongest signs of
@@ -317,7 +357,7 @@ Figure~\ref{fig:exp-error-ratio}) gain the most.
                      & ResC $\to$ ResC+$^\ddagger$     & 0.74 & 1.07 & 5/14 \\
                      & Base $\to$ ResC+$^\ddagger$     & 1.38 & 1.18 & 1/14 \\
         \midrule
-        Forward-Once & Base $\to$ ResC$^\dagger$       & 0.74 & 0.79 & 14/14 \\
+        Forward-Only & Base $\to$ ResC$^\dagger$       & 0.74 & 0.79 & 14/14 \\
                      & ResC $\to$ ResC+$^\ddagger$     & 0.41 & 0.65 & 11/14 \\
                      & Base $\to$ ResC+$^\ddagger$     & 0.30 & 0.31 & 12/14 \\
         \midrule
@@ -367,24 +407,41 @@ regularizer; all three remain hypotheses.
 
 \subsection{Computational Cost}
 \label{sec:exp-cost}
-
 Table~\ref{tab:exp-cost} lists the cost on California Housing as a medium-sized
 example, with the median over all targets of the training cost relative to
-\gls{ffbase}. The training cost of the \gls{rgl} ($91.8$ GFLOPs) is $2.4$ times that of
-\gls{ffbase} in the median, about $0.5$ times that of \gls{adamresc+} and about $0.4$ times
-that of \gls{adambase} (medians of per-target ratios). The ordering reflects the work
-per update and the number of epochs ($66$ per layer for \gls{ffbase}, $100$ for the
-\gls{rgl}, $200$ for the Adam-based and forward-once methods): \gls{ffbase} processes one
-positive and two negative samples per update, the \gls{rgl} scores $41$ candidates per
-sample, and end-to-end networks need a forward and a backward pass. The training
-cost of the \gls{rgl} is thus of the same order as that of the other methods.
+\gls{ffbase}. The main result is that the \gls{ff} family is by far the cheapest
+family to train. \gls{ffbase} needs $37.1$ GFLOPs, $1.9$ times fewer than
+\gls{fobase} ($71.4$) and $5.7$ times fewer than \gls{adambase} ($212.9$), and
+the advantage holds at every stage of the construction: \gls{ffresda} ($43.7$)
+against \gls{foresc} ($83.7$) and \gls{adamresc} ($243.3$), and \gls{rgl}+ ($95.7$)
+against \gls{foresc+} ($123.8$) and \gls{adamresc+} ($157.7$). The training
+cost of the \gls{rgl} ($91.8$ GFLOPs) is $2.4$ times that of \gls{ffbase} in the
+median, so that the large gain in accuracy of the \gls{rgl} over
+\gls{ffresda} (Section~\ref{sec:exp-performance}) costs a little more than a
+doubling of the cost of the \gls{ff} family. This is still only about $0.5$ times
+the training cost of \gls{adamresc+} and about $0.4$ times that of \gls{adambase}
+(medians of per-target ratios). The \gls{rgl} thus reaches the
+accuracy range of the optimized cascades with about half of their training
+operations, and it needs less than half of those of the backpropagated network.
+
+The ordering reflects the work per update and the number of epochs ($66$ per
+layer for \gls{ffbase}, $100$ for the \gls{rgl}, $200$ for the Adam and
+Forward-Only methods): in the \gls{ff} family, an update touches the weights of
+one layer, whose inputs are the stored activations of the frozen layers before it,
+and \gls{ffbase} processes one positive and two negative samples per update.
+The \gls{rgl} scores $41$ candidates per sample, which makes it the most expensive
+\gls{ff} variant, and end-to-end networks need a forward and a backward pass through
+all layers for each of their $200$ epochs.
 Since the time of a training script on given hardware grows with the number of
 operations, the total training \glspl{flop} also represent the training time to a
-certain degree. They do not determine it, because the time also depends on
+certain degree, so that the training of the \gls{ff} family is expected to be
+faster by about the same factors. The \glspl{flop} do not determine the time,
+because the time also depends on
 memory access, vectorization and the overhead per update, which is larger for
 small mini-batches than for full batches. As the wall-clock time was not
 measured reliably (Section~\ref{sec:exp-protocol}), the ordering of the training
-times is an expectation derived from the \glspl{flop}.
+times is an expectation derived from the \glspl{flop}. The price of the \gls{rgl}
+is not paid in training but in inference, as shown below.
 
 \begin{table}[htbp]
     \centering

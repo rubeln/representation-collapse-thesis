@@ -1,8 +1,10 @@
 \chapter{Experimental Evaluation}
 \label{chap:experiments}
 
-This chapter evaluates the \gls{rgl} of
-Chapter~\ref{chap:rgl} empirically. Five questions are addressed. How much does
+This chapter evaluates empirically whether the remedy for lazy depth and
+dimensional collapse of Chapter~\ref{chap:limitations} improves networks that
+are trained without a global error signal, and how far the \gls{rgl} of
+Chapter~\ref{chap:rgl} takes this idea. Five questions are addressed. How much does
 each enhancement of \gls{ff} for regression contribute, from \gls{ff} with distance-aware
 negative sampling to the \gls{rgl} (Section~\ref{sec:exp-performance})? Do the
 enhancements reduce lazy depth and dimensional collapse, the problems that
@@ -14,8 +16,34 @@ memory (Section~\ref{sec:exp-cost})? How does the \gls{rgl} compare with the
 (Section~\ref{sec:exp-ffr})? The limitations of the experimental design
 are summarized in Section~\ref{sec:exp-discussion}.
 
+\paragraph{What the experiments are meant to show.}
+Chapter~\ref{chap:limitations} concluded that lazy depth and its cause, the
+dimensional collapse, result from the greedy, local, forward-only structure of
+the training and not from \gls{ff} as such, and that a remedy within this
+structure is therefore expected to help forward-only networks in general
+(Section~\ref{sec:relevance-ff}). The comparison of this chapter is built to
+test this claim at three levels.
+
+First, within the \gls{ff} family, \gls{ffresda} is the minimal realization of
+the remedy: it adds only the two principles of Section~\ref{sec:solution}, input
+skip connections and a residual readout, to \gls{ff} with distance-aware
+negative sampling and changes nothing else. Its comparison with \gls{ffbase}
+is therefore the core test of the principles alone. The \gls{rgl} and \gls{rgl}+
+then show how far the error can be lowered once the residual target is part of
+the objective of every layer: they demonstrate the potential of the idea, they
+are not the evidence for the principle itself.
+
+Second, the same principles are applied to the Forward-Only family, whose
+networks are not \gls{ff} networks but share the greedy, local structure, so that
+the claim of Chapter~\ref{chap:limitations} is tested beyond \gls{ff}.
+Third, they are applied to networks trained by backpropagation with Adam, the
+established training method, to see whether the principles still help when a
+global error signal is available.
+
 \paragraph{Plain and optimized training of the \acrshort{rgl}.}
-Two variants of the \gls{rgl} are evaluated. The \gls{rgl} of
+Two variants of the \gls{rgl} are evaluated; they show how far the error of
+forward-only training can be lowered by the residual targets, once without
+and once with the techniques of an optimized training. The \gls{rgl} of
 Chapter~\ref{chap:rgl} is trained in a deliberately simplified way: the number
 of epochs $E$ is fixed and the same for every layer, the weights of the last
 epoch are kept, all layers are used for the prediction, and there is no weight
@@ -29,7 +57,9 @@ validation set is only reported. The risk is largest for small fit sets such as
 that of Diabetes ($310$ samples). In addition, a deeper layer fits the small
 residual that the shallower layers leave, which contains a larger share of noise,
 and it may therefore fit noise, so that an additional layer need not improve the
-prediction of unseen data. The optimized variant \gls{rgl}+ addresses these
+prediction of unseen data. 
+
+The optimized variant \gls{rgl}+ addresses these
 points. It selects the weights of every layer among the states of its training
 on the validation set (checkpointing), selects the number of layers on the
 validation set, and adds further enhancements: two-hot targets, a bias, a cosine

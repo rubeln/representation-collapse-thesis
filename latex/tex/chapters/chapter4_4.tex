@@ -4,7 +4,7 @@
 \paragraph{Findings.}
 The \gls{rgl} reduces the $\mathrm{MSE}$ of \gls{ff} with distance-aware negative
 sampling by about $60\,\%$ on $13$ of $14$ targets and comes within $15$ to
-$20\,\%$ of the $\mathrm{MSE}$ of forward-only and backpropagated regression
+$20\,\%$ of the $\mathrm{MSE}$ of Forward-Only and backpropagated regression
 cascades (Section~\ref{sec:exp-performance}). Skip connections and a residual
 readout alone do not bring this gain; it appears when the residual target is
 part of the objective of every layer, with the reservation that the step changes
@@ -12,12 +12,14 @@ several components at once. The optimized variant \gls{rgl}+ adds no consistent
 gain on average, so that the simple training of Chapter~\ref{chap:rgl} suffices
 for the mechanism, although the refinements help on some targets (Airfoil,
 UJIIndoorLoc) and hurt on others (Machine Tool Wear). The enhancements carry
-over to the Forward-Once family, where they reduce the $\mathrm{MSE}$ by about
+over to the Forward-Only family, where they reduce the $\mathrm{MSE}$ by about
 $70\,\%$, and do not improve the Adam family, in which lazy depth hardly occurs
-(Section~\ref{sec:exp-transfer}). The price of the \gls{rgl} is an inference cost
-that is about $24$ times higher than for \gls{ffbase}, whereas its training cost
-is of the same order as that of the other methods and its memory per update is
-small (Section~\ref{sec:exp-cost}).
+(Section~\ref{sec:exp-transfer}). The \gls{ff} family is the cheapest to train at
+every stage of the construction, and the training of the \gls{rgl} needs only
+about half of the operations of the optimized backpropagated cascade. The price
+of the \gls{rgl} is an inference cost that is about $24$ times higher than for
+\gls{ffbase}, and its memory per update is small
+(Section~\ref{sec:exp-cost}).
 
 The evidence on lazy depth and dimensional collapse
 (Section~\ref{sec:exp-depth}) is positive but partial. The \gls{rgl} uses its

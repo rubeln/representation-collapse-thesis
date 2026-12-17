@@ -57,7 +57,7 @@ instead of a gradient, and these targets are computed from the output side of
 the network backwards~\parencite{Lee2015_TP}. Both methods avoid the weight
 symmetry of backpropagation, but both start from a quantity that is defined at
 the output of the entire network, the error or the target, and deliver it to
-the layers. They therefore retain a global error correction instance. \gls{ff} does
+the layers. They therefore retain a global error-correction signal. \gls{ff} does
 not have such an instance, since every layer judges its own activity by its
 goodness. Adopting \gls{dfa} or \gls{tp} would hence replace \gls{ff} by a different learning
 algorithm, which is why they are not pursued in this thesis.

@@ -324,7 +324,7 @@ to the general issue of forward-only neural networks, of which \gls{ff} is natur
 a part. This conclusion is plausible but not proven for \gls{ff}.
 Appendix~\ref{app:effective-rank} confirms that dimensional collapse occurs in
 the deeper layers of the networks considered in this thesis, for both
-Forward-Once and \gls{ff}, and that it is weaker for \gls{ff}
+Forward-Only and \gls{ff}, and that it is weaker for \gls{ff}
 (Table~\ref{tab:spectrum-collapse}). In the first layer, no consistent
 reduction is found, which is in line with a collapse that builds up with depth
 rather than appearing immediately.
@@ -341,5 +341,5 @@ approach that best meets this requirement, and Section~\ref{sec:solution} then
 presents measures that address only the identified problem of lazy depth and
 its cause, the dimensional collapse, and leave the remaining design of the
 network, i.e., local training without a global error signal, untouched, which
-will be proven effective for neural networks trained with \gls{ff} in
-Chapter~\ref{chap:rgl}.
+will be evaluated empirically for neural networks trained with \gls{ff} in
+Chapter~\ref{chap:experiments}.

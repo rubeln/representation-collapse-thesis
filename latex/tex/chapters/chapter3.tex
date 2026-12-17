@@ -22,8 +22,21 @@ considerably on basic \gls{ff} and addresses the lazy depth problem. The \gls{rg
 extends this basis by the scoring of candidate values, and it serves to
 demonstrate the potential of the proposed solution. The comparison between the
 basic implementation and the \gls{rgl}, together with further methods, is carried out
-in Chapter~4 in order to assess the position of the algorithm relative to the
+in Chapter~\ref{chap:experiments} in order to assess the position of the algorithm relative to the
 state of the art.
+
+The role of the two methods in that comparison is different. The basic
+implementation (\gls{ffresda} in Chapter~\ref{chap:experiments}) is the test of
+the principles alone: it shows whether residual cascade targets and input skip
+connections improve \gls{ff} without any other change. The \gls{rgl} and its
+optimized variant \gls{rgl}+ show how far the error of forward-only training can
+be lowered once the finding on lazy depth and dimensional collapse is built into
+the objective of every layer. The \gls{rgl} is the simpler of the two and
+contains what the mechanism needs. \gls{rgl}+ addresses the weaknesses that
+this simple training leaves, namely that the layers may fit the training data
+increasingly well at the expense of generalization and that a deeper layer
+may fit noise, by selecting the weights and the number of layers on a
+validation set, and adds further refinements.
 
 \paragraph{Idea.}
 Hinton's original formulation of \gls{ff} classifies a sample by appending every
