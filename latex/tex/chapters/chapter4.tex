@@ -2,18 +2,50 @@
 \label{chap:experiments}
 
 This chapter evaluates the \gls{rgl} of
-Chapter~\ref{chap:rgl} empirically. Four questions are addressed. How much does
+Chapter~\ref{chap:rgl} empirically. Five questions are addressed. How much does
 each enhancement of \gls{ff} for regression contribute, from \gls{ff} with distance-aware
 negative sampling to the \gls{rgl} (Section~\ref{sec:exp-performance})? Do the
 enhancements reduce lazy depth and dimensional collapse, the problems that
 motivated them (Section~\ref{sec:exp-depth})? Do they also help other
 forward-only networks and networks trained with backpropagation
 (Section~\ref{sec:exp-transfer})? What do the methods cost in computation and
-memory (Section~\ref{sec:exp-cost})? The limitations of the experimental design
+memory (Section~\ref{sec:exp-cost})? How does the \gls{rgl} compare with the
+\gls{ffr} of Liu et al.\ on the datasets that both evaluations share
+(Section~\ref{sec:exp-ffr})? The limitations of the experimental design
 are summarized in Section~\ref{sec:exp-discussion}.
 
-% TODO: Elaborate briefly on the consequences and downsides of the simplified training of the RGL in Chapter 3 (fixed number of epochs E for every layer, weights of the last epoch, no validation-based checkpointing, no selection of the depth, no regularization / weight decay / learning-rate schedule / gradient clipping). Point out that the cross-entropy over the candidates is not the error of the readout, so that a layer can fit the fit set increasingly well at the expense of generalization in later epochs while its training loss keeps falling (Prechelt1998), most relevant for small fit sets such as Diabetes (310 samples), and that deeper layers fit small residuals and may fit noise. Then explain how the optimized version addresses these issues: validation-based checkpointing of each layer, validation-based selection of the depth (the number of layers used), and the further enhancements (e.g., two-hot targets, bias, cosine learning-rate decay, weight decay, gradient clipping, range padding), and refer to the comparison below. Also recompute the Diabetes depth profile of Chapter 3 for the fixed-epoch training if it is to be quoted.
+\paragraph{Plain and optimized training of the \acrshort{rgl}.}
+Two variants of the \gls{rgl} are evaluated. The \gls{rgl} of
+Chapter~\ref{chap:rgl} is trained in a deliberately simplified way: the number
+of epochs $E$ is fixed and the same for every layer, the weights of the last
+epoch are kept, all layers are used for the prediction, and there is no weight
+decay, learning-rate schedule or gradient clipping. This keeps the mechanism
+free of further components, but it has consequences. The cross-entropy over the
+candidates that a layer minimizes is not the error of the readout that is
+evaluated, so that a layer can fit the fit set increasingly well in later
+epochs at the expense of generalization while its training loss keeps falling
+\parencite{Prechelt1998}. Nothing in the procedure detects this, because the
+validation set is only reported. The risk is largest for small fit sets such as
+that of Diabetes ($310$ samples). In addition, a deeper layer fits the small
+residual that the shallower layers leave, which contains a larger share of noise,
+and it may therefore fit noise, so that an additional layer need not improve the
+prediction of unseen data. The optimized variant \gls{rgl}+ addresses these
+points. It selects the weights of every layer among the states of its training
+on the validation set (checkpointing), selects the number of layers on the
+validation set, and adds further enhancements: two-hot targets, a bias, a cosine
+learning-rate decay, weight decay, gradient clipping, a padded candidate range
+and a calibration of gain and offset (Table~\ref{tab:exp-methods}). The two
+variants are compared in Section~\ref{sec:exp-performance}. The plain \gls{rgl}
+serves as the reference for the ablation within the \gls{ff} family, since it
+has no selection on held-out data, as \gls{ffbase} and \gls{ffresda} have none
+(Section~\ref{sec:exp-protocol}). \gls{rgl}+ is the counterpart of the optimized
+regression cascades and of \gls{ffr}.
+% TODO: If the Diabetes depth profile of Chapter 3 is quoted anywhere in this chapter, recompute it for the fixed-epoch training first (currently it is only referred to without numbers in Section~\ref{sec:exp-depth}).
 
 \input{chapters/chapter4_1}
 
 \input{chapters/chapter4_2}
+
+\input{chapters/chapter4_3}
+
+\input{chapters/chapter4_4}

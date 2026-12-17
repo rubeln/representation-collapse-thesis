@@ -1,10 +1,12 @@
 \section{Results}
 \label{sec:exp-results}
 
-The results are presented in five parts: the predictive performance of all methods,
-the lazy depth and dimensional collapse, the transfer to the Forward-Once and
-backpropagation families, the computational cost, and a discussion of the
-limitations.
+The results are presented in four parts: the predictive performance of all
+methods, the lazy depth and dimensional collapse, the transfer to the
+Forward-Once and backpropagation families, and the computational cost. The
+comparison with \gls{ffr} follows in Section~\ref{sec:exp-ffr}, and the
+discussion of the findings and of the limitations in
+Section~\ref{sec:exp-discussion}.
 
 \subsection{Predictive Performance}
 \label{sec:exp-performance}
@@ -73,9 +75,13 @@ Diabetes, $0.98$ for Wine Quality). The refinements of \gls{rgl}+ add no consist
 gain ($\mathrm{MSE}$ ratio $1.08$ to \gls{ffrgl}, better on $5$ of $14$ targets):
 they help on Airfoil ($0.412 \to 0.386$) and UJIIndoorLoc (latitude,
 $0.117 \to 0.090$) and hurt on Machine Tool Wear ($0.160 \to 0.312$). The \gls{rgl}
-of Chapter~\ref{chap:rgl} is therefore sufficient for the mechanism. The step
-from \gls{ffresda} to \gls{ffrgl} changes several components at once (residual targets,
-candidate scoring, optimizer, validation checkpointing), and no ablation of the
+of Chapter~\ref{chap:rgl} is therefore sufficient for the mechanism. The
+validation-based selection of \gls{rgl}+ does not help where the risk of
+overfitting is largest, either: on Diabetes, the \gls{rgl} reaches $0.787$ and
+\gls{rgl}+ $0.811$, and the validation set of $44$ samples makes the selection
+itself noisy. The step
+from \gls{ffresda} to \gls{ffrgl} changes several components at once (residual targets
+in the objective, candidate scoring, optimizer), and no ablation of the
 \gls{rgl} itself is part of the experiments, so the gain cannot be attributed to a
 single component.
 
@@ -85,7 +91,10 @@ form a group (mean \gls{nrmse} $0.364$, $0.355$, $0.350$). The $\mathrm{MSE}$ ra
 \gls{ffrgl} is $1.15$ to \gls{foresc+} (lower on $6$ of $14$ targets) and $1.19$ to
 \gls{adamresc+} (lower on $4$), so the \gls{rgl} is about $15$ to $20\,\%$ worse than
 regression cascades with local or global gradients, although it has no
-regression head and no squared-error objective. \gls{foresc+} is the best forward-only
+regression head and no squared-error objective. This gap contains the effect of
+the selection on the validation split and of the techniques of the optimized
+cascades; \gls{rgl}+, which has them, does not close it ($\mathrm{MSE}$ relative
+to \gls{ffbase} $0.43$ against $0.34$ and $0.33$). \gls{foresc+} is the best forward-only
 method on $8$ targets and \gls{rgl} or \gls{rgl}+ on $5$. \gls{adambase} has the lowest mean
 \gls{nrmse} ($0.317$) and is best on $8$ targets, but it selects its checkpoint on the
 test split, so this advantage cannot be separated from the selection bias. Among
@@ -96,10 +105,14 @@ the six unmarked methods, \gls{adamresc+} is best on $5$ targets, \gls{foresc+} 
 \label{sec:exp-depth}
 
 Figure~\ref{fig:exp-error-ratio} shows $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ for
-all methods and targets. The median is $1.05$ for \gls{ffbase} and $1.03$ for
-\gls{ffresda}: the first layer alone achieves the error of the full network, and the
-deeper layers remove only $4\,\%$ and $3\,\%$ of the error of layer 1 in the
-median. This is the lazy depth of Section~\ref{sec:greedy-representation-learning}.
+all methods and targets. The median is $1.05$ for \gls{ffbase} and slightly higher
+for \gls{ffresda}. % TODO: Figure 4.1 is still WIP. Insert the final median of FF-ResDA here (and the removed share of the error of layer 1 below) and re-check the counts of targets above 1.5 once the figure is final; the text treats FF-ResDA as having a somewhat higher median than FF-Base.
+In both cases, the first layer alone nearly achieves the error of the full
+network, and the deeper layers remove only a few percent of the error of layer
+1 in the median ($4\,\%$ for \gls{ffbase}). The skip connections and the residual
+readout thus make slightly better use of depth, but this does not lower the
+error (Table~\ref{tab:exp-results}). This is the lazy depth of
+Section~\ref{sec:greedy-representation-learning}.
 For the \gls{rgl}, the median is $1.18$, and the ratio exceeds $1.5$ on $5$ targets
 (heating load $7.2$, Bike Sharing $2.5$, cooling load $2.1$, Concrete $1.8$,
 Airfoil $1.7$), against $2$ targets for \gls{ffbase} and none for \gls{ffresda}. The deeper
@@ -158,20 +171,51 @@ about half of the width). \gls{ffbase} and \gls{ffresda} show the pattern expect
 dimensional collapse (Section~\ref{sec:relevance-ff}): the effective rank falls
 from layer 1 to layer 3 to $38\,\%$ and $46\,\%$ of its layer-1 value, and the
 first direction carries more variance in deeper layers (\gls{ffbase}: $18\,\%$,
-$25\,\%$, $32\,\%$). The \gls{rgl} does not show this decrease. Its effective rank is
+$25\,\%$, $32\,\%$; \gls{ffresda}: $33\,\%$, $41\,\%$, $51\,\%$). The skip
+connections and the residual readout of \gls{ffresda} therefore do not reduce the
+collapse, they even increase it, in line with the observation of
+Section~\ref{sec:rgl-residual} that skip connections do not prevent the collapse
+within a layer. The \gls{rgl} does not show this decrease. Its effective rank is
 $7.4$, $9.3$ and $7.8$; in layer 3 it is higher than for both other variants
 ($49\,\%$ of the width against $40\,\%$ and $30\,\%$), in layer 1 it is the
 lowest. The layers of the \gls{rgl} are thus not less collapsed in absolute terms, but
-the collapse does not grow with depth. This agrees with
-Section~\ref{sec:rgl-residual}, which noted that skip connections do not prevent
-the collapse within a layer, and it shows that the improvement of the \gls{rgl} is not
-explained by a restoration of the spectrum. A more plausible mechanism is that a
+the collapse does not grow with depth.
+
+Figure~\ref{fig:exp-spectrum} shows the three variants on Concrete. In
+\gls{ffbase}, the spectra of layers 1 and 2 have a knee at about the eighth
+eigenvalue, followed by a slowly decaying tail that is close to that of the
+untrained network (dotted), and the spectrum of layer 3 falls by several orders
+of magnitude over its last eight eigenvalues, so that the cumulative variance of
+the $16$ units is reached after about eight directions. In \gls{ffresda}, all
+three layers show the knee at about the eighth eigenvalue, but without the
+steep drop of the last layer, and layers 2 and 3 reach most of their variance
+after about eight directions. The spectra of the \gls{rgl} are smooth and
+decay without a knee, the three layers nearly coincide, and the last eigenvalue
+of layer 3 is about $10^{-2}$ of the total variance, against about $10^{-5}$ for \gls{ffbase}
+(read from the figure). The steep drop of \gls{ffbase} in layer 3 is
+not a general feature of the datasets, however: the number of directions that
+are needed for $99\,\%$ of the variance of layer 3 is similar for the three
+variants in the median over the ten datasets ($13$, $14$ and $14$ of $16$ for
+\gls{ffbase}, \gls{ffresda} and \gls{rgl}). The difference between the variants thus
+lies in how the variance is distributed over the directions and not in a
+number of nearly vanished directions. % TODO: add the number of directions for 99 % of the variance (dims_99 of the spectrum summaries) to Table~\ref{tab:exp-spectrum}; the values above are taken from the summary files and are not yet in the table.
+
+The results agree with Section~\ref{sec:rgl-residual} and show that the
+improvement of the \gls{rgl} is not explained by a restoration of the spectrum. A more plausible mechanism is that a
 layer trained on the residual of the shallower layers has a task that these have
 not solved, and is rewarded for representing the directions this task needs.
 Spectra only show whether a representation is isotropic, not whether it is
 useful for the target, so this reading is a hypothesis. Effective ranks of
 \gls{ffbase} and \gls{ffresda} (L2 normalization) and of the \gls{rgl} (layer normalization)
 differ in normalization, and differences of one or two units are not interpreted.
+The spectra of \gls{ffbase} are still missing for Appliances Energy, Machine Tool
+Wear and UJIIndoorLoc (both targets), which is why
+Table~\ref{tab:exp-spectrum} is restricted to ten datasets.
+
+% TODO(collapse): The current evidence supports a weaker statement than "solves dimensional collapse": the collapse does not grow with depth, but the absolute rank stays low and the link between rank and accuracy is not shown. The following data and plots would strengthen (or falsify) the argument, in the order of priority:
+% 1. Ablation of the RGL for the mechanism: Plot effective rank per layer (as Table~\ref{tab:exp-spectrum}) and the ratio MSE^(1)/MSE^(L) for all of them. This decides whether the residual target is what stops the collapse from growing with depth.
+% 4. Rank versus lazy depth: scatter plot over all targets and layers of the change of the effective rank from layer 1 to layer 3 against MSE^(1)/MSE^(L) for the FF family. If collapse causes lazy depth, they correlate.
+% 5. Rank during training: effective rank of every layer per epoch (FF-Base vs. RGL) shows when the collapse emerges and whether it is a property of the objective or of the initialization (the untrained network is already close to FF-Base in layers 1 and 2).
 
 \begin{table}[htbp]
     \centering
@@ -196,11 +240,13 @@ differ in normalization, and differences of one or two units are not interpreted
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.72\textwidth]{img/spectrum/ff_da_Concrete_Compressive_Strength.pdf}\\[1mm]
-    \includegraphics[width=0.72\textwidth]{img/spectrum/ff_rgl_Concrete_Compressive_Strength.pdf}
+    \includegraphics[width=0.7\textwidth]{img/spectrum/ff_da_Concrete_Compressive_Strength.pdf}\\[1mm]
+    \includegraphics[width=0.7\textwidth]{img/spectrum/ff_resda_Concrete_Compressive_Strength.pdf}\\[1mm]
+    \includegraphics[width=0.7\textwidth]{img/spectrum/ff_rgl_Concrete_Compressive_Strength.pdf}
     \caption{Normalized covariance spectrum (a) and cumulative explained variance
-        (b) of the three hidden layers on Concrete. Top: \acrshort{ffbase}, dotted: the
-        untrained network with the same initialization. Bottom: \acrshort{ffrgl}.}
+        (b) of the three hidden layers on Concrete. Top: \acrshort{ffbase}, middle:
+        \acrshort{ffresda}, bottom: \acrshort{ffrgl}. Dotted: the untrained network with
+        the same initialization (not shown for \acrshort{ffrgl}).}
     \label{fig:exp-spectrum}
 \end{figure}
 
@@ -299,6 +345,13 @@ per update and the number of epochs ($66$ per layer for \gls{ffbase}, $100$ for 
 positive and two negative samples per update, the \gls{rgl} scores $41$ candidates per
 sample, and end-to-end networks need a forward and a backward pass. The training
 cost of the \gls{rgl} is thus of the same order as that of the other methods.
+Since the time of a training script on given hardware grows with the number of
+operations, the total training \glspl{flop} also represent the training time to a
+certain degree. They do not determine it, because the time also depends on
+memory access, vectorization and the overhead per update, which is larger for
+small mini-batches than for full batches. As the wall-clock time was not
+measured reliably (Section~\ref{sec:exp-protocol}), the ordering of the training
+times is an expectation derived from the \glspl{flop}.
 
 \begin{table}[htbp]
     \centering
@@ -346,31 +399,3 @@ activity array of one mini-batch of $B \times M \times n$ values
 $0.05$ and $0.32$ MiB on California Housing. The difference to \gls{ffbase} is a
 property of the implementation, not of the algorithm, since \gls{ffbase} could also be
 trained on mini-batches.
-
-\subsection{Discussion and Limitations}
-\label{sec:exp-discussion}
-
-The \gls{rgl} reduces the $\mathrm{MSE}$ of \gls{ff} with distance-aware negative sampling by
-about $60\,\%$ on $13$ of $14$ targets and comes within $15$ to $20\,\%$ of the
-$\mathrm{MSE}$ of forward-only and backpropagated regression cascades. The
-enhancements carry over to the Forward-Once family, where they reduce the
-$\mathrm{MSE}$ by about $70\,\%$, and do not improve the Adam family, in which lazy
-depth hardly occurs. The \gls{rgl} reduces the dependence of the error on depth, but it
-does not remove the low effective rank of the layers, and lazy depth remains on
-several targets. The price is an inference cost that is about $24$ times higher
-than for \gls{ffbase}.
-
-These statements are limited as follows. Every network is trained once on one
-split, so differences of about $10\,\%$ in $\mathrm{MSE}$ may lie within the
-variation caused by the seed, which was not measured. Four methods select their
-checkpoint on the test split, which limits in particular any claim about
-\gls{adambase}, the strongest method in Table~\ref{tab:exp-results}. The
-hyperparameters were not tuned systematically, and the training budgets differ
-between the methods. The gains of the \gls{rgl} cannot be attributed to individual
-components, as no ablation of the \gls{rgl} itself was carried out. The $\mathrm{MSE}$
-is the only error measure. Finally, the benchmarks are small tabular datasets
-with at most about $21\,000$ samples and networks of three layers, and it is
-unknown whether the findings hold for larger networks or other data. A comparison
-with the \gls{ffr} of Liu et al.~\parencite{Liu2026}, the other \gls{ff} approach to
-regression, has not been carried out.
-% TODO: RGL vs. FFR (Liu et al. 2026) after the implementation of FFR is available.

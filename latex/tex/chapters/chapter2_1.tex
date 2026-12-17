@@ -60,7 +60,16 @@ for regression in this thesis.
 \label{sec:greedy-representation-learning}
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\textwidth]{img/Airfoil_Sound_Pressure_mse.png} % TODO: update figure
+    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_layer_error_California_Housing.pdf} % TODO: update text according to figure
+    \caption{Training and test mean squared error (standardized targets) of a
+        forward-only regressor and a regressor of the same architecture of 64,
+        32 and 16 neurons for the three hidden layers trained with Adam on the
+        Airfoil dataset.}
+    \label{fig:airfoil_fo_vs_adam}
+\end{figure}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_training_mse_California_Housing.png} % TODO: incoorporate and mention in the text
     \caption{Training and test mean squared error (standardized targets) of a
         forward-only regressor and a regressor of the same architecture of 64,
         32 and 16 neurons for the three hidden layers trained with Adam on the

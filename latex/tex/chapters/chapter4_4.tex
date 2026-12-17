@@ -1,0 +1,57 @@
+\section{Discussion and Limitations}
+\label{sec:exp-discussion}
+
+\paragraph{Findings.}
+The \gls{rgl} reduces the $\mathrm{MSE}$ of \gls{ff} with distance-aware negative
+sampling by about $60\,\%$ on $13$ of $14$ targets and comes within $15$ to
+$20\,\%$ of the $\mathrm{MSE}$ of forward-only and backpropagated regression
+cascades (Section~\ref{sec:exp-performance}). Skip connections and a residual
+readout alone do not bring this gain; it appears when the residual target is
+part of the objective of every layer, with the reservation that the step changes
+several components at once. The optimized variant \gls{rgl}+ adds no consistent
+gain on average, so that the simple training of Chapter~\ref{chap:rgl} suffices
+for the mechanism, although the refinements help on some targets (Airfoil,
+UJIIndoorLoc) and hurt on others (Machine Tool Wear). The enhancements carry
+over to the Forward-Once family, where they reduce the $\mathrm{MSE}$ by about
+$70\,\%$, and do not improve the Adam family, in which lazy depth hardly occurs
+(Section~\ref{sec:exp-transfer}). The price of the \gls{rgl} is an inference cost
+that is about $24$ times higher than for \gls{ffbase}, whereas its training cost
+is of the same order as that of the other methods and its memory per update is
+small (Section~\ref{sec:exp-cost}).
+
+The evidence on lazy depth and dimensional collapse
+(Section~\ref{sec:exp-depth}) is positive but partial. The \gls{rgl} uses its
+deeper layers more than \gls{ffbase} and \gls{ffresda}, and the effective rank of
+its layers does not decrease with depth, as it does for the two other variants.
+However, lazy depth remains on several targets, in particular the
+noise-dominated ones, and the absolute effective rank of the layers is low. That
+the \gls{rgl} avoids a growth of the collapse is therefore established for the
+three layers and the datasets of this chapter, whereas it is not shown that
+the improvement of the error is caused by it. Which additional experiments would
+settle this is listed in Section~\ref{sec:exp-depth}.
+
+Compared with the \gls{ffr} of Liu et al., the other \gls{ff} approach to
+regression, the \gls{rgl}+ is not better on any of the three common datasets
+(Section~\ref{sec:exp-ffr}). The comparison relies on the published numbers,
+since the code of \gls{ffr} is not available, and it stems from a different
+protocol. It is therefore no ranking of the two methods, and the part on
+UJIIndoorLoc is preliminary.
+
+\paragraph{Limitations.}
+Every network is trained once on one split, so differences of about $10\,\%$ in
+$\mathrm{MSE}$ may lie within the variation caused by the seed, which was not
+measured. Four methods select their checkpoint on the test split, which limits
+in particular any claim about \gls{adambase}, the strongest method in
+Table~\ref{tab:exp-results}. The \gls{rgl} has no selection on held-out data,
+which makes the ablation within the \gls{ff} family fairer but leaves it
+exposed to overfitting in later epochs and layers, and the selected depth does
+not enter the reported errors. The hyperparameters were not tuned
+systematically, and the training budgets differ between the methods. The gains
+of the \gls{rgl} cannot be attributed to individual components, as no ablation of
+the \gls{rgl} itself was carried out. The $\mathrm{MSE}$ is the only error
+measure. The analysis of dimensional collapse rests on the effective rank of
+three layers from one training run per target, and on one example figure.
+Finally, the benchmarks are small tabular datasets with at most about
+$21\,000$ samples and networks of three layers, and it is unknown whether the
+findings hold for larger networks or other data.
+% TODO: Add the MAE once fig_layer_error.py has been re-run with an additional MAE output (see the TODO in Section~\ref{sec:exp-protocol}) and then remove "The MSE is the only error measure".

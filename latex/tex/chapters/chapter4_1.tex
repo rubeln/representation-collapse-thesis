@@ -36,17 +36,29 @@ with different units can be compared and averaged.
         Bike Sharing        & hourly rental count          & \num{17379} & 12  & UCI                     \\
         Auto MPG            & fuel consumption             & \num{392}   & 7   & UCI                     \\
         Appliances Energy   & appliances energy use        & \num{19735} & 27  & UCI                     \\
-        Machine Tool Wear   & flank wear $V_b$             & \num{2054}  & 151 & UCI               \\
+        Machine Tool Wear   & flank wear $V_b$             & \num{2054}  & 151 & \textcite{DeBarrena2023} \\
         UJIIndoorLoc        & longitude, latitude          & \num{19937} & 520 & UCI                     \\
         \bottomrule
     \end{tabular}
 \end{table}
-% TODO: Machine Tool Wear comes from this source:Telmo Fernández De Barrena, Juan Luís Ferrando, Ander García, Xabier Badiola, Mikel Sáez de Buruaga, and Javier Vicente. Tool remaining useful life prediction using bidirectional recurrent neural networks (brnn). The International Journal of Advanced Manufacturing Technology, 125(9):4027–4045, 2023. Add it to literatur.bib
 
 
 \subsection{Compared Methods}
 \label{sec:exp-methods}
-% TODO: explain why goodness landscape is the best variation to residual target passing
+The \gls{rgl} passes information between layers by residual targets, and no
+other way of passing it was implemented or compared. This is a design decision,
+not the result of a search among alternatives. Residual targets were chosen
+because they follow from the diagnosis of Chapter~\ref{chap:rgl}: in a greedy
+network, a layer that is trained on the same target as its predecessor has
+nothing left to learn, and a task that the shallower layers have not solved is
+the most direct remedy for lazy depth and, possibly, for dimensional collapse.
+They also fit the candidate scoring, since the residual has a smaller range and
+is predicted by the same mechanism in every layer. The purpose of the
+experiments is to pursue the potential of this idea, not to show that it is the
+best of all conceivable schemes; other ways, e.g., passing only the
+activations or the prediction of the previous layer as an additional input, are
+left open.
+
 The methods form three families that differ in how error information reaches a
 layer, and each family is built up in steps (Table~\ref{tab:exp-methods}). In
 the \emph{Adam} family, a global loss is minimized by backpropagation. In the
@@ -65,7 +77,8 @@ schedule, weight decay, and a validation split for the selection of checkpoint
 and cascade depth. In the \gls{ff} family, \emph{ResDA} adds skip connections and a
 residual readout to \gls{ff} with distance-aware negative sampling, \emph{\gls{rgl}}
 replaces the goodness training by the candidate scoring on residual targets of
-Chapter~\ref{chap:rgl}, and \emph{\gls{rgl}+} adds further refinements. \gls{foresc+} and
+Chapter~\ref{chap:rgl}, and \emph{\gls{rgl}+} adds validation-based checkpointing
+and depth selection and further refinements. \gls{foresc+} and
 \gls{adamresc+} are a controlled pair: they share architecture, objective and
 techniques and differ only in whether the gradient is backpropagated or stopped
 at every layer boundary.
@@ -90,8 +103,8 @@ at every layer boundary.
         \midrule
         \acrshort{ff}           & \acrshort{ffbase}             & Label appended to $\mathbf{x}$, negatives $y \pm \Delta_{\mathrm{neg}}$, threshold loss ($\theta = 2$) on $\mathcal{G}=\sum_j a_j^2$, $66$ epochs per layer, one ridge head on all layers \\
                      & \acrshort{ffresda}            & As \acrshort{ffbase} with skip connections and one ridge head per layer on the residual of the shallower layers; layers are still trained on $y$ \\
-                     & \acrshort{ffrgl}              & Chapter~\ref{chap:rgl}: $M=41$ candidates, $\chi=4$, $E=100$ epochs per layer \\
-                     & \acrshort{ffrglplus}             & As \acrshort{ffrgl} with two-hot targets, bias, cosine learning rate, weight decay, gradient clipping, padded candidate range, gain and offset calibration \\
+                     & \acrshort{ffrgl}              & Chapter~\ref{chap:rgl}: $M=41$ candidates, $\chi=4$, $E=100$ epochs per layer, weights of the last epoch, all layers used, no selection on the validation split \\
+                     & \acrshort{ffrglplus}             & As \acrshort{ffrgl} with validation-selected checkpoint per layer and cascade depth, two-hot targets, bias, cosine learning rate, weight decay, gradient clipping, padded candidate range, gain and offset calibration \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -104,9 +117,11 @@ measured, and which limitations of the protocol apply to the results.
 
 \paragraph{Splits and training.}
 For every target, one split with seed $42$ is used, with $20\,\%$ of the samples
-as test set. The methods with a validation split (\gls{adamresc+}, \gls{foresc+}, \gls{ffrgl},
+as test set. The methods that select on a validation split (\gls{adamresc+}, \gls{foresc+},
 \gls{ffrglplus}) take it from the remaining $80\,\%$ ($10\,\%$ of all samples, as in
-Section~\ref{sec:rgl-preprocessing}); all other methods train on the full
+Section~\ref{sec:rgl-preprocessing}). The \gls{ffrgl} holds out the same split,
+so that its fit set comprises $70\,\%$ of the samples, but it only reports the
+validation error and selects nothing on it; all other methods train on the full
 $80\,\%$. Every network is trained once per target. The hyperparameters were
 fixed during the development of each method and not tuned per dataset.
 
@@ -140,8 +155,18 @@ Wall-clock time is not reported.
 the lowest test error out of $200$. This selection advantage, which the other six
 methods do not have, makes their errors optimistic: comparisons within one marked
 pair are not distorted, whereas a marked against an unmarked method is biased in
-favor of the marked one.
-% TODO: Mention how RGL does not have validation based checkpointing and selection to ensure fairer ablation studies to other variations of FF
+favor of the marked one. The \gls{rgl} is deliberately trained without
+validation-based checkpointing and depth selection, as are \gls{ffbase} and
+\gls{ffresda}. The steps \gls{ffbase} $\to$ \gls{ffresda} $\to$ \gls{ffrgl} are
+thus not confounded by an advantage of selection and form the fairer ablation
+within the \gls{ff} family. The price is that the \gls{rgl} may overfit in later
+epochs and layers (see the introduction of this chapter); this is not
+corrected for, but it is a disadvantage of the \gls{rgl} in the comparison with
+\gls{foresc+} and \gls{adamresc+}, which select on the validation split.
+\gls{ffrglplus} selects in the same way and is the counterpart of these
+methods. Since the selection of the depth does not enter the numbers (all errors
+refer to $L=3$), only the checkpoint selection is reflected in them.
+% TODO: Add the error of RGL+, ResC+ (Adam, Forward-Once) at the depth selected on the validation split, and the selected depth per target (table or appendix). It shows whether the deeper layers fit noise on the small datasets (Diabetes, Auto MPG, Wine Quality) and whether selection of the depth pays off.
 Moreover, every network is trained once, so no standard deviation over seeds is
 available, and differences below about $10\,\%$ in $\mathrm{MSE}$ are not
 interpreted. The prediction scripts of the underlying implementation also
