@@ -13,7 +13,7 @@ are possible. The section closes with this conclusion in
 Section~\ref{sec:relevance-ff}, and Section~\ref{sec:alternatives} examines
 which existing approaches are compatible with it.
 
-\subsection{From Classification to Regression Problem}
+\subsection{From Classification to Regression}
 \label{sec:classification-regression-problem}
 Applying FF to regression tasks is considerably less straightforward than
 applying it to classification tasks. In the original formulation when working
@@ -193,7 +193,7 @@ with every additional layer \parencite[Sec.~5 and Appendix~C]{Jing2022}. For a
 single layer, in contrast, the strong directions are amplified faster, but none
 of the directions vanishes \parencite[Sec.~5.1]{Jing2022}.
 
-\subsection{Relevance for the Forward-Forward Algorithm}
+\subsection{Implications for the Forward-Forward Algorithm}
 \label{sec:relevance-ff}
 
 The proof of Jing et al.~\parencite{Jing2022} concerns the end-to-end training
@@ -269,7 +269,7 @@ Third, the normalization between the layers cannot restore a lost direction
 either, but it is not neutral with respect to the distribution of the
 variation. L2 normalization rescales the activity vector of every sample with
 its own factor, and layer normalization additionally subtracts the mean over
-the units (Section~\ref{sec:ff-layer-norm}). Both operations act on every
+the units (Section~\ref{sec:ff-layer-norm}; Appendix~\ref{app:elementary}). Both operations act on every
 sample separately and cannot increase the rank of the matrix of
 representations, so that the rank inequality above is unaffected. They can,
 however, change the covariance spectrum, because the samples are weighted

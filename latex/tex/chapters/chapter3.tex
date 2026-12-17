@@ -105,10 +105,10 @@ et al.~\parencite{Liu2026}.
 
 \paragraph{Overview.}
 The following overview is simplified. It omits the normalization of the
-hand-over representation and the selection of weights and depth on the
-validation set, which are described in the following sections. The network
-consists of $L$ layers, which are trained one after
-another~\parencite{NIPS2006}, since no error signal is passed backwards and the
+hand-over representation, which is described in the following sections. The
+network consists of $L$ layers, which are trained one after
+another~\parencite{NIPS2006}, each for a fixed number of epochs, since no error
+signal is passed backwards and the
 input and the target of a layer therefore depend only on layers that are
 already finished (Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on
 the target $y$ but on the \emph{residual target} $t^{(l)}$
@@ -119,7 +119,8 @@ mean of the candidates~\parencite{Rothe2016} is the local prediction $r^{(l)}$
 of the layer. After the training of a layer, its weights are frozen, its
 prediction is subtracted from the residual target, and the next layer is
 trained on the remaining residual with a candidate range that is adapted to it.
-The input $\mathbf{x}$ is passed to every layer in addition to the
+The prediction of the network is the sum of the local predictions of all
+layers. The input $\mathbf{x}$ is passed to every layer in addition to the
 representation of its predecessor~\parencite{He2016,Huang2017}. The number of
 units $n^{(l)}$ of a layer is a free hyperparameter, and the layers need not
 have the same width, because the layers are connected only through the

@@ -29,8 +29,8 @@ Superconductivity in $L_2$, so the medians describe the trend.
 \begin{table}[htbp]
     \centering
     \caption{Effective rank after training relative to initialization,
-        $r_\mathrm{trained}/r_\mathrm{init}$, for each hidden layer $L_1$--$L_3$.
-        The effective rank is $\exp$ of the entropy of the normalized covariance
+        $\operatorname{erank}_\mathrm{trained}/\operatorname{erank}_\mathrm{init}$, for each hidden layer $L_1$--$L_3$.
+        The effective rank (Appendix~\ref{app:erank}) is computed from the covariance
         eigenvalues of a layer's representation on the training split. Values below
         one mean that training reduced the number of effectively used directions.
         Forward-Once uses hidden widths 72--40--24, FF 64--32--16.}
@@ -64,7 +64,7 @@ Table~\ref{tab:spectrum-norm} compares the effective rank of the representation
 that a layer of the RGL (Chapter~\ref{chap:rgl}) hands to its successor before and
 after the layer normalization of Equation~\eqref{eq:rgl-hand-over}, i.e., of
 $\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ and of
-$\mathbf{h}^{(l)}$. The effective rank is defined as in
+$\mathbf{h}^{(l)}$. The effective rank is that of Appendix~\ref{app:erank}, as in
 Table~\ref{tab:spectrum-collapse}, and the representations are evaluated on the
 fit set of networks that are trained in the default setting of Chapter~\ref{chap:rgl}
 with one random seed per dataset.
@@ -108,7 +108,7 @@ in $L_1$ on nine of ten datasets.
     \end{tabular}
 \end{table}
 
-\section{Temporary Storage: Figures of the Previous Implementation of Chapter 3}
+\section{Figures of the Previous Implementation of Chapter 3}
 \label{app:rgl-old-figures}
 
 \begin{figure}[H]

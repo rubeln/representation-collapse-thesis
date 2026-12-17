@@ -59,7 +59,7 @@ The first step does not help: FF-ResDA has the same mean nRMSE as FF-Base
 ($0.493$), an $\mathrm{MSE}$ ratio of $1.03$, and is better on only $7$ of $14$
 targets. Skip connections and a residual readout alone do not change the
 outcome. A possible reason is that the layers of FF-ResDA are still trained on
-the label $y$ with the negatives $y \pm \Delta$ and only the ridge heads, which
+the label $y$ with the negatives $y \pm \Delta_{\mathrm{neg}}$ and only the ridge heads, which
 are fitted afterward, see residuals, whereas in the RGL the residual target is
 part of every layer's objective.
 
@@ -204,7 +204,7 @@ differ in normalization, and differences of one or two units are not interpreted
     \label{fig:exp-spectrum}
 \end{figure}
 
-\subsection{Transfer to Forward-Once and Backpropagation}
+\subsection{Transfer to Forward-Once and Backpropagation Networks}
 \label{sec:exp-transfer}
 
 Table~\ref{tab:exp-ladder} compares the steps of the three families. In the

@@ -1,8 +1,9 @@
-\chapter{Mathematical Helper Functions and Operators}
+\chapter{Mathematical Functions and Operators}
 \label{AnhangA}
 
-This appendix lists the mathematical functions and operators that are used
-without further explanation in the main text. The notational conventions are
+This appendix is the single place in which the mathematical functions and
+operators of the thesis are defined. The main text refers to the paragraphs
+below instead of defining an operator again. The notational conventions are
 described in Section~\ref{sec:math-conventions}.
 
 \section{Vectors and Matrices}
@@ -28,6 +29,11 @@ entries
 The vector $\mathbf{1}$ denotes a vector of appropriate dimension whose entries
 are all equal to one. The expression $\mathbf{a} - c\,\mathbf{1}$ subtracts the
 scalar $c$ from every component of $\mathbf{a}$.
+
+\paragraph{Identity matrix.}
+The identity matrix $\mathbf{I}_d \in \mathbb{R}^{d \times d}$ has ones on its
+diagonal and zeros elsewhere, so that $\mathbf{I}_d \mathbf{x} = \mathbf{x}$ for
+all $\mathbf{x} \in \mathbb{R}^{d}$.
 
 \paragraph{Concatenation.}
 For $\mathbf{a} \in \mathbb{R}^{m}$ and $\mathbf{b} \in \mathbb{R}^{n}$, the
@@ -126,6 +132,21 @@ It solves the linear differential equation
 $\dot{\mathbf{W}} = \mathbf{W}\mathbf{M}$ with the solution
 $\mathbf{W}(t) = \mathbf{W}(0)\exp(\mathbf{M}t)$.
 
+\paragraph{Effective rank.}
+\label{app:erank}
+For a positive semi-definite matrix $\boldsymbol{\Sigma}$ with eigenvalues
+$\lambda_1, \ldots, \lambda_n \geq 0$, not all zero, the \emph{effective rank}
+is the exponential of the Shannon entropy (Appendix~\ref{app:statistics}) of
+the normalized eigenvalues $p_k = \lambda_k / \sum_{j=1}^{n} \lambda_j$,
+\begin{equation}
+    \label{eq:app-erank}
+    \operatorname{erank}(\boldsymbol{\Sigma}) = \exp\Bigl(-\sum_{k=1}^{n} p_k \log p_k\Bigr),
+\end{equation}
+with $0 \log 0 = 0$. It lies between $1$, if all variance lies in one direction,
+and $n$, if all directions carry the same variance. In contrast to the rank, it
+is a continuous measure that also decreases when eigenvalues become small but
+do not vanish.
+
 \section{Elementary Functions and Operators}
 \label{app:elementary}
 
@@ -134,10 +155,12 @@ $\sum$ denotes the sum over the indicated index range. The functions
 $\min(a, b)$ and $\max(a, b)$ return the smaller and the larger of two real
 numbers, respectively.
 
-\paragraph{Argument of the minimum.}
+\paragraph{Argument of the minimum and of the maximum.}
 For a function $f$ on a finite set $\mathcal{K}$, the expression
 $\operatorname*{arg\,min}_{k \in \mathcal{K}} f(k)$ denotes the element of
-$\mathcal{K}$ for which $f$ attains its smallest value.
+$\mathcal{K}$ for which $f$ attains its smallest value, and
+$\operatorname*{arg\,max}_{k \in \mathcal{K}} f(k)$ the element for which $f$
+attains its largest value.
 
 \paragraph{Indicator function.}
 The indicator function of a condition $A$ is
@@ -161,6 +184,13 @@ The sigmoid function maps the real numbers to the interval $(0, 1)$,
     \sigma(z) = \frac{1}{1 + e^{-z}} .
 \end{equation}
 
+\paragraph{Rectified linear unit.}
+The rectified linear unit is applied component-wise to vectors,
+\begin{equation}
+    \label{eq:app-relu}
+    \operatorname{ReLU}(z) = \max(0, z) .
+\end{equation}
+
 \paragraph{Softplus.}
 The softplus function is a smooth approximation of the ReLU,
 \begin{equation}
@@ -175,6 +205,41 @@ For $a \le b$, the function
     \operatorname{clip}(z, a, b) = \min\bigl(\max(z, a), b\bigr)
 \end{equation}
 restricts $z$ to the interval $[a, b]$.
+
+\paragraph{Floor.}
+The floor $\lfloor z \rfloor$ is the largest integer that does not exceed $z$.
+
+\paragraph{Softmax.}
+The softmax maps a vector $\mathbf{z} \in \mathbb{R}^{M}$ to a probability
+distribution over its components,
+\begin{equation}
+    \label{eq:app-softmax}
+    \operatorname{softmax}(\mathbf{z})_m = \frac{\exp(z_m)}{\sum_{m'=1}^{M} \exp(z_{m'})} ,
+\end{equation}
+whose entries lie in $(0, 1)$ and sum to one. Adding the same constant to all
+components does not change the result. Multiplying $\mathbf{z}$ by a positive
+factor, the inverse temperature, makes the distribution sharper.
+
+\paragraph{Layer normalization.}
+For a vector $\mathbf{a} \in \mathbb{R}^{n}$ with components $a_j$, let
+\begin{equation}
+    \label{eq:app-ln-stats}
+    \mu(\mathbf{a}) = \frac{1}{n} \sum_{j=1}^{n} a_j ,
+    \qquad
+    \tau(\mathbf{a}) = \sqrt{\frac{1}{n} \sum_{j=1}^{n} \bigl(a_j - \mu(\mathbf{a})\bigr)^2}
+\end{equation}
+be the mean and the \emph{population} standard deviation of its components. The
+division is by $n$ and not by $n - 1$ as for the sample statistics of
+Appendix~\ref{app:statistics}. Layer normalization without learnable gain and
+bias is
+\begin{equation}
+    \label{eq:app-ln}
+    \operatorname{LN}(\mathbf{a})_j = \frac{a_j - \mu(\mathbf{a})}{\sqrt{\tau(\mathbf{a})^2 + \varepsilon}} ,
+\end{equation}
+where $\varepsilon > 0$ is a small constant for numerical stability. Its
+components have zero mean and a population variance of
+$\tau(\mathbf{a})^2 / (\tau(\mathbf{a})^2 + \varepsilon)$, which is one up to
+$\varepsilon$.
 
 \section{Statistics}
 \label{app:statistics}
@@ -260,6 +325,26 @@ and the largest value and is a robust substitute for them, since a single outlie
 $n$, the quantile is an interpolation between the two smallest or the two
 largest values and changes substantially if one of these values is replaced by an
 outlier.
+
+\paragraph{Entropy, cross-entropy and Kullback-Leibler divergence.}
+\label{app:information}
+For two discrete probability distributions $\mathbf{p}$ and $\mathbf{q}$ on the
+same finite set, with $p_m, q_m \geq 0$ and $\sum_m p_m = \sum_m q_m = 1$, the
+\emph{entropy} $\mathcal{H}(\mathbf{p})$, the \emph{cross-entropy}
+$\mathcal{H}(\mathbf{p}, \mathbf{q})$ and the \emph{Kullback-Leibler divergence}
+$D_{\mathrm{KL}}(\mathbf{p} \,\|\, \mathbf{q})$ are
+\begin{equation}
+    \label{eq:app-information}
+    \mathcal{H}(\mathbf{p}) = -\sum_{m} p_m \log p_m ,
+    \qquad
+    \mathcal{H}(\mathbf{p}, \mathbf{q}) = -\sum_{m} p_m \log q_m ,
+    \qquad
+    D_{\mathrm{KL}}(\mathbf{p} \,\|\, \mathbf{q}) = \sum_{m} p_m \log \frac{p_m}{q_m} ,
+\end{equation}
+with $0 \log 0 = 0$ and $q_m > 0$ wherever $p_m > 0$. The cross-entropy
+decomposes as $\mathcal{H}(\mathbf{p}, \mathbf{q}) = \mathcal{H}(\mathbf{p}) +
+D_{\mathrm{KL}}(\mathbf{p} \,\|\, \mathbf{q})$, and the Kullback-Leibler
+divergence is non-negative and vanishes only if $\mathbf{p} = \mathbf{q}$.
 
 \section{Derivatives}
 \label{app:derivatives}

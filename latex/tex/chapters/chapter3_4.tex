@@ -8,9 +8,8 @@ target completely. The remaining steps of the training therefore follow each
 other as follows. The prediction of the trained layer is read out from its
 landscape (Section~\ref{sec:rgl-readout}). The layer is then frozen, and what
 it has not explained becomes the target of the next layer
-(Section~\ref{sec:rgl-residual}). When all layers are trained, the number of
-layers that is used for the prediction is selected, which also defines the
-inference (Section~\ref{sec:rgl-depth}).
+(Section~\ref{sec:rgl-residual}). All layers contribute to the prediction,
+which also defines the inference (Section~\ref{sec:rgl-inference}).
 
 \subsection{Readout by Candidate Scoring}
 \label{sec:rgl-readout}
@@ -57,7 +56,7 @@ one sample on the whole grid therefore requires a single matrix--vector product
 with the context block and $M$ element-wise passes over the $n^{(l)}$ units,
 and not $M$ products with the complete weight matrix.
 
-\subsection{Residual Targets and the Cascade}
+\subsection{Residual Targets and Cascade Construction}
 \label{sec:rgl-residual}
 
 A layer that is trained greedily and locally explains only a part of the
@@ -76,8 +75,7 @@ current layer minus its local prediction
     t^{(1)} = y, \qquad t^{(l+1)} = t^{(l)} - r^{(l)}(\mathbf{x}) ,
 \end{equation}
 which is evaluated for every sample of the fit set and treated as a constant.
-The same recursion yields the residual targets of the validation samples that are
-required for the checkpointing. The prediction of the cascade truncated after layer $k$ is the sum of the
+The prediction of the cascade truncated after layer $k$ is the sum of the
 local predictions, $\hat{y}^{(k)}(\mathbf{x}) = \sum_{l=1}^{k} r^{(l)}(\mathbf{x})$,
 and, in analogy to Equation~\eqref{eq:sol-global-error}~\parencite{Friedman2001}, its error on the fit
 set equals the negative remaining residual, $\hat{y}^{(k)} - y = -t^{(k+1)}$. Since the
@@ -91,9 +89,11 @@ in the residual $t^{(l+1)}$ and becomes part of the target of the next layer.
 There is, however, no guarantee that the error of the cascade on the fit set
 decreases with every layer, and the fit-set error does not indicate whether
 additional layers improve the prediction of unseen data~\parencite{Hastie2009}.
-Both are decided on the validation set: the state of every layer by its
-validation error (Section~\ref{sec:rgl-checkpoint}) and the number of layers by
-the depth selection (Section~\ref{sec:rgl-depth}).
+The RGL contains no mechanism that decides on this: every layer is trained for a
+fixed number of epochs (Section~\ref{sec:rgl-optimization}), and the prediction
+uses all layers (Section~\ref{sec:rgl-inference}). The error of the truncated
+cascades on held-out data, i.e., the depth profile, can be computed afterwards
+to assess whether a layer helps, but it does not alter the network.
 
 The residual target of the next layer also determines its configuration. Its
 candidate range and grid (Equation~\eqref{eq:rgl-range} and
@@ -127,63 +127,53 @@ stated in Section~\ref{sec:solution}, the skip connections do not prevent the
 collapse within an individual layer~\parencite{Jing2022}. The RGL therefore
 adds the normalization of the hand-over representation
 (Equation~\eqref{eq:rgl-hand-over})~\parencite{Ba2016}, which keeps a layer
-from reading the goodness of its predecessor, and the selection of the weights
-of each layer and of the depth on the validation set
-(Section~\ref{sec:rgl-checkpoint} and
-Section~\ref{sec:rgl-depth})~\parencite{Hastie2009}, which accounts for deeper
-layers fitting noise.
+from reading the goodness of its predecessor. It does not select the weights of
+the layers or the depth of the cascade on held-out data, so that nothing in the
+training guards against deeper layers that fit noise.
 
 \subsection{Training Procedure}
 \label{sec:rgl-procedure}
 
 The steps described in the preceding sections follow a fixed order in which
 each step depends on the result of the previous one: the grid needs the
-residual target, the training needs the grid, the readout needs the retained
+residual target, the training needs the grid, the readout needs the trained
 weights, and the next residual target needs the readout. The complete procedure
 for a dataset is summarized as follows. All weights are determined on the fit
 set, and no step requires a backward pass through more than one layer.
 \begin{enumerate}
     \item Standardize the data and split it into fit, validation and test set
           (Section~\ref{sec:rgl-preprocessing}). Set $t^{(1)} = y$, $\mathbf{u}^{(1)} =
-              \mathbf{x}$ and $l = 1$, for the fit set and for the validation set.
+              \mathbf{x}$ and $l = 1$ for the fit set. The validation set is only
+          reported and is not used in the following steps.
     \item Determine the candidate range and the grid of layer $l$ from its residual
           target (Equations~\eqref{eq:rgl-range} and~\eqref{eq:rgl-grid}), construct the
           population code of the grid candidates, and initialize the weights.
     \item Train the layer for $E$ epochs on the contrastive objective
           (Equation~\eqref{eq:rgl-loss}), whereby the context $\mathbf{u}^{(l)}$ is
-          constant. After every epoch, evaluate the validation error
-          (Equation~\eqref{eq:rgl-val-error}), and retain the weights with the lowest
-          error.
-    \item Replace the weights by the retained ones and freeze the layer. Compute the
+          constant. The weights after the last epoch are the weights of the layer.
+    \item Freeze the layer. Compute the
           local prediction $r^{(l)}$ (Equation~\eqref{eq:rgl-local-prediction}), the
           residual targets $t^{(l+1)}$ (Equation~\eqref{eq:rgl-residual}) and the context
           $\mathbf{u}^{(l+1)}$ (Equation~\eqref{eq:rgl-hand-over} and
-          Equation~\eqref{eq:rgl-context}) for the fit set and the validation set.
+          Equation~\eqref{eq:rgl-context}) for the fit set.
     \item If $l < L$, increase $l$ by one and continue with step~2.
-    \item Select the depth of the cascade on the validation set
-          (Section~\ref{sec:rgl-depth}).
 \end{enumerate}
+All $L$ layers are part of the trained network, and the prediction of the
+network uses all of them (Section~\ref{sec:rgl-inference}).
 
-\subsection{Depth Selection and Inference}
-\label{sec:rgl-depth}
+\subsection{Inference}
+\label{sec:rgl-inference}
 
-The last step of the training takes place after all $L$ layers have been
-trained and frozen. The prediction of the network does not have to use all of
-them. Since deeper layers fit increasingly small residuals, they may fit noise
-of the fit set~\parencite{Hastie2009}, which the fit-set error cannot reveal,
-and a layer is not guaranteed to reduce the error
-(Section~\ref{sec:rgl-residual}). The number of layers is therefore selected on
-the validation set,
-\begin{equation}
-    \label{eq:rgl-depth}
-    k^{*} = \operatorname*{arg\,min}_{k \in \{1, \ldots, L\}} \frac{1}{|\mathcal{D}_{\mathrm{val}}|}
-    \sum_{i \in \mathcal{D}_{\mathrm{val}}} \Bigl(\hat{y}^{(k)}\bigl(\mathbf{x}_i\bigr) - y_i\Bigr)^{2},
-\end{equation}
-which is the mean squared error of the cascade truncated after layer $k$. The
-selection uses no gradient and changes no weights.
+After all $L$ layers have been trained and frozen, the network is complete. The
+number of layers is not selected: since the layers are trained greedily, a deeper
+layer fits an increasingly small residual, which it may fit to noise of the fit
+set~\parencite{Hastie2009}, and a layer is not guaranteed to reduce the error
+(Section~\ref{sec:rgl-residual}), but the prediction uses all layers
+nevertheless. The depth $L$ is given by the widths of the layers, and it is
+fixed before the training.
 
 The prediction for a new input $\mathbf{x}$ is obtained by a single forward
-sweep through the first $k^{*}$ layers. In each layer, the candidate-free
+sweep through the $L$ layers. In each layer, the candidate-free
 pre-activation is computed from the context, the goodness is evaluated on the
 candidate grid, and the local prediction $r^{(l)}(\mathbf{x})$ is read out by
 Equation~\eqref{eq:rgl-local-prediction}. The context of the next layer is
@@ -191,7 +181,7 @@ formed from the same candidate-free pre-activation. The prediction is the
 sum~\parencite{Friedman2001}
 \begin{equation}
     \label{eq:rgl-prediction}
-    \hat{y}(\mathbf{x}) = \sum_{l=1}^{k^{*}} r^{(l)}(\mathbf{x}),
+    \hat{y}(\mathbf{x}) = \sum_{l=1}^{L} r^{(l)}(\mathbf{x}),
 \end{equation}
 which is transformed back to the original scale as described in
 Section~\ref{sec:rgl-preprocessing}. The true target is not used at inference.

@@ -1,4 +1,4 @@
-\chapter{Experiments}
+\chapter{Experimental Evaluation}
 \label{chap:experiments}
 
 This chapter evaluates the Residual Goodness Landscape (RGL) of
@@ -11,6 +11,8 @@ forward-only networks and networks trained with backpropagation
 (Section~\ref{sec:exp-transfer})? What do the methods cost in computation and
 memory (Section~\ref{sec:exp-cost})? The limitations of the experimental design
 are summarized in Section~\ref{sec:exp-discussion}.
+
+% TODO: Elaborate briefly on the consequences and downsides of the simplified training of the RGL in Chapter 3 (fixed number of epochs E for every layer, weights of the last epoch, no validation-based checkpointing, no selection of the depth, no regularization / weight decay / learning-rate schedule / gradient clipping). Point out that the cross-entropy over the candidates is not the error of the readout, so that a layer can fit the fit set increasingly well at the expense of generalization in later epochs while its training loss keeps falling (Prechelt1998), most relevant for small fit sets such as Diabetes (310 samples), and that deeper layers fit small residuals and may fit noise. Then explain how the optimized version addresses these issues: validation-based checkpointing of each layer, validation-based selection of the depth (the number of layers used), and the further enhancements (e.g., two-hot targets, bias, cosine learning-rate decay, weight decay, gradient clipping, range padding), and refer to the comparison below. Also recompute the Diabetes depth profile of Chapter 3 for the fixed-epoch training if it is to be quoted.
 
 \input{chapters/chapter4_1}
 

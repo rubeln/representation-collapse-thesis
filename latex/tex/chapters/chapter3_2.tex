@@ -44,7 +44,7 @@ the sum are $1/n^{(l)} > 0$, whereas the weights $\varrho_j$ may have any sign.
 A convex function on an interval does not exceed the larger of its two boundary
 values~\parencite{Boyd2004}. The goodness of a true value in the interior of the candidate range can
 therefore never be strictly larger than that of both boundary candidates, and
-the argmax of the goodness over the candidates cannot identify an interior
+the argmax (Appendix~\ref{app:elementary}) of the goodness over the candidates cannot identify an interior
 target. This holds independently of the weights and cannot be repaired by
 training. % TODO: Prüfen Sie die Annahme "non-negative weights": Bei negativen Gewichten rho_j ist die Summe nicht mehr konvex; präzisieren Sie, ob dieser Fall ausgeschlossen wird oder die Aussage nur für gemischte Vorzeichen gilt.
 
@@ -136,7 +136,7 @@ Because the code of two neighboring candidates is similar, their
 pre-activations and goodness values are also similar, which gives the landscape
 a smooth dependence on the candidate~\parencite{Moody1989}.
 
-\subsection{Context and Input Skip Connection}
+\subsection{Context and Input Skip Connections}
 \label{sec:rgl-context}
 The second input of a layer is the context. It is assembled when the training of
 the preceding layer is completed and before the training of the layer itself
@@ -248,14 +248,9 @@ Equation~\eqref{eq:rgl-preactivation} with the code of the candidate set to
 zero. It is rectified and normalized,
 \begin{equation}
     \label{eq:rgl-hand-over}
-    \mathbf{h}^{(l)} = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})\bigr),
-    \qquad
-    \operatorname{LN}(\mathbf{a})_j = \frac{a_j - \mu(\mathbf{a})}{\sqrt{\tau(\mathbf{a})^2 + \varepsilon}},
+    \mathbf{h}^{(l)} = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})\bigr).
 \end{equation}
-where $\mu(\mathbf{a})$ and $\tau(\mathbf{a})$ are the mean and the population
-standard deviation (division by the number of components) of the components of $\mathbf{a}$ and $\varepsilon = 10^{-8}$ ensures
-numerical stability. This is layer normalization without learnable
-parameters~\parencite{Ba2016}. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
+where $\operatorname{LN}$ is layer normalization without learnable parameters (Appendix~\ref{app:elementary})~\parencite{Ba2016}, and $\varepsilon = 10^{-8}$ ensures numerical stability. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
 removes the magnitude of the activity, so that the next layer cannot read the goodness of its
 predecessor but has to form its own. In contrast to the normalization by the L2
 norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Ba2016}, which

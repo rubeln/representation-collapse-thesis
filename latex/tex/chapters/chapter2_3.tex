@@ -149,8 +149,8 @@ The RGL does not satisfy the assumption of this argument. Its local prediction
 is the mean of the candidates under a softmax over goodness values
 (Equation~\eqref{eq:rgl-local-prediction}) and not a linear read-out of a
 representation, its layers are trained with a cross-entropy over candidates and
-not with a squared error, and the weights are retained by validation
-checkpointing and not at the convergence of a squared-error problem. The
+not with a squared error, and every layer is trained for a fixed number of
+epochs and not to the convergence of a squared-error problem. The
 Equations~\eqref{eq:sol-orthogonality} and~\eqref{eq:sol-head-converged}
 therefore do not follow for the RGL, and the residual of a layer is not shown
 to be uncorrelated with everything that the layer can express. What remains for
@@ -271,12 +271,13 @@ skip connections leave the collapse within an individual layer untouched, and
 the residual targets presuppose that every layer is able to learn a useful part
 of the residual. Chapter~\ref{chap:rgl} therefore realizes both principles in a
 layer that scores candidate values, whose grid supplies the negative data, and
-complements them with further mechanisms: a normalization of the representation
-that is handed over to the next layer, and a selection of the weights of each
-layer and of the depth of the cascade on a validation set. The last mechanism
-accounts for a limitation of the residual targets. Deeper layers fit
-increasingly small residuals and may fit noise that does not generalize, and
-nothing guarantees that every layer reduces the error of the cascade. The
-validation set decides how many layers are used. Together with the residual
-targets and the input skip connections, these mechanisms form the complete
-training procedure of the RGL.
+complements them with a normalization of the representation that is handed over
+to the next layer. A limitation of the residual targets remains open. Deeper
+layers fit increasingly small residuals and may fit noise that does not
+generalize, and nothing guarantees that every layer reduces the error of the
+cascade. The RGL does not select the weights of the layers or the depth of the
+cascade on held-out data: every layer is trained for a fixed number of epochs,
+and the prediction uses all layers. Whether the depth helps is therefore
+assessed by the depth profiles of the experiments. Together with the residual
+targets and the input skip connections, the normalization forms the training
+procedure of the RGL.

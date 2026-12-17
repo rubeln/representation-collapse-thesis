@@ -11,10 +11,9 @@ goodness landscape is (Section~\ref{sec:rgl-loss}), whose optimum is examined
 in Section~\ref{sec:rgl-proper} to make sure that it asks for the right thing.
 The objective is then turned into a change of the weights by its gradient
 (Section~\ref{sec:rgl-gradient}), and this step is repeated over many epochs by
-an optimizer (Section~\ref{sec:rgl-optimization}). During these epochs, the
-validation set decides which state of the weights is kept
-(Section~\ref{sec:rgl-checkpoint}). Afterwards, the layer is read out
-(Section~\ref{sec:rgl-cascade}).
+an optimizer (Section~\ref{sec:rgl-optimization}). The number of epochs is
+fixed, and the weights after the last epoch are the weights of the layer.
+Afterwards, the layer is read out (Section~\ref{sec:rgl-cascade}).
 
 \subsection{Contrastive Objective}
 \label{sec:rgl-loss}
@@ -27,7 +26,7 @@ higher goodness than all others, whereas the absolute level of the
 goodness is irrelevant. To express this requirement as a single differentiable
 loss that covers all negative candidates at once,
 the goodness values of one input are converted into a distribution over the grid
-by the softmax function~\parencite{Bridle1990}, which turns arbitrary scores into
+by the softmax function (Appendix~\ref{app:elementary})~\parencite{Bridle1990}, which turns arbitrary scores into
 probabilities and is the standard choice for scoring a set of candidates. Its
 inverse temperature $\chi > 0$ is the \emph{sharpness}~\parencite{Ackley1985},
 \begin{equation}
@@ -36,7 +35,7 @@ inverse temperature $\chi > 0$ is the \emph{sharpness}~\parencite{Ackley1985},
 \end{equation}
 The distribution $\mathbf{p}^{(l)}(\mathbf{x})$ is the layer's belief about which candidate
 fits the input. To make this belief agree with the positive datum, the loss of a sample $i$ is
-the cross-entropy~\parencite{Cover2005} between the
+the cross-entropy (Appendix~\ref{app:statistics})~\parencite{Cover2005} between the
 one-hot distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}_i)$ of the positive datum
 (Equation~\eqref{eq:rgl-onehot}) and this distribution,
 \begin{equation}
@@ -208,7 +207,7 @@ goodness~\parencite{Ackley1985} (Figure~\ref{fig:rgl-sharpness}), and for $\chi
 selection of this candidate. Since the goodness has a data-dependent scale,
 $\chi$ and the scale of the weights jointly determine the sharpness.
 
-\subsection{Optimal Solution of the Objective}
+\subsection{Population Optimum of the Objective}
 \label{sec:rgl-proper}
 
 This subsection does not describe a step of the training but justifies the
@@ -227,8 +226,8 @@ distribution, the expected loss given $\mathbf{x}$ is
     \mathbb{E}\bigl[\ell^{(l)} \mid \mathbf{x}\bigr] = - \sum_{m=1}^{M} \bar{\varpi}^{(l)}_m(\mathbf{x}) \log p^{(l)}_m(\mathbf{x})
     = \mathcal{H}\bigl(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x})\bigr) + D_{\mathrm{KL}}\bigl(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\big\|\, \mathbf{p}^{(l)}(\mathbf{x})\bigr),
 \end{equation}
-where $\mathcal{H}$ denotes the entropy and $D_{\mathrm{KL}}$ the
-Kullback-Leibler divergence. By the properties of these
+where $\mathcal{H}$ and $D_{\mathrm{KL}}$ are the entropy and the
+Kullback-Leibler divergence (Appendix~\ref{app:statistics}). By the properties of these
 quantities~\parencite{Cover2005,Gneiting2007}, the cross-entropy is a
 \emph{proper scoring rule}, and the population loss is
 minimized if $\mathbf{p}^{(l)}(\mathbf{x}) =
@@ -254,7 +253,7 @@ candidate does not depend on $\mathbf{x}$. These statements hold for the
 population minimizer of a model with sufficient capacity, not necessarily for a
 finite width, a finite fit set, or a finite number of updates.
 
-\subsection{Local Gradient}
+\subsection{Local Gradient Computation}
 \label{sec:rgl-gradient}
 
 The loss of a mini-batch has to be turned into a change of the weights. Since
@@ -353,7 +352,7 @@ mini-batches of size $B$~\parencite{Bottou2018}. Mini-batches are used because
 a step evaluates all $M$ candidates of every sample, so that processing the
 whole fit set at once would be costly, and the shuffling prevents that the
 updates depend on the order of the samples. An incomplete final batch is
-dropped, so that an epoch consists of $\lfloor n_{\mathrm{fit}} / B \rfloor$
+dropped, so that an epoch consists of $\lfloor n_{\mathrm{fit}} / B \rfloor$ (Appendix~\ref{app:elementary})
 updates with batches of equal size. The parameters are updated with the Adam
 optimizer \parencite{Kingma2015}, which scales the step of every parameter by
 estimates of the moments of its gradient and thereby requires little tuning for
@@ -361,97 +360,14 @@ gradients of different scale, as they occur here due to the data-dependent
 scale of the goodness. Its moment estimates are maintained separately for every
 layer. The learning rate $\eta$ is constant during the training of a layer, and
 neither a regularization of the weights nor a clipping of the gradient is
-applied. Which state of the weights is kept is decided on the validation set
-(Section~\ref{sec:rgl-checkpoint}).
+applied.
 
-\subsection{Validation Checkpointing}
-\label{sec:rgl-checkpoint}
-
-The last part of the training of a layer runs alongside the epochs of the
-optimization: the layer is monitored on the validation set, and after the last
-epoch, the best state is restored. The weights at the end of the training of a
-layer are not necessarily the ones that read out the best prediction, because
-the training objective is the cross-entropy and not the error of the readout.
-The weights of a layer are therefore selected on the validation
-set~\parencite{Prechelt1998}. Since the layer is trained on a residual target,
-its validation error requires the residual of the validation samples. It is
-obtained by passing the validation samples through the frozen layers below in
-the same way as the fit set (Equation~\eqref{eq:rgl-residual}), starting with
-$t^{(1)}_{\mathrm{val}} = y_{\mathrm{val}}$, such that every validation sample
-has a residual target $t^{(l)}_{\mathrm{val}}$ and a context
-$\mathbf{u}^{(l)}_{\mathrm{val}}$ for layer $l$. With the readout $r^{(l)}$ of
-Equation~\eqref{eq:rgl-local-prediction}, the validation error of layer $l$ is
-\begin{equation}
-    \label{eq:rgl-val-error}
-    V^{(l)} = \frac{1}{|\mathcal{D}_{\mathrm{val}}|} \sum_{i \in \mathcal{D}_{\mathrm{val}}}
-    \Bigl(r^{(l)}\bigl(\mathbf{x}_i\bigr) - t^{(l)}_{\mathrm{val},i}\Bigr)^{2}.
-\end{equation}
-It is evaluated after every epoch, and the
-weights $\mathbf{W}^{(l)}$ with the lowest $V^{(l)}$ are retained. At
-the end of the training, they replace the current weights. No gradient is
-computed from the validation set, and it does not enter the update. It only
-decides which of the states passed through during the training is kept. Since
-the validation set also serves the selection of the depth
-(Section~\ref{sec:rgl-depth}), its error is no longer an unbiased estimate of
-the error on unseen data~\parencite{Varma2006}, which is why the test portion is kept separate.
-With the retained weights, the training of the layer is finished. The layer is
-then frozen, and its readout (Section~\ref{sec:rgl-readout}) defines the
-residual target of the next layer (Section~\ref{sec:rgl-residual}).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{img/rgl/fig_rgl_validation_checkpoint.pdf}
-    \caption{Validation error $V^{(l)}$ (left axis) and training cross-entropy (right axis)
-        over the epochs for layers 1 to 3. The star marks the retained epoch with the
-        lowest $V^{(l)}$, and the square the last epoch. Setting: $\eta = 3\cdot10^{-3}$
-        (constant), $E = 100$, validation after every epoch.}
-    \label{fig:rgl-validation}
-\end{figure}
-
-\begin{table}[H]
-    \centering
-    \caption{Retained epoch, validation error of the retained weights $V^{(l)}$, and
-        validation error at the last epoch for each layer (same setting as in
-        Figure~\ref{fig:rgl-validation}).}
-    \label{tab:rgl-validation}
-    \begin{tabular}{lccc}
-        \hline
-        Layer & Retained epoch & $V^{(l)}$ (retained) & $V^{(l)}$ (last epoch) \\
-        \hline
-        1     & 53             & 0.543                & 0.564                  \\
-        2     & 3              & 0.528                & 0.600                  \\
-        3     & 8              & 0.530                & 0.584                  \\
-        \hline
-    \end{tabular}
-\end{table}
-
-The effect of the checkpointing is shown in Figure~\ref{fig:rgl-validation} and
-Table~\ref{tab:rgl-validation} for the Diabetes Progression
-dataset~\parencite{Efron2004}, whose $442$ samples are split into $310$ fit,
-$44$ validation and $88$ test samples (Section~\ref{sec:rgl-preprocessing}).
-The setting is the default setting of the implementation, without any
-regularization of the weights, so that the overfitting in the later epochs
-becomes visible. In layer 1, the validation error flattens out early and rises
-only slightly after the retained epoch 53. In layers 2 and 3, it reaches its
-minimum after 3 and 8 epochs and rises afterwards, while the training
-cross-entropy keeps falling~\parencite{Prechelt1998}. The final weights are
-therefore worse than the retained ones in every layer, by about $4\,\%$,
-$14\,\%$ and $10\,\%$ in the validation error.
-
-% Note: proof-read
-The values of the table also show how much the deeper layers contribute on this
-dataset. Since $\hat{y}^{(k)} - y = r^{(k)} - t^{(k)}$ for the cascade
-truncated after layer $k$ (Section~\ref{sec:rgl-residual}), the validation
-error $V^{(k)}$ of the retained layer $k$ is exactly the validation error of
-this cascade. It is $0.543$, $0.528$ and $0.530$ for $k = 1, 2, 3$. The second
-layer reduces the validation error by about $3\,\%$, and the third layer does
-not reduce it further, so that the depth selection of
-Section~\ref{sec:rgl-depth} chooses $k^{*} = 2$. The mean squared residual on
-the fit set falls only from $0.394$ after layer 1 to $0.392$ and $0.384$ after
-layers 2 and 3, and the test error of the truncated cascades, $0.606$, $0.611$
-and $0.620$, does not improve with depth either. With $44$ validation samples,
-differences of this size are within the noise. On this dataset, the deeper
-layers thus contribute hardly anything beyond the first layer, which is the
-symptom of lazy depth that the cascade is meant to counteract. It is not
-removed here, and whether depth helps across datasets has to be judged on the
-results of Chapter~4.
+\paragraph{Fixed number of epochs.}
+The training of a layer is deliberately kept simple. The number of epochs $E$
+is fixed in advance and is the same for every layer, and the weights after the
+last epoch are the weights of the layer, which is then frozen
+(Section~\ref{sec:rgl-residual}). Only the fit set enters the training of a
+layer. The RGL of this chapter thereby consists of the residual cascade targets
+and the input skip connections, together with the scoring of candidate values,
+and it does not rely on further training enhancements.
+% TODO: the depth profile of the Diabetes example (symptom of lazy depth) was computed with validation checkpointing and has to be recomputed for the training with a fixed number of epochs before it can be quoted here.

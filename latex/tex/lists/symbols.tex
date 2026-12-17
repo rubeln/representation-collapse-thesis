@@ -1,6 +1,7 @@
 % Verzeichnis von Symbolen und Einheiten
 % Sorted alphabetically by the letter a symbol starts with; Greek symbols are sorted under their Latin spelling (e.g. phi under p).
 % Within a letter: Latin lowercase, Latin uppercase, then Greek. The layer superscript (l) is omitted, see Mathematical Conventions.
+% Operators are defined once, in Appendix A (Mathematical Helper Functions and Operators); the entries below only point to it.
 
 % --- a
 \newglossaryentry{symb:al}{name=\ensuremath{\mathbf{a}},
@@ -18,6 +19,30 @@
 \newglossaryentry{symb:p0}{name=\ensuremath{\alpha_0},
 	sort={a03},
 	description={Quantile level of the candidate range},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:abar}{name=\ensuremath{\bar{a}},
+	sort={a04},
+	description={Sample mean of the values $a_1, \ldots, a_n$ (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:generic}{name=\ensuremath{\mathbf{A},\, \mathbf{b},\, \mathbf{M},\, \mathbf{J},\, \boldsymbol{\psi},\, \gamma,\, f,\, g,\, w},
+	sort={a05},
+	description={Generic placeholders of Appendix A (matrices, vectors, functions and scalars); local to Appendix A and not quantities of the thesis},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Atilde}{name=\ensuremath{\tilde{\mathbf{A}}},
+	sort={a06},
+	description={Column-centered data matrix, whose $i$-th row is $(\mathbf{a}_i - \bar{\mathbf{a}})^{\top}$ (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:argminmax}{name=\ensuremath{\operatorname*{arg\,min}, \operatorname*{arg\,max}},
+	sort={a07},
+	description={Argument of the minimum and of the maximum of a function on a finite set (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
@@ -43,7 +68,7 @@
 
 \newglossaryentry{symb:clip}{name=\ensuremath{\operatorname{clip}},
 	sort={c02},
-	description={Restriction of a value $z$ to the interval $[a, b]$, $\operatorname{clip}(z, a, b)$},
+	description={Clipping of a value $z$ to the interval $[a, b]$ (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
@@ -53,9 +78,27 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:concat}{name=\ensuremath{[\,\cdot\,;\,\cdot\,]},
+	sort={c04},
+	description={Concatenation of two vectors into one longer vector (Appendix A.1)},
+	unit={},
+	type=symbolslist}
+
 \newglossaryentry{symb:chi}{name=\ensuremath{\chi},
 	sort={c05},
 	description={Sharpness (inverse temperature) of the softmax over the grid},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Cov}{name=\ensuremath{\operatorname{Cov}},
+	sort={c06},
+	description={Sample covariance of paired values (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Corr}{name=\ensuremath{\operatorname{Corr}},
+	sort={c07},
+	description={Sample correlation of paired values (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
@@ -86,7 +129,7 @@
 
 \newglossaryentry{symb:KL}{name=\ensuremath{D_{\mathrm{KL}}},
 	sort={d05},
-	description={Kullback-Leibler divergence},
+	description={Kullback-Leibler divergence (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
@@ -99,6 +142,24 @@
 \newglossaryentry{symb:Delta}{name=\ensuremath{\Delta},
 	sort={d07},
 	description={Spacing of the candidate grid of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:dim}{name=\ensuremath{\dim(\cdot)},
+	sort={d08},
+	description={Dimension of a vector (Appendix A.1)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Deltaneg}{name=\ensuremath{\Delta_{\mathrm{neg}}},
+	sort={d09},
+	description={Distance of the negative samples $y \pm \Delta_{\mathrm{neg}}$ of FF-Base (Chapter 4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Dgen}{name=\ensuremath{\mathcal{D}},
+	sort={d10},
+	description={Generic dataset (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
@@ -115,9 +176,21 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:erank}{name=\ensuremath{\operatorname{erank}},
+	sort={e03},
+	description={Effective rank, the exponential of the entropy of the normalized eigenvalues of a covariance matrix (Appendix A.3)},
+	unit={},
+	type=symbolslist}
+
 \newglossaryentry{symb:E}{name=\ensuremath{E},
 	sort={e04},
 	description={Number of training epochs},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ep}{name=\ensuremath{\mathrm{ep}},
+	sort={e05},
+	description={Epoch index of the learning-rate schedule (Appendix B)},
 	unit={},
 	type=symbolslist}
 
@@ -139,6 +212,18 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:eta0}{name=\ensuremath{\eta_0},
+	sort={e09},
+	description={Initial learning rate of the cosine decay (Appendix B)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Eval}{name=\ensuremath{E_{\mathrm{val}}},
+	sort={e12},
+	description={Interval between validation checks, in epochs (Appendix B)},
+	unit={},
+	type=symbolslist}
+
 % --- f
 \newglossaryentry{symb:fj}{name=\ensuremath{f_j},
 	sort={f01},
@@ -149,6 +234,12 @@
 \newglossaryentry{symb:Fl}{name=\ensuremath{\mathcal{F}},
 	sort={f02},
 	description={Set of functions of the representation of layer $l$ that the layer can use for its local prediction},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:floor}{name=\ensuremath{\lfloor \cdot \rfloor},
+	sort={f04},
+	description={Floor function, the largest integer not exceeding its argument (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
@@ -180,7 +271,7 @@
 
 \newglossaryentry{symb:Hent}{name=\ensuremath{\mathcal{H}},
 	sort={h03},
-	description={Entropy of a distribution},
+	description={Entropy of a distribution, and cross-entropy of two distributions (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
@@ -191,8 +282,20 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:iota}{name=\ensuremath{\iota},
+\newglossaryentry{symb:Id}{name=\ensuremath{\mathbf{I}_d},
 	sort={i02},
+	description={Identity matrix of size $d \times d$ (Appendix A.1)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:indicator}{name=\ensuremath{\mathbb{1}[\cdot]},
+	sort={i03},
+	description={Indicator function, equal to $1$ if the condition holds and to $0$ otherwise (Appendix A.4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:iota}{name=\ensuremath{\iota},
+	sort={i04},
 	description={Index of the positive candidate, i.e., the grid candidate nearest to the residual target, $\iota^{(l)}(t^{(l)})$},
 	unit={},
 	type=symbolslist}
@@ -223,6 +326,12 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:calK}{name=\ensuremath{\mathcal{K}},
+	sort={k04},
+	description={Finite index set of a generic function (Appendix A.4)},
+	unit={},
+	type=symbolslist}
+
 % --- l
 \newglossaryentry{symb:l}{name=\ensuremath{l},
 	sort={l01},
@@ -244,7 +353,7 @@
 
 \newglossaryentry{symb:LN}{name=\ensuremath{\operatorname{LN}},
 	sort={l04},
-	description={Layer normalization},
+	description={Layer normalization (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
@@ -257,6 +366,18 @@
 \newglossaryentry{symb:Ll}{name=\ensuremath{\mathcal{L}^{(l)}},
 	sort={l06},
 	description={Loss (local objective) of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:lambdak}{name=\ensuremath{\lambda_k},
+	sort={l07},
+	description={Eigenvalues of a symmetric matrix (Appendix A.3); in Appendix A.7, $\lambda$ is a convex weight},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:lambdawd}{name=\ensuremath{\lambda_{\mathrm{wd}}},
+	sort={l08},
+	description={Weight-decay coefficient (Appendix B)},
 	unit={},
 	type=symbolslist}
 
@@ -275,13 +396,19 @@
 
 \newglossaryentry{symb:mu}{name=\ensuremath{\mu(\mathbf{a})},
 	sort={m03},
-	description={Mean over the units of an activity vector},
+	description={Mean over the units of an activity vector (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:muy}{name=\ensuremath{\mu_y},
 	sort={m04},
 	description={Mean of the training targets},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:MSE}{name=\ensuremath{\mathrm{MSE}},
+	sort={m05},
+	description={Mean squared error (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
@@ -298,10 +425,52 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:norm2}{name=\ensuremath{\lVert \cdot \rVert_2},
+	sort={n03},
+	description={Euclidean ($L_2$) norm (Appendix A.2)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:normF}{name=\ensuremath{\lVert \cdot \rVert_F},
+	sort={n04},
+	description={Frobenius norm of a matrix (Appendix A.2)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Ndist}{name=\ensuremath{\mathcal{N}},
+	sort={n05},
+	description={Normal (Gaussian) distribution $\mathcal{N}(\mu, \varsigma^2)$ with mean $\mu$ and variance $\varsigma^2$ (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:nRMSE}{name=\ensuremath{\mathrm{nRMSE}},
+	sort={n06},
+	description={Normalized RMSE, the RMSE in units of the standard deviation of the training target (Chapter 4)},
+	unit={},
+	type=symbolslist}
+
 % --- o
-\newglossaryentry{symb:omega}{name=\ensuremath{\omega},
+\newglossaryentry{symb:odot}{name=\ensuremath{\odot},
+	sort={o01},
+	description={Hadamard (element-wise) product of two vectors or matrices of equal shape (Appendix A.1)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ones}{name=\ensuremath{\mathbf{1}},
 	sort={o02},
+	description={Vector of ones of appropriate dimension (Appendix A.1)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:omega}{name=\ensuremath{\omega},
+	sort={o03},
 	description={Width of the Gaussian components of the population code of layer $l$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ok}{name=\ensuremath{o_k},
+	sort={o04},
+	description={Orthonormal eigenvectors of a symmetric matrix (Appendix A.3)},
 	unit={},
 	type=symbolslist}
 
@@ -342,6 +511,12 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:partial}{name=\ensuremath{\partial},
+	sort={p08},
+	description={Partial derivative (Appendix A.6)},
+	unit={},
+	type=symbolslist}
+
 % --- q
 \newglossaryentry{symb:q}{name=\ensuremath{q},
 	sort={q01},
@@ -351,7 +526,7 @@
 
 \newglossaryentry{symb:Q}{name=\ensuremath{\operatorname{Q}_\alpha},
 	sort={q02},
-	description={$\alpha$-quantile of a set of values},
+	description={$\alpha$-quantile of a set of values (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
@@ -364,19 +539,31 @@
 
 \newglossaryentry{symb:rank}{name=\ensuremath{\operatorname{rank}},
 	sort={r02},
-	description={Rank of a matrix},
+	description={Rank of a matrix (Appendix A.3)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:ReLU}{name=\ensuremath{\operatorname{ReLU}},
 	sort={r03},
-	description={Rectified linear unit, $\operatorname{ReLU}(z) = \max(0, z)$},
+	description={Rectified linear unit (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:varrho}{name=\ensuremath{\varrho_j},
 	sort={r05},
 	description={Weight of the linear candidate channel of unit $j$},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:R}{name=\ensuremath{\mathbb{R}},
+	sort={r06},
+	description={Set of real numbers, with $\mathbb{R}^{n}$ and $\mathbb{R}^{m \times n}$ for vectors and matrices of the given dimensions (Chapter 1)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:rho}{name=\ensuremath{\rho},
+	sort={r07},
+	description={Final fraction of the initial learning rate in the cosine decay (Appendix B)},
 	unit={},
 	type=symbolslist}
 
@@ -389,7 +576,7 @@
 
 \newglossaryentry{symb:softplus}{name=\ensuremath{\operatorname{softplus}},
 	sort={s02},
-	description={Softplus function, $\operatorname{softplus}(z) = \log(1 + e^{z})$},
+	description={Softplus function (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
@@ -401,7 +588,37 @@
 
 \newglossaryentry{symb:sigma}{name=\ensuremath{\sigma},
 	sort={s04},
-	description={Sigmoid (logistic) function},
+	description={Sigmoid (logistic) function (Appendix A.4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Sigma}{name=\ensuremath{\boldsymbol{\Sigma}},
+	sort={s05},
+	description={Square matrix, in particular the sample covariance matrix of a representation (Appendix A.1, A.5)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Sigmaoff}{name=\ensuremath{\boldsymbol{\Sigma}^{\mathrm{off}}},
+	sort={s06},
+	description={Off-diagonal part of a square matrix, with all diagonal entries set to zero (Appendix A.1)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:std}{name=\ensuremath{\operatorname{std}},
+	sort={s07},
+	description={Sample standard deviation (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:softmax}{name=\ensuremath{\operatorname{softmax}},
+	sort={s08},
+	description={Softmax function, which maps a vector to a probability distribution (Appendix A.4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:sk}{name=\ensuremath{s_k},
+	sort={s09},
+	description={Singular values of a matrix (Appendix A.3), distinct from the population-code index $s$},
 	unit={},
 	type=symbolslist}
 
@@ -426,7 +643,7 @@
 
 \newglossaryentry{symb:tau}{name=\ensuremath{\tau(\mathbf{a})},
 	sort={t05},
-	description={Population standard deviation over the units of an activity vector},
+	description={Population standard deviation over the units of an activity vector (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
@@ -442,10 +659,22 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:vartheta}{name=\ensuremath{\vartheta},
+	sort={t08},
+	description={Interpolation weight of the two-hot target between two grid points (Appendix B)},
+	unit={},
+	type=symbolslist}
+
 % --- u
 \newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}},
 	sort={u01},
 	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}^{(1)} = \mathbf{x}$, $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)}; \mathbf{x}]$ for $l > 1$)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:uk}{name=\ensuremath{\mathbf{u}_k, \mathbf{v}_k},
+	sort={u02},
+	description={Left and right singular vectors of a matrix (Appendix A.3), distinct from the context $\mathbf{u}$ and the candidate value $v$},
 	unit={},
 	type=symbolslist}
 
@@ -468,9 +697,15 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:Var}{name=\ensuremath{\operatorname{Var}},
+	sort={v04},
+	description={Sample variance (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
 \newglossaryentry{symb:val}{name=\ensuremath{(\cdot)_{\mathrm{val}}},
 	sort={v07},
-	description={Quantity of the validation set, e.g.\ $t^{(l)}_{\mathrm{val}}$, $\mathbf{u}_{\mathrm{val}}$},
+	description={Quantity of the validation set, e.g.\ $\mathbf{x}_{\mathrm{val}}$},
 	unit={},
 	type=symbolslist}
 

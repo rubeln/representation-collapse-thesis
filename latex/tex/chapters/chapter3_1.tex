@@ -11,8 +11,8 @@ section therefore describes the preparation that is carried out before the
 first weight is updated, and part of which is repeated for every layer of the
 cascade.
 
-First, the data are split and standardized, so that the later selection steps
-have held-out data and all layers work on a common scale
+First, the data are split and standardized, so that data are held out for the
+assessment and all layers work on a common scale
 (Section~\ref{sec:rgl-preprocessing}). Second, the continuous target range is
 discretized into a grid of candidate values that stand in for the continuum of
 wrong values (Section~\ref{sec:rgl-range}). Third, every sample is paired with
@@ -46,8 +46,8 @@ because the target changes along the cascade (Section~\ref{sec:rgl-residual}).
     \caption{Split of a dataset. The test portion is separated first. From the
         remaining training portion, a validation set of $12.5\,\%$ (i.e., $10\,\%$
         of all samples) is held out, and the rest forms the fit set on which all
-        weights are determined. The validation set selects the weights of each layer
-        and the depth of the cascade.}
+        weights are determined. The validation set is only reported and does not
+        influence the training.}
     \label{fig:rgl-split}
 \end{figure}
 
@@ -55,17 +55,19 @@ The preparation of the data is the first step of the training. The data consist
 of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input $\mathbf{x}_i \in
     \mathbb{R}^{d}$ and a scalar target $y_{\mathrm{raw},i} \in \mathbb{R}$. The
 dataset is split randomly into a training portion and a test
-portion~\parencite{Hastie2009}. The split is made first, because the selection
-steps later in the training need data on which the network has not been fitted.
-From the training portion, a further part is held out as a \emph{validation
-    set}. The remaining samples form the \emph{fit set}
-$\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on which all
-weights of the network are determined. The validation set does not influence
-the weights directly. It is used to select the weights of a layer among the
-states that occur during its training and to select the depth of the
-cascade~\parencite{Hastie2009}, which will be further explained respectively in
-Section~\ref{sec:rgl-checkpoint} and Section~\ref{sec:rgl-depth}. The test
-portion is used exclusively for the final assessment~\parencite{Hastie2009}.
+portion~\parencite{Hastie2009}. The split is made first, because the final
+assessment needs data on which the network has not been fitted. From the
+training portion, a further part is held out as a \emph{validation
+    set} $\mathcal{D}_{\mathrm{val}}$. The remaining samples form the
+\emph{fit set} $\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples, on
+which all weights of the network are determined. The training does not use the
+validation set: it does not select the weights of a layer among the states that
+occur during its training, and it does not select the depth of the cascade
+(Section~\ref{sec:rgl-optimization} and Section~\ref{sec:rgl-inference}). Every
+layer is trained for a fixed number of epochs, and the prediction uses all
+layers. The validation set is only used to report the error of the network on
+samples that it has not been fitted to. The test portion is used exclusively
+for the final assessment~\parencite{Hastie2009}.
 
 In the experiments of this thesis, $20\,\%$ of the data form the test portion,
 $10\,\%$ the validation set, and $70\,\%$ the fit set. The fit set is therefore
@@ -75,14 +77,14 @@ fixed random seed, the first $20\,\%$ form the test portion, and the validation
 set is a random $12.5\,\%$ of the remaining training portion, which amounts to
 $10\,\%$ of the data. The seed makes the split reproducible, and a single split
 per dataset is used. The test share of $20\,\%$ is a common choice for a
-hold-out split. The share of the validation set is a conventional choice and a
-compromise: the validation set has to be large enough to select the weights and
-the depth reliably, whereas every sample that is held out is no longer
-available for fitting the weights. For the Diabetes Progression dataset with
-$442$ samples, the split yields $310$ fit, $44$ validation and $88$ test
-samples, so that the validation error of a small dataset is a noisy criterion.
-There is no general rule for the sizes of the three parts, as they depend on
-the signal-to-noise ratio and on the number of samples~\parencite{Hastie2009}.
+hold-out split. Since the validation set does not select anything, every
+sample that is held out for it is no longer available for fitting the weights,
+and its only benefit is the report of the validation error. For the Diabetes
+Progression dataset with $442$ samples, the split yields $310$ fit, $44$
+validation and $88$ test samples, so that the validation error of a small
+dataset is a noisy estimate. There is no general rule for the sizes of the
+parts, as they depend on the signal-to-noise ratio and on the number of
+samples~\parencite{Hastie2009}.
 Figure~\ref{fig:rgl-split} illustrates the split.
 % TODO: add a source with examples of the same 70/10/20 split
 
@@ -100,12 +102,12 @@ $\tau_y$ of the training portion, such that $y = (y_{\mathrm{raw}} - \mu_y) /
 original scale by $\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} + \mu_y$. All
 quantities in the remainder of this chapter refer to the standardized values.
 \newline The statistics are thus not computed on the fit set alone, which is a
-deviation from a strict separation of the data: the validation set, which later
-selects weights and depth, is not entirely independent of the preprocessing.
-The influence is limited to a mean and a standard deviation per feature and for
-the target, which are computed without a model and without a selection step,
-and no weight of the network is determined on the validation set. A strictly
-clean variant would compute the statistics on the fit set only. All features of
+deviation from a strict separation of the data: the reported validation error
+is not entirely independent of the preprocessing. The influence is limited to a
+mean and a standard deviation per feature and for the target, which are
+computed without a model, and no weight of the network is determined on the
+validation set. A strictly clean variant would compute the statistics on the
+fit set only. All features of
 the datasets used in this thesis are numeric. Features that encode categories
 by integers are treated like the other numeric features and are standardized.
 No one-hot encoding of the input features is applied, so that the input
@@ -141,7 +143,7 @@ residual (Section~\ref{sec:rgl-residual}): a grid that suits the first layer
 would be far too wide for a deeper layer, whose residual is smaller, and most
 of its candidates would be wasted on values that do not occur.
 
-Let $\operatorname{Q}_{\alpha}(\cdot)$ denote the $\alpha$-quantile
+The $\alpha$-quantile $\operatorname{Q}_{\alpha}(\cdot)$
 (Appendix~\ref{app:statistics}) of the residual targets $\{t^{(l)}_i\}_{i \in
         \mathcal{D}_{\mathrm{fit}}}$ of the fit set. The range of the layer is spanned
 by the quantiles $\alpha_0 = 0.001$ and $1 - \alpha_0$,
@@ -251,7 +253,7 @@ away, and each of them contributes to the objective
 \paragraph{Positive datum.}
 The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
 The assignment of the positive datum therefore consists of three steps. First,
-the target is \emph{clipped} to the range of the layer~\parencite{Dixon1960},
+the target is \emph{clipped} to the range of the layer (Appendix~\ref{app:elementary})~\parencite{Dixon1960},
 which yields the restricted target $\tilde{t}^{(l)} =
     \operatorname{clip}(t^{(l)}, v^{(l)}_{\min}, v^{(l)}_{\max})$. Second, the
 restricted target is \emph{rounded} to the nearest grid point. Since the grid

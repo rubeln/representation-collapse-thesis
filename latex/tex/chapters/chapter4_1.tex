@@ -18,13 +18,13 @@ with different units can be compared and averaged.
 
 \begin{table}[htbp]
     \centering
-    \caption{Datasets. $n$ is the number of samples and $d$ the number of input
+    \caption{Datasets, with the number of samples and the number of input
         features.}
     \label{tab:exp-datasets}
     \footnotesize
     \begin{tabular}{@{}llrrl@{}}
         \toprule
-        Dataset             & Target(s)                    & $n$         & $d$ & Source                  \\
+        Dataset             & Target(s)                    & Samples     & Features & Source                  \\
         \midrule
         California Housing  & median house value           & \num{20640} & 8   & \textcite{Pace1997}     \\
         Diabetes            & disease progression          & \num{442}   & 10  & \textcite{Efron2004}    \\
@@ -88,7 +88,7 @@ at every layer boundary.
                      & FO-ResC$^\dagger$   & As Adam-ResC with local updates and stop-gradient at every layer boundary \\
                      & FO-ResC+            & As Adam-ResC+ with strictly local gradients \\
         \midrule
-        FF           & FF-Base             & Label appended to $\mathbf{x}$, negatives $y \pm \Delta$, threshold loss ($\theta = 2$) on $\mathcal{G}=\sum_j a_j^2$, $66$ epochs per layer, one ridge head on all layers \\
+        FF           & FF-Base             & Label appended to $\mathbf{x}$, negatives $y \pm \Delta_{\mathrm{neg}}$, threshold loss ($\theta = 2$) on $\mathcal{G}=\sum_j a_j^2$, $66$ epochs per layer, one ridge head on all layers \\
                      & FF-ResDA            & As FF-Base with skip connections and one ridge head per layer on the residual of the shallower layers; layers are still trained on $y$ \\
                      & FF-RGL              & Chapter~\ref{chap:rgl}: $M=41$ candidates, $\chi=4$, $E=100$ epochs per layer \\
                      & FF-RGL+             & As FF-RGL with two-hot targets, bias, cosine learning rate, weight decay, gradient clipping, padded candidate range, gain and offset calibration \\
@@ -111,7 +111,7 @@ $80\,\%$. Every network is trained once per target. The hyperparameters were
 fixed during the development of each method and not tuned per dataset.
 
 \paragraph{Metrics.}
-The error is the mean squared error ($\mathrm{MSE}$) on the test set, on the
+The error is the mean squared error ($\mathrm{MSE}$, Appendix~\ref{app:statistics}) on the test set, on the
 standardized target, of the cascade of depth $L=3$ (not of the depth selected on
 the validation set, so that all depths refer to the same networks). Its square
 root is the \emph{normalized RMSE} (nRMSE), the RMSE in units of the standard
@@ -126,7 +126,7 @@ much the deeper layers add; a value close to $1$ is the signature of lazy depth.
 Probe and truncated cascade are not the same quantity, so the ratios of Base and
 cascade methods must be compared with care. Dimensional collapse is quantified by
 the effective rank of the covariance spectrum of the representation that a layer
-hands to its successor (Appendix~\ref{app:effective-rank}), i.e., after L2
+hands to its successor (Appendix~\ref{app:matrices}), i.e., after L2
 normalization for FF-Base and FF-ResDA and after layer normalization for the RGL.
 Cost is measured in floating-point operations, counted by running one update and
 one inference on instrumented NumPy arrays, and in the size of the model state
