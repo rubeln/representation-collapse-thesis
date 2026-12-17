@@ -46,9 +46,8 @@ Readout and cascade
 -------------------
 The layer's prediction is the goodness-weighted mean over the grid,
 ``sum_k p_k c_k``.  Layer 0 is trained on ``y``; layer ``l`` is trained on
-what the layers before it left unexplained.  Each layer keeps the epoch with
-the lowest validation MSE, and the number of layers used at inference is
-chosen on the validation split.
+what the layers before it left unexplained.  Every layer is trained for a
+fixed number of epochs and inference uses all layers.
 """
 
 from __future__ import annotations
@@ -175,16 +174,11 @@ class ResidualGoodnessFF:
 
     def train_layer(self, level: int, ctx: np.ndarray, target: np.ndarray,
                     lr: float, epochs: int, batch: int, rng: np.random.Generator,
-                    val, log_every: int = 10) -> float:
-        """Train one layer on its contrastive goodness objective.
-
-        After every epoch the readout is evaluated on ``val = (ctx_val, target_val)``;
-        the weights with the lowest validation MSE are kept.
-        """
+                    log_every: int = 10) -> None:
+        """Train one layer on its contrastive goodness objective for a fixed number of epochs."""
         layer = self.layers[level]
         k_all = layer.nearest(target)
         n = len(target)
-        best = (np.inf, None, 0)
 
         for ep in range(1, epochs + 1):
             perm = rng.permutation(n)
@@ -192,18 +186,9 @@ class ResidualGoodnessFF:
             for start in range(0, n - batch + 1, batch):
                 idx = perm[start:start + batch]
                 total += self.train_step(layer, ctx[idx], k_all[idx], lr)
-            mean_loss = total / (n // batch * batch)
-
-            v = self.layer_mse(level, *val)
-            if v < best[0]:
-                best = (v, layer.W.copy(), ep)
             if ep == 1 or ep % log_every == 0 or ep == epochs:
-                print(f"    L{level + 1} epoch {ep:>3d}/{epochs}  loss={mean_loss:.4f}  "
-                      f"val MSE={v:.4f}")
-
-        layer.W[...] = best[1]
-        print(f"    L{level + 1} restored checkpoint of epoch {best[2]}  (val MSE={best[0]:.4f})")
-        return best[0]
+                print(f"    L{level + 1} epoch {ep:>3d}/{epochs}  "
+                      f"loss={total / (n // batch * batch):.4f}")
 
     # ── readout: goodness-weighted mean over candidates ─────────────────────
 
@@ -223,11 +208,6 @@ class ResidualGoodnessFF:
 
     def readout(self, level: int, z_ctx: np.ndarray) -> np.ndarray:
         return self.candidate_probs(level, z_ctx) @ self.layers[level].grid
-
-    def layer_mse(self, level: int, ctx: np.ndarray, target: np.ndarray) -> float:
-        """MSE of one layer's readout against its residual."""
-        pred = self.readout(level, self._z_ctx(self.layers[level], ctx))
-        return float(np.mean((pred - target) ** 2))
 
     def advance(self, level: int, ctx: np.ndarray, residual: np.ndarray, X: np.ndarray):
         """Subtract layer ``level``'s readout from the residual and build the next context."""
@@ -254,7 +234,3 @@ class ResidualGoodnessFF:
         """MSE of the cascade truncated after each layer."""
         return np.array([float(np.mean((pred - y) ** 2))
                          for pred in np.cumsum(self._cascade(X, len(self.layers)), axis=0)])
-
-    def select_depth(self, X_val: np.ndarray, y_val: np.ndarray) -> int:
-        self.active_depth = int(np.argmin(self.depth_profile(X_val, y_val))) + 1
-        return self.active_depth

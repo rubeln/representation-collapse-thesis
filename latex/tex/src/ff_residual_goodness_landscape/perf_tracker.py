@@ -58,7 +58,7 @@ OPTIMIZER_NAMES = {"opt", "opt_W", "opt_b", "opt_m", "opt_v", "mW", "vW", "mb", 
 
 KNOWN_DATASETS = ("California_Housing", "Diabetes", "Energy_Efficiency", "Superconductivity",
                   "Concrete", "Airfoil", "Wine_Quality", "Bike_Sharing", "Auto_MPG",
-                  "Appliances_Energy")
+                  "Appliances_Energy", "Machine_Tool_Wear", "UJIIndoorLoc")
 
 # ufuncs that do no arithmetic
 _FREE_UFUNCS = {

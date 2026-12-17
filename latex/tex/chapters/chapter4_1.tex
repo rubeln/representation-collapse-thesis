@@ -36,16 +36,17 @@ with different units can be compared and averaged.
         Bike Sharing        & hourly rental count          & \num{17379} & 12  & UCI                     \\
         Auto MPG            & fuel consumption             & \num{392}   & 7   & UCI                     \\
         Appliances Energy   & appliances energy use        & \num{19735} & 27  & UCI                     \\
-        Machine Tool Wear   & flank wear $V_b$             & \num{2054}  & 151 & local CSV               \\
+        Machine Tool Wear   & flank wear $V_b$             & \num{2054}  & 151 & UCI               \\
         UJIIndoorLoc        & longitude, latitude          & \num{19937} & 520 & UCI                     \\
         \bottomrule
     \end{tabular}
 \end{table}
-% TODO: provenance/citation of the Machine Tool Wear CSV (legacy/ff_playground/src/datasets_csv/machine_tool_wear.csv).
+% TODO: Machine Tool Wear comes from this source:Telmo Fernández De Barrena, Juan Luís Ferrando, Ander García, Xabier Badiola, Mikel Sáez de Buruaga, and Javier Vicente. Tool remaining useful life prediction using bidirectional recurrent neural networks (brnn). The International Journal of Advanced Manufacturing Technology, 125(9):4027–4045, 2023. Add it to literatur.bib
+
 
 \subsection{Compared Methods}
 \label{sec:exp-methods}
-
+% TODO: explain why goodness landscape is the best variation to residual target passing
 The methods form three families that differ in how error information reaches a
 layer, and each family is built up in steps (Table~\ref{tab:exp-methods}). In
 the \emph{Adam} family, a global loss is minimized by backpropagation. In the
@@ -140,7 +141,7 @@ the lowest test error out of $200$. This selection advantage, which the other si
 methods do not have, makes their errors optimistic: comparisons within one marked
 pair are not distorted, whereas a marked against an unmarked method is biased in
 favor of the marked one.
-% TODO: retrain the four marked methods with validation-based selection (or last epoch), then remove this paragraph.
+% TODO: Mention how RGL does not have validation based checkpointing and selection to ensure fairer ablation studies to other variations of FF
 Moreover, every network is trained once, so no standard deviation over seeds is
 available, and differences below about $10\,\%$ in $\mathrm{MSE}$ are not
 interpreted. The prediction scripts of the underlying implementation also
