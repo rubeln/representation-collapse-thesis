@@ -12,14 +12,14 @@ results from dimensional collapse in greedy, local training. The method is refer
 and strictly local weight updates without any error signal that is propagated
 backwards~\parencite{hinton2022forward}. The two principles of Section~\ref{sec:solution}, residual cascade
 targets and input skip connections, are realized as part of the architecture.
-The version presented in this chapter is a optimized variant of the solution
+The version presented in this chapter is the simplest variant of the solution
 found in the course of this research. It contains the components that are
 required to apply the two principles to scalar regression by the scoring of
-candidate values, and adds further refinements that are not necessary
-for the mechanism. A basic implementation that consists
-only of input skip connections and residual cascade targets already improves
-considerably on basic \gls{ff} and addresses the lazy depth problem. The \gls{rgl}
-extends this basis by the scoring of candidate values, and it serves to
+candidate values, and no further refinements of the training. A basic
+implementation that adds only input skip connections and a residual readout to
+basic \gls{ff} serves as the test of the principles alone. The \gls{rgl}
+extends this basis by the scoring of candidate values, so that the residual
+target becomes part of the objective of every layer, and it serves to
 demonstrate the potential of the proposed solution. The comparison between the
 basic implementation and the \gls{rgl}, together with further methods, is carried out
 in Chapter~\ref{chap:experiments} in order to assess the position of the algorithm relative to the
@@ -28,15 +28,15 @@ state of the art.
 The role of the two methods in that comparison is different. The basic
 implementation (\gls{ffresda} in Chapter~\ref{chap:experiments}) is the test of
 the principles alone: it shows whether residual cascade targets and input skip
-connections improve \gls{ff} without any other change. The \gls{rgl} and its
-optimized variant \gls{rgl}+ show how far the error of forward-only training can
-be lowered once the finding on lazy depth and dimensional collapse is built into
-the objective of every layer. The \gls{rgl} is the simpler of the two and
-contains what the mechanism needs. \gls{rgl}+ addresses the weaknesses that
-this simple training leaves, namely that the layers may fit the training data
-increasingly well at the expense of generalization and that a deeper layer
-may fit noise, by selecting the weights and the number of layers on a
-validation set, and adds further refinements.
+connections improve \gls{ff} without any other change. The \gls{rgl} shows how
+far the error of forward-only training can be lowered once the finding on lazy
+depth and dimensional collapse is built into the objective of every layer. Its
+training is deliberately simple: the number of epochs is fixed, the weights of
+the last epoch are kept, and all layers are used. This keeps the mechanism free
+of further components, but nothing in the training guards against layers that fit
+the training data increasingly well at the expense of generalization, or against
+a deeper layer that fits noise (Sections~\ref{sec:rgl-residual}
+and~\ref{sec:rgl-inference}).
 
 \paragraph{Idea.}
 Hinton's original formulation of \gls{ff} classifies a sample by appending every

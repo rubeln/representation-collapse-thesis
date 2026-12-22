@@ -75,8 +75,12 @@ part of the training portion, namely the part that remains after the validation
 set has been held out. The split is random. The samples are permuted with a
 fixed random seed, the first $20\,\%$ form the test portion, and the validation
 set is a random $12.5\,\%$ of the remaining training portion, which amounts to
-$10\,\%$ of the data. The seed makes the split reproducible, and a single split
-per dataset is used. The test share of $20\,\%$ is a common choice for a
+$10\,\%$ of the data. The seed makes the split reproducible, and the
+experiments of Chapter~\ref{chap:experiments} repeat the training with five
+seeds, each with its own split. The only exception is UJIIndoorLoc, whose
+test set is fixed by its authors (Section~\ref{sec:exp-datasets}); the
+validation set is then $12.5\,\%$ of its training file, and its target is scaled to
+$[0,1]$ instead of being standardized. The test share of $20\,\%$ is a common choice for a
 hold-out split. Since the validation set does not select anything, every
 sample that is held out for it is no longer available for fitting the weights,
 and its only benefit is the report of the validation error. For the Diabetes

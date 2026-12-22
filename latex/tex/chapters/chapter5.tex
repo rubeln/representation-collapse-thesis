@@ -1,1 +1,92 @@
-% TODO: write a conclusion for the entire thesis. This chapter should not even be divided into sections
+% =============================================================================================
+% TODO(agent): CHAPTER 5 - BRIEFING (read the briefing at the top of chapters/chapter4.tex first)
+% =============================================================================================
+% This chapter is the new final chapter of the thesis. Section 5.1 is the former Section 4.3.5
+% ("Summary of the Comparison" with FFR), moved and adapted to the four-method protocol. Sections 5.2 and 5.3
+% are skeletons for the conclusion: fill them AFTER Chapter 4 is complete, so that every statement
+% rests on a filled table. Rules:
+%  * Every number in this chapter must be copied from Chapter 4 (same rounding); do not introduce a number that
+%    Chapter 4 does not contain. Replace each \tbd[...] by it.
+%  * The conclusion has to match the Aim of the thesis and the Scope of Chapter 1 (no claim of superiority, no
+%    causal claim, collapse reduced and not solved). If the data are weaker than the previous single-seed findings,
+%    the conclusion must say so; if they are stronger, do not exceed what Section "Scope and Delimitation" allows.
+%  * The conclusion must not mention the removed methods (Forward-Only family, enhanced Adam variants, optimized
+%    RGL). The enhanced Adam networks are covered by the one sentence of Section 4.1.2 and must not be discussed here.
+%  * Keep the chapter short (about 2 pages). No new tables or figures.
+% =============================================================================================
+
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+This chapter concludes the comparison with the \gls{ffr} (Section~\ref{sec:conclusion-ffr}),
+draws the conclusions of the thesis (Section~\ref{sec:conclusion-thesis}) and
+points out open questions (Section~\ref{sec:conclusion-outlook}).
+
+\section{Summary of the Comparison with FFR}
+\label{sec:conclusion-ffr}
+
+On the three common datasets, \gls{ffr} is \tbd[not worse than / equal to / worse than] the \gls{rgl}: both are \tbd[equal] on
+Appliances Energy, where the target is dominated by unexplained variation, and
+\gls{ffr} has a \tbd[lower] error on Machine Tool Wear (factor \tbd[x] in $\mathrm{MSE}$) and on
+UJIIndoorLoc (factor \tbd[y]; on a test set that is harder for the \gls{rgl} than that of \gls{ffr}). On Machine Tool
+Wear, the difference is most likely related to the combination of a random split
+of dependent samples with a larger and longer trained network without
+regularization in \gls{ffr}. A conclusion about the
+methods themselves requires an implementation of \gls{ffr} in the pipeline of
+Section~\ref{sec:exp-settings} with identical splits, several seeds, the same
+width and budget for both methods, and a split by tool for Machine Tool Wear.
+Because the code of \gls{ffr} is not available, this would be a re-implementation
+from the paper, which leaves details open (e.g., the initialization and the
+$28$th input of Appliances Energy); a release of the code or of the splits by the
+authors would make the comparison more reliable.
+% TODO(agent): rewrite the first two sentences from the final Table tab:exp-ffr-results and the Summary paragraph of Section 4.3.3, in the
+% style of the previous version ("not worse than ... on any of the three datasets: equal on ..., better on ..."). Check the sentence on Machine Tool Wear
+% against Section 4.3.4 (it is the most likely explanation only if the RGL is clearly behind FFR there; otherwise delete it). The
+% last two sentences are independent of the data and stay.
+
+\section{Conclusion}
+\label{sec:conclusion-thesis}
+
+The thesis pointed out a weakness of forward-only training: because every layer
+is optimized greedily for its own objective and receives only the output of its
+predecessor, additional layers contribute hardly anything to the prediction (lazy
+depth), and the representations concentrate on few directions (dimensional
+collapse). It argued that this is a consequence of the greedy, local structure
+of the training and not of \gls{ff} as such, and it examined two measures that
+work within this structure: residual cascade targets and input skip connections.
+They were realized in the \gls{rgl}, an \gls{ff} network for scalar regression that
+scores candidate values of the target by their goodness.
+
+The experiments on twelve tabular datasets with fourteen targets and five seeds support the
+following conclusions. \tbd[Conclusion 1: effect of the two principles alone (FF-ResDA against FF-Base).]
+\tbd[Conclusion 2: effect of the residual target in the objective of every layer (RGL against FF-Base and FF-ResDA), with the MSE ratio and the number of targets.]
+\tbd[Conclusion 3: lazy depth and dimensional collapse (median ratio, effective rank over depth), reduced and not eliminated.]
+\tbd[Conclusion 4: position relative to backpropagation (Adam-Base) and to FFR; cost in training and in inference.]
+The thesis does not claim that the \gls{rgl} is the best way to apply the two
+measures, that the reduced collapse causes the lower error, or that the
+\gls{rgl} outperforms backpropagation or the \gls{ffr}.
+% TODO(agent): write the four conclusions as short sentences with the numbers of Chapter 4, in this order, and delete the sentence
+% of a conclusion that the data do not support. Orientation (previous single-seed findings, to be replaced by the new numbers): (1) skip connections
+% and residual readout alone gave no gain; (2) the RGL cut the MSE of FF-Base by about half and was better on 10 of 12 targets; (3) the
+% effective rank no longer fell with depth and the deeper layers were used more, but the absolute rank stayed low and lazy depth remained on noisy
+% targets; (4) the RGL stayed behind the backpropagated network on smooth targets, its training needed fewer operations than that of the backpropagated
+% network but its inference about 25x those of FF-Base, and it was not better than FFR on any of the three common datasets under a different protocol.
+% Then add, if the data allow it, one sentence on what the results mean for the claim of Chapter 2 (a remedy within the local structure counteracts lazy depth
+% in FF networks) and one on the limits of that claim (only FF networks, three layers, small tabular data; Section 4.4).
+
+\section{Outlook}
+\label{sec:conclusion-outlook}
+
+Several questions remain open. An ablation of the components of the \gls{rgl}
+(candidate scoring, residual targets in the objective, skip connections,
+population code) would show which of them carries the gain, which the comparison
+of this thesis cannot attribute. The remedy was only tested for \gls{ff} networks; whether it helps other
+forward-only networks, as Chapter~\ref{chap:limitations} expects, is still to be shown. The high
+inference cost of the candidate scoring is a drawback that a cheaper evaluation of the
+candidates could reduce. The causal link between the reduced collapse and the lower
+error has not been established and would require an intervention on the spectrum
+of the layers. Finally, a re-implementation of the \gls{ffr} in a common pipeline,
+with a split by group where samples are dependent, and a test on larger networks and other data would
+make the comparison with the literature and the generality of the findings measurable.
+% TODO(agent): keep this list short and consistent with the Limitations paragraph of Section 4.4; delete an item that Chapter 4 has meanwhile answered,
+% add an item only if a limitation of Section 4.4 needs it. No mention of the removed methods.

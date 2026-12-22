@@ -23,6 +23,16 @@
 
 
 
+% Platzhalter für Werte, die erst nach den abschließenden Experimenten feststehen
+% (siehe die "TODO(agent)"-Kommentare in chapters/chapter4*.tex und chapters/chapter5.tex).
+% \tbd         -> rotes "?"            (Tabellenzelle)
+% \tbd[label]  -> rotes "label"        (Wert im Fließtext, z.B. \tbd[k] of \tbd[n] targets)
+% Beim Einsetzen der Werte wird der komplette Aufruf \tbd[...] durch die Zahl ersetzt.
+% Check: `grep -rn 'tbd' chapters appendices` darf am Ende nichts mehr finden.
+\newcommand{\tbd}[1][?]{\textcolor{red}{#1}}
+% \tbdpm       -> rotes "? ± ?"        (Tabellenzelle "Mittelwert ± Standardabweichung über die Seeds")
+\newcommand{\tbdpm}{\tbd\,$\pm$\,\tbd}
+
 % Befehl zum Erstellen eigener Makros. In diesem Fall ist es ein Makro für das Einbinden von Bildern. Das label (für \ref) ist dann der Name der Bilddatei
 \newcommand{\bild}[3]{
 	\begin{figure}[ht]
