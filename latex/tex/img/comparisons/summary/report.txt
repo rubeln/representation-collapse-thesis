@@ -1,0 +1,206 @@
+validity: metrics files 56 problems: none
+nRMSE >= 1 (mean over seeds): none
+
+%% TABLE nRMSE rows
+        California Housing    & \textbf{0.465 $\pm$ 0.010} & 0.546 $\pm$ 0.002 & 0.520 $\pm$ 0.001 & 0.472 $\pm$ 0.010 \\
+        Diabetes              & 0.885 $\pm$ 0.101 & 0.743 $\pm$ 0.076 & \textbf{0.722 $\pm$ 0.141} & 0.846 $\pm$ 0.101 \\
+        Energy Eff. (heating) & \textbf{0.056 $\pm$ 0.004} & 0.391 $\pm$ 0.042 & 0.257 $\pm$ 0.009 & 0.066 $\pm$ 0.007 \\
+        Energy Eff. (cooling) & \textbf{0.083 $\pm$ 0.013} & 0.345 $\pm$ 0.025 & 0.314 $\pm$ 0.018 & 0.200 $\pm$ 0.041 \\
+        Superconductivity     & \textbf{0.325 $\pm$ 0.022} & 0.709 $\pm$ 0.017 & 0.562 $\pm$ 0.013 & 0.338 $\pm$ 0.028 \\
+        Concrete              & \textbf{0.298 $\pm$ 0.005} & 0.575 $\pm$ 0.003 & 0.456 $\pm$ 0.058 & 0.330 $\pm$ 0.037 \\
+        Airfoil               & \textbf{0.250 $\pm$ 0.030} & 0.709 $\pm$ 0.032 & 0.612 $\pm$ 0.027 & 0.394 $\pm$ 0.011 \\
+        Wine Quality          & 0.915 $\pm$ 0.071 & 0.867 $\pm$ 0.153 & \textbf{0.811 $\pm$ 0.065} & 0.853 $\pm$ 0.040 \\
+        Bike Sharing          & \textbf{0.243 $\pm$ 0.016} & 0.687 $\pm$ 0.016 & 0.650 $\pm$ 0.017 & 0.261 $\pm$ 0.014 \\
+        Auto MPG              & 0.367 $\pm$ 0.038 & 0.507 $\pm$ 0.074 & 0.360 $\pm$ 0.068 & \textbf{0.331 $\pm$ 0.056} \\
+        Appliances Energy     & \textbf{0.813 $\pm$ 0.032} & 0.872 $\pm$ 0.020 & 0.853 $\pm$ 0.019 & 0.819 $\pm$ 0.020 \\
+        Machine Tool Wear     & 0.237 $\pm$ 0.207 & 0.297 $\pm$ 0.031 & \textbf{0.220 $\pm$ 0.012} & 0.221 $\pm$ 0.021 \\
+        UJIIndoorLoc (long.)  & \textbf{0.188 $\pm$ 0.045} & 0.434 $\pm$ 0.096 & 0.376 $\pm$ 0.045 & 0.224 $\pm$ 0.033 \\
+        UJIIndoorLoc (lat.)   & 0.578 $\pm$ 0.392 & \textbf{0.350 $\pm$ 0.055} & 0.522 $\pm$ 0.073 & 0.429 $\pm$ 0.048 \\
+        \midrule
+        Mean                  & \textbf{0.407} & 0.574 & 0.517 & 0.413 \\
+        Rel.\ \acrshort{mse}  & \textbf{0.35} & 1.00 & 0.78 & 0.40 \\
+
+%% TABLE nMAE rows
+        California Housing    & \textbf{0.304 $\pm$ 0.002} & 0.384 $\pm$ 0.005 & 0.365 $\pm$ 0.004 & 0.309 $\pm$ 0.009 \\
+        Diabetes              & 0.674 $\pm$ 0.067 & 0.597 $\pm$ 0.070 & \textbf{0.577 $\pm$ 0.125} & 0.662 $\pm$ 0.112 \\
+        Energy Eff. (heating) & \textbf{0.041 $\pm$ 0.002} & 0.293 $\pm$ 0.033 & 0.181 $\pm$ 0.006 & 0.045 $\pm$ 0.003 \\
+        Energy Eff. (cooling) & \textbf{0.060 $\pm$ 0.007} & 0.249 $\pm$ 0.016 & 0.229 $\pm$ 0.016 & 0.140 $\pm$ 0.025 \\
+        Superconductivity     & 0.216 $\pm$ 0.027 & 0.505 $\pm$ 0.018 & 0.397 $\pm$ 0.006 & \textbf{0.203 $\pm$ 0.017} \\
+        Concrete              & \textbf{0.202 $\pm$ 0.010} & 0.434 $\pm$ 0.023 & 0.345 $\pm$ 0.038 & 0.226 $\pm$ 0.021 \\
+        Airfoil               & \textbf{0.169 $\pm$ 0.016} & 0.559 $\pm$ 0.027 & 0.469 $\pm$ 0.020 & 0.277 $\pm$ 0.013 \\
+        Wine Quality          & 0.627 $\pm$ 0.024 & 0.661 $\pm$ 0.129 & \textbf{0.611 $\pm$ 0.051} & 0.618 $\pm$ 0.035 \\
+        Bike Sharing          & \textbf{0.159 $\pm$ 0.013} & 0.484 $\pm$ 0.014 & 0.453 $\pm$ 0.009 & 0.163 $\pm$ 0.008 \\
+        Auto MPG              & 0.275 $\pm$ 0.018 & 0.363 $\pm$ 0.056 & 0.279 $\pm$ 0.033 & \textbf{0.251 $\pm$ 0.038} \\
+        Appliances Energy     & \textbf{0.398 $\pm$ 0.016} & 0.417 $\pm$ 0.003 & 0.415 $\pm$ 0.008 & 0.400 $\pm$ 0.020 \\
+        Machine Tool Wear     & \textbf{0.072 $\pm$ 0.018} & 0.208 $\pm$ 0.018 & 0.165 $\pm$ 0.008 & 0.090 $\pm$ 0.005 \\
+        UJIIndoorLoc (long.)  & 0.116 $\pm$ 0.020 & 0.303 $\pm$ 0.070 & 0.268 $\pm$ 0.031 & \textbf{0.090 $\pm$ 0.012} \\
+        UJIIndoorLoc (lat.)   & 0.234 $\pm$ 0.067 & 0.254 $\pm$ 0.029 & 0.359 $\pm$ 0.044 & \textbf{0.171 $\pm$ 0.015} \\
+        \midrule
+        Mean                  & \textbf{0.253} & 0.408 & 0.365 & 0.260 \\
+        Rel.\ MAE             & \textbf{0.49} & 1.00 & 0.88 & 0.53 \\
+
+Mean nRMSE: {'Adam-Base': 0.4074, 'FF-Base': 0.5736, 'FF-RCT': 0.5169, 'FF-RGL': 0.4132}
+Mean nMAE : {'Adam-Base': 0.2532, 'FF-Base': 0.4081, 'FF-RCT': 0.3651, 'FF-RGL': 0.2604}
+Rel. MSE : {'Adam-Base': 0.3455, 'FF-Base': 1.0, 'FF-RCT': 0.7802, 'FF-RGL': 0.3986}
+Rel. MAE : {'Adam-Base': 0.4926, 'FF-Base': 1.0, 'FF-RCT': 0.8842, 'FF-RGL': 0.5318}
+RMSE/MAE ratio (mean over targets of nRMSE/nMAE per target): {'Adam-Base': 1.7, 'FF-Base': 1.416, 'FF-RCT': 1.415, 'FF-RGL': 1.718}
+Mean nRMSE excluding UJI (12 targets): {'Adam-Base': 0.4114, 'FF-Base': 0.6039, 'FF-RCT': 0.5282, 'FF-RGL': 0.4276}
+
+Best method per target (nRMSE):
+  California Housing     Adam-Base 0.465 < FF-RGL 0.472 < FF-RCT 0.520 < FF-Base 0.546
+  Diabetes               FF-RCT 0.722 < FF-Base 0.743 < FF-RGL 0.846 < Adam-Base 0.885
+  Energy Eff. (heating)  Adam-Base 0.056 < FF-RGL 0.066 < FF-RCT 0.257 < FF-Base 0.391
+  Energy Eff. (cooling)  Adam-Base 0.083 < FF-RGL 0.200 < FF-RCT 0.314 < FF-Base 0.345
+  Superconductivity      Adam-Base 0.325 < FF-RGL 0.338 < FF-RCT 0.562 < FF-Base 0.709
+  Concrete               Adam-Base 0.298 < FF-RGL 0.330 < FF-RCT 0.456 < FF-Base 0.575
+  Airfoil                Adam-Base 0.250 < FF-RGL 0.394 < FF-RCT 0.612 < FF-Base 0.709
+  Wine Quality           FF-RCT 0.811 < FF-RGL 0.853 < FF-Base 0.867 < Adam-Base 0.915
+  Bike Sharing           Adam-Base 0.243 < FF-RGL 0.261 < FF-RCT 0.650 < FF-Base 0.687
+  Auto MPG               FF-RGL 0.331 < FF-RCT 0.360 < Adam-Base 0.367 < FF-Base 0.507
+  Appliances Energy      Adam-Base 0.813 < FF-RGL 0.819 < FF-RCT 0.853 < FF-Base 0.872
+  Machine Tool Wear      FF-RCT 0.220 < FF-RGL 0.221 < Adam-Base 0.237 < FF-Base 0.297
+  UJIIndoorLoc (long.)   Adam-Base 0.188 < FF-RGL 0.224 < FF-RCT 0.376 < FF-Base 0.434
+  UJIIndoorLoc (lat.)    FF-Base 0.350 < FF-RGL 0.429 < FF-RCT 0.522 < Adam-Base 0.578
+
+STEPS (ratio MSE second/first):
+  FF-Base   ->FF-RCT     geo 0.780  median 0.786  better 13/14
+  FF-RCT    ->FF-RGL     geo 0.511  median 0.597  better 11/14
+  FF-Base   ->FF-RGL     geo 0.399  median 0.387  better 12/14
+  Adam-Base ->FF-Base    geo 2.895  median 2.814  better 3/14
+  Adam-Base ->FF-RCT     geo 2.258  median 1.807  better 5/14
+  Adam-Base ->FF-RGL     geo 1.154  median 1.055  better 5/14
+
+Per-target MSE ratio FF-RGL/FF-Base: {'California_Housing_MedHouseVal': np.float64(0.748), 'Diabetes_Progress': np.float64(1.3), 'Energy_Efficiency_Heating_Load': np.float64(0.029), 'Energy_Efficiency_Cooling_Load': np.float64(0.344), 'Superconductivity_Critical_Temp': np.float64(0.229), 'Concrete_Compressive_Strength': np.float64(0.333), 'Airfoil_Sound_Pressure': np.float64(0.309), 'Wine_Quality_Quality': np.float64(0.948), 'Bike_Sharing_Count': np.float64(0.145), 'Auto_MPG_MPG': np.float64(0.429), 'Appliances_Energy_Appliances': np.float64(0.882), 'Machine_Tool_Wear_Vb': np.float64(0.553), 'UJIIndoorLoc_Longitude': np.float64(0.263), 'UJIIndoorLoc_Latitude': np.float64(1.488)}
+Per-target MSE ratio FF-RCT/FF-Base: {'California_Housing_MedHouseVal': np.float64(0.91), 'Diabetes_Progress': np.float64(0.963), 'Energy_Efficiency_Heating_Load': np.float64(0.428), 'Energy_Efficiency_Cooling_Load': np.float64(0.827), 'Superconductivity_Critical_Temp': np.float64(0.63), 'Concrete_Compressive_Strength': np.float64(0.637), 'Airfoil_Sound_Pressure': np.float64(0.746), 'Wine_Quality_Quality': np.float64(0.86), 'Bike_Sharing_Count': np.float64(0.894), 'Auto_MPG_MPG': np.float64(0.509), 'Appliances_Energy_Appliances': np.float64(0.958), 'Machine_Tool_Wear_Vb': np.float64(0.546), 'UJIIndoorLoc_Longitude': np.float64(0.734), 'UJIIndoorLoc_Latitude': np.float64(2.222)}
+Per-target MSE ratio FF-RGL/FF-RCT: {'California_Housing_MedHouseVal': np.float64(0.822), 'Diabetes_Progress': np.float64(1.349), 'Energy_Efficiency_Heating_Load': np.float64(0.067), 'Energy_Efficiency_Cooling_Load': np.float64(0.416), 'Superconductivity_Critical_Temp': np.float64(0.363), 'Concrete_Compressive_Strength': np.float64(0.523), 'Airfoil_Sound_Pressure': np.float64(0.414), 'Wine_Quality_Quality': np.float64(1.102), 'Bike_Sharing_Count': np.float64(0.162), 'Auto_MPG_MPG': np.float64(0.844), 'Appliances_Energy_Appliances': np.float64(0.921), 'Machine_Tool_Wear_Vb': np.float64(1.012), 'UJIIndoorLoc_Longitude': np.float64(0.358), 'UJIIndoorLoc_Latitude': np.float64(0.67)}
+Per-target MSE ratio FF-RGL/Adam-Base: {'California_Housing_MedHouseVal': np.float64(1.027), 'Diabetes_Progress': np.float64(0.914), 'Energy_Efficiency_Heating_Load': np.float64(1.407), 'Energy_Efficiency_Cooling_Load': np.float64(5.903), 'Superconductivity_Critical_Temp': np.float64(1.082), 'Concrete_Compressive_Strength': np.float64(1.237), 'Airfoil_Sound_Pressure': np.float64(2.472), 'Wine_Quality_Quality': np.float64(0.867), 'Bike_Sharing_Count': np.float64(1.159), 'Auto_MPG_MPG': np.float64(0.822), 'Appliances_Energy_Appliances': np.float64(1.014), 'Machine_Tool_Wear_Vb': np.float64(0.581), 'UJIIndoorLoc_Longitude': np.float64(1.393), 'UJIIndoorLoc_Latitude': np.float64(0.424)}
+Per-target MSE ratio FF-Base/Adam-Base: {'California_Housing_MedHouseVal': np.float64(0.728), 'Diabetes_Progress': np.float64(1.422), 'Energy_Efficiency_Heating_Load': np.float64(0.021), 'Energy_Efficiency_Cooling_Load': np.float64(0.058), 'Superconductivity_Critical_Temp': np.float64(0.211), 'Concrete_Compressive_Strength': np.float64(0.269), 'Airfoil_Sound_Pressure': np.float64(0.125), 'Wine_Quality_Quality': np.float64(1.093), 'Bike_Sharing_Count': np.float64(0.125), 'Auto_MPG_MPG': np.float64(0.522), 'Appliances_Energy_Appliances': np.float64(0.87), 'Machine_Tool_Wear_Vb': np.float64(0.952), 'UJIIndoorLoc_Longitude': np.float64(0.189), 'UJIIndoorLoc_Latitude': np.float64(3.512)}
+targets where FF-RGL beats Adam-Base: ['Diabetes_Progress', 'Wine_Quality_Quality', 'Auto_MPG_MPG', 'Machine_Tool_Wear_Vb', 'UJIIndoorLoc_Latitude']
+targets where FF-RCT beats Adam-Base: ['Diabetes_Progress', 'Wine_Quality_Quality', 'Auto_MPG_MPG', 'Machine_Tool_Wear_Vb', 'UJIIndoorLoc_Latitude']
+targets where FF-Base beats Adam-Base: ['Diabetes_Progress', 'Wine_Quality_Quality', 'UJIIndoorLoc_Latitude']
+MAE steps (geo, #better): {'FF-Base->FF-RCT': (0.884, np.int64(13)), 'FF-RCT->FF-RGL': (0.601, np.int64(12)), 'FF-Base->FF-RGL': (0.532, np.int64(13)), 'Adam-Base->FF-Base': (2.03, np.int64(1)), 'Adam-Base->FF-RCT': (1.795, np.int64(2)), 'Adam-Base->FF-RGL': (1.08, np.int64(6))}
+targets where FF-RGL has lower nMAE than Adam-Base: ['Diabetes_Progress', 'Superconductivity_Critical_Temp', 'Wine_Quality_Quality', 'Auto_MPG_MPG', 'UJIIndoorLoc_Longitude', 'UJIIndoorLoc_Latitude']
+share of the log-gap FF-Base->Adam-Base closed by FF-RGL: 0.865
+share closed by FF-RCT: 0.234
+criterion A, per target ordering RGL<RCT<Base: ['California_Housing_MedHouseVal', 'Energy_Efficiency_Heating_Load', 'Energy_Efficiency_Cooling_Load', 'Superconductivity_Critical_Temp', 'Concrete_Compressive_Strength', 'Airfoil_Sound_Pressure', 'Bike_Sharing_Count', 'Auto_MPG_MPG', 'Appliances_Energy_Appliances', 'UJIIndoorLoc_Longitude']
+RGL<RCT on: 11  RCT<Base on: 13
+
+MARGIN: median over targets of 2*std(nRMSE)/nRMSE per method:
+  Adam-Base  median 0.180  mean 0.379  max 1.744
+  FF-Base    median 0.176  mean 0.173  max 0.442
+  FF-RCT     median 0.114  mean 0.159  max 0.391
+  FF-RGL     median 0.195  mean 0.188  max 0.411
+MSE rel std (std/mean of per-seed MSE) median: {'Adam-Base': np.float64(0.177), 'FF-Base': np.float64(0.174), 'FF-RCT': np.float64(0.114), 'FF-RGL': np.float64(0.193)}
+
+best nRMSE per target / worst of the four:
+  California Housing     best 0.465 worst 0.546
+  Diabetes               best 0.722 worst 0.885
+  Energy Eff. (heating)  best 0.056 worst 0.391
+  Energy Eff. (cooling)  best 0.083 worst 0.345
+  Superconductivity      best 0.325 worst 0.709
+  Concrete               best 0.298 worst 0.575
+  Airfoil                best 0.250 worst 0.709
+  Wine Quality           best 0.811 worst 0.915
+  Bike Sharing           best 0.243 worst 0.687
+  Auto MPG               best 0.331 worst 0.507
+  Appliances Energy      best 0.813 worst 0.872
+  Machine Tool Wear      best 0.220 worst 0.297
+  UJIIndoorLoc (long.)   best 0.188 worst 0.434
+  UJIIndoorLoc (lat.)    best 0.350 worst 0.578
+
+UJI (file scale [0,1], mean over seeds): RMSE / MAE
+  UJIIndoorLoc_Longitude {'Adam-Base': (0.0594, 0.0366), 'FF-Base': (0.1371, 0.0958), 'FF-RCT': (0.1188, 0.0848), 'FF-RGL': (0.0709, 0.0285)} nRMSE: {'Adam-Base': np.float64(0.188), 'FF-Base': np.float64(0.434), 'FF-RCT': np.float64(0.376), 'FF-RGL': np.float64(0.224)} nMAE: {'Adam-Base': np.float64(0.116), 'FF-Base': np.float64(0.303), 'FF-RCT': np.float64(0.268), 'FF-RGL': np.float64(0.09)}
+   per-seed RMSE (RGL): [0.0774, 0.0766, 0.0587] (Adam): [0.0733, 0.045, 0.0598] (FF-Base): [0.1228, 0.1719, 0.1166]
+  UJIIndoorLoc_Latitude {'Adam-Base': (0.1429, 0.0578), 'FF-Base': (0.0864, 0.0629), 'FF-RCT': (0.1291, 0.0886), 'FF-RGL': (0.1059, 0.0421)} nRMSE: {'Adam-Base': np.float64(0.578), 'FF-Base': np.float64(0.35), 'FF-RCT': np.float64(0.522), 'FF-RGL': np.float64(0.429)} nMAE: {'Adam-Base': np.float64(0.234), 'FF-Base': np.float64(0.254), 'FF-RCT': np.float64(0.359), 'FF-RGL': np.float64(0.171)}
+   per-seed RMSE (RGL): [0.0969, 0.1014, 0.1192] (Adam): [0.0696, 0.2526, 0.1065] (FF-Base): [0.0723, 0.0877, 0.0993]
+  sigma/range: {'UJIIndoorLoc_Longitude': 0.316, 'UJIIndoorLoc_Latitude': 0.247} sigma m: {'UJIIndoorLoc_Longitude': 123.4, 'UJIIndoorLoc_Latitude': 66.93} range m: {'UJIIndoorLoc_Longitude': 390.52, 'UJIIndoorLoc_Latitude': 270.94}
+
+FFR SECTION
+  Appliances_Energy_Appliances: sigma mean over seeds 102.600 (per seed [102.971, 101.993, 102.837])
+     Adam-Base  RMSE mean 83.366 (std 2.850) MAE mean 40.779  nRMSE 0.813 nMAE 0.398
+     FF-Base    RMSE mean 89.411 (std 1.675) MAE mean 42.779  nRMSE 0.872 nMAE 0.417
+     FF-RCT     RMSE mean 87.507 (std 1.582) MAE mean 42.536  nRMSE 0.853 nMAE 0.415
+     FF-RGL     RMSE mean 83.982 (std 1.765) MAE mean 41.052  nRMSE 0.819 nMAE 0.400
+  Machine_Tool_Wear_Vb: sigma mean over seeds 115.672 (per seed [114.477, 119.341, 113.197])
+     Adam-Base  RMSE mean 27.077 (std 23.157) MAE mean 8.329  nRMSE 0.237 nMAE 0.072
+     FF-Base    RMSE mean 34.315 (std 2.925) MAE mean 24.027  nRMSE 0.297 nMAE 0.208
+     FF-RCT     RMSE mean 25.448 (std 0.919) MAE mean 19.115  nRMSE 0.220 nMAE 0.165
+     FF-RGL     RMSE mean 25.561 (std 2.313) MAE mean 10.419  nRMSE 0.221 nMAE 0.090
+  Appliances training-mean predictor nRMSE per seed: [0.978, 1.026, 0.985]  MSE spread (max/min)^2-1 = 0.1
+  Appliances_Energy_Appliances: FFR nRMSE 0.749  BP-UR 0.765  RGL RMSE 83.982  nRMSE 0.819 ratio MSE RGL/FFR 1.196; MSE RGL/Adam 1.014; Adam/FFR 1.178; FFR/BP-UR 0.957
+  Machine_Tool_Wear_Vb: FFR nRMSE 0.117  BP-UR 0.106  RGL RMSE 25.561  nRMSE 0.221 ratio MSE RGL/FFR 3.585; MSE RGL/Adam 0.581; Adam/FFR 4.023; FFR/BP-UR 1.205
+  UJI combined RMSE [0,1] FF-RGL: 0.0906; ratio MSE vs FFR 0.017: 28.37 (range 26.78..30.12)
+     in metres: long 27.68 lat 28.68
+  UJI combined RMSE [0,1] Adam-Base: 0.1231; ratio MSE vs FFR 0.017: 52.47 (range 49.52..55.70)
+     in metres: long 23.19 lat 38.72
+  UJI combined RMSE [0,1] FF-Base: 0.1162; ratio MSE vs FFR 0.017: 46.71 (range 44.08..49.59)
+     in metres: long 53.54 lat 23.42
+  UJI combined RMSE [0,1] FF-RCT: 0.1247; ratio MSE vs FFR 0.017: 53.83 (range 50.80..57.14)
+     in metres: long 46.38 lat 34.97
+  MTW: FF-Base / RCT / RGL / Adam nRMSE: [np.float64(0.297), np.float64(0.22), np.float64(0.221), np.float64(0.237)]
+  Appliances nMAE in Wh (RGL): 41.05  Adam: 40.78
+
+LAYER RATIO cross-check (seed 42): sqrt(mse_final) vs nRMSE seed 42
+  disagreements > 2 %: [('FF-Base', 'UJIIndoorLoc_Longitude', 0.1228, 0.3885), ('FF-Base', 'UJIIndoorLoc_Latitude', 0.0722, 0.2926), ('FF-RCT', 'UJIIndoorLoc_Longitude', 0.1203, 0.3809), ('FF-RCT', 'UJIIndoorLoc_Latitude', 0.1492, 0.604), ('FF-RGL', 'UJIIndoorLoc_Longitude', 0.0774, 0.245), ('FF-RGL', 'UJIIndoorLoc_Latitude', 0.097, 0.3924), ('Adam-Base', 'UJIIndoorLoc_Longitude', 0.0733, 0.232), ('Adam-Base', 'UJIIndoorLoc_Latitude', 0.0696, 0.2817)]
+  layer-0 (mean predictor) MSE of cascades should be ~1 -> see summaries below
+  FF-RCT layer-0 (mean) rows: {'California_H': [1.0, 0.969], 'Diabetes_Pro': [1.0, 0.986], 'Energy_Effic': [1.0, 0.904], 'Superconduct': [1.0, 0.98], 'Concrete_Com': [1.0, 0.962], 'Airfoil_Soun': [1.0, 1.009], 'Wine_Quality': [1.0, 0.91], 'Bike_Sharing': [1.0, 0.959], 'Auto_MPG_MPG': [1.0, 1.153], 'Appliances_E': [1.0, 0.957], 'Machine_Tool': [1.0, 1.187], 'UJIIndoorLoc': [0.061, 0.08]}
+  FF-RGL layer-0 test MSE: {'California_H': 0.969, 'Diabetes_Pro': 0.986, 'Energy_Effic': 0.904, 'Superconduct': 0.98, 'Concrete_Com': 0.962, 'Airfoil_Soun': 1.009, 'Wine_Quality': 0.91, 'Bike_Sharing': 0.959, 'Auto_MPG_MPG': 1.153, 'Appliances_E': 0.957, 'Machine_Tool': 1.187, 'UJIIndoorLoc': 0.08}
+
+LAYER RATIOS per target (MSE1/MSEL):
+method                           FF-Base  FF-RCT  FF-RGL  Adam-Base
+dataset                                                            
+California_Housing_MedHouseVal      0.94    1.01    0.97       1.21
+Diabetes_Progress                   0.88    0.82    0.74       0.72
+Energy_Efficiency_Heating_Load      0.51    1.01    4.01      16.95
+Energy_Efficiency_Cooling_Load      0.87    1.06    1.34       7.07
+Superconductivity_Critical_Temp     0.50    1.01    1.11       2.82
+Concrete_Compressive_Strength       0.47    1.18    1.25       1.29
+Airfoil_Sound_Pressure              0.62    0.98    1.68       3.18
+Wine_Quality_Quality                1.02    0.99    0.98       0.68
+Bike_Sharing_Count                  1.12    1.07    1.83       7.39
+Auto_MPG_MPG                        0.54    1.07    1.32       0.96
+Appliances_Energy_Appliances        1.02    1.04    0.98       1.25
+Machine_Tool_Wear_Vb                0.81    1.38    1.03       7.73
+UJIIndoorLoc_Longitude              3.34    1.17    1.04       1.16
+UJIIndoorLoc_Latitude               6.96    1.20    0.99       1.71
+  FF-Base    n=14 median 0.872 share removed 1-1/med -0.147 geo 0.967 max 6.96 >1.5: ['UJIIndoorLoc_Longitude', 'UJIIndoorLoc_Latitude'] <1: ['California_Housing_MedHouseVal', 'Diabetes_Progress', 'Energy_Efficiency_Heating_Load', 'Energy_Efficiency_Cooling_Load', 'Superconductivity_Critical_Temp', 'Concrete_Compressive_Strength', 'Airfoil_Sound_Pressure', 'Auto_MPG_MPG', 'Machine_Tool_Wear_Vb']
+  FF-RCT     n=14 median 1.050 share removed 1-1/med 0.048 geo 1.063 max 1.38 >1.5: [] <1: ['Diabetes_Progress', 'Airfoil_Sound_Pressure', 'Wine_Quality_Quality']
+  FF-RGL     n=14 median 1.074 share removed 1-1/med 0.069 geo 1.247 max 4.01 >1.5: ['Energy_Efficiency_Heating_Load', 'Airfoil_Sound_Pressure', 'Bike_Sharing_Count'] <1: ['California_Housing_MedHouseVal', 'Diabetes_Progress', 'Wine_Quality_Quality', 'Appliances_Energy_Appliances', 'UJIIndoorLoc_Latitude']
+  Adam-Base  n=14 median 1.497 share removed 1-1/med 0.332 geo 2.294 max 16.95 >1.5: ['Energy_Efficiency_Heating_Load', 'Energy_Efficiency_Cooling_Load', 'Superconductivity_Critical_Temp', 'Airfoil_Sound_Pressure', 'Bike_Sharing_Count', 'Machine_Tool_Wear_Vb', 'UJIIndoorLoc_Latitude'] <1: ['Diabetes_Progress', 'Wine_Quality_Quality', 'Auto_MPG_MPG']
+
+EFFECTIVE RANK (trained), median over 14 datasets and per-layer; ratio L3/L1 of medians and median of per-dataset ratios
+  Adam-Base  n=14 medians L1/L2/L3 = 9.20/7.47/3.23  L3/L1 0.35  median per-dataset L3/L1 0.47  L3<L1 on 12/14  share of width L1 14.4 % L2 23.3 % L3 20.2 %
+       untrained medians 13.28/10.77/7.02
+  FF-Base    n=14 medians L1/L2/L3 = 7.97/3.51/2.53  L3/L1 0.32  median per-dataset L3/L1 0.38  L3<L1 on 14/14  share of width L1 12.4 % L2 11.0 % L3 15.8 %
+       untrained medians 14.15/11.43/5.46
+  FF-RCT     n=14 medians L1/L2/L3 = 11.62/8.75/6.47  L3/L1 0.56  median per-dataset L3/L1 0.49  L3<L1 on 13/14  share of width L1 18.2 % L2 27.4 % L3 40.4 %
+       untrained medians 14.14/11.05/7.18
+  FF-RGL     n=14 medians L1/L2/L3 = 10.34/12.29/9.50  L3/L1 0.92  median per-dataset L3/L1 0.92  L3<L1 on 8/14  share of width L1 16.2 % L2 38.4 % L3 59.3 %
+  Concrete FF-Base: ranks [9.637, 5.325, 4.06] dims99 [30, 16, 8] top1 [0.282, 0.374, 0.429]
+  Concrete FF-RCT: ranks [10.486, 7.552, 5.454] dims99 [31, 19, 11] top1 [0.239, 0.298, 0.451]
+  Concrete FF-RGL: ranks [11.051, 12.419, 10.48] dims99 [28, 26, 15] top1 [0.239, 0.214, 0.217]
+  Concrete Adam-Base: ranks [11.969, 11.756, 5.976] dims99 [34, 25, 13] top1 [0.302, 0.288, 0.442]
+  Adam-Base  median top1_share L1/L2/L3 0.39/0.46/0.61
+  FF-Base    median top1_share L1/L2/L3 0.38/0.67/0.69
+  FF-RCT     median top1_share L1/L2/L3 0.28/0.32/0.40
+  FF-RGL     median top1_share L1/L2/L3 0.30/0.26/0.27
+
+COST California Housing:
+  Adam-Base  train GFLOPs   212.93  inference kFLOPs     6.40  state KiB     75.0  peak MiB     0.14
+  FF-Base    train GFLOPs    71.42  inference kFLOPs     6.64  state KiB     25.0  peak MiB     0.05
+  FF-RCT     train GFLOPs    52.70  inference kFLOPs     7.93  state KiB     29.2  peak MiB     0.06
+  FF-RGL     train GFLOPs   246.65  inference kFLOPs   173.05  state KiB    139.3  peak MiB     1.42
+  median over targets of ratio to FF-Base: train / inference / state / peak
+  Adam-Base  train 2.97 (min 2.87 max 2.99)  inf 0.97 (min 0.96 max 0.99) at Airfoil_Sound_Pressure  state 3.00  peak 2.62
+  FF-Base    train 1.00 (min 1.00 max 1.00)  inf 1.00 (min 1.00 max 1.00) at Airfoil_Sound_Pressure  state 1.00  peak 1.00
+  FF-RCT     train 0.75 (min 0.72 max 1.11)  inf 1.22 (min 1.16 max 1.69) at Airfoil_Sound_Pressure  state 1.19  peak 1.16
+  FF-RGL     train 3.32 (min 1.73 max 3.51)  inf 24.94 (min 3.96 max 27.58) at UJIIndoorLoc_Latitude  state 5.55  peak 26.56
+  RGL/Adam train ratio median 1.12 (min 0.58 max 1.17)
+  FF-Base/Adam train ratio median 0.336 Adam/FF-Base: 2.97
+  FF-RCT/Adam train ratio median 0.253 Adam/FF-RCT: 3.95
+  inference kFLOPs range other methods (all targets): {'Adam-Base': (np.float64(6.02), np.float64(71.94)), 'FF-Base': (np.float64(6.25), np.float64(72.69)), 'FF-RCT': (np.float64(7.26), np.float64(122.62)), 'FF-RGL': (np.float64(172.38), np.float64(287.74))}
+  peak MiB over all targets: {'Adam-Base': (np.float64(0.14), np.float64(1.83)), 'FF-Base': (np.float64(0.053), np.float64(0.39)), 'FF-RCT': (np.float64(0.06), np.float64(0.399)), 'FF-RGL': (np.float64(1.422), np.float64(2.002))}
+  FF-Base peak max at UJIIndoorLoc_Latitude 0.39 MiB; Cal.Housing 0.05
+  FF-RCT peak max at UJIIndoorLoc_Latitude 0.40 MiB; Cal.Housing 0.06
+  Adam peak Cal.Housing 0.140; range 0.140..1.830
+  state KiB range RGL: 131.5 1483.3

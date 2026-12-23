@@ -1,0 +1,57 @@
+method,dataset,layer,train_mse,test_mse
+fo_rct,California_Housing_MedHouseVal,mean,1.0,0.96902
+fo_rct,California_Housing_MedHouseVal,layer 1,0.27101,0.27548
+fo_rct,California_Housing_MedHouseVal,layer 2,0.26198,0.27143
+fo_rct,California_Housing_MedHouseVal,layer 3,0.26077,0.27149
+fo_rct,Diabetes_Progress,mean,1.0,0.98641
+fo_rct,Diabetes_Progress,layer 1,0.42237,0.61804
+fo_rct,Diabetes_Progress,layer 2,0.42845,0.69301
+fo_rct,Diabetes_Progress,layer 3,0.45469,0.75834
+fo_rct,Energy_Efficiency_Heating_Load,mean,1.0,0.9849
+fo_rct,Energy_Efficiency_Heating_Load,layer 1,0.07322,0.06535
+fo_rct,Energy_Efficiency_Heating_Load,layer 2,0.07026,0.06382
+fo_rct,Energy_Efficiency_Heating_Load,layer 3,0.07032,0.06469
+fo_rct,Energy_Efficiency_Cooling_Load,mean,1.0,0.90389
+fo_rct,Energy_Efficiency_Cooling_Load,layer 1,0.10219,0.09262
+fo_rct,Energy_Efficiency_Cooling_Load,layer 2,0.09203,0.0883
+fo_rct,Energy_Efficiency_Cooling_Load,layer 3,0.09156,0.08748
+fo_rct,Superconductivity_Critical_Temp,mean,1.0,0.97972
+fo_rct,Superconductivity_Critical_Temp,layer 1,0.31261,0.30348
+fo_rct,Superconductivity_Critical_Temp,layer 2,0.31053,0.30105
+fo_rct,Superconductivity_Critical_Temp,layer 3,0.31075,0.30144
+fo_rct,Concrete_Compressive_Strength,mean,1.0,0.96168
+fo_rct,Concrete_Compressive_Strength,layer 1,0.22563,0.18232
+fo_rct,Concrete_Compressive_Strength,layer 2,0.1896,0.15555
+fo_rct,Concrete_Compressive_Strength,layer 3,0.18556,0.15481
+fo_rct,Airfoil_Sound_Pressure,mean,1.0,1.0093
+fo_rct,Airfoil_Sound_Pressure,layer 1,0.35155,0.39011
+fo_rct,Airfoil_Sound_Pressure,layer 2,0.34948,0.3908
+fo_rct,Airfoil_Sound_Pressure,layer 3,0.35312,0.39618
+fo_rct,Wine_Quality_Quality,mean,1.0,0.91002
+fo_rct,Wine_Quality_Quality,layer 1,0.59681,0.62504
+fo_rct,Wine_Quality_Quality,layer 2,0.55829,0.62265
+fo_rct,Wine_Quality_Quality,layer 3,0.55313,0.63285
+fo_rct,Bike_Sharing_Count,mean,1.0,0.95915
+fo_rct,Bike_Sharing_Count,layer 1,0.43446,0.42792
+fo_rct,Bike_Sharing_Count,layer 2,0.39892,0.40246
+fo_rct,Bike_Sharing_Count,layer 3,0.39364,0.39988
+fo_rct,Auto_MPG_MPG,mean,1.0,1.15332
+fo_rct,Auto_MPG_MPG,layer 1,0.12202,0.19948
+fo_rct,Auto_MPG_MPG,layer 2,0.10597,0.18511
+fo_rct,Auto_MPG_MPG,layer 3,0.10536,0.18583
+fo_rct,Appliances_Energy_Appliances,mean,1.0,0.95651
+fo_rct,Appliances_Energy_Appliances,layer 1,0.74443,0.75752
+fo_rct,Appliances_Energy_Appliances,layer 2,0.70831,0.73663
+fo_rct,Appliances_Energy_Appliances,layer 3,0.69727,0.727
+fo_rct,Machine_Tool_Wear_Vb,mean,1.0,1.18701
+fo_rct,Machine_Tool_Wear_Vb,layer 1,0.04754,0.06421
+fo_rct,Machine_Tool_Wear_Vb,layer 2,0.03192,0.05116
+fo_rct,Machine_Tool_Wear_Vb,layer 3,0.02871,0.04663
+fo_rct,UJIIndoorLoc_Longitude,mean,0.09985,0.1223
+fo_rct,UJIIndoorLoc_Longitude,layer 1,0.00167,0.017
+fo_rct,UJIIndoorLoc_Longitude,layer 2,0.00141,0.01462
+fo_rct,UJIIndoorLoc_Longitude,layer 3,0.00135,0.01448
+fo_rct,UJIIndoorLoc_Latitude,mean,0.06102,0.08033
+fo_rct,UJIIndoorLoc_Latitude,layer 1,0.00159,0.02661
+fo_rct,UJIIndoorLoc_Latitude,layer 2,0.00135,0.02306
+fo_rct,UJIIndoorLoc_Latitude,layer 3,0.00134,0.02226

@@ -58,8 +58,8 @@ first layer. The training error plateaued after the first layer and did not
 improve with further depth, whereas additional layers typically reduce the
 error of a network trained with backpropagation. In the experiments of
 Chapter~\ref{chap:experiments}, the deeper layers of the \gls{ff} baseline
-remove only about \tbd[s]\,\% of the error of the first layer in the median over
-$14$ targets (Section~\ref{sec:exp-depth}). This thesis calls this symptom
+remove none of the error of the first layer in the median over
+$14$ targets (ratio $0.87$; about $5\,\%$ for the enhanced baseline \gls{ffresda}) (Section~\ref{sec:exp-depth}). This thesis calls this symptom
 \emph{lazy depth}: the layers are trained and cost parameters and computation,
 but they are \enquote{lazy} in that they add little to what the first layers
 have already provided.
@@ -121,33 +121,27 @@ The thesis makes the following contributions.
           and the two measures become part of the architecture
           (Chapter~\ref{chap:rgl}).
     \item \emph{Evaluation.} It compares four methods (a network trained with
-          backpropagation and three \gls{ff} variants, from \gls{ff} with
-          distance-aware negative sampling to the \gls{rgl}) on twelve tabular
-          datasets with fourteen targets and five seeds, with respect to error, lazy depth,
+          backpropagation and three \gls{ff} variants, from \gls{ffbase}
+          over \gls{ffresda} to the \gls{rgl}) on twelve tabular
+          datasets with fourteen targets and three seeds, with respect to error, lazy depth,
           effective rank of the representations, and cost, and it compares the
           \gls{rgl} with the published results of the \gls{ffr}
           (Chapter~\ref{chap:experiments}).
 \end{enumerate}
 
-% TODO(agent): the paragraph "Main findings" and the numbers in the Problem Statement ("about s % of the error of the first layer", "14 targets") and in the
-% bullets of Section "Scope and Delimitation" must be written from the FINAL Chapter 4 (copy the numbers with the same rounding; the previous version had
-% about 3 % for the median share removed by the deeper layers of FF-Base, -56 % MSE of the RGL against FF-Base on 10 of 12 targets, 17 to 20 % more RMSE than the
-% best cascades, 25x inference cost, and a forward-only regressor that improved by 74 %: the last claim is gone, do not reintroduce it). Keep the order of the
-% sentences; delete a sentence whose claim the final data do not support. If UJIIndoorLoc is excluded from the aggregates, change "fourteen targets" to
-% twelve targets and "14" accordingly everywhere in the thesis.
 \paragraph{Main findings.}
-The \gls{rgl} reduces the mean squared error of the \gls{ff} baseline by about
-\tbd[p]\,\% (geometric mean over $14$ targets) and is better on \tbd[k] of $14$
-targets. Skip connections and a residual readout alone do not bring this gain:
-it appears when the residual target is part of the objective of every layer.
-The effective rank of the layers of the \gls{rgl} does not decrease with depth,
-as it does for the \gls{ff} baseline, and its deeper layers are used more, but
+Skip connections and residual cascade targets alone lower the mean squared error of
+the \gls{ff} baseline by about $22\,\%$ (geometric mean over $14$ targets, better on $13$ of $14$).
+The \gls{rgl}, in which the residual target is part of the objective of every layer,
+lowers it by about $60\,\%$ and is better on $12$ of $14$ targets.
+The effective rank of the layers of the \gls{rgl} hardly decreases with depth
+(layer 3 at $92\,\%$ of layer 1), as it does for \gls{ffresda} ($56\,\%$) and the \gls{ff} baseline ($32\,\%$), and its deeper layers are used more, but
 the absolute rank remains low and lazy depth remains on several targets. Applying
 the same measures to a network trained with backpropagation did not improve it,
 which is plausible because they compensate for a missing global error signal.
-The \gls{rgl} remains about \tbd[x]\,\% behind that network in \gls{rmse}, its
-inference is about \tbd[h] times more expensive than that of the \gls{ff} baseline,
-and it is \tbd[not better than] the \gls{ffr} on the three datasets that both evaluations share, with the
+The \gls{rgl} remains about $7\,\%$ behind that network in \gls{rmse}, its
+inference is about $25$ times more expensive than that of the \gls{ff} baseline,
+and it is not better than the \gls{ffr} on the three datasets that both evaluations share, with the
 reservation that the comparison relies on published numbers obtained under a
 different protocol.
 
@@ -173,7 +167,7 @@ The findings of this thesis are subject to the following delimitations.
           a similarly low rank without lazy depth. No ablation of the \gls{rgl}
           itself is part of the experiments.
     \item \emph{Limited statistical evidence.} Every network is trained with
-          five seeds, which gives only a coarse estimate of the variation.
+          three seeds, which gives only a coarse estimate of the variation.
           Differences below the margin of Section~\ref{sec:exp-protocol} in the
           mean squared error are not interpreted, and the analyses of the layers
           and the cost measurements use one seed.

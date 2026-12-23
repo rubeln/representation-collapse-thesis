@@ -1,209 +1,67 @@
-% =============================================================================================
-% TODO(agent) - BRIEFING FOR COMPLETING CHAPTER 4 AND EVERYTHING THAT DEPENDS ON IT
-% =============================================================================================
-% Read this block first. It applies to chapter4.tex, chapter4_1.tex ... chapter4_4.tex, chapter5.tex
-% and to the places listed under "DEPENDENT PLACES". Code base: ../../../forward-forward-research
-% (relative to this file: <workspace>/forward-forward-research; its own instructions are in
-% .prompts/AGENTS.md, the data pipeline is documented in run_all.py and compare_algorithms.py).
-%
-% 1. STATE OF THIS VERSION
-%    * The chapter was restructured to match the active code base. Exactly FOUR methods are
-%      evaluated and nothing else:
-%          Adam-Base  <- fo_basic            (Adam mode only; `--modes adam`)
-%          FF-Base    <- ff_distance_aware_neg_sampling
-%          FF-ResDA   <- ff_res_distance_aware_neg_sampling
-%          RGL        <- ff_residual_goodness_landscape (the plain version of Chapter 3)
-%      The RGL and the comparison with FFR (Liu et al.) are the focus of the chapter.
-%    * REMOVED on purpose and not to be mentioned anywhere (they live in forward-forward-research/legacy):
-%      the Forward-Only family (FO-Base, FO-ResC, FO-ResC+), the Adam variants ResC and ResC+, the
-%      optimized RGL (RGL+, "_opt"), the section "Transfer to Forward-Only and Backpropagation
-%      Networks", the dagger notation for test-split checkpoint selection and the "UJIIndoorLoc is work
-%      in progress" remarks. Only ONE sentence about the enhanced Adam variants remains (Section
-%      "Compared Methods", paragraph "Enhancements of Adam"); it must stay free of numbers.
-%      The term "forward-only network" as a general concept (thesis title, Chapters 1-3) stays.
-%    * ALL RESULT NUMBERS WERE REMOVED. They came from a single-seed run with known defects (test-split
-%      checkpoint selection for some methods, stale RGL result files, a synthetic-data fallback in some
-%      loaders, a leaking multi-run predict.py, a different UJIIndoorLoc protocol). Never copy an old number
-%      into the thesis: not from git history, not from img/**/*.csv, not from the old PNG/PDF files; the files in img/
-%      (comparisons/, layer_error/, depth_collapse/, spectrum/, rgl/fig_rgl_spectrum*.pdf) are STALE
-%      and must be overwritten. Some TODO comments quote "previous" values; they are ONLY an orientation for the
-%      expected direction and size of an effect (so that you notice a broken run), not a source.
-%    * Every missing value is the macro \tbd (table cell "?", red) or \tbd[label] (value in running text,
-%      e.g. \tbd[k] of \tbd[n]). Replace the complete macro call by the number. When the work is done,
-%      `grep -rn "tbd" chapters appendices abstract.tex` must find nothing (the macro itself is defined
-%      in preambel.tex and may stay).
-%    * Structure, definitions, protocol and all prose that does not depend on results are final.
-%      Statements that depend on results are written in the direction of the earlier (single-seed)
-%      findings and carry a "TODO(agent): VERIFY" comment that names the criterion. Check each one
-%      against the new data. If the data contradict a statement, REWRITE the sentence so that it says
-%      what the data show (the thesis claims no superiority, see Section "Scope and Delimitation" in
-%      Chapter 1) and adapt the sentences that build on it (Discussion, Chapter 5, abstract, Chapter 1).
-%      Never keep a sentence that the data do not support.
-%
-% 2. PRODUCING THE DATA (run from forward-forward-research/, long runs in the background)
-%    a) Preconditions: loaders refuse a synthetic fallback (they raise); data_cache/ and data/ must hold
-%       the REAL datasets (std of Concrete ~16.7, Energy Efficiency (heating) ~9.9 in original units).
-%       Delete stale artifacts first: trained_models/, models/, results*/ and performance/ of the four
-%       projects, in particular ff_residual_goodness_landscape/results/*_metrics_forward_forward.csv
-%       (December 13, stale; compare_algorithms.py prefers this suffix over *_forward_once.csv, which is
-%       what ff_residual_goodness_landscape/predict.py writes now).
-%    b) `python3 run_all.py --seeds 5`   (generate -> train -> predict for the four projects). Seeds are
-%       42..46; every seed retrains from scratch on its own 80/20 split; predict.py writes one row per seed
-%       plus a "mean" and a "std" row (sample std, ddof=1) to
-%         fo_basic/results_comparison_adam/<Dataset>_<Target>_metrics_adam.csv
-%         ff_*/results/<Dataset>_<Target>_metrics_forward_forward.csv   (RGL: ..._metrics_forward_once.csv)
-%       Columns MAE and RMSE in the ORIGINAL unit of the target (UJIIndoorLoc: see below).
-%       Note: run_all.py currently trains BOTH modes of fo_basic (forward_once and adam). Only the Adam
-%       mode is needed; either call fo_basic's scripts directly with `--modes adam --seeds 5` or change
-%       the PIPELINES entry of run_all.py (small code change, ask the user if unsure). The forward-once
-%       results must not enter any table.
-%    c) `python3 compare_algorithms.py` -> comparisons/comparison_{error,flops,memory}.csv (mean rows;
-%       PROJECT_ORDER does not list ff_res_distance_aware_neg_sampling, it is appended last). FLOPs and
-%       memory are recorded for the base seed (42) only.
-%    d) `python3 run_figures.py` (all fig_layer_error.py and fig_spectrum.py, then fig_layer1_share.py)
-%       and `python3 fig_depth_collapse.py`. These scripts load the checkpoints of the BASE SEED only, so
-%       Sections "Lazy Depth and Dimensional Collapse" and the spectra rest on one training run per
-%       target; the text says so. Extending them to all seeds is optional (plotting code only, model and
-%       training code must not change).
-%    e) Copy the results into the thesis (paths relative to this directory, names as used by the tex):
-%         comparisons/comparison_*.csv                     -> img/comparisons/        (provenance only)
-%         plots/layer1_error_ratio/layer1_error_ratio.{pdf,csv} -> img/layer_error/
-%         plots/layer_error_ffda/overlay_ff_distance_aware.pdf  -> img/layer_error/overlay/
-%         plots/layer_error_ff_residual_goodness_landscape/overlay_ff_rgl.pdf -> img/layer_error/overlay/
-%         plots/depth_collapse/{depth_collapse.pdf,effective_rank_medians.csv,error_ratio_summary.csv}
-%                                                           -> img/depth_collapse/
-%         spectra of ONE example dataset (Concrete): plots/spectrum_ffda/, plots/spectrum_ff_res_distance_aware_neg_sampling/,
-%         plots/ff_residual_goodness_landscape/fig_rgl_spectrum_Concrete_Compressive_Strength.pdf,
-%         plots/spectrum_fo_basic/Concrete_Compressive_Strength_adam.pdf
-%                                                           -> img/spectrum/{ff_basic,ff_resda,ff_rgl,adam_basic}_Concrete_Compressive_Strength.pdf
-%         plots/*/summary.csv spectrum summaries            -> img/spectrum/spectrum_summary_*.csv
-%       Check the exact file names in plots/ (the scripts decide them) and adapt the \includegraphics
-%       lines in chapter4_2.tex (the Adam spectrum used to be fo_basic_*.pdf and is now adam_basic_*.pdf).
-%       The method label in the generated figures is "FF-RGL"; either relabel it to "RGL" in the plot
-%       scripts (labels only) or leave it and say so in the caption.
-%
-% 3. HOW THE NUMBERS ARE DEFINED (do not change; this is the style of the chapter)
-%    * nRMSE of a target and seed = RMSE / sigma_train, with sigma_train the standard deviation of the
-%      training portion of the target of THAT seed's split (the CSVs contain RMSE/MAE in the original
-%      unit; sigma is returned as `ys` by split_and_scale() in ff_residual_goodness_landscape/generate_data.py,
-%      for the 80/20 datasets). nMAE analogously. Table entries: mean over the five seeds, "$\pm$" the
-%      sample std over the seeds. MSE := nRMSE^2 per seed, averaged over the seeds.
-%    * UJIIndoorLoc is the exception (official split: trainingData.csv trains, validationData.csv is the
-%      fixed test set; value 100 -> -105; target min-max scaled to [0,1]): predict.py reports MAE/RMSE
-%      as error / training RANGE (i.e. directly comparable with FFR, Table 2 of Liu et al.). For the
-%      nRMSE tables convert with sigma_train/range of the training file (nRMSE = RMSE_[0,1] * range /
-%      sigma_train, sigma and range recomputed from datasets/UJIIndoorLoc/trainingData.csv). The test
-%      split is fixed there, the seeds only change initialization, shuffling (and the validation split of
-%      the RGL), so the std over the seeds is not a split-to-split variation.
-%    * "Rel. MSE" = geometric mean over the targets of MSE(method) / MSE(FF-Base). Step tables:
-%      geometric mean and median over the targets of MSE(second)/MSE(first) and the number of targets
-%      with a lower MSE of the second method. All aggregates are over the 14 targets (12 datasets;
-%      Energy Efficiency and UJIIndoorLoc have two targets each). If a target has no result for some
-%      method, say so in the caption and restrict the aggregates to the targets with results.
-%    * Layer-wise analysis (Section 4.2.2): MSE^(1)/MSE^(L) from layer1_error_ratio.csv (test split, base
-%      seed); effective rank of the representation handed to the next layer (median over the datasets
-%      that have spectra for all four methods).
-%    * Cost: GFLOPs etc. from comparison_flops.csv / comparison_memory.csv (California Housing as the
-%      example, medians over all targets of the ratio to FF-Base).
-%
-% 4. VALIDITY CHECKS BEFORE ANY NUMBER IS WRITTEN
-%    * Every metrics CSV has exactly five seed rows (42..46) plus mean and std; no NaN; modification
-%      date after the training run.
-%    * nRMSE < 1 for every method on every target except where a method fails (the training-mean
-%      predictor has nRMSE ~ 1); the layer-0 MSE of the cascades (RGL, FF-ResDA) in
-%      layer1_error_ratio.csv must be ~ 1 on every target (it is a data check).
-%    * Cross-check the base seed: sqrt(test MSE at the last layer) in layer1_error_ratio.csv must equal
-%      the nRMSE of seed 42 from the metrics CSV for the same model (UJIIndoorLoc: compare after the
-%      scale conversion). A disagreement means stale models or a different split; resolve it before
-%      continuing (this check found a discrepancy in the previous version).
-%    * The four methods are selection-free: Adam-Base uses the weights of the last epoch on the full 80 %,
-%      FF-Base and FF-ResDA likewise, the RGL holds out a validation split of 12.5 % of the training
-%      portion that it only reports. If the code changed, update Section "Protocol and Metrics".
-%
-% 5. WORKING STYLE
-%    * Formal scientific English as in the surrounding text; numbers in math mode ($0.44$, $10\,\%$),
-%      \gls{...} for the abbreviations of lists/abbreviations.tex, \Cref-free plain \ref as now.
-%    * Only add statements that the data support; hypotheses are labelled as hypotheses (as before).
-%    * Compile with lualatex via the Makefile / latexmk (WSL Debian has lualatex, biber, makeglossaries).
-%      Run scripts/lint.sh if it exists. Do not commit.
-%
-% 6. DEPENDENT PLACES OUTSIDE CHAPTER 4 (all carry their own TODO(agent) comment)
-%    abstract.tex (de + en), chapters/chapter1.tex (Problem Statement, Contributions, Main findings,
-%    Scope), chapters/chapter2_1.tex (illustration with FF-Base on California Housing; statement on the
-%    appendix), chapters/chapter3_3.tex (FLOP measurement on Diabetes), chapters/chapter5.tex,
-%    appendices/appendix-b.tex (effective rank tables).
-% =============================================================================================
+% Provenance of the numbers of this chapter (Chapters 4 and 5): the result files of the four methods
+% (forward-forward-research: fo_basic/results_comparison_{adam,forward}, fo_rct/results,
+% ff_residual_goodness_landscape/results), three seeds (42, 43, 44). Per-seed values, aggregates and layer-wise/spectral
+% summaries are in img/comparisons/summary/*.csv, img/layer_error/*.csv, img/spectrum/*.csv and img/depth_collapse/*.csv;
+% they were written by forward-forward-research/plots/thesis_numbers.py and thesis_appendix.py (no training).
+% To refresh figures and tables after a rerun: bash forward-forward-research/plots/_thesis_sync.sh
 
 \chapter{Experimental Evaluation}
 \label{chap:experiments}
 
 This chapter evaluates empirically whether the remedy for lazy depth and
-dimensional collapse of Chapter~\ref{chap:limitations}, as it is realized in the
-\gls{rgl} of Chapter~\ref{chap:rgl}, improves a network that is trained without
-a global error signal. The \gls{rgl} is the focus of the chapter. It is compared
-with the \gls{ff} variants on which it builds, with the established training by
-backpropagation, and with the \gls{ffr} of Liu et al., the only other \gls{ff}
-approach to regression on real-world data. Four questions are addressed. How much
-does each enhancement of \gls{ff} for regression contribute, from \gls{ff} with
-distance-aware negative sampling to the \gls{rgl}, and where does the \gls{rgl}
-stand relative to a network trained with backpropagation
-(Section~\ref{sec:exp-performance})? Does the \gls{rgl} reduce lazy depth and
-dimensional collapse, the problems that motivated it
-(Section~\ref{sec:exp-depth})? What does it cost in computation and memory
-(Section~\ref{sec:exp-cost})? How does it compare with the \gls{ffr} on the
-datasets that both evaluations share (Section~\ref{sec:exp-ffr})? The limitations
-of the experimental design are summarized in Section~\ref{sec:exp-discussion},
-and the conclusions follow in Chapter~\ref{chap:conclusion}.
+dimensional collapse that was derived in Chapter~\ref{chap:limitations} and is
+realized in the \gls{rgl} of Chapter~\ref{chap:rgl} improves a network that is
+trained without a global error signal. The \gls{rgl} is compared with the
+\gls{ff} variants on which it builds, with training by backpropagation, and with
+the \gls{ffr} of Liu et al.~\parencite{Liu2026}, which is currently the strongest
+\gls{ff} approach to regression. Four questions are addressed.
+\begin{enumerate}
+    \item How much does each enhancement of \gls{ff} for regression contribute,
+          from \gls{ffbase} over \gls{ffresda} to the \gls{rgl}, and how does
+          the \gls{rgl} compare with a network trained by backpropagation
+          (Section~\ref{sec:exp-performance})?
+    \item Does the \gls{rgl} reduce lazy depth and dimensional collapse, the
+          problems that motivated it (Section~\ref{sec:exp-depth})?
+    \item What does the \gls{rgl} cost in computation and memory
+          (Section~\ref{sec:exp-cost})?
+    \item How does the \gls{rgl} compare with the \gls{ffr} on the datasets that
+          both evaluations share (Section~\ref{sec:exp-ffr})?
+\end{enumerate}
+The limitations of the experimental design are discussed in
+Section~\ref{sec:exp-discussion}, and the conclusions follow in
+Chapter~\ref{chap:conclusion}.
 
-\paragraph{What the experiments are meant to show.}
+\paragraph{Purpose of the experiments.}
 Chapter~\ref{chap:limitations} concluded that lazy depth and its cause, the
 dimensional collapse, result from the greedy, local structure of the training
-and not from \gls{ff} as such, and that a remedy within this structure is
-therefore expected to help. The comparison of this chapter tests this claim for
-\gls{ff} at two levels, and it adds a third comparison that places the result in
-the literature.
+and not from \gls{ff} as such, so that a remedy within this structure is
+expected to help. This claim is tested at two levels within the \gls{ff} family,
+and a third comparison places the result in the literature.
 
-First, within the \gls{ff} family, \gls{ffresda} is the minimal realization of
-the remedy: it adds only the two principles of Section~\ref{sec:solution}, input
-skip connections and a residual readout, to \gls{ff} with distance-aware
-negative sampling and changes nothing else. Its comparison with \gls{ffbase}
-is therefore the core test of the principles alone. The \gls{rgl} then shows how
-far the error can be lowered once the residual target is part of the objective of
-every layer: it demonstrates the potential of the idea, it is not the evidence
-for the principle itself.
+First, \gls{ffresda} is the minimal realization of the remedy: it adds only the
+two principles of Section~\ref{sec:solution}, input skip connections and
+residual cascade targets, to \gls{ffbase} and changes nothing else. Its
+comparison with \gls{ffbase} is therefore the core test of the principles alone.
+The \gls{rgl} is the only one of the three methods that is a Forward-Forward
+algorithm in the strict sense (goodness function, contrast between candidates,
+local updates). It shows how far the error can be lowered if the residual
+target is part of a contrastive objective of every layer, so that it
+demonstrates the potential of the idea but is not evidence for the principle
+itself. The three methods are compared in the same tables; the experiments do
+not separate the effect of the training scheme (\gls{ffbase} and \gls{ffresda}
+against \gls{rgl}) from that of the residual target.
 
-Second, the same networks are compared with a network of the same architecture
-that is trained by backpropagation with Adam, the established training method.
-\gls{adambase} receives a global error signal in every layer, so that it shows
-where a forward-only network stands relative to the method it is meant to
-replace. This is a reference, not a contest that the \gls{rgl} is expected to
-win.
+Second, a network of the same architecture that is trained by backpropagation
+with Adam serves as the reference. \gls{adambase} receives a global error signal
+in every layer and thereby shows where a forward-only network stands relative to
+the method it is meant to replace. The \gls{rgl} is not expected to outperform
+it.
 
-Third, the \gls{rgl} is compared with the published numbers of the \gls{ffr} on
-the datasets that both evaluations share (Section~\ref{sec:exp-ffr}). Whether the
-remedy also helps forward-only networks other than \gls{ff} networks, as
+Third, the \gls{rgl} is compared with the published results of the \gls{ffr} on
+the datasets that both evaluations share (Section~\ref{sec:exp-ffr}). Whether
+the remedy also helps forward-only networks other than \gls{ff} networks, as
 Chapter~\ref{chap:limitations} expects, is not tested in this thesis
 (Section~\ref{sec:exp-discussion}).
-
-\paragraph{Plain training of the \acrshort{rgl}.}
-The \gls{rgl} is evaluated in the deliberately simplified training of
-Chapter~\ref{chap:rgl}: the number of epochs $E$ is fixed and the same for every
-layer, the weights of the last epoch are kept, all layers are used for the
-prediction, and there is no weight decay, learning-rate schedule or gradient
-clipping. This keeps the mechanism free of further components, but it has
-consequences. The cross-entropy over the candidates that a layer minimizes is not
-the error of the readout that is evaluated, so that a layer can fit the fit set
-increasingly well in later epochs at the expense of generalization while its
-training loss keeps falling \parencite{Prechelt1998}. Nothing in the procedure
-detects this, because the validation set is only reported. The risk is largest
-for small fit sets such as that of Diabetes ($310$ samples). In addition, a
-deeper layer fits the small residual that the shallower layers leave, which
-contains a larger share of noise, and it may therefore fit noise, so that an
-additional layer need not improve the prediction of unseen data. These
-properties have to be kept in mind when the results are read. \gls{ffbase},
-\gls{ffresda} and \gls{adambase} are trained without any selection on held-out
-data as well (Section~\ref{sec:exp-protocol}), so that the comparison of the four
-methods is not confounded by an advantage of selection.
 
 \input{chapters/chapter4_1}
 

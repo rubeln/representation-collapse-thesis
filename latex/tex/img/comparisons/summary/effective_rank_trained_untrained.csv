@@ -1,0 +1,9 @@
+method,state,L1,L2,L3
+Adam-Base,trained,9.198,7.466,3.227
+Adam-Base,untrained,13.279,10.773,7.021
+FF-Base,trained,7.967,3.506,2.527
+FF-Base,untrained,14.149,11.433,5.458
+FF-RCT,trained,11.62,8.754,6.467
+FF-RCT,untrained,14.142,11.054,7.176
+FF-RGL,trained,10.345,12.291,9.495
+FF-RGL,untrained,14.58,15.014,9.914

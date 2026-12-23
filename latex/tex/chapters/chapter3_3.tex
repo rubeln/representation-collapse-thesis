@@ -317,13 +317,7 @@ products and $B\, M\, n^{(l)}$ element-wise operations, instead of
 $B\, M\, n^{(l)} (d^{(l)} + K)$ multiply-adds for $M$ evaluations of the complete weight matrix.
 The gradient of Equation~\eqref{eq:rgl-grad-w} has the same structure, since its
 matrix products act on the sums over the candidates. The memory of a step is
-dominated by the $B \times M \times n^{(l)}$ array of activities. As a measurement, the training of the three layers on the Diabetes Progression dataset ($M = 41$, $B = 32$, widths $64$, $32$, $16$, $E = 100$) requires about $1.9\cdot10^{9}$ floating-point operations in total, of which $59\,\%$ are element-wise operations. The wall-clock time is not reported, because it varied between two runs of the same code.
-% TODO(agent): VERIFY the FLOP measurement of the sentence above (Diabetes Progression, M = 41, B = 32, widths 64/32/16, E = 100: "about 1.9e9 operations,
-% 59 % element-wise") against ff_residual_goodness_landscape/performance/Diabetes_Progress_forward_forward.json and performance_summary.csv of the new
-% run (columns flops_train, flops_freeze, flops_eval; the element-wise share is not in the summary, it needs the matmul/elementwise split of
-% perf_tracker.py). The value of the previous version was measured for the optimized RGL; if the plain RGL differs, replace both numbers; if the split
-% cannot be reproduced, drop the percentage and keep the total. Also check the captions of fig_rgl_gradient_signal.pdf / fig_rgl_softmax_onehot.pdf
-% (settings M, chi, B, dataset) against the files in img/rgl/ - they come from ff_residual_goodness_landscape/plotting/ and must be the plain RGL.
+dominated by the $B \times M \times n^{(l)}$ array of activities. As a measurement, the training of the three layers on the Diabetes Progression dataset ($M = 41$, $B = 32$, widths $64$, $32$, $16$, $E = 200$) requires about $5.1\cdot10^{9}$ floating-point operations in total, of which $60\,\%$ are element-wise operations. The wall-clock time is not reported, because it varied between two runs of the same code.
 The operations were counted by
 counting a matrix product with $2k$ operations per output entry of inner dimension $k$ and any other
 arithmetic operation with one operation per element.

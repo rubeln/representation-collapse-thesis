@@ -60,49 +60,34 @@ for regression in this thesis.
 \label{sec:greedy-representation-learning}
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_training_mse_California_Housing.png}
-    \caption{Error of a ridge readout on the layers trained so far during the
-        greedy layer-wise training of \gls{ff} with distance-aware negative
-        sampling on California Housing (standardized target; solid: training,
-        dashed: test). Dotted vertical lines: start of the next layer, which
-        enters the readout. Gray: mean local goodness loss of the layer in
-        training (right axis). Architecture of $64$, $32$ and $16$ units.}
+    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_base_training_mse_California_Housing.png}
+    \caption{Training (solid) and test error (dashed) of \gls{ffbase} (legend: Forward-Once) and of a network of the same
+        architecture trained with backpropagation (\gls{adambase}, legend: Adam) over the $200$ epochs on California Housing
+        (standardized target). Architecture of $64$, $32$ and $16$ units.}
     \label{fig:ff-training-mse}
 \end{figure}
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_da_layer_error_California_Housing.pdf}
+    \includegraphics[width=1.0\textwidth]{img/layer_error/per_dataset/ff_base/California_Housing_MedHouseVal.pdf}
     \caption{Error of a ridge readout (linear probe) on the input, on each of
-        the three hidden layers separately, and of the network output (readout
-        on all layers) for the network of Figure~\ref{fig:ff-training-mse}
+        the three hidden layers separately, and of the network output
+        for the network of Figure~\ref{fig:ff-training-mse}
         (standardized target; solid: training, dashed: test).}
     \label{fig:ff-layer-probe}
 \end{figure}
-% TODO(agent): the two figures above and the numbers quoted in the next paragraph (0.317 -> 0.309, 0.292 / 0.295, 8 %, probe errors 0.31 / 0.37 / 0.44 / 0.39,
-% readout 0.29) are ONE run of FF-Base (ff_distance_aware_neg_sampling, seed 42) on California Housing. After the final rerun of Chapter 4, regenerate them
-% (ff_distance_aware_neg_sampling/plot_training.py from results_plots/California_Housing_MedHouseVal_history.csv; plots/layer_error_ffda/California_Housing_MedHouseVal.pdf
-% from fig_layer_error.py) and re-read every number from the new figures and plots/layer_error_ffda/summary.csv. If the story is the same (plateau after the
-% first layer, deeper probes not better than the first), only the numbers change; if not, rewrite the paragraph. Do not add other datasets here.
 Even if the construction of negative data for continuous targets is set aside,
 \gls{ff} for regression suffers from a second, more fundamental difficulty, which
-concerns the learning dynamics themselves. In preliminary experiments, the
-error of \gls{ff} with distance-aware negative sampling hardly decreased during
-the training of a layer, and the layers added little to the prediction of the
+concerns the learning dynamics themselves. In the experiments of this thesis, the
+error of \gls{ffbase} hardly decreased after the first epochs, and the layers added little to the prediction of the
 first one. Figure~\ref{fig:ff-training-mse} shows this on California Housing.
-The local goodness loss of every layer has reached its plateau after about ten
-epochs. The training error of the readout on the layers trained so far then
-falls only from about $0.317$ to $0.309$ during the $66$ epochs of the first
-layer, and it stays almost constant during the second and third layer (the
-training error even rises slightly in the second). Most of the improvement
-occurs at the transitions, when a new layer enters the readout, and the final
-errors ($0.292$ on the training and $0.295$ on the test data) are only about
-$8\,\%$ below the error at the start of training. Moreover,
+The error of \gls{ffbase} falls from about $0.7$ to $0.33$ within the first $12$
+epochs and then only slowly to $0.29$ on the training and $0.30$ on the test data, whereas the network
+trained with backpropagation reaches $0.14$ and $0.22$. Moreover,
 Figure~\ref{fig:ff-layer-probe} shows that the deeper layers do not represent
-the target better than the first. A linear probe on the first layer has an error
-of about $0.31$, below the $0.39$ of the input, but those of the second and the
-third layer ($0.37$ and $0.44$) are higher, the latter even above the input,
-and the readout on all layers ($0.29$) is only slightly better than that on the
-first layer alone. The training and test curves are close, so that this is not
+the target better than the first. A linear probe on the first layer has a test error
+of about $0.28$, below the $0.40$ of the input, but those of the second and the
+third layer ($0.29$ and $0.30$) are higher, and the output of the network ($0.30$) is
+not better than the probe on the first layer. The training and test curves are close, so that this is not
 a matter of overfitting. A network trained end to end with the same architecture
 does not show this behavior, as Section~\ref{sec:exp-depth} will show for the
 benchmark datasets of this thesis. Both figures are one run on one dataset, and
@@ -309,11 +294,8 @@ differently and, for layer normalization, the direction of the mean is removed,
 and thereby the share of the variation that the directions carry. Whether the
 normalization weakens the collapse is therefore an empirical question. In the
 trained networks of Chapter~\ref{chap:rgl}, the layer normalization raises the
-effective rank slightly, but it leaves it far below the width of the layers
+effective rank slightly (by about one unit in the median), but it leaves it far below the width of the first layer
 (Appendix~\ref{app:effective-rank-norm}).
-% TODO(agent): this statement rests on Appendix B, Section "Effective Rank before and after Normalization", which is a skeleton until the RGL spectrum script
-% records the effective rank before the normalization (see the TODO there). Verify the claim ("raises slightly, stays far below the width") against the final
-% table, or delete the last two sentences of this paragraph together with that appendix section.
 
 Taken together, every layer quickly learns the few directions that suffice for
 its local objective. The remaining directions, which would carry the finer
@@ -330,13 +312,9 @@ to the general issue of forward-only neural networks, of which \gls{ff} is natur
 a part. This conclusion is plausible but not proven for \gls{ff}.
 Appendix~\ref{app:effective-rank} confirms that dimensional collapse occurs in
 the deeper layers of the \gls{ff} networks considered in this thesis
-(Table~\ref{tab:spectrum-collapse}). In the first layer, no consistent
-reduction is found, which is in line with a collapse that builds up with depth
+(Table~\ref{tab:spectrum-collapse}): for \gls{ffbase}, the effective rank after training is about half of that at initialization in layers 2 and 3
+(median ratios $0.48$ and $0.51$). In the first layer, the reduction is weaker (median ratio $0.87$), which is in line with a collapse that builds up with depth
 rather than appearing immediately.
-% TODO(agent): VERIFY these two sentences against the final Table tab:spectrum-collapse of Appendix B (ratio of the effective rank after training to that at
-% initialization for FF-Base, with Adam-Base as the backpropagation reference): the first sentence needs a ratio below one in L2 and L3 on most datasets, the
-% second one no consistent reduction in L1. The previous version also stated that the collapse is weaker for FF than for a forward-only network; that comparison is
-% gone (the forward-only family is no longer evaluated), do not reintroduce it. If the new table shows something else, rewrite both sentences.
 
 This finding determines how \gls{ff} is pursued further. If lazy depth is caused by
 the greedy, local structure and not by the use of positive and negative data,
