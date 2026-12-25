@@ -44,16 +44,12 @@ covered by the training bins, a purely classification-based approach cannot
 produce a correct prediction, which prevents extrapolation~\parencite[pp.
     179--181]{Bishop2006}.
 
-Unless these problems are addressed by additional measures, \gls{ff} remains
-theoretically inferior to alternative approaches for regression. Such measures,
-however, would reduce the efficiency of the algorithm, and they would not
-guarantee state-of-the-art performance, as is discussed in Chapter~3. These
-limitations are aggravated by the fact that the original \gls{ff} algorithm is
-tailored to classification~\autocite{hinton2022forward}. As described above,
-positive data is created by embedding the correct label in the input, and
-negative data by embedding an incorrect one. It is therefore unclear how the
-goodness-based mechanism can be transferred to unconstrained scalar targets
-without resorting to discretization, which motivates the investigation of \gls{ff}
+Unless these drawbacks are addressed by additional measures, discretization
+makes \gls{ff} theoretically inferior to alternative approaches for regression,
+and such measures would reduce its efficiency without guaranteeing
+state-of-the-art performance (Chapter~\ref{chap:rgl}). It is therefore unclear
+how the goodness-based mechanism can be transferred to unconstrained scalar
+targets without discretization, which motivates the investigation of \gls{ff}
 for regression in this thesis.
 
 \subsection{Greedy Representation Learning}
@@ -138,32 +134,25 @@ even if a later layer would require it. Since the subsequent layer only
 receives the output of the preceding layer, information that has been discarded
 once cannot be recovered.
 
-% Note: source that would proof that this argument is valid for not only linear read-out 
+% Note: source that would proof that this argument is valid for not only linear read-out
 % but on a broader term would make this cleaner
-This effect is aggravated if the local objective is a regression loss on a
-linear read-out. The following argument makes this assumption explicitly: it
-applies to forward-only networks in which each layer is trained to predict the
-scalar target with a squared error through a linear read-out of its own
-representation, such as forward-only regressors with a local prediction head per
-layer. It does not apply to the goodness
-objective of \gls{ff} or to the cross-entropy over candidate values of the \gls{rgl}
-(Chapter~\ref{chap:rgl}), since neither has this form. For these objectives,
-the argument of this subsection is limited to the greedy structure and to the
-implicit regularization described below. If each layer is trained to predict
-the scalar target by a linear read-out of its representation, the prediction
-depends on the representation only through its projection onto the single
-direction given by the read-out weights. The gradient of the local error with
-respect to the representation of a sample is accordingly a multiple of this one
-direction. The update therefore mainly strengthens the variation of the
-representation along this direction, because this is the variation that reduces
-the training error. The remaining $n^{(l)} - 1$ directions are not required to
-reach a low training error and receive hardly any learning signal. Once the
-error has dropped quickly through this one direction, a layer that is optimized
-to predict the target as precisely and as early as possible has no incentive to
-develop the remaining directions, even though they could carry finer details of
-the target \parencite[Sec.~2.3]{NIPS2006}. A classification objective with $C$
-classes, in contrast, requires the representation to separate several classes
-and thereby makes use of more directions.
+This effect is aggravated if the local objective is a squared-error regression
+loss on a linear read-out, as in forward-only regressors with a local
+prediction head per layer. It does not apply to the goodness objective of
+\gls{ff} or to the cross-entropy over candidate values of the \gls{rgl}
+(Chapter~\ref{chap:rgl}); for these objectives, the argument of this subsection
+is limited to the greedy structure and to the implicit regularization described
+below. With a linear read-out, the prediction depends on the representation
+only through its projection onto the single direction given by the read-out
+weights, so the gradient of the local error with respect to the representation
+is a multiple of this direction. The update therefore mainly strengthens the
+variation along it, while the remaining $n^{(l)} - 1$ directions receive hardly
+any learning signal. A layer optimized to predict the target as precisely and
+as early as possible then has no incentive to develop them, even though they
+could carry finer details of the target \parencite[Sec.~2.3]{NIPS2006}. A
+classification objective with $C$ classes, in contrast, requires the
+representation to separate several classes and thereby makes use of more
+directions.
 
 \paragraph{Dimensional collapse.}
 The representations of a layer can be regarded as a cloud of points in a space
@@ -189,27 +178,23 @@ be encoded in the weak directions that are lost first \parencite{Hua2021}.
 
 \paragraph{Dimensional collapse in contrastive learning.}
 Jing et al.~\parencite{Jing2022} showed that dimensional collapse is a common
-problem of contrastive self-supervised learning. Although the negative data
-prevent the complete collapse, they found that a large part of the principal
-directions of the learned representations carries no variation at all, even in
-a network trained on ImageNet. They identified two causes. The first is a
-strong augmentation, which is specific to their setting. The second is an
-\emph{implicit regularization} of the training itself, which is the relevant
-one here, because it does not require that the objective suppresses any
-direction. It occurs even if the objective rewards variation in every
-direction. The mechanism can be described as ``the rich get richer''. If a
-network has several layers, the weights of a layer grow the faster the larger
-they already are, and this growth is additionally amplified by the size of the
-weights in the neighboring layers. A direction that is slightly stronger than
-the others at the start therefore pulls further and further ahead, while the
-weak directions remain close to their small initial values. In the product of
-the layers, only few strong directions remain, which is the dimensional
-collapse. Jing et al.~\parencite{Jing2022} proved this behavior for a network
-with two linear layers and demonstrated empirically that it also occurs in
-deeper networks with nonlinear activations, where the collapse becomes stronger
-with every additional layer \parencite[Sec.~5 and Appendix~C]{Jing2022}. For a
-single layer, in contrast, the strong directions are amplified faster, but none
-of the directions vanishes \parencite[Sec.~5.1]{Jing2022}.
+problem of contrastive self-supervised learning: although the negative data
+prevent a complete collapse, a large part of the principal directions of the
+learned representations carries no variation, even in a network trained on
+ImageNet. They identified two causes. The first, a strong augmentation, is
+specific to their setting. The second, an \emph{implicit regularization} of the
+training itself, is the relevant one here, because it occurs even if the
+objective rewards variation in every direction. The mechanism is ``the rich get
+richer'': across the layers, a direction that starts slightly stronger grows
+faster, amplified by the size of the weights in the neighboring layers, while
+the weak directions stay near their small initial values, so that in the
+product of the layers only few strong directions remain. Jing et
+al.~\parencite{Jing2022} proved this for a network with two linear layers and
+showed empirically that it also occurs in deeper networks with nonlinear
+activations, where the collapse grows with every additional layer
+\parencite[Sec.~5 and Appendix~C]{Jing2022}, whereas for a single layer the
+strong directions are amplified faster but none of them vanishes
+\parencite[Sec.~5.1]{Jing2022}.
 
 \subsection{Implications for the Forward-Forward Algorithm}
 \label{sec:relevance-ff}
@@ -229,104 +214,82 @@ networks in general.
 First, the local objective skews the spread of the representation of a layer
 towards the directions that it needs itself. In end-to-end training, a layer is
 at least rewarded by the following layers for preserving directions that they
-need, and the collapse occurs nevertheless \parencite[Sec.~5]{Jing2022}. In \gls{ff},
-this feedback is absent, since every layer is trained exclusively on its own
-objective with a stop-gradient on its input (Equation~\eqref{eq:gr-greedy-flow}).
-The update of a layer therefore reinforces the directions that reduce its own
-local loss, and no later layer asks for the remaining ones. For a local
-regression objective with a linear read-out, this is a single direction, as
-argued in Section~\ref{sec:greedy-representation-learning}. This step does not
-claim that one layer collapses on its own. The single-layer analysis of Jing et
-al.~\parencite[Sec.~5.1]{Jing2022} shows only that strong directions are
-amplified faster than weak ones while none of them vanishes, and the same holds
-here: the first step produces a skew of the spread, not yet a loss of
-directions. The collapse in the sense of Jing et al. is a property of coupled
-layers and is addressed in the next step. The skew is also expected to be
-modest after the first layer, since a direction loses its variation only
-gradually.
+need, and the collapse occurs nevertheless \parencite[Sec.~5]{Jing2022}; in
+\gls{ff}, this feedback is absent, since every layer is trained exclusively on
+its own objective with a stop-gradient on its input
+(Equation~\eqref{eq:gr-greedy-flow}). The update therefore reinforces the
+directions that reduce the local loss, a single direction for a local
+regression objective with a linear read-out
+(Section~\ref{sec:greedy-representation-learning}), and no later layer asks for
+the rest. This step does not claim that one layer collapses on its own: as in
+the single-layer analysis of Jing et al.~\parencite[Sec.~5.1]{Jing2022}, it
+produces a skew of the spread, not yet a loss of directions, and the skew is
+expected to be modest after the first layer. The collapse proper is a property
+of coupled layers and is addressed in the next step.
 
 Second, the skew is passed on and accumulates across the layers, which turns it
 into a collapse. In \gls{ff}, the layers are not coupled by gradients as in the
-analysis of Jing et al.~\parencite{Jing2022}, but they are coupled by their
-inputs, since every layer is trained on the output of its predecessor. The
-subsequent layer cannot repair what the first layer has lost. This
-can be illustrated with two stacked linear layers, as analyzed in the cited
-work. Let $\mathbf{W}^{(1)}$ denote the weight matrix of the first layer and
-$\mathbf{W}^{(2)}$ that of the second layer, such that an input $\mathbf{x}$ is
-mapped to $\mathbf{h}^{(1)} = \mathbf{W}^{(1)} \mathbf{x}$ and then to
-$\mathbf{h}^{(2)} = \mathbf{W}^{(2)} \mathbf{h}^{(1)} = \mathbf{W}^{(2)}
-    \mathbf{W}^{(1)} \mathbf{x}$, where the normalization between the layers is
-omitted. A matrix maps all inputs into a subspace of the output space, and the
-\emph{rank} of the matrix is the dimension of this subspace
-(Appendix~\ref{app:matrices}). It equals the number of independent directions
-that the matrix can transmit. If $\mathbf{W}^{(1)}$ has the rank $q$, all
-outputs $\mathbf{h}^{(1)}$ lie in an $q$-dimensional subspace, no matter how
-rich the input is. The second layer can only act on these outputs and therefore
-cannot create an output with more than $q$ independent directions. For the
-product of two matrices, this is expressed by the \emph{rank inequality}
+analysis of Jing et al.~\parencite{Jing2022} but by their inputs, since every
+layer is trained on the output of its predecessor, and the subsequent layer
+cannot repair what the first layer has lost. This can be illustrated with two
+stacked linear layers, $\mathbf{h}^{(1)} = \mathbf{W}^{(1)} \mathbf{x}$ and
+$\mathbf{h}^{(2)} = \mathbf{W}^{(2)} \mathbf{W}^{(1)} \mathbf{x}$ (normalization
+omitted). The \emph{rank} of a matrix is the number of independent directions
+that it can transmit (Appendix~\ref{app:matrices}). If $\mathbf{W}^{(1)}$ has
+rank $q$, all outputs $\mathbf{h}^{(1)}$ lie in a $q$-dimensional subspace, and
+the second layer cannot create more than $q$ independent directions from them.
+For the product, this is the \emph{rank inequality}
 (Equation~\eqref{eq:gr-rank-inequality}),
 \begin{equation}
     \label{eq:gr-rank-inequality}
     \operatorname{rank}(\mathbf{W}^{(2)} \mathbf{W}^{(1)}) \leq \min\bigl(\operatorname{rank}(\mathbf{W}^{(1)}), \operatorname{rank}(\mathbf{W}^{(2)})\bigr).
 \end{equation}
-No choice of $\mathbf{W}^{(2)}$ can thus restore a direction that $\mathbf{W}^{(1)}$ has
-removed. Since the number of independent directions of a representation cannot
-exceed the rank of the transformation that produced it, any reduction in the
-first layer is passed on to all subsequent layers, however small it is.
-Moreover, the second layer is itself trained greedily on an input that is
-already skewed. Its local objective again amplifies the few directions that
-suffice for it, now starting from a representation in which the others are
-already weak, and nothing in its objective restores them. The skew of the first
-step therefore compounds with every layer, so that directions are not only
-amplified unevenly but become negligible in the deeper layers. The collapse is therefore expected to be
-weak in the first layer and to grow with the depth of the network, which agrees
-with the observation of \parencite[Appendix~C]{Jing2022}.
+No choice of $\mathbf{W}^{(2)}$ can restore a direction that $\mathbf{W}^{(1)}$
+has removed, so any reduction in the first layer is passed on to all subsequent
+layers. Moreover, the second layer is itself trained greedily on an input that
+is already skewed, and its local objective again amplifies the few directions
+that suffice for it without restoring the others. The skew of the first step
+therefore compounds with every layer, so that directions become negligible in
+the deeper layers. The collapse is thus expected to be weak in the first layer
+and to grow with depth, which agrees with \parencite[Appendix~C]{Jing2022}.
 
 Third, the normalization between the layers cannot restore a lost direction
-either, but it is not neutral with respect to the distribution of the
-variation. L2 normalization rescales the activity vector of every sample with
-its own factor, and layer normalization additionally subtracts the mean over
-the units (Section~\ref{sec:ff-layer-norm}; Appendix~\ref{app:elementary}). Both operations act on every
-sample separately and cannot increase the rank of the matrix of
-representations, so that the rank inequality above is unaffected. They can,
-however, change the covariance spectrum, because the samples are weighted
-differently and, for layer normalization, the direction of the mean is removed,
-and thereby the share of the variation that the directions carry. Whether the
-normalization weakens the collapse is therefore an empirical question. In the
-trained networks of Chapter~\ref{chap:rgl}, the layer normalization raises the
-effective rank slightly (by about one unit in the median), but it leaves it far below the width of the first layer
+either. L2 normalization and layer normalization
+(Section~\ref{sec:ff-layer-norm}; Appendix~\ref{app:elementary}) both act on
+every sample separately and cannot increase the rank of the matrix of
+representations, so the rank inequality above is unaffected. They can, however,
+change the covariance spectrum, so whether they weaken the collapse is an
+empirical question. In the trained networks of Chapter~\ref{chap:rgl}, layer
+normalization raises the effective rank only slightly (by about one unit in the
+median) and leaves it far below the width of the first layer
 (Appendix~\ref{app:effective-rank-norm}).
 
 Taken together, every layer quickly learns the few directions that suffice for
-its local objective. The remaining directions, which would carry the finer
-details of the target, are neither amplified by the layer itself nor demanded
-by a subsequent layer. Based on the findings of
-Section~\ref{sec:greedy-representation-learning} and the supporting analysis of
-Jing et al.~\parencite{Jing2022}, it is concluded that a source for the lack of
-performance of \gls{ff} lies in lazy depth, caused by dimensional collapse, which
-results from its greedy, local, forward-only training. It does not necessarily
-result from the general design of \gls{ff} as a classification algorithm that
-requires positive and negative data. Since the three steps hold for
-forward-only networks in general, the problem is not specific to \gls{ff} but relates
-to the general issue of forward-only neural networks, of which \gls{ff} is naturally
-a part. This conclusion is plausible but not proven for \gls{ff}.
-Appendix~\ref{app:effective-rank} confirms that dimensional collapse occurs in
-the deeper layers of the \gls{ff} networks considered in this thesis
-(Table~\ref{tab:spectrum-collapse}): for \gls{ffbase}, the effective rank after training is about half of that at initialization in layers 2 and 3
-(median ratios $0.48$ and $0.51$). In the first layer, the reduction is weaker (median ratio $0.87$), which is in line with a collapse that builds up with depth
-rather than appearing immediately.
+its local objective, while the remaining directions, which would carry the
+finer details of the target, are neither amplified by the layer itself nor
+demanded by a subsequent one. Based on
+Section~\ref{sec:greedy-representation-learning} and the analysis of Jing et
+al.~\parencite{Jing2022}, it is concluded that a source of the weak performance
+of \gls{ff} is lazy depth, caused by dimensional collapse, which results from
+its greedy, local, forward-only training rather than from its design as a
+classification algorithm. Since the three steps hold for forward-only networks
+in general, the problem is not specific to \gls{ff}. This conclusion is
+plausible but not proven for \gls{ff}. Appendix~\ref{app:effective-rank}
+confirms that dimensional collapse occurs in the deeper layers of the \gls{ff}
+networks considered in this thesis (Table~\ref{tab:spectrum-collapse}): for
+\gls{ffbase}, the effective rank after training is about half of that at
+initialization in layers 2 and 3 (median ratios $0.48$ and $0.51$), and the
+reduction is weaker in the first layer (median ratio $0.87$), in line with a
+collapse that builds up with depth rather than appearing immediately.
 
-This finding determines how \gls{ff} is pursued further. If lazy depth is caused by
-the greedy, local structure and not by the use of positive and negative data,
-then an improvement of \gls{ff} has to counteract the collapse within this structure,
-instead of only changing the way in which negative data is generated. A remedy
-that delivers a global error signal to every layer would remove the cause but
-also the local training that defines \gls{ff}. Because the cause is shared by all
-forward-only networks, a remedy that works within the local structure is
-expected to benefit them as well. The next section therefore identifies the
-approach that best meets this requirement, and Section~\ref{sec:solution} then
-presents measures that address only the identified problem of lazy depth and
-its cause, the dimensional collapse, and leave the remaining design of the
-network, i.e., local training without a global error signal, untouched, which
-will be evaluated empirically for neural networks trained with \gls{ff} in
-Chapter~\ref{chap:experiments}.
+This finding determines how \gls{ff} is pursued further. If lazy depth is
+caused by the greedy, local structure and not by the use of positive and
+negative data, an improvement of \gls{ff} has to counteract the collapse within
+this structure instead of only changing how negative data is generated. A
+remedy that delivers a global error signal to every layer would remove the
+cause but also the local training that defines \gls{ff}. Because the cause is
+shared by all forward-only networks, a remedy that works within the local
+structure is expected to benefit them as well. The next section identifies the
+approach that best meets this requirement, and Section~\ref{sec:solution}
+presents the measures, which are evaluated for networks trained with \gls{ff}
+in Chapter~\ref{chap:experiments}.

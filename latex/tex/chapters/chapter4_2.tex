@@ -1,29 +1,26 @@
 \section{Results}
 \label{sec:exp-results}
 
-The results are presented in three parts: the predictive performance of the
-four methods, the lazy depth and dimensional collapse, and the computational
-cost. The comparison with \gls{ffr} follows in Section~\ref{sec:exp-ffr}, and
-the discussion of the findings and of the limitations in
-Section~\ref{sec:exp-discussion}.
+The results cover predictive performance, lazy depth and dimensional collapse,
+and computational cost; the comparison with \gls{ffr} follows in
+Section~\ref{sec:exp-ffr} and the discussion in Section~\ref{sec:exp-discussion}.
 
 \subsection{Predictive Performance}
 \label{sec:exp-performance}
-Table~\ref{tab:exp-results} lists the \gls{nrmse} and the \gls{nmae} of all
+Table~\ref{tab:exp-results} lists the \gls{nrmse} and \gls{nmae} of all
 methods. On Diabetes, Wine Quality and Appliances Energy, every method reaches
 an \gls{nrmse} between $0.72$ and $0.92$, so these targets are dominated by
 variation that none of the methods explains. On Concrete, Airfoil, Bike Sharing,
 both Energy Efficiency targets, Machine Tool Wear and UJIIndoorLoc (longitude),
 the target is a smooth function of the inputs, the best errors are below $0.3$,
-and the methods differ strongly. The ranking of the methods is the same for both
-error measures. The following discussion therefore refers to the \gls{nrmse} and
-to ratios of the $\mathrm{MSE}$, and the \gls{nmae} is mentioned where it adds
-information.
+and the methods differ strongly. Both error measures rank the methods
+identically, so the discussion refers to the \gls{nrmse} and to $\mathrm{MSE}$
+ratios.
 
 \begin{table}[t]
     \centering
     \caption{Normalized \acrshort{rmse} and normalized \acrshort{mae} on the test
-        split (standardized target, depth $L=3$, lower is better), mean over three
+        split (standardized target, depth $L=3$, lower is better), mean over the
         seeds. The best method of each target and error measure is printed in bold,
         the second best is underlined. Mean: arithmetic mean over the $14$
         targets. Rel.\ \acrshort{mse} / \acrshort{mae}: geometric mean over the
@@ -65,60 +62,52 @@ information.
 \end{table}
 
 \paragraph{Enhancements of \acrshort{ff}.}
-The first step lowers the error moderately: \gls{ffresda} has a lower mean
-\gls{nrmse} than \gls{ffbase} ($0.517$ against $0.574$), an $\mathrm{MSE}$ ratio of
-$0.78$ (a reduction of about $22\,\%$), and is better on $13$ of $14$ targets.
-The reduction exceeds the margin of Section~\ref{sec:exp-protocol} on seven
-targets (heating load, Superconductivity, Concrete, Airfoil, Auto MPG, Machine
-Tool Wear, UJIIndoorLoc longitude), and the only target on which \gls{ffresda} is
-worse is UJIIndoorLoc latitude (ratio $2.22$). Skip connections and residual
-cascade targets alone therefore lower the error of \gls{ffbase}, but they leave
-most of the gap to \gls{adambase}.
+\gls{ffresda} has a lower mean \gls{nrmse} than \gls{ffbase} ($0.517$ against
+$0.574$), an $\mathrm{MSE}$ ratio of $0.78$ (about $22\,\%$ lower), and is better
+on $13$ of $14$ targets. The reduction exceeds the margin of
+Section~\ref{sec:exp-protocol} on seven targets (heating load,
+Superconductivity, Concrete, Airfoil, Auto MPG, Machine Tool Wear, UJIIndoorLoc
+longitude); the only target on which \gls{ffresda} is worse is UJIIndoorLoc
+latitude (ratio $2.22$). Skip connections and residual cascade targets alone
+thus lower the error of \gls{ffbase} but leave most of the gap to
+\gls{adambase}.
 
 The \gls{rgl} lowers the error further. Its $\mathrm{MSE}$ is lower than that of
-\gls{ffbase} on $12$ of $14$ targets; the geometric mean ratio is $0.40$, a
-reduction of about $60\,\%$ (mean \gls{nrmse} $0.574 \to 0.413$), and relative to
+\gls{ffbase} on $12$ of $14$ targets; the geometric mean ratio is $0.40$ (about
+$60\,\%$ lower, mean \gls{nrmse} $0.574 \to 0.413$), and relative to
 \gls{ffresda} it is $0.51$ (better on $11$ of $14$). The reduction is largest
 where the target is nearly a deterministic function of the inputs (ratio $0.03$
 for the heating load, $0.15$ for Bike Sharing, $0.23$ for Superconductivity,
-$0.26$ for UJIIndoorLoc longitude and $0.31$ for Airfoil) and vanishes on
+$0.26$ for UJIIndoorLoc longitude, $0.31$ for Airfoil) and vanishes on
 noise-dominated targets ($1.30$ for Diabetes, $0.95$ for Wine Quality, $0.88$ for
 Appliances Energy). The \gls{rgl} is worse than \gls{ffbase} on Diabetes and on
 UJIIndoorLoc latitude (ratio $1.49$). The step from \gls{ffresda} to the \gls{rgl}
-changes several components at once (candidate scoring, contrastive objective on
-the residual, optimizer), and no ablation of the \gls{rgl} itself is part of the
-experiments, so the gain cannot be attributed to a single component.
+changes several components at once (candidate scoring, contrastive objective,
+optimizer) and no ablation of the \gls{rgl} itself is part of the experiments,
+so the gain cannot be attributed to a single component.
 
 \paragraph{Comparison with backpropagation.}
-\gls{adambase} is the reference of a network that receives a global error signal
-in every layer. Its mean \gls{nrmse} is $0.407$ against $0.413$ for the \gls{rgl},
-and the $\mathrm{MSE}$ of the \gls{rgl} is $1.15$ times that of \gls{adambase} in
-the geometric mean ($1.06$ in the median); for the \gls{nmae}, the factor is $1.08$.
+\gls{adambase} receives a global error signal in every layer. Its mean
+\gls{nrmse} is $0.407$ against $0.413$ for the \gls{rgl}, and the $\mathrm{MSE}$ of
+the \gls{rgl} is $1.15$ times that of \gls{adambase} in the geometric mean
+($1.06$ in the median); for the \gls{nmae}, the factor is $1.08$.
 \gls{adambase} is better on the smooth targets: the $\mathrm{MSE}$ of the \gls{rgl}
 is $5.9$ times that of \gls{adambase} on the cooling load, $2.5$ times on
 Airfoil, $1.4$ times on the heating load and on UJIIndoorLoc longitude, and $1.2$
 times on Concrete. The \gls{rgl} has a lower $\mathrm{MSE}$ on $5$ of $14$
-targets (a lower \gls{nmae} on $6$). On Diabetes, Wine Quality and Auto MPG,
-which are noisy or small, the difference is within the margin. On Machine Tool
-Wear and UJIIndoorLoc latitude it is beyond the margin, but a single seed of
-\gls{adambase} has a large error there (\gls{nrmse} $0.47$ of seed $44$ on
-Machine Tool Wear against $0.09$ and $0.14$, $1.02$ of seed $43$ on
-UJIIndoorLoc latitude, which is worse than the training mean). On the remaining
-targets (California Housing, Superconductivity, Bike Sharing, Appliances
-Energy), \gls{adambase} is ahead by $1$ to $16\,\%$ in $\mathrm{MSE}$, i.e.,
-within the margin. The \gls{rgl} does not reach the error of the network trained
-with backpropagation, but it closes about $86\,\%$ of the gap that separates
-\gls{ffbase} from it on the logarithmic scale of the $\mathrm{MSE}$ ratio ($2.9$
-for \gls{ffbase}, $1.15$ for the \gls{rgl}). No history of the test error over
-the epochs was recorded, so it is not known whether \gls{adambase} overfits in
-the last epochs on the targets where it is behind.
-
-\paragraph{Effect of the individual steps.}
-Table~\ref{tab:exp-ladder} summarizes the steps of the \gls{ff} family and the
-distance to \gls{adambase}. Relative to \gls{adambase}, the $\mathrm{MSE}$ of
-\gls{ffbase} is $2.9$ times, that of \gls{ffresda} $2.3$ times and that of the
-\gls{rgl} $1.15$ times as large, so that the \gls{rgl} closes about $86\,\%$ of
-the gap and \gls{ffresda} about $23\,\%$ (logarithmic scale of the ratios).
+targets (a lower \gls{nmae} on $6$). On Diabetes, Wine Quality and Auto MPG the
+difference is within the margin. On Machine Tool Wear and UJIIndoorLoc latitude
+it is beyond the margin, but a single seed of \gls{adambase} has a large error
+there (\gls{nrmse} $0.47$ of seed $44$ on Machine Tool Wear against $0.09$ and
+$0.14$; $1.02$ of seed $43$ on UJIIndoorLoc latitude, worse than the training
+mean). On California Housing, Superconductivity, Bike Sharing and Appliances
+Energy, \gls{adambase} is ahead by $1$ to $16\,\%$ in $\mathrm{MSE}$, within the
+margin. The \gls{rgl} does not reach backpropagation, but it closes about
+$86\,\%$ of the gap between \gls{ffbase} and \gls{adambase} on the logarithmic
+scale of the $\mathrm{MSE}$ ratio ($2.9$ for \gls{ffbase}, $1.15$ for the
+\gls{rgl}; \gls{ffresda}: about $23\,\%$, Table~\ref{tab:exp-ladder}). No history
+of the test error over the epochs was recorded, so it is not known whether
+\gls{adambase} overfits in the last epochs where it is behind.
 
 \begin{table}[htbp]
     \centering
@@ -145,30 +134,35 @@ the gap and \gls{ffresda} about $23\,\%$ (logarithmic scale of the ratios).
 \end{table}
 
 \paragraph{Overall ranking.}
-Within the \gls{ff} family, the expected ordering of the error, \gls{rgl} $<$
-\gls{ffresda} $<$ \gls{ffbase}, is confirmed, and each step is better on most
-targets ($13$ and $11$ of $14$). The exceptions are the noise-dominated targets
-and UJIIndoorLoc latitude. Relative to the established method, the \gls{rgl} does
-not win: it is about $7\,\%$ behind \gls{adambase} in \gls{rmse} and $8\,\%$ in the
-mean absolute error (geometric mean), because \gls{adambase} is better on the
-smooth targets and worse on the noisy ones. In total, the \gls{rgl} turns a
-\gls{ff} network that gains hardly anything from depth into one that approaches
-the backpropagated network of the same architecture, without reaching it on the
-smooth targets.
+Within the \gls{ff} family, the ordering \gls{rgl} $<$ \gls{ffresda} $<$
+\gls{ffbase} holds and each step is better on most targets ($13$ and $11$ of
+$14$); the exceptions are the noise-dominated targets and UJIIndoorLoc latitude.
+The \gls{rgl} does not beat \gls{adambase}: it is about $7\,\%$ behind in
+\gls{rmse} and $8\,\%$ in the mean absolute error (geometric mean), because
+\gls{adambase} is better on the smooth targets and worse on the noisy ones.
 
 \subsection{Lazy Depth and Dimensional Collapse}
 \label{sec:exp-depth}
-The main finding of this subsection is that the \gls{rgl} reduces the collapse of
-the representations of a forward-only network. In the \gls{ff} family, the
-effective rank of the layers falls the least with depth for the \gls{rgl}, more
-for \gls{ffresda} and most for \gls{ffbase}, in the same order in which the error
-decreases (Section~\ref{sec:exp-performance}). The deeper layers of the \gls{rgl}
-remove a larger share of the error of layer 1 than those of \gls{ffbase} and
-\gls{ffresda}, but the difference in the median is small, and lazy depth remains
-on the noise-dominated targets. The collapse is lowered, not eliminated. All
-analyses of this subsection use the networks of the first seed.
+The \gls{rgl} reduces the collapse of the representations of a forward-only
+network. In the \gls{ff} family, the effective rank falls the least with depth
+for the \gls{rgl}, more for \gls{ffresda} and most for \gls{ffbase}, in the order
+in which the error decreases (Section~\ref{sec:exp-performance}). The deeper
+layers of the \gls{rgl} remove a larger share of the error of layer 1, but the
+difference in the median is small and lazy depth remains on the noise-dominated
+targets: the collapse is lowered, not eliminated. All analyses of this
+subsection use the networks of the first seed.
 
-\begin{figure}[htbp]
+Figure~\ref{fig:exp-error-ratio} shows $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ for
+all methods and targets, and Figure~\ref{fig:exp-depth-collapse}\,(b) condenses it to
+one point per target and method. The median is $0.87$ for \gls{ffbase} and $1.05$ for
+\gls{ffresda}. For \gls{ffresda}, the deeper layers remove only about $5\,\%$ of the error of layer
+1 in the median, and the ratio stays below $1.4$ on every target. For \gls{ffbase}, the ratio is below $1$
+on $9$ of $14$ targets, i.e., a linear probe on layer 1 is better than the output of the
+network. The skip connections and the residual cascade targets thus lower the error
+(Table~\ref{tab:exp-results}) without a noticeable change in the use of depth. This is the lazy depth of
+Section~\ref{sec:greedy-representation-learning}.
+
+\begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{img/layer_error/layer1_error_ratio.pdf}
     \caption{Error of the first layer relative to the full network,
@@ -183,15 +177,6 @@ analyses of this subsection use the networks of the first seed.
     \label{fig:exp-error-ratio}
 \end{figure}
 
-Figure~\ref{fig:exp-error-ratio} shows $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ for
-all methods and targets, and Figure~\ref{fig:exp-depth-collapse}\,(b) condenses it to
-one point per target and method. The median is $0.87$ for \gls{ffbase} and $1.05$ for
-\gls{ffresda}. For \gls{ffresda}, the deeper layers remove only about $5\,\%$ of the error of layer
-1 in the median, and the ratio stays below $1.4$ on every target. For \gls{ffbase}, the ratio is below $1$
-on $9$ of $14$ targets, i.e., a linear probe on layer 1 is better than the output of the
-network. The skip connections and the residual cascade targets thus lower the error
-(Table~\ref{tab:exp-results}) without a noticeable change in the use of depth. This is the lazy depth of
-Section~\ref{sec:greedy-representation-learning}.
 For the \gls{rgl}, the median is $1.07$ (geometric mean $1.25$ against $1.06$ for
 \gls{ffresda} and $0.97$ for \gls{ffbase}), and the ratio exceeds $1.5$ on $3$ targets
 (heating load $4.01$, Bike Sharing $1.83$, Airfoil $1.68$), against none for \gls{ffresda}. On
@@ -202,7 +187,7 @@ Figure~\ref{fig:exp-overlay} shows the same effect over
 the layers: the test curves of \gls{ffresda} are flat after layer 1, whereas those of the \gls{rgl}
 still decrease from layer 1 to layer 2 on several targets (e.g., heating load, Airfoil, Bike Sharing).
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{img/depth_collapse/depth_collapse.pdf}
     \caption{(a) Median effective rank of the three hidden layers over the
@@ -212,7 +197,7 @@ still decrease from layer 1 to layer 2 on several targets (e.g., heating load, A
     \label{fig:exp-depth-collapse}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
     \includegraphics[width=0.64\textwidth]{img/layer_error/overlay/overlay_ff_rct.pdf}\\[1mm]
     \includegraphics[width=0.64\textwidth]{img/layer_error/overlay/overlay_ff_rgl.pdf}
@@ -224,12 +209,13 @@ still decrease from layer 1 to layer 2 on several targets (e.g., heating load, A
 \end{figure}
 
 \paragraph{Backpropagation.}
-\gls{adambase} shows the opposite of lazy depth on most targets: the median is $1.50$, the ratio exceeds $1.5$ on
-$7$ targets, and the deeper layers remove $33\,\%$ of the error of the layer-1 probe in the
-median (the \gls{rgl}: $7\,\%$). Since the probe on an untrained layer 1 is a weak
-reference, this is an upper bound, but it shows that backpropagation uses the
-depth that forward-only schemes leave largely unused. It does not use it on
-Diabetes, Wine Quality and Auto MPG ($0.72$, $0.68$ and $0.96$), where the third layer is no better than the first.
+\gls{adambase} shows the opposite of lazy depth on most targets: the median is
+$1.50$, the ratio exceeds $1.5$ on $7$ targets, and the deeper layers remove
+$33\,\%$ of the error of the layer-1 probe in the median (the \gls{rgl}:
+$7\,\%$). Since a probe on an untrained layer 1 is a weak reference, this is an
+upper bound, but backpropagation uses the depth that forward-only schemes leave
+largely unused. It does not on Diabetes, Wine Quality and Auto MPG ($0.72$,
+$0.68$, $0.96$).
 
 \paragraph{Spectra.}
 Table~\ref{tab:exp-spectrum} and Figure~\ref{fig:exp-depth-collapse}\,(a) give the
@@ -244,51 +230,68 @@ Section~\ref{sec:rgl-residual} that skip connections do not prevent the collapse
 within a layer. The effective rank of the \gls{rgl} does not fall: it is $10.3$, $12.3$ and $9.5$, i.e., $92\,\%$ of its layer-1 value
 in layer 3. The collapse in the deeper layers is thus reduced from \gls{ffbase} over \gls{ffresda} to the \gls{rgl}, in the order of the error.
 
-The comparison with the untrained network of the same initialization
-shows that the training produces the collapse in the deeper layers for \gls{ffbase} and \gls{adambase}: the median
-effective rank of layers 2 and 3 falls from $11.4$ and $5.5$ to $3.5$ and $2.5$ for \gls{ffbase}
-and from $10.8$ and $7.0$ to $7.5$ and $3.2$ for \gls{adambase}. For \gls{ffresda} and the \gls{rgl}, the
-change in layer 3 is small ($-10\,\%$ and $-4\,\%$). The rank of layer 1 falls for all four methods.
+Against the untrained network of the same initialization, training produces
+the collapse in the deeper layers for \gls{ffbase} and \gls{adambase}: the median
+effective rank of layers 2 and 3 falls from $11.4$ and $5.5$ to $3.5$ and $2.5$
+for \gls{ffbase} and from $10.8$ and $7.0$ to $7.5$ and $3.2$ for
+\gls{adambase}. For \gls{ffresda} and the \gls{rgl}, the change in layer 3 is
+small ($-10\,\%$ and $-4\,\%$). The rank of layer 1 falls for all four methods.
 
-A low and decreasing effective rank of the deeper layers is not sufficient for
-lazy depth. \gls{adambase} has a decreasing effective rank ($9.2$, $7.5$, $3.2$) but does not
-show lazy depth on most targets (median ratio $1.50$), whereas \gls{ffbase} and
-\gls{ffresda} show both. A possible reason is that
-the layers before a scalar output need few directions, so that a low rank is not
-harmful per se. The effective rank therefore says whether the collapse grows
-with depth, but not whether the layers are useful.
+A low and decreasing effective rank is not sufficient for lazy depth:
+\gls{adambase} has a decreasing effective rank ($9.2$, $7.5$, $3.2$) but no lazy
+depth on most targets (median ratio $1.50$), whereas \gls{ffbase} and
+\gls{ffresda} show both. Layers before a scalar output may need few directions,
+so the effective rank says whether the collapse grows with depth, not whether
+the layers are useful.
 
-Figure~\ref{fig:exp-spectrum} shows the spectra on Concrete. In \gls{ffbase}, the spectrum of layer 3 falls
-steeply: the effective ranks of the three layers are $9.6$, $5.3$ and $4.1$, the $16$ units of layer 3 reach $99\,\%$ of the variance
-with $8$ directions, and its largest eigenvalue carries $43\,\%$. \gls{adambase} shows
-a similar pattern in layer 3 ($6.0$, $44\,\%$), and \gls{ffresda} lies in between ($10.5$, $7.6$, $5.5$; $45\,\%$ in layer 3). The spectra of the \gls{rgl} are
-smooth and decay without a knee, the three layers nearly coincide ($11.1$, $12.4$, $10.5$), and the largest eigenvalue carries about
-$22\,\%$ in every layer. The \gls{rgl} lowers the error on Concrete clearly (\gls{nrmse} $0.330$ against $0.575$ for \gls{ffbase}), so that the
-example is representative for the targets with a clear improvement. It is one dataset and agrees with the medians of Table~\ref{tab:exp-spectrum} only qualitatively.
+Figure~\ref{fig:exp-spectrum} shows the spectra on Concrete, where the
+\gls{rgl} lowers the error clearly (\gls{nrmse} $0.330$ against $0.575$ for
+\gls{ffbase}). In \gls{ffbase}, the spectrum of layer 3 falls steeply: the
+effective ranks are $9.6$, $5.3$ and $4.1$, the $16$ units of layer 3 reach
+$99\,\%$ of the variance with $8$ directions, and its largest eigenvalue carries
+$43\,\%$. \gls{adambase} is similar in layer 3 ($6.0$, $44\,\%$) and \gls{ffresda}
+lies in between ($10.5$, $7.6$, $5.5$; $45\,\%$). The spectra of the \gls{rgl}
+decay smoothly without a knee, the three layers nearly coincide ($11.1$, $12.4$,
+$10.5$), and the largest eigenvalue carries about $22\,\%$ in every layer. This
+is one dataset and agrees with the medians of Table~\ref{tab:exp-spectrum} only
+qualitatively.
 
-\begin{figure}[htbp]
+\begin{figure}[t]
     \centering
-    \includegraphics[width=0.64\textwidth]{img/spectrum/ff_base_Concrete_Compressive_Strength.pdf}\\[1mm]
-    \includegraphics[width=0.64\textwidth]{img/spectrum/ff_rct_Concrete_Compressive_Strength.pdf}\\[1mm]
-    \includegraphics[width=0.64\textwidth]{img/spectrum/ff_rgl_Concrete_Compressive_Strength.pdf}\\[1mm]
-    \includegraphics[width=0.64\textwidth]{img/spectrum/adam_basic_Concrete_Compressive_Strength.pdf}
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/spectrum/ff_base_Concrete_Compressive_Strength.pdf}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/spectrum/ff_rct_Concrete_Compressive_Strength.pdf}
+    \end{minipage}
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/spectrum/ff_rgl_Concrete_Compressive_Strength.pdf}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/spectrum/adam_basic_Concrete_Compressive_Strength.pdf}
+    \end{minipage}
     \caption{Normalized covariance spectrum (a) and cumulative explained variance
-        (b) of the three hidden layers on Concrete. From top to bottom:
+        (b) of the three hidden layers on Concrete. From left to right and top to bottom:
         \acrshort{ffbase}, \acrshort{ffresda}, \acrshort{rgl}, \acrshort{adambase}. Dotted: the untrained network with
         the same initialization (not drawn for the \acrshort{rgl}, see Table~\ref{tab:exp-spectrum}).
         The panel titles of \acrshort{ffbase} and \acrshort{adambase} may show their former names Forward-Once and Adam.}
     \label{fig:exp-spectrum}
 \end{figure}
 
-The improvement of the \gls{rgl} is accompanied by a restoration of the spectrum
-in the deeper layers, which is stronger than that of \gls{ffresda}, in agreement with
-Section~\ref{sec:rgl-residual}. Whether this restoration causes the lower error is not shown.
-A plausible mechanism is that a layer trained on the residual of the shallower layers has a task that these have
-not solved and is rewarded for representing the directions this task needs. Spectra
-only show whether a representation is isotropic, not whether it is
-useful for the target, so this reading is a hypothesis. The effective ranks of
-\gls{ffbase} and \gls{ffresda} (L2 normalization), of the \gls{rgl} (layer normalization) and
-of \gls{adambase} (none) also differ in normalization, and differences of one or two units are not interpreted.
+The improvement of the \gls{rgl} is accompanied by a restoration of the
+spectrum in the deeper layers that is stronger than that of \gls{ffresda}, but
+whether it causes the lower error is not shown. A plausible mechanism is that a
+layer trained on the residual of the shallower layers is rewarded for
+representing the directions that task needs; spectra only show isotropy, not
+usefulness for the target, so this is a hypothesis. The methods also differ in
+normalization (L2, layer normalization, none), so differences of one or two
+units are not interpreted.
 
 \begin{table}[htbp]
     \centering
@@ -321,26 +324,22 @@ of \gls{adambase} (none) also differ in normalization, and differences of one or
 \label{sec:exp-cost}
 Table~\ref{tab:exp-cost} lists the cost on California Housing as a medium-sized
 example, with the median over all targets of the training cost relative to
-\gls{ffbase}. The training of \gls{ffbase} needs $71$ GFLOPs, $3.0$ times fewer than
-that of \gls{adambase} ($213$ GFLOPs), and \gls{ffresda} is cheaper still ($53$ GFLOPs, a median of
-$0.75$ times \gls{ffbase}). The basic \gls{ff} variants are cheaper because an update consists of a
-forward pass and a local rule per layer, without a backward pass through all layers and
-without a second pass for negative data. This is a property of the measured
-implementations: Hinton describes \gls{ff} as comparable in speed to backpropagation and
-somewhat slower on his toy problems~\parencite{hinton2022forward}. The \gls{rgl} is
-more expensive, because it scores $41$ candidates per sample and refits the candidate ranges once per epoch.
-It needs $247$ GFLOPs, $3.3$ times \gls{ffbase} in the median (between $1.7$ and $3.5$ over the targets) and
-$1.12$ times \gls{adambase} (between $0.58$ and $1.17$).
-
-The training \glspl{flop} correlate somewhat with the error across the methods: the two most expensive
-methods, the \gls{rgl} and \gls{adambase}, have the lowest mean \gls{nrmse} ($0.413$ and $0.407$), the
-cheapest method, \gls{ffbase}, one of the highest ($0.574$). \gls{ffresda} is the exception. It needs about
-$25\,\%$ fewer operations than \gls{ffbase} and nevertheless has a $9.9\,\%$ lower mean \gls{nrmse} ($0.517$ against $0.574$),
-i.e., a $22\,\%$ lower $\mathrm{MSE}$, so that the two principles lower the error while saving computation.
-The \gls{rgl} pays $3.3$ times the operations of \gls{ffbase} for a $28\,\%$ lower \gls{nrmse} ($60\,\%$ lower $\mathrm{MSE}$)
-and about $4.7$ times the operations of \gls{ffresda} ($247/53$ GFLOPs) for its further gain.
-Since wall-clock time was not measured, the \glspl{flop} only indicate the order of the training times, which also depend on
-memory access, vectorization and the overhead per update.
+\gls{ffbase}. The training of \gls{ffbase} needs $71$ GFLOPs, $3.0$ times fewer
+than \gls{adambase} ($213$ GFLOPs), and \gls{ffresda} is cheaper still ($53$
+GFLOPs, a median of $0.75$ times \gls{ffbase}), because an update consists of a
+forward pass and a local rule per layer without a backward pass or a second pass
+for negative data. This is a property of the measured implementations; Hinton
+describes \gls{ff} as comparable in speed to backpropagation and somewhat slower
+on his toy problems~\parencite{hinton2022forward}. The \gls{rgl} scores $41$
+candidates per sample and refits the candidate ranges once per epoch: it needs
+$247$ GFLOPs, $3.3$ times \gls{ffbase} in the median (between $1.7$ and $3.5$
+over the targets) and $1.12$ times \gls{adambase} (between $0.58$ and $1.17$).
+\gls{ffresda} saves about $25\,\%$ of the operations of \gls{ffbase} while
+lowering the $\mathrm{MSE}$ by $22\,\%$; the \gls{rgl} pays $3.3$ times the
+operations of \gls{ffbase} for a $60\,\%$ lower $\mathrm{MSE}$ ($28\,\%$ lower
+\gls{nrmse}) and about $4.7$ times those of \gls{ffresda} ($247/53$ GFLOPs) for its
+further gain. Wall-clock time was not measured, so the \glspl{flop} only
+indicate the order of the training times.
 
 \begin{table}[htbp]
     \centering
@@ -364,15 +363,17 @@ memory access, vectorization and the overhead per update.
     \end{tabular}
 \end{table}
 
-The inference cost shows the price of the candidate scoring. The \gls{rgl} needs about
-$173$ kFLOPs per sample, $25$ times the value of \gls{ffbase} in the
-median (between $4.0$ and $27.6$ times, the smallest factor for UJIIndoorLoc with its $520$ inputs),
-whereas all other methods need $6.4$ to $7.9$ kFLOPs on this dataset, because the
-goodness of every layer is evaluated for all $M=41$ candidates
-(Section~\ref{sec:rgl-training}). The \gls{rgl} also has the largest model state
-($139$ KiB against $25$ KiB for \gls{ffbase}), as it keeps two moment estimates of the
-optimizer per weight and the precomputed candidate codes. The memory per update step is small for all methods:
-$0.05$ to $0.14$ MiB on California Housing for the other methods (up to $0.4$ MiB for \gls{ffbase} and \gls{ffresda} and $1.83$ MiB for \gls{adambase} on UJIIndoorLoc),
-whereas the peak of the \gls{rgl} is $1.4$ to $2.0$ MiB for all targets, bounded by the
-activity array of one mini-batch of $B \times M \times n$ values
-(Section~\ref{sec:rgl-optimization}), i.e., $27$ times that of \gls{ffbase} in the median.
+The inference cost shows the price of the candidate scoring. The \gls{rgl} needs
+about $173$ kFLOPs per sample, $25$ times the value of \gls{ffbase} in the
+median (between $4.0$ and $27.6$ times, the smallest factor for UJIIndoorLoc
+with its $520$ inputs), whereas all other methods need $6.4$ to $7.9$ kFLOPs on
+this dataset, because the goodness of every layer is evaluated for all $M=41$
+candidates (Section~\ref{sec:rgl-training}). The \gls{rgl} also has the largest
+model state ($139$ KiB against $25$ KiB for \gls{ffbase}), as it keeps two moment
+estimates per weight and the precomputed candidate codes. The memory per update
+step is small for all methods: $0.05$ to $0.14$ MiB on California Housing for the
+other methods (up to $0.4$ MiB for \gls{ffbase} and \gls{ffresda} and $1.83$ MiB
+for \gls{adambase} on UJIIndoorLoc), whereas the peak of the \gls{rgl} is $1.4$ to
+$2.0$ MiB for all targets, bounded by the activity array of one mini-batch of
+$B \times M \times n$ values (Section~\ref{sec:rgl-optimization}), i.e., $27$ times
+that of \gls{ffbase} in the median.

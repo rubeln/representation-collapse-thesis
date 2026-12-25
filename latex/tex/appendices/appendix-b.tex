@@ -3,8 +3,9 @@
 
 This appendix collects plots and tables that support the analysis in the main
 text. They are not needed to follow the argument itself. The values are
-those of the networks of the first seed; the per-dataset values are also in
-\texttt{img/spectrum/*.csv}.
+those of the networks of the first seed. Ratios are formed per dataset, and the
+medians over the datasets are given; they therefore differ from the ratios of
+the median ranks of Table~\ref{tab:exp-spectrum}.
 
 \section{Effective Rank after Training}
 \label{app:effective-rank}
@@ -70,7 +71,7 @@ after the layer normalization of Equation~\eqref{eq:rgl-hand-over}, i.e., of
 $\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ and of
 $\mathbf{h}^{(l)}$. The effective rank is that of Appendix~\ref{app:erank}, as in
 Table~\ref{tab:spectrum-collapse}, and the representations are evaluated on the
-fit set of the networks of the first seed (script \texttt{fig\_spectrum\_init.py}).
+fit set of the networks of the first seed.
 
 The normalization is not neutral with respect to the spectrum. It raises the
 effective rank on $10$ of $14$ datasets in $L_1$ and on $13$ in $L_2$ and

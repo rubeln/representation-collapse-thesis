@@ -3,46 +3,35 @@
 
 \usetikzlibrary{arrows.meta, positioning, calc}
 This chapter describes how a neural network is trained for scalar regression
-with the \gls{ff} algorithm in such a way that the two problems
-identified in Chapter~2 are addressed: the lack of a natural construction of
-negative data for a continuous target, and the lazy depth that
-results from dimensional collapse in greedy, local training. The method is referred to as the
-\gls{rgl}. It retains the defining properties of
-\gls{ff}, namely a goodness function, a contrast between positive and negative data,
-and strictly local weight updates without any error signal that is propagated
-backwards~\parencite{hinton2022forward}. The two principles of Section~\ref{sec:solution}, residual cascade
-targets and input skip connections, are realized as part of the architecture.
-The version presented in this chapter is the simplest variant of the solution
-found in the course of this research. It contains the components that are
-required to apply the two principles to scalar regression by the scoring of
-candidate values, and no further refinements of the training. A basic
-implementation that adds only input skip connections and a residual readout to
-basic \gls{ff} serves as the test of the principles alone. The \gls{rgl}
-extends this basis by the scoring of candidate values, so that the residual
-target becomes part of the objective of every layer, and it serves to
-demonstrate the potential of the proposed solution. The comparison between the
-basic implementation and the \gls{rgl}, together with further methods, is carried out
-in Chapter~\ref{chap:experiments} in order to assess the position of the algorithm relative to the
-state of the art.
+with the \gls{ff} algorithm so that the two problems identified in
+Chapter~\ref{chap:limitations} are addressed: the lack of a natural
+construction of negative data for a continuous target, and the lazy depth that
+results from dimensional collapse in greedy, local training. The method is
+referred to as the \gls{rgl}. It retains the defining properties of \gls{ff},
+namely a goodness function, a contrast between positive and negative data, and
+strictly local weight updates without any error signal that is propagated
+backwards~\parencite{hinton2022forward}, and it realizes the two principles of
+Section~\ref{sec:solution}, residual cascade targets and input skip
+connections, as part of the architecture.
 
-The role of the two methods in that comparison is different. The basic
-implementation (\gls{ffresda} in Chapter~\ref{chap:experiments}) is the test of
-the principles alone: it shows whether residual cascade targets and input skip
-connections improve \gls{ff} without any other change. The \gls{rgl} shows how
-far the error of forward-only training can be lowered once the finding on lazy
-depth and dimensional collapse is built into the objective of every layer. Its
-training is deliberately simple: the number of epochs is fixed, the weights of
-the last epoch are kept, and all layers are used. This keeps the mechanism free
-of further components, but nothing in the training guards against layers that fit
-the training data increasingly well at the expense of generalization, or against
-a deeper layer that fits noise (Sections~\ref{sec:rgl-residual}
-and~\ref{sec:rgl-inference}).
+The chapter presents the simplest variant of the solution found in the course
+of this research. A basic implementation that adds only input skip connections
+and a residual readout to basic \gls{ff} (\gls{ffresda} in
+Chapter~\ref{chap:experiments}) serves as the test of the principles alone,
+whereas the \gls{rgl} extends it by the scoring of candidate values, so that
+the residual target becomes part of the objective of every layer and the
+potential of the solution can be demonstrated. The two methods are compared,
+together with further methods, in Chapter~\ref{chap:experiments}. The training
+of the \gls{rgl} is deliberately simple: the number of epochs is fixed, the
+weights of the last epoch are kept, and all layers are used, so that nothing in
+the training guards against a deeper layer that fits noise
+(Sections~\ref{sec:rgl-residual} and~\ref{sec:rgl-inference}).
 
 \paragraph{Idea.}
 Hinton's original formulation of \gls{ff} classifies a sample by appending every
 possible label to it and selecting the label that yields the highest goodness
 \cite{hinton2022forward}. For a continuous target, this enumeration is not
-possible, which was identified as the first problem in Chapter~2. The \gls{rgl}
+possible, which was identified as the first problem in Chapter~\ref{chap:limitations}. The \gls{rgl}
 transfers the idea to the continuum. Every layer is given the input
 $\mathbf{x}$ together with a \emph{candidate value} $v \in \mathbb{R}$ and
 assesses whether $v$ is a plausible target for $\mathbf{x}$. For a fixed input,
@@ -117,33 +106,31 @@ et al.~\parencite{Liu2026}.
 \end{figure}
 
 \paragraph{Overview.}
-The following overview is simplified. It omits the normalization of the
+The following overview is simplified; it omits the normalization of the
 hand-over representation, which is described in the following sections. The
-network consists of $L$ layers, which are trained one after
+network consists of $L$ layers, trained one after
 another~\parencite{NIPS2006}, each for a fixed number of epochs, since no error
-signal is passed backwards and the
-input and the target of a layer therefore depend only on layers that are
-already finished (Figure~\ref{fig:rgl-overview}). Layer $l$ is not trained on
-the target $y$ but on the \emph{residual target} $t^{(l)}$
-(Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001}, i.e., the
-part of $y$ that the layers $1,\ldots,l-1$ have not explained. Its landscape is
-trained to favor $t^{(l)}$ over the other candidates, and the goodness-weighted
-mean of the candidates~\parencite{Rothe2016} is the local prediction $r^{(l)}$
-of the layer. After the training of a layer, its weights are frozen, its
-prediction is subtracted from the residual target, and the next layer is
-trained on the remaining residual with a candidate range that is adapted to it.
-The prediction of the network is the sum of the local predictions of all
-layers. The input $\mathbf{x}$ is passed to every layer in addition to the
-representation of its predecessor~\parencite{He2016,Huang2017}. The number of
-units $n^{(l)}$ of a layer is a free hyperparameter, and the layers need not
-have the same width, because the layers are connected only through the
-representation $\mathbf{h}^{(l)}$ of dimension $n^{(l)}$, which enters the
-context of the next layer (Section~\ref{sec:rgl-context}). The following
-sections describe the individual components in the order in which they are
-needed: Section~\ref{sec:rgl-data} the data, the candidates and the contrast,
-Section~\ref{sec:rgl-layer} the structure of a single layer,
-Section~\ref{sec:rgl-training} its local training, and
-Section~\ref{sec:rgl-cascade} the readout, the cascade and the inference.
+signal is passed backwards and the input and the target of a layer therefore
+depend only on layers that are already finished
+(Figure~\ref{fig:rgl-overview}). Layer $l$ is trained not on the target $y$ but
+on the \emph{residual target} $t^{(l)}$
+(Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001}, the part of
+$y$ that the layers $1,\ldots,l-1$ have not explained; its landscape is trained
+to favor $t^{(l)}$ over the other candidates, and the goodness-weighted mean of
+the candidates~\parencite{Rothe2016} is the local prediction $r^{(l)}$. After a
+layer is trained, it is frozen, its prediction is subtracted from the residual
+target, and the next layer is trained on the remaining residual with a
+candidate range adapted to it. The prediction of the network is the sum of the
+local predictions, and the input $\mathbf{x}$ reaches every layer in addition
+to the representation of its predecessor~\parencite{He2016,Huang2017}. The
+widths $n^{(l)}$ are free hyperparameters and need not be equal, since the
+layers are connected only through the representation $\mathbf{h}^{(l)}$ of
+dimension $n^{(l)}$ (Section~\ref{sec:rgl-context}). The following sections
+describe the components in the order in which they are needed: the data,
+candidates and contrast (Section~\ref{sec:rgl-data}), the structure of a single
+layer (Section~\ref{sec:rgl-layer}), its local training
+(Section~\ref{sec:rgl-training}), and the readout, cascade and inference
+(Section~\ref{sec:rgl-cascade}).
 
 \input{chapters/chapter3_1}
 

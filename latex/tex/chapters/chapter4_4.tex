@@ -2,69 +2,73 @@
 \label{sec:exp-discussion}
 
 \paragraph{Findings.}
-The expected ordering of the error within the \gls{ff} family is confirmed
+The expected ordering within the \gls{ff} family is confirmed
 (Section~\ref{sec:exp-performance}): the geometric mean $\mathrm{MSE}$ ratio to
-\gls{ffbase} is $0.78$ for \gls{ffresda} ($13$ of $14$ targets better) and $0.40$ for the
-\gls{rgl} ($12$ of $14$), a reduction of about $60\,\%$. The $\mathrm{MSE}$ of the \gls{rgl} is $1.15$
-times that of the network trained with backpropagation, \gls{adambase}, which it
-beats on $5$ of $14$ targets, so that it closes about $86\,\%$ of the gap between
-\gls{ffbase} and \gls{adambase} without reaching it on the smooth targets. Skip
-connections and residual cascade targets alone bring a part of the gain; the larger part appears
-when the residual target is part of a contrastive objective of every layer, with the
-reservation that this step changes several components at once. Applying the same
-measures to the network trained with backpropagation did not improve it,
-which is plausible because they compensate for a missing global error signal
+\gls{ffbase} is $0.78$ for \gls{ffresda} ($13$ of $14$ targets better) and $0.40$
+for the \gls{rgl} ($12$ of $14$). The \gls{rgl} reaches $1.15$ times the
+$\mathrm{MSE}$ of \gls{adambase}, beats it on $5$ of $14$ targets, and closes about
+$86\,\%$ of the gap between \gls{ffbase} and \gls{adambase} without reaching it on
+the smooth targets. The two principles alone bring a part of the gain; the
+larger part appears when the residual target is part of a contrastive objective
+of every layer, a step that changes several components at once. The same
+measures did not improve the backpropagated network, which is plausible because
+they compensate for a missing global error signal
 (Section~\ref{sec:exp-methods}).
 
-The training of \gls{ffbase} and \gls{ffresda} needs $3$ to $4$ times fewer operations
-than that of \gls{adambase}, whereas the training of the \gls{rgl} needs about
-$1.1$ times its operations (Section~\ref{sec:exp-cost}). The training operations
-correlate with the error, with \gls{ffresda} as the exception: it lowers the error of
-\gls{ffbase} with about $25\,\%$ fewer operations. The price of the \gls{rgl} is an inference
-cost that is about $25$ times higher than for \gls{ffbase} and the largest memory per
-update ($1.4$ to $2.0$ MiB).
+\gls{ffbase} and \gls{ffresda} need $3$ to $4$ times fewer training operations than
+\gls{adambase}, the \gls{rgl} about $1.1$ times (Section~\ref{sec:exp-cost}); the
+training operations correlate with the error except for \gls{ffresda}, which
+lowers the error with about $25\,\%$ fewer operations than \gls{ffbase}. The price
+of the \gls{rgl} is an inference cost about $25$ times that of \gls{ffbase} and the
+largest memory per update ($1.4$ to $2.0$ MiB).
 
 The evidence on lazy depth and dimensional collapse
-(Section~\ref{sec:exp-depth}) is positive but partial. The expectation of
-Chapter~\ref{chap:limitations} that a remedy within the greedy, local structure reduces
-the collapse is confirmed in the order \gls{ffbase}, \gls{ffresda}, \gls{rgl}: the effective rank of layer 3 relative to layer 1 rises from $0.32$ over
-$0.56$ to $0.92$, while the error falls in the same order. The deeper layers are used more by the \gls{rgl} than by \gls{ffbase} and \gls{ffresda} (median
-ratio $1.07$ against $0.87$ and $1.05$), but the difference in the median is small and
-concentrated on the smooth targets (heating load $4.0$, Bike Sharing $1.8$, Airfoil $1.7$). Lazy depth remains on the
-noise-dominated targets, and the absolute effective rank of the layers is low ($10.3$ of $64$ in layer 1).
-It is therefore established for the three layers and the datasets of this chapter that the
-\gls{rgl} avoids a growth of the collapse, whereas it is not shown that
-the improvement of the error is caused by it. The backpropagated network has an
-equally low and decreasing effective rank ($9.2$, $7.5$, $3.2$) without showing lazy depth, so that the
-rank alone does not predict whether the layers are useful.
+(Section~\ref{sec:exp-depth}) is positive but partial. The effective rank of
+layer 3 relative to layer 1 rises from $0.32$ over $0.56$ to $0.92$ for
+\gls{ffbase}, \gls{ffresda} and \gls{rgl}, while the error falls in the same
+order. The deeper layers are used more by the \gls{rgl} (median ratio $1.07$
+against $0.87$ and $1.05$), but the difference in the median is small and
+concentrated on the smooth targets (heating load $4.0$, Bike Sharing $1.8$,
+Airfoil $1.7$); lazy depth remains on noise-dominated targets, and the absolute
+effective rank is low ($10.3$ of $64$ in layer 1). It is established for the
+three layers and datasets of this chapter that the \gls{rgl} avoids a growth of
+the collapse, not that the improvement of the error is caused by it; the
+backpropagated network has an equally low and decreasing effective rank
+($9.2$, $7.5$, $3.2$) without lazy depth, so the rank alone does not predict
+whether layers are useful.
 
-The \gls{rgl} is not better than the \gls{ffr} of Liu et al., the strongest \gls{ff} approach to
-regression, on any of the three common datasets
-(Section~\ref{sec:exp-ffr}): the difference is within the protocol effects on Appliances Energy (factor $1.20$ in
-$\mathrm{MSE}$) and larger on Machine Tool Wear ($3.6$) and UJIIndoorLoc ($28$). The comparison relies on the published numbers,
-since the code of the \gls{ffr} is not available, and it stems from a different
-protocol, in particular on UJIIndoorLoc, where this thesis uses the harder fixed test
-set of the data set, and where the backpropagated network is even further from the \gls{ffr}. It is therefore no ranking of the two methods.
+The \gls{rgl} is not better than the \gls{ffr} on any of the three common datasets
+(Section~\ref{sec:exp-ffr}): the difference is within the protocol effects on
+Appliances Energy (factor $1.20$ in $\mathrm{MSE}$) and larger on Machine Tool
+Wear ($3.6$) and UJIIndoorLoc ($28$). Because the comparison relies on published
+numbers from a different protocol, it is no ranking of the two methods.
 
 \paragraph{Limitations.}
-The results rest on three seeds per target, which gives only a coarse estimate of the
-variation, and differences below the margin of
-Section~\ref{sec:exp-protocol} are not interpreted. A single failed seed of \gls{adambase}
-(UJIIndoorLoc latitude, Machine Tool Wear) shifts the means of that method markedly. The analyses of the layers and the
-spectra and the cost measurements use one seed, and the spectrum of the untrained
-\gls{rgl} was computed only for the effective rank (Table~\ref{tab:exp-spectrum}). The \gls{rgl} has no selection
-on held-out data, which makes the ablation within the \gls{ff} family fairer but
-leaves it exposed to overfitting in later epochs and layers, and the same holds for
-\gls{adambase} with its weights of the last epoch; no history of the test error was recorded to examine this. The hyperparameters were not tuned
-systematically, and the training budgets differ between the methods. The gains
-of the \gls{rgl} cannot be attributed to individual components, as no ablation of
-the \gls{rgl} itself was carried out. The analysis of dimensional collapse rests on
-the effective rank of three layers and on one example dataset for the spectra.
-Only \gls{ff} networks were examined: the expectation of Chapter~\ref{chap:limitations}
-that a remedy within the greedy, local structure helps forward-only networks in general is not
-tested here, and neither are variants of the \gls{rgl} such as soft targets, selection
-on a validation set, or other ways of passing information between the layers. The comparison with
-the \gls{ffr} is limited to published numbers under a different protocol.
-Finally, the benchmarks are small tabular datasets with at most about
-$21\,000$ samples and networks of three layers, and it is unknown whether the
-findings hold for larger networks or other data.
+\begin{itemize}
+    \item \emph{Statistical power:} multiple seeds give only a coarse estimate
+          of the variation, differences below the margin of
+          Section~\ref{sec:exp-protocol} are not interpreted, and a single failed
+          seed of \gls{adambase} (UJIIndoorLoc latitude, Machine Tool Wear) shifts
+          its means markedly. Layer-wise analyses, spectra and cost measurements
+          use one seed, and the spectrum of the untrained \gls{rgl} was computed
+          only for the effective rank (Table~\ref{tab:exp-spectrum}).
+    \item \emph{No selection on held-out data:} this makes the ablation within
+          the \gls{ff} family fairer but leaves the \gls{rgl} and \gls{adambase}
+          exposed to overfitting in later epochs and layers; no test-error
+          history was recorded.
+    \item \emph{Tuning and attribution:} hyperparameters were not tuned
+          systematically, training budgets differ between methods, and the gains
+          of the \gls{rgl} cannot be attributed to individual components since no
+          ablation of the \gls{rgl} itself was carried out.
+    \item \emph{Collapse analysis:} it rests on the effective rank of three
+          layers and, for the spectra, one example dataset; it shows isotropy,
+          not usefulness for the target.
+    \item \emph{Scope:} only \gls{ff} networks were examined, so the expectation
+          of Chapter~\ref{chap:limitations} for forward-only networks in general
+          is not tested, nor are variants of the \gls{rgl} (soft targets,
+          validation-based selection, other ways of passing information). The
+          benchmarks are small tabular datasets (at most about $21\,000$ samples)
+          with three-layer networks.
+    \item \emph{FFR comparison:} limited to published numbers under a different
+          protocol (Section~\ref{sec:exp-ffr-comparability}).
+\end{itemize}

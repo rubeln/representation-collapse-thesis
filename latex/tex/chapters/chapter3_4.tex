@@ -1,145 +1,105 @@
 \section{Residual Cascade and Inference}
 \label{sec:rgl-cascade}
 
-The preceding sections describe the training of a single layer. The contrastive
-training yields a goodness landscape, but not yet a prediction, and a single
-layer that is trained greedily and locally cannot be expected to explain the
-target completely. The remaining steps of the training therefore follow each
-other as follows. The prediction of the trained layer is read out from its
-landscape (Section~\ref{sec:rgl-readout}). The layer is then frozen, and what
-it has not explained becomes the target of the next layer
-(Section~\ref{sec:rgl-residual}). All layers contribute to the prediction,
-which also defines the inference (Section~\ref{sec:rgl-inference}).
+Contrastive training yields a goodness landscape but not yet a prediction, and
+a greedily and locally trained layer cannot be expected to explain the target
+completely. The prediction of a layer is therefore read out from its landscape
+(Section~\ref{sec:rgl-readout}), the layer is frozen, what it has not explained
+becomes the target of the next layer (Section~\ref{sec:rgl-residual}), and all
+layers contribute to the prediction (Section~\ref{sec:rgl-inference}).
 
 \subsection{Readout by Candidate Scoring}
 \label{sec:rgl-readout}
 
-The first step after the training of a layer is to convert its landscape into a
-number, because the contrastive objective only ranks candidates and does not
-output a value itself. The local prediction of a layer is obtained from the
-same candidates and the same distribution that are used in its training. For an
-input $\mathbf{x}$, the goodness of all grid candidates
-(Equation~\eqref{eq:rgl-grid}) is evaluated, converted into the distribution
+The contrastive objective only ranks candidates, so the local prediction of a
+layer is read out from the same candidates and distribution that are used in
+training. For an input $\mathbf{x}$, the goodness of all grid candidates
+(Equation~\eqref{eq:rgl-grid}) is converted into the distribution
 $\mathbf{p}^{(l)}(\mathbf{x})$ by the softmax
-(Equation~\eqref{eq:rgl-softmax}), and the \emph{local prediction} $r^{(l)}$ of
-the layer is the mean of the candidates under this distribution,
+(Equation~\eqref{eq:rgl-softmax}), and the \emph{local prediction} $r^{(l)}$ is
+the mean of the candidates under this distribution,
 \begin{equation}
     \label{eq:rgl-local-prediction}
     r^{(l)}(\mathbf{x}) = \sum_{m=1}^{M} p^{(l)}_m(\mathbf{x})\, v^{(l)}_m.
 \end{equation}
-This is the continuous counterpart of Hinton's rule to try every label and to
-evaluate the goodness for each of them~\parencite{hinton2022forward}, with the difference that the goodness
-values of all candidates are combined and not only the one with the highest
-goodness is selected~\parencite{Rothe2016}. The use of the mean instead of the candidate with the
-highest goodness has two reasons. First, the mean of a distribution minimizes
-the expected squared error under this distribution~\parencite{Hastie2009}, whereas the mode does not
-if the distribution is broad or has several maxima, which is the case for an
-input with an ambiguous residual. Second, the maximum of the grid only locates the
-peak up to the resolution $\Delta^{(l)}$ and changes in jumps if the landscape
-changes slightly, whereas the mean depends continuously on the goodness values and
-is not restricted to the grid points~\parencite{Rothe2016}. By
-Section~\ref{sec:rgl-proper}, the mean of the optimal distribution is the
-conditional expectation of the grid value of the positive candidate, which
-deviates from the conditional expectation of the residual by at most
-$\Delta^{(l)}/2$. If the layer attains the minimizer of its objective, the
-readout therefore approximates the conditional expectation of the residual,
-i.e., the quantity that minimizes the squared error.
+This is the continuous counterpart of Hinton's rule of trying every
+label~\parencite{hinton2022forward}, except that the goodness values of all
+candidates are combined instead of selecting the best one~\parencite{Rothe2016}.
+The mean is used because it minimizes the expected squared error under the
+distribution~\parencite{Hastie2009}, whereas the mode does not if the
+distribution is broad or multimodal, and because the maximum locates the peak
+only up to the resolution $\Delta^{(l)}$ and jumps when the landscape changes
+slightly, whereas the mean depends continuously on the goodness values. By
+Section~\ref{sec:rgl-proper}, a layer that attains the minimizer of its
+objective thus approximates the conditional expectation of the residual up to
+$\Delta^{(l)}/2$.
 
-The evaluation of the grid is inexpensive. According to
-Equation~\eqref{eq:rgl-preactivation}, the pre-activation for the candidate
-$v^{(l)}_m$ is the sum of the candidate-free pre-activation
-$\mathbf{z}^{(l)}_{\mathrm{ctx}}$, which has to be computed only once per
-sample, and the term $\mathbf{W}^{(l)}_{\mathrm{cand}}
-    \boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$, which depends on the grid point but not
-on the sample and can be computed once for the whole dataset. The evaluation of
-one sample on the whole grid therefore requires a single matrix--vector product
-with the context block and $M$ element-wise passes over the $n^{(l)}$ units,
-and not $M$ products with the complete weight matrix.
+The evaluation of the grid is inexpensive. By
+Equation~\eqref{eq:rgl-preactivation}, the pre-activation for $v^{(l)}_m$ is the
+sum of the candidate-free pre-activation $\mathbf{z}^{(l)}_{\mathrm{ctx}}$,
+computed once per sample, and the term $\mathbf{W}^{(l)}_{\mathrm{cand}}
+\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$, which is independent of the sample and
+computed once. One sample on the whole grid thus needs a single matrix--vector
+product with the context block and $M$ element-wise passes over the units.
 
 \subsection{Residual Targets and Cascade Construction}
 \label{sec:rgl-residual}
 
-A layer that is trained greedily and locally explains only a part of the
-target, and later layers cannot correct it through a backward error signal.
-Instead, the part that remains unexplained is passed on as the target of the
-next layer, in the manner of gradient boosting, where a sequence of models is
+A greedily trained layer explains only part of the target and cannot be
+corrected by a backward error signal. The unexplained part is therefore passed
+on as the target of the next layer, as in gradient boosting, where each model is
 fitted to the residuals of its predecessors~\parencite{Friedman2001}. This is
-the principle of residual cascade targets introduced in
-Section~\ref{sec:residual-cascade-targets}, and it ensures that deeper layers
-receive a task that remains relevant. After a layer has been trained, it is
-frozen. The residual target of the next layer is the residual target of the
-current layer minus its local prediction
-(Equation~\eqref{eq:sol-next-target})~\parencite{Friedman2001},
+the principle of Section~\ref{sec:residual-cascade-targets}: after training, a
+layer is frozen, and the residual target of the next layer is the current one
+minus the local prediction (Equation~\eqref{eq:sol-next-target}),
 \begin{equation}
     \label{eq:rgl-residual}
     t^{(1)} = y, \qquad t^{(l+1)} = t^{(l)} - r^{(l)}(\mathbf{x}) ,
 \end{equation}
-which is evaluated for every sample of the fit set and treated as a constant.
-The prediction of the cascade truncated after layer $k$ is the sum of the
-local predictions, $\hat{y}^{(k)}(\mathbf{x}) = \sum_{l=1}^{k} r^{(l)}(\mathbf{x})$,
-and, in analogy to Equation~\eqref{eq:sol-global-error}~\parencite{Friedman2001}, its error on the fit
-set equals the negative remaining residual, $\hat{y}^{(k)} - y = -t^{(k+1)}$. Since the
-terms telescope, no further quantity is required for this identity.
+evaluated for every fit-set sample and treated as a constant. The truncated cascade predicts $\hat{y}^{(k)}(\mathbf{x}) =
+\sum_{l=1}^{k} r^{(l)}(\mathbf{x})$, and by telescoping
+(Equation~\eqref{eq:sol-global-error}) its fit-set error equals the negative
+remaining residual, $\hat{y}^{(k)} - y = -t^{(k+1)}$.
 
-The local prediction of a layer is not constructed such that it reduces the
-residual. As the mean of a distribution with a non-vanishing spread, it is
-generally drawn towards the center of the range~\parencite{Galton1886}, so that
-large residuals are underestimated. This part is not lost, because it remains
-in the residual $t^{(l+1)}$ and becomes part of the target of the next layer.
-There is, however, no guarantee that the error of the cascade on the fit set
-decreases with every layer, and the fit-set error does not indicate whether
-additional layers improve the prediction of unseen data~\parencite{Hastie2009}.
-The \gls{rgl} contains no mechanism that decides on this: every layer is trained for a
-fixed number of epochs (Section~\ref{sec:rgl-optimization}), and the prediction
-uses all layers (Section~\ref{sec:rgl-inference}). The error of the truncated
-cascades on held-out data, i.e., the depth profile, can be computed afterwards
-to assess whether a layer helps, but it does not alter the network.
+As the mean of a distribution with non-vanishing spread, the local prediction is
+drawn towards the center of the range~\parencite{Galton1886} and underestimates
+large residuals; this part remains in $t^{(l+1)}$ and is passed on. There is no
+guarantee, however, that the fit-set error decreases with every layer, and it
+does not indicate whether additional layers help on unseen
+data~\parencite{Hastie2009}. The \gls{rgl} contains no mechanism that decides
+on this: every layer is trained for a fixed number of epochs and the prediction
+uses all layers. The error of the truncated cascades on held-out data (the depth
+profile) can be computed afterwards but does not alter the network.
 
-The residual target of the next layer also determines its configuration. Its
-candidate range and grid (Equation~\eqref{eq:rgl-range} and
-Equation~\eqref{eq:rgl-grid}) are computed from the new residual, so that the
-population code and the candidate grid of the next layer cover the values that
-occur in its target. If the layer has explained a part of the residual, the
-spread of the new residual is smaller, so that the range is generally narrower
-and the candidates are denser. The context of the next layer is formed from the
-representation $\mathbf{h}^{(l)}$ and the input
-(Equation~\eqref{eq:rgl-context}). The first layer thus decides on the coarse
-position of the target, and every following layer refines the remaining error
-on a smaller scale. This is similar in effect to the successive refinement of
-intervals by Liu et al.~\parencite{Liu2026}
-(Section~\ref{sec:residual-cascade-targets}), but the refinement is achieved by
-the shrinking residual instead of fixed bins, so that the range of a layer need
-not be specified in advance.
+The new residual also determines the candidate range and grid of the next layer
+(Equations~\eqref{eq:rgl-range} and~\eqref{eq:rgl-grid}), which are generally
+narrower and denser because the spread of the residual shrinks. The first layer
+thus decides on the coarse position of the target and later layers refine the
+remaining error on a smaller scale. This resembles the successive interval
+refinement of Liu et al.~\parencite{Liu2026}
+(Section~\ref{sec:residual-cascade-targets}), but through the shrinking
+residual instead of fixed bins.
 
 \paragraph{Relation to the principles of the preceding chapter.}
-The cascade realizes the residual cascade targets of
-Section~\ref{sec:residual-cascade-targets}~\parencite{Friedman2001}. Every
-layer is trained only on its own residual target, no gradient crosses a layer
-boundary, and the target of a layer is determined by the frozen layers below
-it. The scalar prediction head assumed there is replaced by the readout of
-Equation~\eqref{eq:rgl-local-prediction}, which is not a trainable layer on top
-of the representation but is computed from the goodness landscape of the layer.
-The input skip connections (Section~\ref{sec:rgl-context}) provide every layer
-with the input, independent of what its predecessors have suppressed, as
-proposed in
-Section~\ref{sec:input-skip-connections}~\parencite{He2016,Huang2017}. As
-stated in Section~\ref{sec:solution}, the skip connections do not prevent the
-collapse within an individual layer~\parencite{Jing2022}. The \gls{rgl} therefore
-adds the normalization of the hand-over representation
-(Equation~\eqref{eq:rgl-hand-over})~\parencite{Ba2016}, which keeps a layer
-from reading the goodness of its predecessor. It does not select the weights of
-the layers or the depth of the cascade on held-out data, so that nothing in the
+Every layer is trained only on its own residual target, no gradient crosses a
+layer boundary, and the target is determined by the frozen layers below it. The
+scalar prediction head assumed in Section~\ref{sec:residual-cascade-targets} is
+replaced by the readout of Equation~\eqref{eq:rgl-local-prediction}, which is
+computed from the goodness landscape. The input skip connections
+(Section~\ref{sec:rgl-context}) give every layer the input as proposed in
+Section~\ref{sec:input-skip-connections}~\parencite{He2016,Huang2017}; since
+they do not prevent collapse within a layer~\parencite{Jing2022}, the
+normalization of Equation~\eqref{eq:rgl-hand-over}~\parencite{Ba2016} is added.
+Neither weights nor depth are selected on held-out data, so nothing in the
 training guards against deeper layers that fit noise.
 
 \subsection{Training Procedure}
 \label{sec:rgl-procedure}
 
-The steps described in the preceding sections follow a fixed order in which
-each step depends on the result of the previous one: the grid needs the
-residual target, the training needs the grid, the readout needs the trained
-weights, and the next residual target needs the readout. The complete procedure
-for a dataset is summarized as follows. All weights are determined on the fit
-set, and no step requires a backward pass through more than one layer.
+Each step depends on the previous one: the grid needs the residual target, the
+training needs the grid, the readout needs the trained weights, and the next
+target needs the readout. All weights are determined on the fit set, and no step
+requires a backward pass through more than one layer.
 \begin{enumerate}
     \item Standardize the data and split it into fit, validation and test set
           (Section~\ref{sec:rgl-preprocessing}). Set $t^{(1)} = y$, $\mathbf{u}^{(1)} =
@@ -158,19 +118,14 @@ set, and no step requires a backward pass through more than one layer.
           Equation~\eqref{eq:rgl-context}) for the fit set.
     \item If $l < L$, increase $l$ by one and continue with step~2.
 \end{enumerate}
-All $L$ layers are part of the trained network, and the prediction of the
-network uses all of them (Section~\ref{sec:rgl-inference}).
 
 \subsection{Inference}
 \label{sec:rgl-inference}
 
 After all $L$ layers have been trained and frozen, the network is complete. The
-number of layers is not selected: since the layers are trained greedily, a deeper
-layer fits an increasingly small residual, which it may fit to noise of the fit
-set~\parencite{Hastie2009}, and a layer is not guaranteed to reduce the error
-(Section~\ref{sec:rgl-residual}), but the prediction uses all layers
-nevertheless. The depth $L$ is given by the widths of the layers, and it is
-fixed before the training.
+depth $L$ is fixed before training by the layer widths and not selected; since a
+deeper layer fits an increasingly small residual that may be noise of the fit
+set~\parencite{Hastie2009}, the prediction nevertheless uses all layers.
 
 The prediction for a new input $\mathbf{x}$ is obtained by a single forward
 sweep through the $L$ layers. In each layer, the candidate-free
@@ -184,8 +139,5 @@ sum~\parencite{Friedman2001}
     \hat{y}(\mathbf{x}) = \sum_{l=1}^{L} r^{(l)}(\mathbf{x}),
 \end{equation}
 which is transformed back to the original scale as described in
-Section~\ref{sec:rgl-preprocessing}. The true target is not used at inference.
-The candidates only serve to scan the landscape, so that the train-time
-objective (the true residual obtains a higher goodness than the other
-candidates of the same input) and the test-time computation (the candidates of
-the same input are weighted by their goodness) use the same comparison.
+Section~\ref{sec:rgl-preprocessing}. The true target is not used at inference, and the candidates only scan the
+landscape, so train-time and test-time computations use the same comparison.

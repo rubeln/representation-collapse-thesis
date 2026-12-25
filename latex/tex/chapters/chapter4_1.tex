@@ -11,31 +11,25 @@ last epoch and all layers.
 \label{sec:exp-datasets}
 
 The experiments use twelve tabular regression datasets with fourteen scalar
-targets (Table~\ref{tab:exp-datasets}). Energy Efficiency and UJIIndoorLoc have
-two targets each, for which separate networks are trained. The datasets are used
-unchanged for all methods. Inputs and targets are standardized with the
-statistics of the training portion (Section~\ref{sec:rgl-preprocessing}), and
-the errors in this chapter refer to the standardized scale, so that datasets
-with different units can be compared and averaged. Appliances Energy, Machine
-Tool Wear and UJIIndoorLoc are also part of the evaluation of the \gls{ffr} and
-were included in order to compare the \gls{rgl} with it
-(Section~\ref{sec:exp-ffr}).
+targets (Table~\ref{tab:exp-datasets}); Energy Efficiency and UJIIndoorLoc have
+two targets each, for which separate networks are trained. Inputs and targets
+are standardized with the statistics of the training portion
+(Section~\ref{sec:rgl-preprocessing}), and errors refer to the standardized
+scale so that datasets with different units can be averaged. Appliances Energy,
+Machine Tool Wear and UJIIndoorLoc are also part of the evaluation of the
+\gls{ffr} (Section~\ref{sec:exp-ffr}).
 
 \paragraph{UJIIndoorLoc.}
-Eleven datasets are split randomly into a training and a test portion
-(Section~\ref{sec:exp-protocol}). UJIIndoorLoc is the exception and follows the
-protocol of its authors: the training file trains, and the validation file of
-the data set, $1111$ samples from other measurement sessions, forms the fixed
-test set. The seeds then change only the initialization, the order of the
-samples and the validation split of the \gls{rgl}. The value $100$, which marks
-an access point that was not detected, is replaced by $-105$. The coordinates
-are scaled to the interval $[0, 1]$ with the minimum and the range of the
-training file instead of being standardized. This is done because the targets
-were also rescaled to this interval in the evaluation of the \gls{ffr}, so that
-the errors of the two methods can be compared. The errors on UJIIndoorLoc are
-therefore first measured relative to the range of the coordinate (a value of
-$0.05$ means $5\,\%$ of the range). For the aggregates, they are converted to the
-standardized scale by multiplication with the ratio of the range to the standard
+Eleven datasets are split randomly (Section~\ref{sec:exp-protocol}).
+UJIIndoorLoc follows the protocol of its authors: the training file trains, and
+the validation file ($1111$ samples from other measurement sessions) is the
+fixed test set, so seeds change only the initialization, the sample order and
+the validation split of the \gls{rgl}. The value $100$ (access point not
+detected) is replaced by $-105$. As in the evaluation of the \gls{ffr}, the
+coordinates are scaled to $[0, 1]$ with the minimum and range of the training
+file, so errors are first relative to the coordinate range (a value of $0.05$
+means $5\,\%$ of the range) and are converted to the standardized scale for the
+aggregates by multiplication with the ratio of the range to the standard
 deviation of the training target (Section~\ref{sec:exp-protocol}).
 
 \begin{table}[htbp]
@@ -68,47 +62,34 @@ deviation of the training target (Section~\ref{sec:exp-protocol}).
 
 \subsection{Compared Methods}
 \label{sec:exp-methods}
-The \gls{rgl} passes information between layers by residual targets, and no
-other way of passing it was implemented or compared. This is a design decision,
-not the result of a search among alternatives. Residual targets were chosen
-because they follow from the diagnosis of Chapter~\ref{chap:limitations}: in a greedy
-network, a layer that is trained on the same target as its predecessor has
-nothing left to learn, and a task that the shallower layers have not solved is
-the most direct remedy for lazy depth and, possibly, for dimensional collapse.
-They also fit the candidate scoring, since the residual has a smaller range and
-is predicted by the same mechanism in every layer. The purpose of the
-experiments is to pursue the potential of this idea, not to show that it is the
-best of all conceivable schemes; other ways, e.g., passing only the
-activations or the prediction of the previous layer as an additional input, are
-left open.
+The \gls{rgl} passes information between layers by residual targets only; no
+other scheme was implemented or compared. This is a design decision, not the
+result of a search: residual targets follow from the diagnosis of
+Chapter~\ref{chap:limitations} (a layer trained on the same target as its
+predecessor has nothing left to learn) and fit the candidate scoring, since the
+residual has a smaller range. The experiments pursue the potential of this idea,
+not the claim that it is the best scheme; passing activations or predictions of
+the previous layer as additional input is left open.
 
-Four methods are compared (Table~\ref{tab:exp-methods}). Three of them form the
-\emph{\gls{ff}} family, which is the one that this thesis is about: every layer
-is updated locally, with a goodness function and without a gradient across layer
-boundaries, and the \gls{rgl} additionally contrasts candidate values of the
-target. They are built up in steps, from \gls{ffbase} over \gls{ffresda} to the
-\gls{rgl}, so that the contribution of every step can be measured. The fourth
-method, \gls{adambase}, is the reference: a global loss is minimized by
-backpropagation, which is the state-of-the-art training method, and every layer
-receives a global error signal.
+Four methods are compared (Table~\ref{tab:exp-methods}). Three form the
+\emph{\gls{ff}} family (local, goodness-based updates without a gradient across
+layer boundaries) and are built up in steps, \gls{ffbase}, \gls{ffresda},
+\gls{rgl}, so that the contribution of every step can be measured. The fourth,
+\gls{adambase}, is the backpropagation reference with a global error signal.
 
-No implementation of \gls{ff} for scalar regression is available to compare
-against: the \gls{ff} algorithm of Hinton is a classification algorithm
-(Section~\ref{sec:notation-background}), and the code of the \gls{ffr} is not
+No \gls{ff} implementation for scalar regression is available to compare
+against: Hinton's \gls{ff} is a classification algorithm
+(Section~\ref{sec:notation-background}) and the code of the \gls{ffr} is not
 public (Section~\ref{sec:exp-ffr}). \gls{ffbase} is therefore a custom
-implementation and the simplest \gls{ff} variant for regression. It keeps the
-local, layer-wise update along the gradient of the goodness
-(Section~\ref{sec:notation-background}) but drops the contrast between positive
-and negative data; instead, the update of every layer is scaled by the scalar
-error of a linear output neuron, so that only this error, not a gradient,
-reaches the layers. \gls{ffresda} adds to \gls{ffbase} the two principles of
-Section~\ref{sec:solution}, input skip connections
-(Section~\ref{sec:input-skip-connections}) and residual cascade targets
-(Section~\ref{sec:residual-cascade-targets}), where every layer has a linear head
-for its residual target and replaces the global error by its own. The \gls{rgl}
-replaces the goodness update by the candidate scoring on residual targets of
-Chapter~\ref{chap:rgl}. All methods are implemented in the code base that
-accompanies this thesis, in which further details are documented.
+implementation and the simplest \gls{ff} variant for regression: it keeps the
+local update along the gradient of the goodness but drops the contrast between
+positive and negative data, and scales the update of every layer by the scalar
+error of a linear output neuron, so only this error, not a gradient, reaches the
+layers. \gls{ffresda} adds the two principles of Section~\ref{sec:solution}
+(input skip connections and residual cascade targets, with a linear head per
+layer that replaces the global error by its own). The \gls{rgl} replaces the
+goodness update by the candidate scoring of Chapter~\ref{chap:rgl}. All
+methods are implemented in the code base accompanying this thesis.
 
 \begin{table}[htbp]
     \centering
@@ -130,24 +111,17 @@ accompanies this thesis, in which further details are documented.
 \end{table}
 
 \paragraph{Enhancements of Adam.}
-The two principles of Section~\ref{sec:solution} were also applied to the
-network trained with backpropagation, together with further training
-techniques (normalization, a regularizer against collapse,
-mini-batches with a learning-rate schedule and weight decay). They did not
-improve the results of \gls{adambase} consistently, and these variants are
-therefore not part of the comparison. This is plausible: the measures are meant
-for networks in which no global error signal reaches the layers, where they give
-every layer a task that remains relevant although it only receives the output of
-its predecessor. In a network trained with backpropagation, the gradient of the
-global loss already carries the error information of all subsequent layers to
-every layer, so that the layers keep a task without these measures and nothing
-has to be repaired.
+The two principles of Section~\ref{sec:solution}, together with further
+techniques (normalization, a regularizer against collapse, mini-batches with a
+learning-rate schedule and weight decay), were also applied to the
+backpropagation network. They did not improve \gls{adambase} consistently and
+are not part of the comparison. This is plausible: the measures give every
+layer a task that remains relevant in the absence of a global error signal,
+whereas in backpropagation the global gradient already carries the error
+information of all subsequent layers to every layer.
 
 \subsection{Protocol and Metrics}
 \label{sec:exp-protocol}
-
-This subsection states how the data are split and how the errors and costs are
-measured.
 
 \paragraph{Splits and training.}
 For every target, the methods are trained and evaluated with three seeds. Every
@@ -164,7 +138,7 @@ development of each method and not tuned per dataset.
 
 \paragraph{Prediction error.}
 The trained network predicts the test portion, and the prediction is transformed
-back to the unit of the target with the mean and the standard deviation $\sigma$
+back to the unit of the target with the mean and the standard deviation $\tau_y$
 of the training portion. With the errors $e_i = \hat{y}_i - y_i$ of the
 $n_{\mathrm{test}}$ test samples in this unit, the errors of the complete network
 with $L=3$ hidden layers are
@@ -177,18 +151,18 @@ with $L=3$ hidden layers are
 and their normalized versions
 \begin{equation}
     \label{eq:exp-normalized}
-    \mathrm{nRMSE} = \frac{\mathrm{RMSE}}{\sigma}, \qquad
-    \mathrm{nMAE} = \frac{\mathrm{MAE}}{\sigma} .
+    \mathrm{nRMSE} = \frac{\mathrm{RMSE}}{\tau_y}, \qquad
+    \mathrm{nMAE} = \frac{\mathrm{MAE}}{\tau_y} .
 \end{equation}
 The \gls{nrmse} is the \gls{rmse} on the standardized scale, and its square is
 the \gls{mse} of the standardized target (Appendix~\ref{app:statistics}).
 Predicting the training mean gives an \gls{nrmse} of about $1$. The \gls{nmae}
-is normalized in the same way. For UJIIndoorLoc, $\sigma$ is the standard
+is normalized in the same way. For UJIIndoorLoc, $\tau_y$ is the standard
 deviation of the training target, to which the errors relative to the range are
 converted (Section~\ref{sec:exp-datasets}).
 
 \paragraph{Aggregation.}
-Per target, \gls{nrmse} and \gls{nmae} are the mean over the three seeds. Across
+Per target, \gls{nrmse} and \gls{nmae} are the mean over the seeds. Across
 the $T = 14$ targets, they are averaged arithmetically, whereas the ratio of the
 \gls{mse} of a method $B$ to that of a method $A$ is averaged geometrically,
 \begin{equation}
@@ -197,7 +171,7 @@ the $T = 14$ targets, they are averaged arithmetically, whereas the ratio of the
     \frac{\mathrm{MSE}_B^{(q)}}{\mathrm{MSE}_A^{(q)}} \Bigr)^{1/T} ,
 \end{equation}
 where $q$ indexes the targets. A ratio below $1$ is an improvement of $B$ over
-$A$. Three seeds give only a coarse estimate of the variation: the median over
+$A$. The multi-seed estimate of the variation is coarse: the median over
 the targets of twice the relative standard deviation of the \gls{nrmse} over the
 seeds is between $11$ and $20\,\%$ for the four methods. Differences of the
 \gls{mse} of two methods on a single target below $20\,\%$ are therefore not
@@ -231,29 +205,3 @@ on instrumented NumPy arrays, and in the size of the model state and the peak
 heap of one update, for the first seed. The \gls{flop} totals of the training
 include the evaluation passes that take place during training, so that they do
 not represent the algorithms alone. Wall-clock time is not reported.
-
-% Limitations of the protocol are discussed in Section~\ref{sec:exp-discussion}.
-% The following paragraph is kept commented out on purpose.
-%
-% \paragraph{Limitations of the protocol.}
-% None of the four methods selects its weights, epochs or depth on held-out data,
-% and no choice depends on the test split, so that the comparison is not biased
-% by a selection advantage of one method. All methods keep the weights of the
-% last epoch and cannot stop before they overfit; whether they do so was not
-% examined, since the error is only evaluated after the last epoch. The
-% \gls{rgl} is deliberately trained without validation-based checkpointing and
-% depth selection, as are \gls{ffbase} and \gls{ffresda}. The steps
-% \gls{ffbase} $\to$ \gls{ffresda} $\to$ \gls{rgl} are thus not confounded by an
-% advantage of selection and form the fairer ablation within the \gls{ff} family.
-% The price is that the \gls{rgl} may overfit in later epochs and layers (see the
-% introduction of this chapter); this is not corrected for. The ratio
-% $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ of Section~\ref{sec:exp-depth} shows on
-% which targets the third layer is worse than the first (values below $1$), i.e.,
-% where a selection of the depth could pay off.
-% Three seeds give only a coarse estimate of the variation, and the
-% standard deviation of three values is itself highly uncertain. The median over
-% the targets of twice the relative standard deviation of the \gls{nrmse} over the
-% seeds is between $11$ and $20\,\%$ for the four methods. Differences of the mean
-% $\mathrm{MSE}$ of two methods on one target that are smaller than $20\,\%$ are therefore not
-% interpreted. For aggregates over the $14$ targets, the number of targets on
-% which a method is better is given in addition.

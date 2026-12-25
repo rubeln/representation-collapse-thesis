@@ -32,36 +32,22 @@ Section~\ref{sec:exp-discussion}, and the conclusions follow in
 Chapter~\ref{chap:conclusion}.
 
 \paragraph{Purpose of the experiments.}
-Chapter~\ref{chap:limitations} concluded that lazy depth and its cause, the
-dimensional collapse, result from the greedy, local structure of the training
-and not from \gls{ff} as such, so that a remedy within this structure is
-expected to help. This claim is tested at two levels within the \gls{ff} family,
-and a third comparison places the result in the literature.
-
-First, \gls{ffresda} is the minimal realization of the remedy: it adds only the
-two principles of Section~\ref{sec:solution}, input skip connections and
-residual cascade targets, to \gls{ffbase} and changes nothing else. Its
-comparison with \gls{ffbase} is therefore the core test of the principles alone.
-The \gls{rgl} is the only one of the three methods that is a Forward-Forward
-algorithm in the strict sense (goodness function, contrast between candidates,
-local updates). It shows how far the error can be lowered if the residual
-target is part of a contrastive objective of every layer, so that it
-demonstrates the potential of the idea but is not evidence for the principle
-itself. The three methods are compared in the same tables; the experiments do
-not separate the effect of the training scheme (\gls{ffbase} and \gls{ffresda}
-against \gls{rgl}) from that of the residual target.
-
-Second, a network of the same architecture that is trained by backpropagation
-with Adam serves as the reference. \gls{adambase} receives a global error signal
-in every layer and thereby shows where a forward-only network stands relative to
-the method it is meant to replace. The \gls{rgl} is not expected to outperform
-it.
-
-Third, the \gls{rgl} is compared with the published results of the \gls{ffr} on
-the datasets that both evaluations share (Section~\ref{sec:exp-ffr}). Whether
-the remedy also helps forward-only networks other than \gls{ff} networks, as
-Chapter~\ref{chap:limitations} expects, is not tested in this thesis
-(Section~\ref{sec:exp-discussion}).
+Chapter~\ref{chap:limitations} concluded that lazy depth and dimensional
+collapse result from the greedy, local training and not from \gls{ff} as such,
+so a remedy within this structure is expected to help. The claim is tested at
+two levels within the \gls{ff} family and one comparison with the literature.
+\gls{ffresda} is the minimal realization of the remedy (input skip connections
+and residual cascade targets added to \gls{ffbase}, nothing else), so its
+comparison with \gls{ffbase} is the core test of the principles alone. The
+\gls{rgl} is the only strict Forward-Forward algorithm of the three; it shows
+how far the error can be lowered if the residual target is part of a
+contrastive objective, i.e., the potential of the idea, not evidence for the
+principle itself, and the experiments do not separate the training scheme from
+the residual target. \gls{adambase} serves as the reference with a global error
+signal in every layer, and the \gls{rgl} is not expected to outperform it.
+Finally, the \gls{rgl} is compared with the published results of the \gls{ffr}
+(Section~\ref{sec:exp-ffr}). Whether the remedy helps forward-only networks
+other than \gls{ff} networks is not tested (Section~\ref{sec:exp-discussion}).
 
 \input{chapters/chapter4_1}
 

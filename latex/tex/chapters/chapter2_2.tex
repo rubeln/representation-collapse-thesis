@@ -49,53 +49,40 @@ direction that this thesis investigates further.
 \subsection{Alternative Training Approaches Without Backpropagation}
 \label{sec:alternatives-backprop}
 
-\Gls{dfa} and \gls{tp} are established
-alternatives to backpropagation. In \gls{dfa}, the error at the output of the network
-is sent directly to every hidden layer via fixed random feedback
-connections~\parencite{NIPS2016_DFA}. In \gls{tp}, every layer receives a target
-instead of a gradient, and these targets are computed from the output side of
-the network backwards~\parencite{Lee2015_TP}. Both methods avoid the weight
-symmetry of backpropagation, but both start from a quantity that is defined at
-the output of the entire network, the error or the target, and deliver it to
-the layers. They therefore retain a global error-correction signal. \gls{ff} does
-not have such an instance, since every layer judges its own activity by its
-goodness. Adopting \gls{dfa} or \gls{tp} would hence replace \gls{ff} by a different learning
-algorithm, which is why they are not pursued in this thesis.
+\Gls{dfa} and \gls{tp} are established alternatives to backpropagation. In
+\gls{dfa}, the output error is sent to every hidden layer via fixed random
+feedback connections~\parencite{NIPS2016_DFA}; in \gls{tp}, every layer receives
+a target computed from the output side of the network
+backwards~\parencite{Lee2015_TP}. Both avoid the weight symmetry of
+backpropagation, but both start from a quantity defined at the output of the
+entire network and deliver it to the layers, so they retain a global
+error-correction signal that \gls{ff} does not have. Adopting them would
+therefore replace \gls{ff} by a different learning algorithm, which is why they
+are not pursued here.
 
 Energy-based models for regression, which score pairs of input and candidate
 target value, avoid the discretization of the
 target~\parencite{Gustafsson2020}. They are trained end-to-end on a single
-global loss and do not address the layer-wise dynamics that cause lazy depth.
-They are therefore complementary to the boosting direction, since they can
-contribute to the construction of negative data, but they do not replace it.
+global loss and do not address the layer-wise dynamics that cause lazy depth,
+so they are complementary to the boosting direction rather than a replacement.
 
-Two further lines of work are close to the approach pursued in this thesis.
+Two further lines of work are close to the approach pursued here.
 Cascade-Correlation~\parencite{Fahlman1990} grows a network one hidden unit at
-a time. Each new unit receives the inputs and the outputs of all units that
-were installed before, it is trained to covary with the residual error of the
-network, and it is frozen afterwards, while the output weights are retrained on
-the remaining error. Residual targets, frozen predecessors and a connection of
-the input to every new unit are therefore already present in this algorithm,
+a time: each new unit receives the inputs and the outputs of all earlier units,
+is trained to covary with the residual error, and is frozen afterwards while the
+output weights are retrained. Residual targets, frozen predecessors and a
+connection of the input to every new unit are therefore already present there,
 and the two principles of Section~\ref{sec:solution} can be regarded as their
-counterparts for layers trained with \gls{ff}. The \gls{rgl}
-of Chapter~\ref{chap:rgl} differs in three respects. First, it trains whole
-layers instead of single units, and the objective of a layer is a goodness
-contrast between positive and negative candidate values and not the covariance
-with the residual error. Second, it has no trainable output layer: the
-prediction of a layer is read out from its goodness landscape without
-additional parameters, and the predictions of the layers are summed, whereas
-Cascade-Correlation retrains output weights on the error of the network after
-every installed unit. Third, a layer receives only the representation of its
-predecessor and the input, and not the outputs of all earlier units.
-
-Local layer-wise learning shares the local structure of \gls{ff}. Nøkland and
-Eidnes~\parencite{Nokland2019} train every layer with its own local loss, and
-Belilovsky et al.~\parencite{Belilovsky2019} train the layers of a network
-greedily one after another, each with an auxiliary classifier, and scale this
-to ImageNet. In both approaches, all layers are trained on the same target, the
-class label, through a local auxiliary head, so that the targets of deeper
-layers do not depend on what the preceding layers have explained. The \gls{rgl}
-differs by the residual targets and the input skip connections that address
-lazy depth, and by the fact that the candidate value enters the layer as an
-input, as the label does in \gls{ff}, instead of being predicted by an auxiliary
-head, which keeps the goodness-based contrast of \gls{ff}.
+counterparts for layers trained with \gls{ff}. The \gls{rgl} of
+Chapter~\ref{chap:rgl} differs in that it trains whole layers instead of single
+units with a goodness contrast rather than a covariance, has no trainable output
+layer (the prediction is read from the goodness landscape and the layer
+predictions are summed), and gives a layer only the representation of its
+predecessor and the input rather than the outputs of all earlier units. Local
+layer-wise learning~\parencite{Nokland2019,Belilovsky2019} also trains every
+layer with its own local loss, but all layers share the same target through a
+local auxiliary head, so the targets of deeper layers do not depend on what the
+preceding layers have explained. The \gls{rgl} differs by the residual targets
+and input skip connections that address lazy depth, and by letting the candidate
+value enter the layer as an input, as the label does in \gls{ff}, instead of
+being predicted by an auxiliary head.

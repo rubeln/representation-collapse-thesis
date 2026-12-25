@@ -2,112 +2,93 @@
 \label{sec:exp-ffr}
 
 The \gls{ffr} of Liu et al.~\parencite{Liu2026} is currently the strongest
-\gls{ff} approach to regression, which is why the \gls{rgl} is compared with it.
-Like the \gls{rgl}, it replaces positive and negative data by a contrast between
-discretized values of the target and refines the prediction from layer to layer
-(Section~\ref{sec:residual-cascade-targets}). Three datasets of
-Table~\ref{tab:exp-datasets} are also part of its evaluation: Appliances Energy,
-Machine Tool Wear and UJIIndoorLoc. They were included in the experiments of
-this thesis in order to make this comparison possible, and this section compares
-the two methods on them. The code of the \gls{ffr} is not publicly available, so
-that the \gls{ffr} could not be re-implemented in the pipeline of this thesis,
-and a re-implementation from the description in the paper alone would not be
-guaranteed to equal the published method. The comparison therefore relies on the
-numbers that Liu et al. publish, and these were obtained under a different
-protocol than the one of Section~\ref{sec:exp-protocol}. The section contrasts
-the designs first (Section~\ref{sec:exp-ffr-design}), establishes how far the
-numbers can be compared (Section~\ref{sec:exp-ffr-comparability}), compares the
-errors (Section~\ref{sec:exp-ffr-results}), and discusses possible reasons for the
-differences (Section~\ref{sec:exp-ffr-reasons}). The conclusion of the
-comparison is drawn in Chapter~\ref{chap:conclusion}.
+\gls{ff} approach to regression. Like the \gls{rgl}, it replaces positive and
+negative data by a contrast between discretized target values and refines the
+prediction from layer to layer (Section~\ref{sec:residual-cascade-targets}).
+Appliances Energy, Machine Tool Wear and UJIIndoorLoc were included in this
+thesis to enable the comparison. Since the code of the \gls{ffr} is not public and
+a re-implementation from the paper alone would not be guaranteed to equal the
+published method, the comparison relies on the published numbers, which stem
+from a different protocol than Section~\ref{sec:exp-protocol}. The section
+contrasts the designs (Section~\ref{sec:exp-ffr-design}), establishes how far
+the numbers are comparable (Section~\ref{sec:exp-ffr-comparability}), compares
+the errors (Section~\ref{sec:exp-ffr-results}) and discusses possible reasons
+for the differences (Section~\ref{sec:exp-ffr-reasons}).
 
 \subsection{Design of the Two Methods}
 \label{sec:exp-ffr-design}
 Both methods train every layer with a local cross-entropy over discretized
-values of the target instead of contrasting positive and negative samples. The
-softmax of the goodness over these values is read as a distribution, its mean is
-the prediction of the layer, and the deeper layers refine what the shallower
-ones predict. The \gls{rgl} is described in Chapter~\ref{chap:rgl}, so that only
-the specialties of the \gls{ffr} are listed here~\parencite{Liu2026}. The units
-of a layer are divided into disjoint groups, one per equal-width bin of the
-target range, and the goodness of a group is its mean squared activity, so that
-one forward pass yields the goodness of all bins. The labels are Gaussian soft
-labels over the bin midpoints, the number of bins doubles from layer to layer,
-and every layer predicts the complete target from the output of its predecessor.
-The prediction is the uniform mean of the expected values of the hidden layers
-and of a linear head, which is trained with the squared error on the goodness
-values of all layers without gradient into the layers. The network has three
-hidden layers of $256$ units, and the hyperparameters, e.g., batch size and
-epochs, are set per dataset.
+target values; the softmax of the goodness over these values is read as a
+distribution, its mean is the prediction of the layer, and deeper layers refine
+what the shallower ones predict. Only the specialties of the \gls{ffr} are listed
+here~\parencite{Liu2026}: the units of a layer are divided into disjoint groups,
+one per equal-width bin of the target range, and the goodness of a group is its
+mean squared activity, so one forward pass yields the goodness of all bins. The
+labels are Gaussian soft labels over the bin midpoints, the number of bins
+doubles from layer to layer, and every layer predicts the complete target from
+the output of its predecessor. The prediction is the uniform mean of the
+expected values of the hidden layers and of a linear head trained with the
+squared error without gradient into the layers. The network has three hidden
+layers of $256$ units, and the hyperparameters are set per dataset.
 
-Two differences matter for the comparison. First, the head of the \gls{ffr} is
-trained with the squared error, which is the quantity that is evaluated, whereas
-the \gls{rgl} optimizes a cross-entropy and has no head.
-Section~\ref{sec:exp-performance} found the $\mathrm{MSE}$ of the \gls{rgl} to be
-$1.15$ times that of \gls{adambase}, which is trained with the squared error, so
-that the squared-error head is no explanation for a large gap. Second, the
-\gls{ffr} obtains the goodness of all bins from one forward pass, whereas the
-\gls{rgl} needs one evaluation per candidate, which is the origin of its
-inference cost (Section~\ref{sec:exp-cost}). The absolute costs of the two methods
-cannot be compared, since the networks differ in width and the cost figures of
-Liu et al. are GPU timings on an image regression task.
+Two differences matter. First, the head of the \gls{ffr} is trained with the
+squared error, whereas the \gls{rgl} optimizes a cross-entropy and has no head;
+since the $\mathrm{MSE}$ of the \gls{rgl} is only $1.15$ times that of the
+squared-error-trained \gls{adambase} (Section~\ref{sec:exp-performance}), this is
+no explanation for a large gap. Second, the \gls{ffr} obtains the goodness of all
+bins from one forward pass, whereas the \gls{rgl} needs one evaluation per
+candidate, which is the origin of its inference cost
+(Section~\ref{sec:exp-cost}). Absolute costs cannot be compared, since the
+networks differ in width and Liu et al. report GPU timings on an image
+regression task.
 
 \subsection{Comparability of the Reported Numbers}
 \label{sec:exp-ffr-comparability}
 
 \paragraph{Scale of the error.}
-Liu et al. report \gls{rmse} and the mean absolute error in the unit of the target:
+Liu et al. report \gls{rmse} and mean absolute error in the unit of the target:
 Wh for Appliances Energy and, as the values show, micrometers for Machine Tool
-Wear (the target lies between $0$ and $792$, whereas the text of the paper gives
-millimeters). The \gls{rmse} of $0.017$ on UJIIndoorLoc cannot be in meters. The
-paper states that targets are rescaled to $[0, 1]$, and the coordinates in its
-uncertainty plot span this interval, so that the value is read as an error on
-min--max scaled coordinates. The errors of the \gls{rgl} on UJIIndoorLoc are
-reported on the same scale (Section~\ref{sec:exp-datasets}), so that no
-conversion is needed there.
-The thesis reports the \gls{nrmse}, the \gls{rmse} divided by the standard
-deviation $\sigma$ of the training target. The published values are therefore
-converted with the $\sigma$ of the training splits of this thesis (Appliances
-Energy $102.6$\,Wh, Machine Tool Wear $115.7$\,$\mu$m,
-mean over the three seeds; UJIIndoorLoc longitude
-$123.4$\,m and latitude $66.9$\,m on the ranges $390.5$\,m and $270.9$\,m of the training file, i.e., $0.316$ and $0.247$ on the scale from
-$0$ to $1$). The $\sigma$ of the unknown training split of the \gls{ffr} differs from
-these values by a few percent. In four random splits of the Appliances Energy
-data, the training standard deviation varied by about $1\,\%$ (own computation on
-the public data file).
+Wear (the target lies between $0$ and $792$, whereas the paper's text gives
+millimeters). The \gls{rmse} of $0.017$ on UJIIndoorLoc cannot be in meters; as
+the paper rescales targets to $[0, 1]$, it is read as an error on min--max
+scaled coordinates, the scale on which the \gls{rgl} is also reported
+(Section~\ref{sec:exp-datasets}). The published values are converted to the
+\gls{nrmse} with the $\tau_y$ of the training splits of this thesis (Appliances
+Energy $102.6$\,Wh, Machine Tool Wear $115.7$\,$\mu$m, mean over the seeds;
+UJIIndoorLoc longitude $123.4$\,m and latitude $66.9$\,m on the ranges
+$390.5$\,m and $270.9$\,m of the training file, i.e., $0.316$ and $0.247$ on the
+scale from $0$ to $1$). The unknown $\tau_y$ of the training split of the
+\gls{ffr} differs from these by a few percent (about $1\,\%$ over four random
+splits of Appliances Energy, own computation).
 
 \paragraph{Data and protocol.}
-The versions of the datasets are not identical. Liu et al. use $28$ inputs on
-Appliances Energy ($27$ here, the date column removed) and $153$ on Machine Tool
-Wear ($151$ here, without two columns with missing values). On UJIIndoorLoc, they
-use the training and the validation file together ($21\,048$ samples) with one
-network for both coordinates and do not state the treatment of the value $100$,
-whereas this thesis trains one network per coordinate on the training file and
-tests on the validation file (Section~\ref{sec:exp-datasets}). On the two
-datasets with a random split, the \gls{ffr} trains on more samples, since the
-\gls{rgl} holds out a validation split, and its hyperparameters were set per
-dataset, whereas those of the \gls{rgl} were fixed during development
-(Section~\ref{sec:exp-protocol}). The training of the \gls{rgl} is scaled to be
-comparable to that of the \gls{ffr}: both use Adam with a constant learning rate
-and neither uses weight decay or gradient clipping (Chapter~\ref{chap:rgl} and
-\textcite{Liu2026}). The width and the budget still differ, as discussed in
-Section~\ref{sec:exp-ffr-reasons}.
+The dataset versions differ: Liu et al. use $28$ inputs on Appliances Energy
+($27$ here, date column removed) and $153$ on Machine Tool Wear ($151$ here,
+without two columns with missing values). On UJIIndoorLoc, they use the
+training and validation file together ($21\,048$ samples) with one network for
+both coordinates and do not state the treatment of the value $100$, whereas this
+thesis trains one network per coordinate on the training file and tests on the
+validation file (Section~\ref{sec:exp-datasets}). On the two randomly split
+datasets, the \gls{ffr} trains on more samples (the \gls{rgl} holds out a
+validation split), and its hyperparameters were set per dataset, whereas those of
+the \gls{rgl} were fixed during development. Both use Adam with a constant
+learning rate and neither uses weight decay or gradient clipping; width and
+budget still differ (Section~\ref{sec:exp-ffr-reasons}).
 
 \paragraph{Statistical reliability.}
-Liu et al. report no variation over seeds, and the thesis reports three seeds, which gives a rough
-estimate of the variation of its own numbers but not of theirs. Data sampling,
-initialization and the choice of hyperparameters are known to shift benchmark
-results markedly~\parencite{Bouthillier2021}. The paper of Liu et al. also
-reports the sensitivity to the group schedule and to the weights of the
-ensemble as test errors and describes its default as the best overall balance
-among them (Table~4 of the paper), and it mentions no validation split. If the
-configuration was chosen on the data of the final evaluation, the reported error
-is biased downwards~\parencite{Cawley2010}. The size of this bias is
-unknown. As the numbers stem from different splits, the margin that is used within one
-protocol is too small for this comparison. For Appliances Energy, the \gls{nrmse} of the training mean on four
-random test splits ranged from $0.93$ to $1.05$ (own computation; $0.98$ to $1.03$ for the
-three splits of this thesis), so that the $\mathrm{MSE}$ of one and the same predictor
-differs by up to about $27\,\%$ between two random splits ($10\,\%$ for the splits of this thesis).
+Liu et al. report no variation over seeds, and data sampling, initialization and
+hyperparameter choice are known to shift benchmark results
+markedly~\parencite{Bouthillier2021}. Their paper reports sensitivity to the
+group schedule and ensemble weights as test errors, describes its default as the
+best overall balance among them (Table~4 of the paper), and mentions no
+validation split; if the configuration was chosen on the data of the final
+evaluation, the reported error is biased downwards~\parencite{Cawley2010}, by an
+unknown amount. The margin used within one protocol is too small for this
+comparison: on Appliances Energy, the \gls{nrmse} of the training mean on four
+random test splits ranged from $0.93$ to $1.05$ (own computation; $0.98$ to
+$1.03$ for the three splits of this thesis), so the $\mathrm{MSE}$ of one and the
+same predictor differs by up to about $27\,\%$ between two random splits
+($10\,\%$ for the splits of this thesis).
 
 \subsection{Results}
 \label{sec:exp-ffr-results}
@@ -119,13 +100,13 @@ architecture trained with backpropagation and a global squared error.
 \begin{table}[t]
     \centering
     \caption{Test error of \acrshort{ffr} (published values of Liu et al.) and of
-        the \acrshort{rgl} (this thesis, mean over three seeds) in the unit of the target and as \acrshort{nrmse}.
-        The published values are converted with the standard deviation $\sigma$
+        the \acrshort{rgl} (this thesis, mean over seeds) in the unit of the target and as \acrshort{nrmse}.
+        The published values are converted with the standard deviation $\tau_y$
         of the training target of the splits of this thesis. BP-UR: the
         architecture of \acrshort{ffr} trained with backpropagation
         (Liu et al.). UJIIndoorLoc: coordinates scaled to $[0,1]$,
         \acrshort{rgl} and \acrshort{adambase} averaged over both coordinates for the \acrshort{rmse} (root of the
-        mean of the squared errors), $\sigma$ of longitude / latitude.
+        mean of the squared errors), $\tau_y$ of longitude / latitude.
         $^{*}$: \acrshort{ffr} publishes
         one value for both coordinates, equal errors are assumed. Ratio: $\mathrm{MSE}$
         of the \acrshort{rgl} divided by that of \acrshort{ffr}.}
@@ -138,17 +119,17 @@ architecture trained with backpropagation and a global squared error.
         \midrule
         Appliances Energy
         & \acrshort{rmse} [Wh]         & $76.8$  & $78.5$  & $84.0$  & $83.4$  & $1.20$ \\
-        ($\sigma = 102.6$\,Wh)
+        ($\tau_y = 102.6$\,Wh)
         & \acrshort{nrmse}             & $0.749$ & $0.765$ & $0.819$ & $0.813$ & \\
         \addlinespace
         Machine Tool Wear
         & \acrshort{rmse} [$\mu$m]     & $13.5$  & $12.3$  & $25.6$  & $27.1$  & $3.59$ \\
-        ($\sigma = 115.7$\,$\mu$m)
+        ($\tau_y = 115.7$\,$\mu$m)
         & \acrshort{nrmse}             & $0.117$ & $0.106$ & $0.221$ & $0.237$ & \\
         \addlinespace
         UJIIndoorLoc
         & \acrshort{rmse} [$0$--$1$]   & $0.017$ & $0.018$ & $0.091$ & $0.123$ & $28$ \\
-        ($\sigma = 0.316$ / $0.247$)
+        ($\tau_y = 0.316$ / $0.247$)
         & \acrshort{nrmse} longitude   & $0.054^{*}$ & $0.057^{*}$ & $0.224$ & $0.188$ & \\
         & \acrshort{nrmse} latitude    & $0.069^{*}$ & $0.073^{*}$ & $0.429$ & $0.578$ & \\
         \bottomrule
@@ -156,21 +137,19 @@ architecture trained with backpropagation and a global squared error.
 \end{table}
 
 Nominally, the \gls{ffr} is better than the \gls{rgl} on all three datasets, by a
-factor of $1.20$ in $\mathrm{MSE}$ on Appliances Energy, $3.6$ on Machine Tool Wear
-and $28$ on UJIIndoorLoc, where the test set differs. On Appliances Energy, the
-factor is of the size of the protocol effect (the \gls{ffr} has $0.96$ times the
-$\mathrm{MSE}$ of BP-UR, the \gls{rgl} $1.01$ times that of \gls{adambase}, and
-\gls{adambase} itself $1.13$ times that of BP-UR) and of the spread that the split
-alone can cause (Section~\ref{sec:exp-ffr-comparability}), so that no difference
-between the methods can be established. On Machine Tool Wear and UJIIndoorLoc,
-the gap to the \gls{ffr} is also found for \gls{adambase} ($4.9$ times the
-$\mathrm{MSE}$ of BP-UR on Machine Tool Wear, $52$ times that of the \gls{ffr} on
-UJIIndoorLoc), so that it is not specific to forward-only training. Whether it is
-due to the method or to the protocol is discussed next.
+factor of $1.20$ in $\mathrm{MSE}$ on Appliances Energy, $3.6$ on Machine Tool
+Wear and $28$ on UJIIndoorLoc, where the test set differs. On Appliances Energy,
+the factor is of the size of the protocol effect (the \gls{ffr} has $0.96$ times
+the $\mathrm{MSE}$ of BP-UR, the \gls{rgl} $1.01$ times that of \gls{adambase},
+and \gls{adambase} $1.13$ times that of BP-UR) and of the spread that the split
+alone can cause, so no difference can be established. On Machine Tool Wear and
+UJIIndoorLoc, the gap to the \gls{ffr} is also found for \gls{adambase} ($4.9$
+times the $\mathrm{MSE}$ of BP-UR on Machine Tool Wear, $52$ times that of the
+\gls{ffr} on UJIIndoorLoc), so it is not specific to forward-only training.
 
 \subsection{Possible Reasons for the Differences}
 \label{sec:exp-ffr-reasons}
-The following explanations are hypotheses. The published numbers do not allow
+The following explanations are hypotheses; the published numbers do not allow
 separating them, and the thesis contains no experiment for any of them.
 
 \paragraph{Appliances Energy: nothing to explain.}
@@ -182,15 +161,13 @@ The ranking also depends on the error measure~\parencite{Chai2014}: \gls{ffr} ha
 ($76.8$ against $78.5$) but a higher mean absolute error ($41.4$ against $37.4$);
 the mean absolute error of the \gls{rgl} ($41.1$\,Wh) is on par with that of \gls{ffr} ($41.4$\,Wh).
 Moreover, no network of either study approaches what tree ensembles reach with
-additional time features. Candanedo et al. report a test \gls{rmse} of $66.65$\,Wh
-($R^2 = 0.57$, \gls{nrmse} $0.65$) for gradient boosting with predictors for the time
-of the day and the day of the week~\parencite{Candanedo2017,Candanedo2017Code}, which fits the
-general observation that tree-based models are hard to beat by neural networks on
-medium-sized tabular data~\parencite{Grinsztajn2022}.
-The networks of this thesis do not receive the date, and the paper of Liu et al.
-does not say what its $28$th input is. The time of the day alone is not
-sufficient: the mean per hour lowers the \gls{nrmse} of the training mean by only $7$
-to $8\,\%$ on random splits (own computation).
+additional time features: Candanedo et al. report a test \gls{rmse} of $66.65$\,Wh
+(\gls{nrmse} $0.65$) for gradient boosting with time-of-day and day-of-week
+predictors~\parencite{Candanedo2017,Candanedo2017Code}, in line with the
+observation that tree-based models are hard to beat on medium-sized tabular
+data~\parencite{Grinsztajn2022}. The networks of this thesis do not receive the
+date, and the time of the day alone is not sufficient (the mean per hour lowers
+the \gls{nrmse} of the training mean by only $7$ to $8\,\%$, own computation).
 
 \paragraph{Machine Tool Wear: a random split of dependent samples.}
 The data consist of $2054$ one-second segments of $13$ tools
@@ -234,21 +211,18 @@ median distance to the nearest training position is $0.9$\,m, and the file comes
 measurement sessions~\parencite{TorresSospedra2014}. The error on this test set measures generalization to unseen
 positions and sessions and not the lookup of known ones, which alone can explain a
 higher error than that of \gls{ffr} without any difference between the methods; the network trained with backpropagation is further away from \gls{ffr} than the \gls{rgl}.
-The mapping from fingerprint to position is
-discontinuous: the longitudes of the three buildings have a standard deviation of
-$123$\,m on a range of $391$\,m, and similar fingerprints can belong to distant
-positions. A distribution over discretized values can represent such a mapping
-sharply, whereas a scalar that is trained with the squared error is pushed
-towards the conditional mean of the alternatives~\parencite[Sections~1.5.5 and~5.6]{Bishop2006}. This is one possible reason why
-classification-like formulations are reported to train better than direct
-regression~\parencite{Stewart2023,Imani2018,Rothe2016}. The following differences
-could contribute in addition: about $4\,\%$ more
-training samples for the \gls{rgl} (the fit set of $17\,445$ samples against about $16\,800$ of \gls{ffr}), a first layer with $256$ instead of $64$ units for $520$ sparse
-inputs, one network for both coordinates, which allows a shared
-representation~\parencite{Caruana1997}, and the unknown treatment of the value
-$100$. The rounding of the published value and the
-unknown unit of the error (Section~\ref{sec:exp-ffr-comparability}) add
-uncertainty.
+The mapping from fingerprint to position is discontinuous (the longitudes of the
+three buildings have a standard deviation of $123$\,m on a range of $391$\,m),
+and a distribution over discretized values can represent it sharply, whereas a
+scalar trained with the squared error is pushed towards the conditional mean of
+the alternatives~\parencite[Sections~1.5.5 and~5.6]{Bishop2006}, one possible
+reason why classification-like formulations train better than direct
+regression~\parencite{Stewart2023,Imani2018,Rothe2016}. Further possible
+contributions are about $4\,\%$ more training samples for the \gls{rgl} ($17\,445$
+against about $16\,800$), a first layer with $256$ instead of $64$ units for $520$
+sparse inputs, one network for both coordinates~\parencite{Caruana1997}, the
+unknown treatment of the value $100$, and the rounding and unknown unit of the
+published value (Section~\ref{sec:exp-ffr-comparability}).
 
 \paragraph{Factors that apply to all three datasets.}
 The converted numbers combine the effect of the method with that of the protocol:

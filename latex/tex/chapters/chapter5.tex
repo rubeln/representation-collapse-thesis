@@ -1,73 +1,70 @@
 \chapter{Conclusion}
 \label{chap:conclusion}
 
-This chapter concludes the comparison with the \gls{ffr} (Section~\ref{sec:conclusion-ffr}),
-draws the conclusions of the thesis (Section~\ref{sec:conclusion-thesis}) and
-points out open questions (Section~\ref{sec:conclusion-outlook}).
+
 
 \section{Summary of the Comparison with FFR}
 \label{sec:conclusion-ffr}
 
-On the three common datasets, \gls{ffr} is not worse than the \gls{rgl}: both are equal within the protocol effects on
-Appliances Energy, where the target is dominated by unexplained variation (factor $1.20$ in $\mathrm{MSE}$), and
-\gls{ffr} has a lower error on Machine Tool Wear (factor $3.6$ in $\mathrm{MSE}$) and on
-UJIIndoorLoc (factor $28$; on a test set that is harder for the \gls{rgl} than that of \gls{ffr}). On both datasets, the network of
-this thesis trained with backpropagation is further away from the backpropagated network of \gls{ffr} (factors $4.9$ and $52$ against
-BP-UR on Machine Tool Wear and relative to \gls{ffr} on UJIIndoorLoc), so that the differences are most likely related to the
-protocol, in particular to a random split of dependent samples with a larger and longer trained network without
-regularization in \gls{ffr}. A conclusion about the
-methods themselves requires an implementation of \gls{ffr} in the pipeline of
-Section~\ref{sec:exp-settings} with identical splits, several seeds, the same
-width and budget for both methods, and a split by tool for Machine Tool Wear.
-Because the code of \gls{ffr} is not available, this would be a re-implementation
-from the paper, which leaves details open (e.g., the initialization and the
-$28$th input of Appliances Energy); a release of the code or of the splits by the
-authors would make the comparison more reliable.
+On the three common datasets, \gls{ffr} is not worse than the \gls{rgl}: both are
+equal within the protocol effects on Appliances Energy (factor $1.20$ in
+$\mathrm{MSE}$), and \gls{ffr} has a lower error on Machine Tool Wear (factor
+$3.6$) and on UJIIndoorLoc (factor $28$, on a test set that is harder for the
+\gls{rgl}). On both datasets, the backpropagated network of this thesis is
+further away from that of \gls{ffr} (factors $4.9$ and $52$), so the differences
+are most likely protocol-related, in particular a random split of dependent
+samples with a larger and longer trained network without regularization in
+\gls{ffr}. A conclusion about the methods requires a re-implementation of
+\gls{ffr} in the pipeline of Section~\ref{sec:exp-settings} with identical
+splits, several seeds, equal width and budget, and a split by tool for Machine
+Tool Wear; a release of the code or splits by the authors would make this more
+reliable.
 
 \section{Conclusion}
 \label{sec:conclusion-thesis}
 
-The thesis pointed out a weakness of forward-only training: because every layer
-is optimized greedily for its own objective and receives only the output of its
-predecessor, additional layers contribute hardly anything to the prediction (lazy
-depth), and the representations concentrate on few directions (dimensional
-collapse). It argued that this is a consequence of the greedy, local structure
-of the training and not of \gls{ff} as such, and it examined two measures that
-work within this structure: residual cascade targets and input skip connections.
-They were realized in \gls{ffresda} and in the \gls{rgl}, an \gls{ff} network for scalar regression that
-scores candidate values of the target by their goodness.
+The thesis pointed out that in forward-only training, every layer is optimized
+greedily for its own objective, so additional layers contribute hardly anything
+(lazy depth) and the representations concentrate on few directions
+(dimensional collapse). It argued that this follows from the greedy, local
+structure and not from \gls{ff} as such, and examined two measures within this
+structure, residual cascade targets and input skip connections, realized in
+\gls{ffresda} and in the \gls{rgl}, an \gls{ff} network that scores candidate
+values of the target by their goodness.
 
-The experiments on twelve tabular datasets with fourteen targets and three seeds support the
-following conclusions. First, the two principles alone lower the error of the \gls{ff} baseline: \gls{ffresda} has an $\mathrm{MSE}$
-ratio of $0.78$ to \gls{ffbase} and is better on $13$ of $14$ targets.
-Second, the effect is much larger when the residual target is part of the objective of every layer: the \gls{rgl} has an $\mathrm{MSE}$ ratio of $0.40$ to \gls{ffbase} ($0.51$ to
-\gls{ffresda}), better on $12$ and $11$ of $14$ targets, so that the ordering $\mathrm{MSE}$(\gls{rgl}) $<$ $\mathrm{MSE}$(\gls{ffresda}) $<$
-$\mathrm{MSE}$(\gls{ffbase}) is confirmed.
-Third, the dimensional collapse is reduced in the same order: the effective rank of layer 3 relative to layer 1 is $0.32$
-for \gls{ffbase}, $0.56$ for \gls{ffresda} and $0.92$ for the \gls{rgl}, and the deeper layers of the \gls{rgl} remove
-$7\,\%$ of the error of layer 1 in the median against $5\,\%$ for \gls{ffresda} (none for \gls{ffbase}), mainly on the smooth targets; the absolute rank stays low, and lazy depth remains
-on the noise-dominated targets.
-Fourth, the $\mathrm{MSE}$ of the \gls{rgl} is $1.15$ times that of the backpropagated network, which it closes
-to about $86\,\%$ of the gap of \gls{ffbase}; its training needs $1.1$ times the operations of
-\gls{adambase} (those of \gls{ffbase} and \gls{ffresda} are $3$ to $4$ times lower), and its inference about $25$ times those of \gls{ffbase}. Under a different protocol, it was not better than \gls{ffr} on any of the three common datasets.
+The experiments on twelve tabular datasets with fourteen targets support four
+conclusions. First, the two principles alone lower the error of the \gls{ff}
+baseline: \gls{ffresda} has an $\mathrm{MSE}$ ratio of $0.78$ to \gls{ffbase}
+and is better on $13$ of $14$ targets. Second, the effect is much larger when
+the residual target is part of every layer's objective: the \gls{rgl} has a
+ratio of $0.40$ to \gls{ffbase} ($0.51$ to \gls{ffresda}), better on $12$ and
+$11$ of $14$ targets. Third, the collapse is reduced in the same order (effective
+rank of layer 3 relative to layer 1: $0.32$, $0.56$, $0.92$), and the deeper
+layers of the \gls{rgl} remove $7\,\%$ of the error of layer 1 in the median
+against $5\,\%$ for \gls{ffresda}, mainly on smooth targets; the absolute rank
+stays low and lazy depth remains on noise-dominated targets. Fourth, the
+$\mathrm{MSE}$ of the \gls{rgl} is $1.15$ times that of the backpropagated
+network (about $86\,\%$ of the gap closed), at $1.1$ times the training
+operations of \gls{adambase} and about $25$ times the inference operations of
+\gls{ffbase}; under a different protocol it was not better than \gls{ffr} on any
+common dataset.
+
 These results support the claim of Chapter~\ref{chap:limitations} that a remedy within the local structure counteracts lazy depth and
 dimensional collapse in \gls{ff} networks. The claim is limited to \gls{ff} networks of three layers
 and small tabular data (Section~\ref{sec:exp-discussion}).
-The thesis does not claim that the \gls{rgl} is the best way to apply the two
-measures, that the reduced collapse causes the lower error, or that the
-\gls{rgl} outperforms backpropagation or the \gls{ffr}.
+These results support the claim of Chapter~\ref{chap:limitations} for \gls{ff}
+networks of three layers and small tabular data
+(Section~\ref{sec:exp-discussion}). The thesis does not claim that the \gls{rgl}
+is the best way to apply the two measures, that the reduced collapse causes the
+lower error, or that the \gls{rgl} outperforms backpropagation or the \gls{ffr}.
 
 \section{Outlook}
 \label{sec:conclusion-outlook}
 
-Several questions remain open. An ablation of the components of the \gls{rgl}
-(candidate scoring, residual targets in the objective, skip connections,
-population code) would show which of them carries the gain, which the comparison
-of this thesis cannot attribute. The remedy was only tested for \gls{ff} networks; whether it helps other
-forward-only networks, as Chapter~\ref{chap:limitations} expects, is still to be shown. The high
-inference cost of the candidate scoring is a drawback that a cheaper evaluation of the
-candidates could reduce. The causal link between the reduced collapse and the lower
-error has not been established and would require an intervention on the spectrum
-of the layers. Finally, a re-implementation of the \gls{ffr} in a common pipeline,
-with a split by group where samples are dependent, and a test on larger networks and other data would
-make the comparison with the literature and the generality of the findings measurable.
+Open questions are an ablation of the components of the \gls{rgl} (candidate
+scoring, residual targets in the objective, skip connections, population code),
+a test of the remedy on other forward-only networks, a cheaper evaluation of the
+candidates to reduce the inference cost, an intervention on the spectrum of the
+layers to test the causal link between reduced collapse and lower error, and a
+re-implementation of the \gls{ffr} in a common pipeline (with group splits where
+samples are dependent) together with tests on larger networks and other data.

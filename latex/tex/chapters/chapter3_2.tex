@@ -34,19 +34,16 @@ constants $f_j$ and $\varrho_j$, the goodness
     \label{eq:rgl-convex}
     \mathcal{G}(v) = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \operatorname{ReLU}\bigl(f_j + \varrho_j v\bigr)^2
 \end{equation}
-is a convex function of $v$ (Appendix~\ref{app:convex})~\parencite{Boyd2004}. This follows because $z \mapsto
-    \operatorname{ReLU}(z)^2$ has the continuous, non-decreasing derivative $z
-    \mapsto 2\operatorname{ReLU}(z)$ and is therefore convex, because convexity
-is preserved by the affine substitution $v \mapsto f_j + \varrho_j v$ for every
-real $\varrho_j$, irrespective of its sign, and because a sum of convex functions
-with non-negative coefficients is convex~\parencite{Boyd2004}. The coefficients of
-the sum are $1/n^{(l)} > 0$, whereas the weights $\varrho_j$ may have any sign.
-A convex function on an interval does not exceed the larger of its two boundary
-values~\parencite{Boyd2004}. The goodness of a true value in the interior of the candidate range can
-therefore never be strictly larger than that of both boundary candidates, and
-the argmax (Appendix~\ref{app:elementary}) of the goodness over the candidates cannot identify an interior
-target. This holds independently of the weights and cannot be repaired by
-training.
+is a convex function of $v$~\parencite{Boyd2004}: $z \mapsto
+\operatorname{ReLU}(z)^2$ is convex, and convexity is preserved by the affine
+substitution $v \mapsto f_j + \varrho_j v$ (for any sign of $\varrho_j$) and by
+a sum with the non-negative coefficients $1/n^{(l)}$
+(Appendix~\ref{app:convex}). A convex function on an interval does not exceed
+the larger of its two boundary values, so the goodness of a true value in the
+interior of the candidate range can never be strictly larger than that of both
+boundary candidates, and the argmax (Appendix~\ref{app:elementary}) of the
+goodness over the candidates cannot identify an interior target. This holds
+independently of the weights and cannot be repaired by training.
 
 \begin{figure}[H]
     \centering
@@ -111,30 +108,26 @@ the range of the layer. Since the code is a fixed function of the candidate,
 these codes are computed once, as soon as the range of the layer has been
 determined, and remain constant during its training.
 
-As an example, consider $K = 5$ on the range $[0, 1]$ with centers at $0$,
-$0.25$, $0.5$, $0.75$ and $1$, and thus the width $\omega = 0.75 \cdot 0.25 =
-    0.1875$. According to Equation~\eqref{eq:rgl-bump}, a candidate $v = 0.5$
-yields the code $(0.03, 0.41, 1.00, 0.41, 0.03)$, and $v = 0.6$ yields $(0.01,
-    0.18, 0.87, 0.73, 0.10)$, rounded to two decimals. The number $v$ is thus
-turned into $K$ numbers, which are appended to the context and multiplied with
-the learned weights $\mathbf{W}^{(l)}_{\mathrm{cand}}$
+The code turns the number $v$ into $K$ numbers (for $K = 5$ on $[0,1]$, a
+candidate $v = 0.5$ yields $(0.03, 0.41, 1.00, 0.41, 0.03)$ by
+Equation~\eqref{eq:rgl-bump}), which are appended to the context and multiplied
+with the learned weights $\mathbf{W}^{(l)}_{\mathrm{cand}}$
 (Section~\ref{sec:rgl-goodness}) at the place where \gls{ff} places the one-hot
-label. The bumps do not describe the sample. In the California housing
-dataset~\parencite{Pace1997}, for instance, the $d = 8$ housing features form
-the context $\mathbf{x}$, whereas the candidate $v$ is a hypothetical house
-value, and the bumps merely encode this guess.
+label. The bumps encode only the candidate, not the sample: in the California
+housing dataset~\parencite{Pace1997}, for instance, the $d = 8$ housing
+features form the context $\mathbf{x}$, whereas the candidate $v$ is a
+hypothetical house value.
 
-The code makes the dependence of the pre-activation on the candidate nonlinear.
-The candidate contribution to a unit is a weighted sum of Gaussians, which can
-have an arbitrary smooth shape over the range. For instance, a unit with large
-weights on the bumps around a value $v^{*}$ and small weights elsewhere
-responds most strongly to candidates near $v^{*}$. A layer can thus form a
-goodness landscape with an interior peak, which the linear channel excludes by
-Equation~\eqref{eq:rgl-convex}. In addition, the candidate is distributed over
-$K$ channels and has a correspondingly larger share of the input of the layer.
-Because the code of two neighboring candidates is similar, their
-pre-activations and goodness values are also similar, which gives the landscape
-a smooth dependence on the candidate~\parencite{Moody1989}.
+The code makes the dependence of the pre-activation on the candidate nonlinear:
+the candidate contribution to a unit is a weighted sum of Gaussians and can have
+an arbitrary smooth shape over the range, so a unit with large weights on the
+bumps around a value $v^{*}$ responds most strongly to candidates near $v^{*}$.
+A layer can thus form a goodness landscape with an interior peak, which the
+linear channel excludes by Equation~\eqref{eq:rgl-convex}. The candidate is
+also distributed over $K$ channels, giving it a larger share of the input, and
+because the codes of neighboring candidates are similar, so are their goodness
+values, which gives the landscape a smooth dependence on the
+candidate~\parencite{Moody1989}.
 
 \subsection{Context and Input Skip Connections}
 \label{sec:rgl-context}
@@ -250,7 +243,7 @@ zero. It is rectified and normalized,
     \label{eq:rgl-hand-over}
     \mathbf{h}^{(l)} = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})\bigr).
 \end{equation}
-where $\operatorname{LN}$ is layer normalization without learnable parameters (Appendix~\ref{app:elementary})~\parencite{Ba2016}, and $\varepsilon = 10^{-8}$ ensures numerical stability. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
+where $\operatorname{LN}$ is layer normalization without learnable parameters (Appendix~\ref{app:elementary})~\parencite{Ba2016}. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
 removes the magnitude of the activity, so that the next layer cannot read the goodness of its
 predecessor but has to form its own. In contrast to the normalization by the L2
 norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Ba2016}, which
@@ -258,27 +251,17 @@ yields components of zero mean and unit variance.
 The representation $\mathbf{h}^{(l)}$ is computed once the layer is trained
 and is not altered by the training of later layers.
 
-% Note: proof-read
 \paragraph{Choice of the candidate-free representation.}
-The code of the candidate is never zero during the training of a layer: for
-every candidate, several components of the population code are active, and
-their sum is almost constant inside the candidate range (about $1.9$ for the
-width of Equation~\eqref{eq:rgl-bump}). The layer is therefore only trained on
-pre-activations of the form $\mathbf{z}^{(l)}_{\mathrm{ctx}} +
-    \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$, and
-$\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ is an activity that it
-has never been trained on. Since the units have no bias, the almost constant
-part of the candidate term acts like a bias of every unit, which is learned in
-the candidate block only and is missing in $\mathbf{h}^{(l)}$. The
-representation is therefore not guaranteed to be shaped by the goodness
-objective in the same way as the activities that enter the goodness. The
-candidate-free pre-activation was chosen because it needs neither a candidate
-nor the true target, it is available at inference after a single matrix
-product, and training and inference use the same representation. Alternatives
-are the mean of the rectified activities over all grid candidates, the same
-mean weighted by the distribution $\mathbf{p}^{(l)}$, and the evaluation at the
-local prediction $r^{(l)}$. These stay within the range of candidate values
-that the layer was trained on, but they require an evaluation of the activities
-for $M$ candidates or an additional evaluation per sample. They are not
-compared with the chosen representation in this thesis, so that it remains open
-whether the choice matters for the accuracy.
+The code of the candidate is never zero during training: its components sum to
+an almost constant value inside the range (about $1.9$ for the width of
+Equation~\eqref{eq:rgl-bump}), which acts like a bias of every unit that is
+learned in the candidate block only and is missing in $\mathbf{h}^{(l)}$.
+$\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ is therefore an
+activity the layer was never trained on, and the representation is not
+guaranteed to be shaped by the goodness objective in the same way. It was
+chosen because it needs neither a candidate nor the true target, costs a single
+matrix product, and is identical in training and inference. Alternatives (the
+mean of the rectified activities over the grid, the same mean weighted by
+$\mathbf{p}^{(l)}$, or the evaluation at the local prediction $r^{(l)}$)
+require $M$ evaluations or an additional evaluation per sample and are not
+compared in this thesis, so it remains open whether the choice matters.

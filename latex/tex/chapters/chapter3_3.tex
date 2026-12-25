@@ -1,31 +1,25 @@
 \section{Local Training of a Layer}
 \label{sec:rgl-training}
 
-With the data prepared (Section~\ref{sec:rgl-data}) and the structure of the
-layer defined (Section~\ref{sec:rgl-layer}), the layer can be trained. The
-weights $\mathbf{W}^{(l)}$ of layer $l$ are determined by a local objective
-that is computed exclusively from the goodness values of this layer, while all
-layers below are frozen. The order of this section follows the course of the
-training. A training step starts with an objective that states what a good
-goodness landscape is (Section~\ref{sec:rgl-loss}), whose optimum is examined
-in Section~\ref{sec:rgl-proper} to make sure that it asks for the right thing.
-The objective is then turned into a change of the weights by its gradient
-(Section~\ref{sec:rgl-gradient}), and this step is repeated over many epochs by
-an optimizer (Section~\ref{sec:rgl-optimization}). The number of epochs is
-fixed, and the weights after the last epoch are the weights of the layer.
-Afterwards, the layer is read out (Section~\ref{sec:rgl-cascade}).
+With the data prepared (Section~\ref{sec:rgl-data}) and the layer defined
+(Section~\ref{sec:rgl-layer}), the weights $\mathbf{W}^{(l)}$ of layer $l$ are
+determined by a local objective that is computed exclusively from the goodness
+values of this layer, while all layers below are frozen. The section presents
+the objective (Section~\ref{sec:rgl-loss}), its optimum
+(Section~\ref{sec:rgl-proper}), its gradient
+(Section~\ref{sec:rgl-gradient}) and the optimization over a fixed number of
+epochs (Section~\ref{sec:rgl-optimization}). The weights after the last epoch
+are the weights of the layer.
 
 \subsection{Contrastive Objective}
 \label{sec:rgl-loss}
 The objective is evaluated in every training step. For a mini-batch, the layer
-first computes the goodness $\mathcal{G}^{(l)}_m(\mathbf{x}) =
-    \mathcal{G}^{(l)}(\mathbf{x}, v^{(l)}_m)$ of every candidate of the grid for
-every sample, and the objective then judges these values. What is required of
-them is a ranking: for the same input, the positive candidate has to obtain a
-higher goodness than all others, whereas the absolute level of the
-goodness is irrelevant. To express this requirement as a single differentiable
-loss that covers all negative candidates at once,
-the goodness values of one input are converted into a distribution over the grid
+computes the goodness $\mathcal{G}^{(l)}_m(\mathbf{x}) =
+    \mathcal{G}^{(l)}(\mathbf{x}, v^{(l)}_m)$ of every grid candidate for every
+sample. What is required of them is a ranking: for the same input, the positive
+candidate has to obtain a higher goodness than all others, whereas the absolute
+level is irrelevant. To express this as a single differentiable loss over all
+negatives at once, the goodness values of one input are converted into a distribution over the grid
 by the softmax function (Appendix~\ref{app:elementary})~\parencite{Bridle1990}, which turns arbitrary scores into
 probabilities and is the standard choice for scoring a set of candidates. Its
 inverse temperature $\chi > 0$ is the \emph{sharpness}~\parencite{Ackley1985},
@@ -65,15 +59,12 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 \end{figure}
 
 Figure~\ref{fig:rgl-softmax-onehot} shows the one-hot target and the
-distribution $\mathbf{p}^{(l)}$ for one validation sample of a model trained on
-the Diabetes Progression dataset~\parencite{Efron2004}. The sample is the one
-with the median readout error among the validation samples whose target lies
-inside the range. After initialization and after the first epoch, the
-distribution is nearly flat, whereas it is concentrated on a narrower region of
-the grid after training. The readout, i.e., the mean of the distribution, does
-not have to coincide with the target of an individual sample. What a layer
-leaves unexplained is passed on as the residual target of the next layer
-(Section~\ref{sec:rgl-residual}).
+distribution $\mathbf{p}^{(l)}$ for the sample with the median readout error
+among the in-range validation samples of a model trained on the Diabetes
+Progression dataset~\parencite{Efron2004}. The distribution is nearly flat
+after initialization and the first epoch and concentrated on a narrower region
+of the grid after training. What a layer leaves unexplained is passed on as the
+residual target of the next layer (Section~\ref{sec:rgl-residual}).
 
 \begin{figure}[H]
     \centering
@@ -138,36 +129,24 @@ differences between the candidates of the same input, and no threshold has to
 be chosen. These are the differences that the readout evaluates at inference
 (Section~\ref{sec:rgl-readout}).
 
-% Note: proof-read
 \paragraph{Delimitation from related formulations.}
-The change of the loss raises the question of what is still \gls{ff} in this
-procedure. The \gls{rgl} keeps the defining properties named at the beginning of this
-chapter: the goodness is the squared activity of a layer, a layer learns by the
-contrast between positive and negative data of the same input, and every layer
-is trained locally without an error signal that is propagated
-backwards~\parencite{hinton2022forward}. It differs from the original in three
-respects. A layer evaluates the goodness of $M$ candidates for every input and
-not of two data in two forward passes, which is inexpensive because of the
-factorization of the pre-activation (Section~\ref{sec:rgl-readout}). There is
-no threshold, so that the loss depends only on differences of goodness values.
-And the negative data are all other candidates of the grid and not sampled.
-
-Two other readings of the construction are possible. Each layer can be seen as
-a locally trained energy-based model with the negative goodness as the energy,
-which scores pairs of an input and a candidate value as energy-based models for
-regression do~\parencite{Gustafsson2020}, but with one model per layer instead
-of one trained end-to-end. It also resembles a local cross-entropy classifier
-over the $M$ cells of the grid, as used in local layer-wise
-learning~\parencite{Nokland2019}. The difference to such a classifier is where
-the candidate enters. A local classifier predicts the cell from the activity of
-the layer through an auxiliary output weight matrix. In the \gls{rgl}, the candidate
-is an input of the layer, as the label is in \gls{ff}, and the scores are the
-goodness values of the layer itself, so that no additional output weights
-exist. Whether the \gls{rgl} is still called \gls{ff} depends on how narrowly \gls{ff} is
-defined. If \gls{ff} is understood as the threshold-based loss on two forward passes,
-the \gls{rgl} is a different method. If it is understood as goodness, contrast
-between positive and negative data, and local learning, it is an instance of
-it, and this thesis uses the second understanding.
+The \gls{rgl} keeps the defining properties of \gls{ff} named at the beginning
+of this chapter: squared-activity goodness, contrast between positive and
+negative data of the same input, and local training without a backward error
+signal~\parencite{hinton2022forward}. It differs in three respects: a layer
+evaluates the goodness of $M$ candidates per input instead of two data in two
+forward passes (inexpensive owing to the factorization of
+Section~\ref{sec:rgl-readout}), there is no threshold, and the negatives are
+all other grid candidates rather than sampled. Each layer can also be read as a
+locally trained energy-based model with the negative goodness as
+energy~\parencite{Gustafsson2020}, or as a local cross-entropy classifier over
+the grid cells~\parencite{Nokland2019}; unlike the latter, however, the candidate
+is an input of the layer and the scores are its own goodness values, so no
+auxiliary output weights exist. Whether the \gls{rgl} is still \gls{ff} depends
+on the definition: it is a different method if \gls{ff} means the
+threshold-based loss on two forward passes, and an instance of it if \gls{ff}
+means goodness, positive--negative contrast and local learning. This thesis uses
+the second understanding.
 
 \begin{figure}[H]
     \centering
@@ -210,15 +189,12 @@ $\chi$ and the scale of the weights jointly determine the sharpness.
 \subsection{Population Optimum of the Objective}
 \label{sec:rgl-proper}
 
-This subsection does not describe a step of the training but justifies the
-objective. Before it is used to update the weights, it should be clear what its
-optimum is, and whether this optimum is what the prediction needs. The
-objective has the property that its minimizer is the quantity that is needed
-for the prediction, which is shown for the population version of the loss. For
-an input $\mathbf{x}$, let $\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) =
+This subsection justifies the objective by showing, for the population version
+of the loss, that its minimizer is the quantity the prediction needs. For an
+input $\mathbf{x}$, let $\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) =
     \mathbb{E}\bigl[\boldsymbol{\varpi}^{(l)}(t^{(l)}) \mid \mathbf{x}\bigr]$ be
-the expected one-hot distribution of the positive datum given the input, i.e.,
-$\bar{\varpi}^{(l)}_m(\mathbf{x})$ is the probability that the candidate $m$ is
+the expected one-hot distribution of the positive datum, i.e.,
+$\bar{\varpi}^{(l)}_m(\mathbf{x})$ is the probability that candidate $m$ is
 the one nearest to the target. Since the cross-entropy is linear in the target
 distribution, the expected loss given $\mathbf{x}$ is
 \begin{equation}
@@ -256,15 +232,11 @@ finite width, a finite fit set, or a finite number of updates.
 \subsection{Local Gradient Computation}
 \label{sec:rgl-gradient}
 
-The loss of a mini-batch has to be turned into a change of the weights. Since
-\gls{ff} does not propagate an error signal backwards, this has to be possible
-without any quantity of other layers. In every training step, directly after
-the loss is computed, the gradient is therefore derived from the layer alone.
-For a mini-batch of $B$ samples, the gradient of the loss $\mathcal{L}^{(l)}$
-can be computed in closed form from quantities of the layer. The goodness is a
-function of the activity of this layer only, and the context $\mathbf{u}^{(l)}$
-and the codes $\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ are constants. The
-derivative of the goodness of a candidate with respect to its pre-activation
+Since \gls{ff} propagates no error signal backwards, the gradient of the loss
+$\mathcal{L}^{(l)}$ of a mini-batch of $B$ samples must follow from quantities
+of the layer alone. The goodness depends only on the activity of this layer, and
+the context $\mathbf{u}^{(l)}$ and the codes
+$\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ are constants. The derivative of the goodness of a candidate with respect to its pre-activation
 is, using Equation~\eqref{eq:rgl-goodness},
 \begin{equation}
     \label{eq:rgl-dG}
@@ -301,26 +273,19 @@ its own goodness. The context $\mathbf{u}^{(l)}$ is formed from layers that are
 already frozen and is treated as a constant. No derivative is propagated into
 earlier layers, and no quantity of later layers is required. The update is
 therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}, and the gradient does not contain
-information about the residual targets of later layers. A training step
-evaluates the goodness of all $M$ candidates for every sample of the mini-batch,
-but this costs far less than $M$ evaluations of the layer. % Note: proof-read
-As in the readout
-(Section~\ref{sec:rgl-readout}), the candidate-free term
-$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ of
-Equation~\eqref{eq:rgl-preactivation} is computed once per sample, and the
-candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ is
-computed once per step for all $M$ candidates and shared by all samples. Only
-the element-wise part scales with $M$, namely the addition of both terms, the
-rectification, the squaring and the average over the units. A step therefore
-costs about $B\, n^{(l)} d^{(l)} + M K n^{(l)}$ multiply-adds in matrix
-products and $B\, M\, n^{(l)}$ element-wise operations, instead of
-$B\, M\, n^{(l)} (d^{(l)} + K)$ multiply-adds for $M$ evaluations of the complete weight matrix.
-The gradient of Equation~\eqref{eq:rgl-grad-w} has the same structure, since its
-matrix products act on the sums over the candidates. The memory of a step is
-dominated by the $B \times M \times n^{(l)}$ array of activities. As a measurement, the training of the three layers on the Diabetes Progression dataset ($M = 41$, $B = 32$, widths $64$, $32$, $16$, $E = 200$) requires about $5.1\cdot10^{9}$ floating-point operations in total, of which $60\,\%$ are element-wise operations. The wall-clock time is not reported, because it varied between two runs of the same code.
-The operations were counted by
-counting a matrix product with $2k$ operations per output entry of inner dimension $k$ and any other
-arithmetic operation with one operation per element.
+information about the residual targets of later layers. A training step evaluates all $M$ candidates for every sample, but as in the
+readout (Section~\ref{sec:rgl-readout}) the candidate-free term
+$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ is computed once per sample
+and the candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}}
+\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ once per step for all candidates. A step
+therefore costs about $B\, n^{(l)} d^{(l)} + M K n^{(l)}$ multiply-adds in
+matrix products plus $B\, M\, n^{(l)}$ element-wise operations, instead of
+$B\, M\, n^{(l)} (d^{(l)} + K)$ multiply-adds, and the memory is dominated by
+the $B \times M \times n^{(l)}$ array of activities. As a measurement, training
+the three layers on Diabetes Progression ($M = 41$, $B = 32$, widths $64$, $32$,
+$16$, $E = 200$) requires about $5.1\cdot10^{9}$ floating-point operations, $60\,\%$
+of them element-wise (a matrix product counts $2k$ operations per output entry
+of inner dimension $k$, any other operation one per element).
 
 \begin{figure}[H]
     \centering
@@ -333,10 +298,9 @@ arithmetic operation with one operation per element.
     \label{fig:rgl-gradient-signal}
 \end{figure}
 
-Figure~\ref{fig:rgl-gradient-signal} illustrates the sign and magnitude of the
-gradient signal of Equation~\eqref{eq:rgl-dL}: the positive candidate receives
-a large negative gradient, whereas every negative candidate receives a small
-positive gradient that is proportional to its probability.
+Figure~\ref{fig:rgl-gradient-signal} illustrates Equation~\eqref{eq:rgl-dL}:
+the positive candidate receives a large negative gradient and every negative
+candidate a small positive one proportional to its probability.
 
 \subsection{Optimization}
 \label{sec:rgl-optimization}

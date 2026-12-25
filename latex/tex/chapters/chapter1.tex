@@ -1,44 +1,34 @@
 \chapter{Introduction}
 \label{chap:introduction}
-This chapter motivates the thesis, states the problem that it addresses, and
-delimits what it does and does not claim. It then summarizes the contributions
-and the structure of the thesis, and it collects the notation and the
-preliminary knowledge on the \gls{ff} algorithm on which the following chapters
-build.
+This chapter motivates the thesis, states the problem, summarizes the
+contributions, delimits the claims, and collects notation and the background on
+the \gls{ff} algorithm.
 
 \section{Motivation}
 \label{sec:motivation}
 
 Backpropagation is the standard procedure for training neural
-networks~\parencite{LeCun2015}. It computes the gradient of a single global
-loss with respect to every weight by propagating an error signal backwards
-through the network. The procedure is effective, but it makes demands that are
-not always met: the activities of the forward pass have to be stored for the
-backward pass, every operation on the path has to be differentiable and known,
-and there is no known counterpart in the biological
-brain~\parencite{hinton2022forward}. These properties have motivated learning
-procedures that update the weights without a backward pass. In this thesis, a
-network whose layers are trained from a local objective and from the output of
-their predecessor, so that no error signal crosses a layer boundary, is called a
-\emph{forward-only network}. Procedures of this kind include the
-Forward-Forward algorithm of Hinton~\parencite{hinton2022forward} and further
-forward-only learning rules~\parencite{Caillon2025}.
-
-The \gls{ff} algorithm replaces the forward and the backward pass of
-backpropagation by two forward passes: one with real data, for which every
-layer is trained to produce a high goodness, and one with negative data, for
-which it is trained to produce a low goodness
-(Section~\ref{sec:notation-background})~\parencite{hinton2022forward}. It was
-introduced and demonstrated for the classification of images, where negative
-data are obtained by pairing an input with a wrong label.
+networks~\parencite{LeCun2015}. It propagates the error signal of a single
+global loss backwards through the network, which requires storing the
+activities of the forward pass, differentiable operations along the whole path,
+and has no known counterpart in the biological brain~\parencite{hinton2022forward}.
+This has motivated learning procedures without a backward pass. A network whose
+layers are trained from a local objective and from the output of their
+predecessor, so that no error signal crosses a layer boundary, is called a
+\emph{forward-only network} in this thesis; examples are the Forward-Forward
+algorithm of Hinton~\parencite{hinton2022forward} and further forward-only
+learning rules~\parencite{Caillon2025}. The \gls{ff} algorithm replaces the
+forward and backward pass by two forward passes, one with real data (high
+goodness) and one with negative data (low goodness)
+(Section~\ref{sec:notation-background}). It was demonstrated for image
+classification, where negative data arise by pairing an input with a wrong
+label.
 
 Much of applied machine learning, however, is regression, i.e., the prediction
-of a continuous quantity from tabular measurements, such as the energy use of a
-building, the strength of a material, the wear of a tool or the position of a
-device. Apart from the recent \gls{ffr}~\parencite{Liu2026}, \gls{ff} has
-hardly been applied to real-world regression data. Whether forward-only
-training is competitive on such tasks, and what limits it, is therefore an open
-question.
+of a continuous quantity from tabular measurements. Apart from the recent
+\gls{ffr}~\parencite{Liu2026}, \gls{ff} has hardly been applied to real-world
+regression data, so whether forward-only training is competitive there, and what
+limits it, is an open question.
 
 \section{Problem Statement}
 \label{sec:problem-statement}
@@ -77,24 +67,17 @@ the skew is passed on and grows with depth
 experiments of this thesis are consistent with it, but it is not proven
 (Section~\ref{sec:exp-discussion}).
 
-The weakness matters for two reasons. First, it limits what a forward-only
-network gains from its depth, and a network that cannot use its depth starts at
-a disadvantage compared with one that is trained end to end. Second, its cause
-is the greedy, local structure that defines forward-only training and not a
-detail of \gls{ff}. It is therefore expected to affect forward-only networks in
-general, and a remedy must work within this structure: a remedy that delivers
-a global error signal to every layer would remove the cause, but it would also
-remove what makes the network forward-only
+The weakness matters because it limits what a forward-only network gains from
+its depth, and because its cause is the greedy, local structure that defines
+forward-only training and not a detail of \gls{ff}. A remedy must therefore work
+within this structure: delivering a global error signal to every layer would
+remove the cause but also what makes the network forward-only
 (Section~\ref{sec:remedy-requirements}).
 
 \paragraph{Aim of the thesis.}
-The aim of this thesis is \emph{not} to solve dimensional collapse in
-forward-only training. Its aim is to point out this weakness, to make it
-measurable, and to show measures that counteract it within local training and
-thereby improve the predictive performance. Whether these measures remove the
-collapse is not claimed. The evidence presented here is that they keep it from
-growing with depth, that they reduce lazy depth, and that the error decreases
-substantially.
+The aim is \emph{not} to solve dimensional collapse, but to point out this
+weakness, make it measurable, and show measures that counteract it within local
+training and improve the predictive performance (scope: Section~\ref{sec:scope}).
 
 \section{Contributions}
 \label{sec:contributions}
@@ -123,96 +106,64 @@ The thesis makes the following contributions.
     \item \emph{Evaluation.} It compares four methods (a network trained with
           backpropagation and three \gls{ff} variants, from \gls{ffbase}
           over \gls{ffresda} to the \gls{rgl}) on twelve tabular
-          datasets with fourteen targets and three seeds, with respect to error, lazy depth,
+          datasets with fourteen targets and multiple seeds, with respect to error, lazy depth,
           effective rank of the representations, and cost, and it compares the
           \gls{rgl} with the published results of the \gls{ffr}
           (Chapter~\ref{chap:experiments}).
 \end{enumerate}
 
 \paragraph{Main findings.}
-Skip connections and residual cascade targets alone lower the mean squared error of
-the \gls{ff} baseline by about $22\,\%$ (geometric mean over $14$ targets, better on $13$ of $14$).
-The \gls{rgl}, in which the residual target is part of the objective of every layer,
-lowers it by about $60\,\%$ and is better on $12$ of $14$ targets.
-The effective rank of the layers of the \gls{rgl} hardly decreases with depth
-(layer 3 at $92\,\%$ of layer 1), as it does for \gls{ffresda} ($56\,\%$) and the \gls{ff} baseline ($32\,\%$), and its deeper layers are used more, but
-the absolute rank remains low and lazy depth remains on several targets. Applying
-the same measures to a network trained with backpropagation did not improve it,
-which is plausible because they compensate for a missing global error signal.
-The \gls{rgl} remains about $7\,\%$ behind that network in \gls{rmse}, its
-inference is about $25$ times more expensive than that of the \gls{ff} baseline,
-and it is not better than the \gls{ffr} on the three datasets that both evaluations share, with the
-reservation that the comparison relies on published numbers obtained under a
-different protocol.
+Skip connections and residual cascade targets alone lower the mean squared error
+of the \gls{ff} baseline by about $22\,\%$ (geometric mean over $14$ targets,
+better on $13$), and the \gls{rgl}, in which the residual target is part of every
+layer's objective, by about $60\,\%$ (better on $12$). The effective rank of its
+layers hardly decreases with depth (layer 3 at $92\,\%$ of layer 1, against
+$56\,\%$ for \gls{ffresda} and $32\,\%$ for \gls{ffbase}), but the absolute rank
+stays low. The \gls{rgl} remains about $7\,\%$ behind backpropagation in
+\gls{rmse}, its inference is about $25$ times more expensive than that of
+\gls{ffbase}, and it is not better than the \gls{ffr} on the shared datasets
+(published numbers, different protocol).
 
 \section{Scope and Delimitation}
 \label{sec:scope}
 
-The findings of this thesis are subject to the following delimitations.
+This section is the concise scope statement; the consolidated list of
+limitations is in Section~\ref{sec:exp-discussion}.
 
 \begin{itemize}
-    \item \emph{Setting.} The thesis considers scalar regression on small
-          tabular datasets (at most about $21\,000$ samples) with fully
-          connected networks of three hidden layers. Of the forward-only
-          networks, only \gls{ff} networks are examined. It is unknown whether the
-          findings hold for classification, for larger networks, for other
-          forward-only networks or for other data.
+    \item \emph{Setting.} Scalar regression on small tabular datasets (at most
+          about $21\,000$ samples) with fully connected networks of three hidden
+          layers, and only \gls{ff} networks among forward-only networks.
     \item \emph{No solution of dimensional collapse.} The absolute effective
-          rank of all trained layers stays low, and lazy depth is reduced, not
-          eliminated.
+          rank stays low, and lazy depth is reduced, not eliminated.
     \item \emph{No causal claim.} The error decreases and the collapse does not
-          grow with depth, but it is not shown that the first is caused by the
-          second. A spectrum shows whether a representation is isotropic, not
-          whether it is useful for the target, and backpropagated networks have
-          a similarly low rank without lazy depth. No ablation of the \gls{rgl}
-          itself is part of the experiments.
-    \item \emph{Limited statistical evidence.} Every network is trained with
-          three seeds, which gives only a coarse estimate of the variation.
-          Differences below the margin of Section~\ref{sec:exp-protocol} in the
-          mean squared error are not interpreted, and the analyses of the layers
-          and the cost measurements use one seed.
-    \item \emph{No claim of superiority.} The thesis does not claim that the
-          \gls{rgl} is the best way to apply the two measures, or that it
-          outperforms backpropagation or the \gls{ffr}.
-    \item \emph{Not covered.} The biological plausibility of the methods,
-          efficiency on dedicated hardware and wall-clock time are not
-          investigated.
+          grow with depth, but causality is not shown, and no ablation of the
+          \gls{rgl} itself is part of the experiments.
+    \item \emph{No claim of superiority} over backpropagation, the \gls{ffr}, or
+          other ways of applying the two measures.
+    \item \emph{Not covered.} Biological plausibility, dedicated hardware and
+          wall-clock time.
 \end{itemize}
 
 \section{Structure of the Thesis}
 \label{sec:structure}
 
-The remainder of this chapter (Section~\ref{sec:notation-background})
-introduces the notation and the \gls{ff} algorithm.
-Chapter~\ref{chap:limitations} analyzes why \gls{ff} is difficult to apply to
-regression. It identifies the construction of negative data and the lazy depth
-caused by dimensional collapse as the two problems
-(Section~\ref{sec:problem}), derives requirements for a remedy and identifies
-the boosting principle as the most suitable direction
-(Section~\ref{sec:alternatives}), and presents the two measures
-(Section~\ref{sec:solution}). Chapter~\ref{chap:rgl} describes the \gls{rgl},
-which realizes the measures in an \gls{ff} network. Chapter~\ref{chap:experiments}
-evaluates the method empirically, covering predictive performance, lazy depth
-and dimensional collapse, cost, the
-comparison with the \gls{ffr}, and the limitations of the experimental design.
-Chapter~\ref{chap:conclusion} draws the conclusions and points out open questions.
-Appendix~\ref{AnhangA} defines the mathematical functions and operators, and
-Appendix~\ref{app:effective-rank} provides additional results on the effective
-rank.
+Section~\ref{sec:notation-background} introduces notation and the \gls{ff}
+algorithm, Chapter~\ref{chap:limitations} analyzes why \gls{ff} is difficult to
+apply to regression and derives the two measures, Chapter~\ref{chap:rgl}
+realizes them in the \gls{rgl}, Chapter~\ref{chap:experiments} evaluates it, and
+Chapter~\ref{chap:conclusion} concludes. The appendices define mathematical
+helper functions (Appendix~\ref{AnhangA}) and give additional effective-rank
+results (Appendix~\ref{app:effective-rank}).
 
 \section{Notation and Background}
 \label{sec:notation-background}
 
-This section collects the notation of the thesis and introduces the \gls{ff}
-algorithm and the normalization between its layers.
-
 \subsection{Mathematical Conventions}
 \label{sec:math-conventions}
 
-This subsection collects the notational conventions that are used throughout
-the thesis. All symbols are additionally listed in the List of Symbols, and the
-mathematical helper functions and operators are defined in
-Appendix~\ref{AnhangA}.
+Symbols are listed in the List of Symbols, and helper functions and operators
+are defined in Appendix~\ref{AnhangA}.
 
 \paragraph{Scalars, vectors and matrices.}
 Scalars are written in regular type (e.g., $a$), vectors in bold lowercase
@@ -239,12 +190,10 @@ of a mini-batch or of a dataset are collected in matrices whose rows correspond
 to samples and whose columns correspond to units.
 
 \paragraph{Layer context.}
-The superscript $(l)$ means that a variable is considered in the context of
-layer $l$. This context is sufficient to leave out the superscript in the List
-of Symbols, where $\mathbf{W}$ stands for $\mathbf{W}^{(l)}$. The superscript is
-kept there only where it refers to a specific layer other than the current one
-(e.g., $\hat{y}^{(k)}$ and $\mathbf{P}^{(2)}$) or where it distinguishes a
-symbol from a similar one (e.g., $d^{(l)}$ and $d$, $t^{(l)}$ and $t$).
+The superscript $(l)$ marks a variable in the context of layer $l$ and is left
+out in the List of Symbols (where $\mathbf{W}$ stands for $\mathbf{W}^{(l)}$),
+except for a specific other layer (e.g., $\hat{y}^{(k)}$) or to distinguish
+similar symbols (e.g., $d^{(l)}$ and $d$).
 
 \paragraph{Weight matrices.}
 The weight matrix $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)} \times d^{(l)}}$ of
@@ -261,22 +210,12 @@ standardized input and target. A hat denotes a prediction (e.g., $\hat{y}$).
 
 \subsection{The Forward-Forward Algorithm}
 
-The Forward-Forward algorithm is motivated by the observation that
-backpropagation has no known counterpart in the biological brain. Hinton
-therefore proposed an alternative learning procedure that is biologically more
-plausible and that may, in addition, offer advantages over
-backpropagation~\cite{hinton2022forward}. Since the algorithm dispenses with
-backpropagation entirely, it belongs to the class of forward-only neural
-networks.
-
-\gls{ff} replaces the forward and backward pass of backpropagation by two forward
-passes. The \emph{positive pass} processes real data, whereas the
-\emph{negative pass} processes negative data, i.e., fake or corrupted samples.
-How negative data is generated depends on the task at hand. Both passes are
-evaluated by a \emph{goodness function}. The objective is to obtain a high
-goodness for positive data and a low goodness for negative data in each layer.
-For this purpose, each layer of the network is informed by the forward pass
-about which samples are positive and which are negative.
+\gls{ff} replaces the forward and backward pass of backpropagation by two
+forward passes~\cite{hinton2022forward}. The \emph{positive pass} processes
+real data, the \emph{negative pass} negative data, i.e., fake or corrupted
+samples whose generation depends on the task. A \emph{goodness function}
+evaluates both, and each layer is trained to obtain a high goodness for positive
+and a low goodness for negative data.
 
 Consider a feedforward network with $L$ hidden layers and an input $\mathbf{x}
     \in \mathbb{R}^d$ with class label $c \in \{1,\ldots,C\}$. For a layer $l \in
