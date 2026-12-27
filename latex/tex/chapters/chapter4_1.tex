@@ -3,7 +3,8 @@
 
 This section describes the datasets, the compared methods and the protocol under
 which all results of this chapter are obtained. All networks have three hidden
-layers of $64$, $32$ and $16$ units and are trained for $200$ epochs. No method
+layers of $64$, $32$ and $16$ units and are trained for $200$ epochs on the
+entire training portion of a dataset. No method
 selects weights, epochs or depth on held-out data: all use the weights of the
 last epoch and all layers.
 
@@ -23,8 +24,7 @@ Machine Tool Wear and UJIIndoorLoc are also part of the evaluation of the
 Eleven datasets are split randomly (Section~\ref{sec:exp-protocol}).
 UJIIndoorLoc follows the protocol of its authors: the training file trains, and
 the validation file ($1111$ samples from other measurement sessions) is the
-fixed test set, so seeds change only the initialization, the sample order and
-the validation split of the \gls{rgl}. The value $100$ (access point not
+fixed test set, so seeds change only the initialization and the sample order. The value $100$ (access point not
 detected) is replaced by $-105$. As in the evaluation of the \gls{ffr}, the
 coordinates are scaled to $[0, 1]$ with the minimum and range of the training
 file, so errors are first relative to the coordinate range (a value of $0.05$
@@ -71,7 +71,8 @@ residual has a smaller range. The experiments pursue the potential of this idea,
 not the claim that it is the best scheme; passing activations or predictions of
 the previous layer as additional input is left open.
 
-Four methods are compared (Table~\ref{tab:exp-methods}). Three form the
+Four methods are compared (Table~\ref{tab:exp-methods}), and two ablations of the
+\gls{rgl} test the contribution of its two principles. Three methods form the
 \emph{\gls{ff}} family (local, goodness-based updates without a gradient across
 layer boundaries) and are built up in steps, \gls{ffbase}, \gls{ffresda},
 \gls{rgl}, so that the contribution of every step can be measured. The fourth,
@@ -94,26 +95,45 @@ methods are implemented in the code base accompanying this thesis.
 \begin{table}[htbp]
     \centering
     \caption{Compared methods. The hyperparameters of \acrshort{ffbase} and
-        \acrshort{ffresda} are shared.}
+        \acrshort{ffresda} are shared, and the ablations differ from the
+        \acrshort{rgl} only in the component named.}
     \label{tab:exp-methods}
     \footnotesize
     \begin{tabular}{@{}llp{9.6cm}@{}}
         \toprule
         Family & Method & Description \\
         \midrule
-        Backpropagation & \acrshort{adambase} & MLP with a linear output neuron, one sample per update, Adam ($10^{-3}$), $200$ epochs \\
+        Backpropagation & \acrshort{adambase} & MLP with a linear output neuron, mini-batches of $32$, Adam ($10^{-3}$), $200$ epochs \\
         \midrule
         \acrshort{ff}           & \acrshort{ffbase}             & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8\cdot10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8\cdot10^{-3}$); one sample per update, $200$ epochs \\
                      & \acrshort{ffresda}            & As \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs \\
-                     & \acrshort{rgl}              & Chapter~\ref{chap:rgl}: $M=41$ candidates, $K=16$ components of the population code, $\chi=4$, Adam ($3\cdot10^{-3}$, constant), mini-batches of $32$, $E=200$ epochs, no selection on the validation split \\
+                     & \acrshort{rgl}              & Chapter~\ref{chap:rgl}: $M=41$ candidates, $K=16$ components of the population code, $\chi=4$, Adam ($3\cdot10^{-3}$, constant), mini-batches of $32$, $E=200$ epochs, all layers trained simultaneously on the entire training portion, no selection on held-out data \\
+        \midrule
+        \acrshort{ff} (ablation) & \acrshort{rglnores}   & \acrshort{rgl} without residual cascade targets: every layer is trained on the target $y$ with its own candidate grid, and the output is the mean of the layer readouts \\
+                     & \acrshort{rglnoskip}          & \acrshort{rgl} without input skip connections: the context of the layers $l>1$ is only the representation of the preceding layer \\
         \bottomrule
     \end{tabular}
 \end{table}
 
+\paragraph{Ablations of the RGL.}
+\gls{ffresda} tests the two principles of Section~\ref{sec:solution} on top of
+the minimal baseline \gls{ffbase}, but the step from \gls{ffresda} to the
+\gls{rgl} changes the objective, the encoding of the candidates, the
+normalization and the optimizer at the same time. To find out whether the
+principles still drive the performance inside the \gls{rgl}, one of them is
+removed at a time and everything else is kept (Section~\ref{sec:rgl-principles}).
+\gls{rglnores} trains every layer on the target $y$ instead of the residual of
+its predecessors; since all layers then predict $y$, the output is the mean of
+their predictions instead of the sum. \gls{rglnoskip} omits the input from the
+context of every layer but the first. Both use the same training code, widths,
+hyperparameters, seeds and splits as the \gls{rgl}. The remaining components of
+the \gls{rgl} (candidate scoring, population code, layer normalization,
+softmax objective, optimizer) are not ablated individually.
+
 \paragraph{Enhancements of Adam.}
 The two principles of Section~\ref{sec:solution}, together with further
-techniques (normalization, a regularizer against collapse, mini-batches with a
-learning-rate schedule and weight decay), were also applied to the
+techniques (normalization, a regularizer against collapse, a learning-rate
+schedule and weight decay), were also applied to the
 backpropagation network. They did not improve \gls{adambase} consistently and
 are not part of the comparison. This is plausible: the measures give every
 layer a task that remains relevant in the absence of a global error signal,
@@ -124,22 +144,25 @@ information of all subsequent layers to every layer.
 \label{sec:exp-protocol}
 
 \paragraph{Splits and training.}
-For every target, the methods are trained and evaluated with three seeds. Every
-seed draws its own random split with $20\,\%$ of the samples as test set
-(UJIIndoorLoc: Section~\ref{sec:exp-datasets}), and every network is retrained
-from scratch on it, so that the variation over the seeds contains the variation
-caused by the split, the initialization and the order of the samples. The
-\gls{rgl} additionally holds out the validation split of
-Section~\ref{sec:rgl-preprocessing}, but it only reports the validation error and
-selects nothing on it. \gls{adambase}, \gls{ffbase} and \gls{ffresda} train on
-the entire training portion, so that the \gls{rgl} is fitted on fewer samples,
-which is a small disadvantage for it. The hyperparameters were fixed during the
-development of each method and not tuned per dataset.
+For every target, the methods are trained and evaluated with five seeds ($42$ to
+$46$). Every seed draws its own random split with $20\,\%$ of the samples as test
+set (UJIIndoorLoc: Section~\ref{sec:exp-datasets}), and every network is
+retrained from scratch on it, so that the variation over the seeds contains the
+variation caused by the split, the initialization and the order of the samples.
+All methods train on the entire training portion and hold out no validation
+split, so that all of them are fitted on the same number of samples
+(Section~\ref{sec:rgl-preprocessing}). \gls{adambase} and the \gls{rgl} use the
+same mini-batch size of $32$, so that their difference is not a difference of
+batch size; \gls{ffbase} and \gls{ffresda} update after every sample and keep
+their own local update rule instead of Adam. The hyperparameters were fixed
+during the development of each method and not tuned per dataset.
 
 \paragraph{Prediction error.}
 The trained network predicts the test portion, and the prediction is transformed
 back to the unit of the target with the mean and the standard deviation $\tau_y$
-of the training portion. With the errors $e_i = \hat{y}_i - y_i$ of the
+of the training portion. For the aggregates over the seeds, the mean of the
+errors in this unit is divided by the $\tau_y$ of the first seed, which differs
+between the splits by about $1\,\%$ (Section~\ref{sec:exp-ffr-comparability}). With the errors $e_i = \hat{y}_i - y_i$ of the
 $n_{\mathrm{test}}$ test samples in this unit, the errors of the complete network
 with $L=3$ hidden layers are
 \begin{equation}
@@ -171,11 +194,22 @@ the $T = 14$ targets, they are averaged arithmetically, whereas the ratio of the
     \frac{\mathrm{MSE}_B^{(q)}}{\mathrm{MSE}_A^{(q)}} \Bigr)^{1/T} ,
 \end{equation}
 where $q$ indexes the targets. A ratio below $1$ is an improvement of $B$ over
-$A$. The multi-seed estimate of the variation is coarse: the median over
+$A$. The share of the gap between \gls{ffbase} and the backpropagation
+reference \gls{adambase} that a method $B$ closes is measured on the logarithmic
+scale of the ratios,
+\begin{equation}
+    \label{eq:exp-gap}
+    \gamma_B = \frac{\ln \rho_{\mathrm{Adam} \to \mathrm{Base}} - \ln \rho_{\mathrm{Adam} \to B}}{\ln \rho_{\mathrm{Adam} \to \mathrm{Base}}} ,
+\end{equation}
+which is $0$ for \gls{ffbase} and $1$ for \gls{adambase}. The multi-seed
+estimate of the variation is coarse: the median over
 the targets of twice the relative standard deviation of the \gls{nrmse} over the
-seeds is between $11$ and $20\,\%$ for the four methods. Differences of the
+seeds is between $11$ and $19\,\%$ for the four methods for which the errors of
+the single seeds are available (\gls{ffresda} $11\,\%$, \gls{ffbase} $14\,\%$,
+\gls{adambase} $15\,\%$, \gls{rgl} $19\,\%$). Differences of the
 \gls{mse} of two methods on a single target below $20\,\%$ are therefore not
-interpreted (the \emph{margin} of this chapter).
+interpreted (the \emph{margin} of this chapter); it is also applied to the two
+ablations, of which only the means over the seeds enter this chapter.
 
 \paragraph{Layer-wise analyses.}
 To measure the contribution of a layer, the error is evaluated after every
@@ -197,11 +231,26 @@ collapse is quantified by the effective rank of the covariance spectrum of the
 representation that a layer hands to its successor (Appendix~\ref{app:matrices}),
 i.e., after L2 normalization for \gls{ffbase} and \gls{ffresda}, after layer
 normalization for the \gls{rgl}, and after the \gls{relu} for \gls{adambase}.
-These layer-wise analyses use the networks of the first seed ($42$) only.
+The error ratios are averaged per target over the available seeds, and the
+effective rank is the median over the datasets of the mean over the seeds; only
+the spectra of the \gls{rgl} are from the first seed ($42$). The two ablations
+of the \gls{rgl} are not analyzed layer-wise.
 
-\paragraph{Cost.}
-Cost is measured in \glspl{flop}, counted by running one update and one inference
-on instrumented NumPy arrays, and in the size of the model state and the peak
-heap of one update, for the first seed. The \gls{flop} totals of the training
-include the evaluation passes that take place during training, so that they do
-not represent the algorithms alone. Wall-clock time is not reported.
+\paragraph{Cost and budget.}
+Cost is measured in three budgets and the memory. The \emph{training operations}
+are the \glspl{flop} of the parameter updates, counted by running one update on
+instrumented NumPy arrays and multiplying with the number of updates; for the
+\gls{rgl}, they include the forward pass that re-fits the candidate ranges in
+every epoch, and for all methods they exclude the evaluation passes that some
+implementations run during training. The number of \emph{updates} is the number
+of optimizer steps of a run: one per sample for \gls{ffbase} and \gls{ffresda},
+one per mini-batch for \gls{adambase} and the \gls{rgl}, where one step updates
+all layers. The \emph{inference operations} are the \glspl{flop} of the
+prediction of one sample. In addition, the size of the model state and the peak
+heap of one update are reported. The \glspl{flop} do not depend on the seed and
+were recorded for the first seed. For the two ablations, only the total
+including the evaluation of the test set is recorded; the evaluation share of
+the \gls{rgl} is below $0.4\,\%$ of its training operations, and the totals are
+used for them. The budget-aware comparison relates the median \gls{nrmse} over
+the targets to these budgets (Section~\ref{sec:exp-cost}). Wall-clock time is
+not reported.

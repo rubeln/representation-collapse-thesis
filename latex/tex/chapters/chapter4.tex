@@ -1,10 +1,10 @@
-% Provenance of the numbers of this chapter (Chapters 4 and 5): the result files of the four methods
-% (forward-forward-research: fo_basic/results_comparison_{adam,forward}, fo_rct/results,
-% ff_residual_goodness_landscape/results), three seeds (42, 43, 44). Per-seed values, aggregates and layer-wise/spectral
-% summaries are in img/comparisons/summary/*.csv, img/layer_error/*.csv, img/spectrum/*.csv and img/depth_collapse/*.csv;
-% they were written by forward-forward-research/plots/thesis_numbers.py and thesis_appendix.py (no training).
-% To refresh figures and tables after a rerun: bash forward-forward-research/plots/_thesis_sync.sh
-
+% Provenance of the numbers of this chapter (Chapters 4 and 5): the result files of the methods
+% (forward-forward-research: fo_basic/results_comparison_{adam_mb32,forward}, fo_rct/results,
+% ff_residual_goodness_landscape/results incl. the ablations noresidual and noskip), five seeds (42-46) per method.
+% Per-target errors, FLOPs and memory: img/comparisons/comparison_{error,flops,memory}.csv (mean over the seeds; nRMSE =
+% RMSE / tau_y with tau_y of the seed-42 split, img/summary/sigma_train.csv); update counts and FLOPs of the training
+% without diagnostic evaluation: img/summary/summary.csv; layer-wise and spectral analyses: img/layer_error/*.csv,
+% img/spectrum/*.csv, img/depth_collapse/*.csv. The comparison tables were derived from these files with a script (no training).
 \chapter{Experimental Evaluation}
 \label{chap:experiments}
 
@@ -14,16 +14,20 @@ realized in the \gls{rgl} of Chapter~\ref{chap:rgl} improves a network that is
 trained without a global error signal. The \gls{rgl} is compared with the
 \gls{ff} variants on which it builds, with training by backpropagation, and with
 the \gls{ffr} of Liu et al.~\parencite{Liu2026}, which is currently the strongest
-\gls{ff} approach to regression. Four questions are addressed.
+\gls{ff} approach to regression. Two ablations of the \gls{rgl} test how much of
+its result depends on each of the two principles. Five questions are addressed.
 \begin{enumerate}
     \item How much does each enhancement of \gls{ff} for regression contribute,
           from \gls{ffbase} over \gls{ffresda} to the \gls{rgl}, and how does
-          the \gls{rgl} compare with a network trained by backpropagation
-          (Section~\ref{sec:exp-performance})?
+          the \gls{rgl} compare with a network trained by backpropagation with
+          mini-batches (Section~\ref{sec:exp-performance})?
+    \item Do the two principles still matter inside the \gls{rgl}, i.e., what
+          happens if the residual cascade targets or the input skip connections
+          are removed from it (Section~\ref{sec:exp-performance})?
     \item Does the \gls{rgl} reduce lazy depth and dimensional collapse, the
           problems that motivated it (Section~\ref{sec:exp-depth})?
-    \item What does the \gls{rgl} cost in computation and memory
-          (Section~\ref{sec:exp-cost})?
+    \item What does the \gls{rgl} cost in computation and memory, and what does
+          it deliver per unit of cost (Section~\ref{sec:exp-cost})?
     \item How does the \gls{rgl} compare with the \gls{ffr} on the datasets that
           both evaluations share (Section~\ref{sec:exp-ffr})?
 \end{enumerate}
@@ -35,19 +39,22 @@ Chapter~\ref{chap:conclusion}.
 Chapter~\ref{chap:limitations} concluded that lazy depth and dimensional
 collapse result from the greedy, local training and not from \gls{ff} as such,
 so a remedy within this structure is expected to help. The claim is tested at
-two levels within the \gls{ff} family and one comparison with the literature.
+three levels within the \gls{ff} family and one comparison with the literature.
 \gls{ffresda} is the minimal realization of the remedy (input skip connections
 and residual cascade targets added to \gls{ffbase}, nothing else), so its
 comparison with \gls{ffbase} is the core test of the principles alone. The
 \gls{rgl} is the only strict Forward-Forward algorithm of the three; it shows
 how far the error can be lowered if the residual target is part of a
-contrastive objective, i.e., the potential of the idea, not evidence for the
-principle itself, and the experiments do not separate the training scheme from
-the residual target. \gls{adambase} serves as the reference with a global error
-signal in every layer, and the \gls{rgl} is not expected to outperform it.
-Finally, the \gls{rgl} is compared with the published results of the \gls{ffr}
-(Section~\ref{sec:exp-ffr}). Whether the remedy helps forward-only networks
-other than \gls{ff} networks is not tested (Section~\ref{sec:exp-discussion}).
+contrastive objective, i.e., the potential of the idea. Since the step from
+\gls{ffresda} to the \gls{rgl} changes several components at once, two
+ablations of the \gls{rgl} itself, \gls{rglnores} and \gls{rglnoskip}, test
+whether the two principles still contribute inside it. \gls{adambase} serves as
+the reference with a global error signal in every layer, trained with the same
+mini-batch size as the \gls{rgl}, and the \gls{rgl} is not expected to
+outperform it. Finally, the \gls{rgl} is compared with the published results of
+the \gls{ffr} (Section~\ref{sec:exp-ffr}). Whether the remedy helps forward-only
+networks other than \gls{ff} networks is not tested
+(Section~\ref{sec:exp-discussion}).
 
 \input{chapters/chapter4_1}
 

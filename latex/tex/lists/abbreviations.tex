@@ -12,6 +12,8 @@
 \newacronym{ffbase}{FF-Base}{Forward-Forward baseline with a global scalar error, trained online}
 \newacronym{ffresda}{FF-RCT}{FF-Base with input skip connections and residual cascade targets}
 \newacronym{adambase}{Adam-Base}{backpropagation baseline trained with Adam}
+\newacronym{rglnores}{RGL-NoRes}{RGL without residual cascade targets (every layer is trained on the target $y$)}
+\newacronym{rglnoskip}{RGL-NoSkip}{RGL without input skip connections (layers $l>1$ receive only the representation of their predecessor)}
 
 % --- Fehler- und Kostenmaße, Funktionen
 \newacronym{mse}{MSE}{mean squared error}

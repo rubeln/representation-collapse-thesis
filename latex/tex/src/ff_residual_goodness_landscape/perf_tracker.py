@@ -45,33 +45,73 @@ import pickle
 import resource
 import time
 import tracemalloc
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Callable, Iterable
 
 import numpy as np
 
 PERF_DIR = "performance"
 
-PARAM_NAMES = {"W", "b", "v", "c", "w_out", "b_out", "wh", "bh", "w_out_list", "b_out_list",
-               "w_readout", "w_readout_list"}
+PARAM_NAMES = {
+    "W",
+    "b",
+    "v",
+    "c",
+    "w_out",
+    "b_out",
+    "wh",
+    "bh",
+    "w_out_list",
+    "b_out_list",
+    "w_readout",
+    "w_readout_list",
+}
 OPTIMIZER_NAMES = {"opt", "opt_W", "opt_b", "opt_m", "opt_v", "mW", "vW", "mb", "vb"}
 
-KNOWN_DATASETS = ("California_Housing", "Diabetes", "Energy_Efficiency", "Superconductivity",
-                  "Concrete", "Airfoil", "Wine_Quality", "Bike_Sharing", "Auto_MPG",
-                  "Appliances_Energy", "Machine_Tool_Wear", "UJIIndoorLoc")
+KNOWN_DATASETS = (
+    "California_Housing",
+    "Diabetes",
+    "Energy_Efficiency",
+    "Superconductivity",
+    "Concrete",
+    "Airfoil",
+    "Wine_Quality",
+    "Bike_Sharing",
+    "Auto_MPG",
+    "Appliances_Energy",
+    "Machine_Tool_Wear",
+    "UJIIndoorLoc",
+)
 
 # ufuncs that do no arithmetic
 _FREE_UFUNCS = {
-    "greater", "greater_equal", "less", "less_equal", "equal", "not_equal",
-    "logical_and", "logical_or", "logical_xor", "logical_not",
-    "isnan", "isinf", "isfinite", "signbit", "bitwise_and", "bitwise_or",
-    "bitwise_xor", "invert", "left_shift", "right_shift",
+    "greater",
+    "greater_equal",
+    "less",
+    "less_equal",
+    "equal",
+    "not_equal",
+    "logical_and",
+    "logical_or",
+    "logical_xor",
+    "logical_not",
+    "isnan",
+    "isinf",
+    "isfinite",
+    "signbit",
+    "bitwise_and",
+    "bitwise_or",
+    "bitwise_xor",
+    "invert",
+    "left_shift",
+    "right_shift",
 }
 
 _STATE = {"on": False, "matmul": 0, "elementwise": 0}
 
 
 # ── FLOP counting ───────────────────────────────────────────────────────────
+
 
 @dataclass
 class FlopCount:
@@ -82,18 +122,18 @@ class FlopCount:
     def total(self) -> float:
         return self.matmul + self.elementwise
 
-    def __add__(self, other: "FlopCount") -> "FlopCount":
+    def __add__(self, other: FlopCount) -> FlopCount:
         return FlopCount(self.matmul + other.matmul, self.elementwise + other.elementwise)
 
-    def __sub__(self, other: "FlopCount") -> "FlopCount":
+    def __sub__(self, other: FlopCount) -> FlopCount:
         return FlopCount(self.matmul - other.matmul, self.elementwise - other.elementwise)
 
-    def __mul__(self, times: float) -> "FlopCount":
+    def __mul__(self, times: float) -> FlopCount:
         return FlopCount(self.matmul * times, self.elementwise * times)
 
     __rmul__ = __mul__
 
-    def __truediv__(self, d: float) -> "FlopCount":
+    def __truediv__(self, d: float) -> FlopCount:
         return self * (1.0 / d)
 
 
@@ -145,14 +185,15 @@ class CountedArray(np.ndarray):
         if func in (np.dot, np.vdot, np.inner):
             a = np.asarray(args[0])
             _tally("matmul", 2 * np.size(result) * (a.shape[-1] if a.ndim else 1))
-        elif func is np.linalg.solve:   # NumPy drops the subclass inside, so count here
+        elif func is np.linalg.solve:  # NumPy drops the subclass inside, so count here
             n = np.asarray(args[0]).shape[-1]
-            _tally("matmul", (2.0 / 3.0) * n ** 3 + 2.0 * n * np.size(result))
+            _tally("matmul", (2.0 / 3.0) * n**3 + 2.0 * n * np.size(result))
         return _rewrap(result)
 
     def dot(self, b, out=None):
-        result = super().dot(_strip(b), out=_strip(out)) if out is not None else \
-            super().dot(_strip(b))
+        result = (
+            super().dot(_strip(b), out=_strip(out)) if out is not None else super().dot(_strip(b))
+        )
         _tally("matmul", 2 * np.size(result) * (self.shape[-1] if self.ndim else 1))
         return _rewrap(result)
 
@@ -164,8 +205,11 @@ def _taint(obj, seen: set):
     """Return ``obj`` with every ndarray replaced by a ``CountedArray`` view (in place for containers)."""
     if isinstance(obj, np.ndarray):
         return obj.view(CountedArray)
-    if isinstance(obj, _LEAF_TYPES) or isinstance(obj, (np.random.Generator, type)) \
-            or callable(obj) and not hasattr(obj, "__dict__"):
+    if (
+        isinstance(obj, (_LEAF_TYPES, np.random.Generator, type))
+        or callable(obj)
+        and not hasattr(obj, "__dict__")
+    ):
         return obj
     if id(obj) in seen:
         return obj
@@ -202,6 +246,7 @@ def count_flops(fn: Callable, *args, **kwargs) -> FlopCount:
 
 # ── memory ──────────────────────────────────────────────────────────────────
 
+
 def peak_bytes(fn: Callable, *args, **kwargs) -> int:
     """Peak additional heap (bytes) allocated while running ``fn`` on copies of its arguments."""
     args, kwargs = copy.deepcopy((args, kwargs))
@@ -216,8 +261,13 @@ def peak_bytes(fn: Callable, *args, **kwargs) -> int:
     return max(0, peak - base)
 
 
-def peak_bytes_scaled(fn: Callable, args_for_rows: Callable[[int], tuple], n_rows: int,
-                      small: int = 16, large: int = 48) -> int:
+def peak_bytes_scaled(
+    fn: Callable,
+    args_for_rows: Callable[[int], tuple],
+    n_rows: int,
+    small: int = 16,
+    large: int = 48,
+) -> int:
     """Peak heap of ``fn`` on ``n_rows`` rows, extrapolated linearly from two small probes.
 
     Use for calls whose cost is a per-sample Python loop (too slow to probe on the full
@@ -232,7 +282,7 @@ def split_tag(tag: str) -> tuple:
     """``<Dataset>_<Target>`` -> (dataset, target) using ``KNOWN_DATASETS``."""
     for d in KNOWN_DATASETS:
         if tag.startswith(d + "_"):
-            return d, tag[len(d) + 1:]
+            return d, tag[len(d) + 1 :]
     return tag, "target"
 
 
@@ -255,8 +305,7 @@ def state_bytes(model) -> dict:
             out["param_bytes"] += 8
             out["n_params"] += 1
             return
-        if isinstance(obj, _LEAF_TYPES) or isinstance(obj, (np.random.Generator, type)) \
-                or id(obj) in seen:
+        if isinstance(obj, (_LEAF_TYPES, np.random.Generator, type)) or id(obj) in seen:
             return
         seen.add(id(obj))
         if isinstance(obj, (list, tuple)):
@@ -275,8 +324,9 @@ def state_bytes(model) -> dict:
                 walk(v, k, in_opt or k in OPTIMIZER_NAMES)
 
     walk(model, "", False)
-    out["model_state_bytes"] = (out["param_bytes"] + out["optimizer_state_bytes"]
-                                + out["buffer_bytes"])
+    out["model_state_bytes"] = (
+        out["param_bytes"] + out["optimizer_state_bytes"] + out["buffer_bytes"]
+    )
     out["serialized_model_bytes"] = len(pickle.dumps(model))
     return out
 
@@ -285,11 +335,14 @@ def process_memory() -> dict:
     """Current and lifetime-peak resident set size of this process, in MiB."""
     with open("/proc/self/statm") as f:
         rss_pages = int(f.read().split()[1])
-    return {"rss_mb": rss_pages * resource.getpagesize() / 2 ** 20,
-            "peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024}
+    return {
+        "rss_mb": rss_pages * resource.getpagesize() / 2**20,
+        "peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
+    }
 
 
 # ── per-run bookkeeping and output ──────────────────────────────────────────
+
 
 class PerfRun:
     """Collects FLOPs/memory/time of one training run and writes it to ``performance/``.
@@ -305,13 +358,26 @@ class PerfRun:
         run.finish(model, inference=per_sample_cost, peak={"train_step": ...})
     """
 
-    def __init__(self, project: str, dataset: str, output: str, mode: str, arch: str,
-                 out_dir: str = PERF_DIR, data: Iterable[np.ndarray] = (),
-                 progress_unit: str = "epoch"):
-        self.meta = {"project": project, "dataset": dataset, "output": output,
-                     "mode": mode, "architecture": arch}
+    def __init__(
+        self,
+        project: str,
+        dataset: str,
+        output: str,
+        mode: str,
+        arch: str,
+        out_dir: str = PERF_DIR,
+        data: Iterable[np.ndarray] = (),
+        progress_unit: str = "epoch",
+    ):
+        self.meta = {
+            "project": project,
+            "dataset": dataset,
+            "output": output,
+            "mode": mode,
+            "architecture": arch,
+        }
         self.out_dir = out_dir
-        self.progress_unit = progress_unit    # what ``end_epoch`` counts: "epoch", "layer", ...
+        self.progress_unit = progress_unit  # what ``end_epoch`` counts: "epoch", "layer", ...
         self.data_bytes = int(sum(np.asarray(d).nbytes for d in data))
         self.phases: dict[str, FlopCount] = {}
         self.epochs: list[dict] = []
@@ -325,21 +391,32 @@ class PerfRun:
         self.phases[phase] = self.phases.get(phase, FlopCount()) + cost * times
 
     def end_epoch(self, epoch: int) -> None:
-        self.epochs.append({self.progress_unit: epoch,
-                            "cumulative_flops": int(self.total().total),
-                            "elapsed_s": round(time.perf_counter() - self._t0, 3)})
+        self.epochs.append(
+            {
+                self.progress_unit: epoch,
+                "cumulative_flops": int(self.total().total),
+                "elapsed_s": round(time.perf_counter() - self._t0, 3),
+            }
+        )
 
-    def finish(self, model, inference: FlopCount | None = None,
-               peak: dict | None = None, extra: dict | None = None) -> dict:
+    def finish(
+        self,
+        model,
+        inference: FlopCount | None = None,
+        peak: dict | None = None,
+        extra: dict | None = None,
+    ) -> dict:
         """Write ``<tag>_<mode>.json`` and upsert the row in ``performance_summary.csv``."""
         total = self.total()
         mem = process_memory()
         row = dict(self.meta)
-        row.update({
-            "total_flops": int(total.total),
-            "total_matmul_flops": int(total.matmul),
-            "total_elementwise_flops": int(total.elementwise),
-        })
+        row.update(
+            {
+                "total_flops": int(total.total),
+                "total_matmul_flops": int(total.matmul),
+                "total_elementwise_flops": int(total.elementwise),
+            }
+        )
         for phase, c in self.phases.items():
             row[f"flops_{phase}"] = int(c.total)
         if inference is not None:
@@ -350,10 +427,14 @@ class PerfRun:
         for name, value in (peak or {}).items():
             row[f"peak_{name}_bytes"] = int(value)
         row.update(extra or {})
-        row.update({"wall_time_s": round(time.perf_counter() - self._t0, 3),
-                    "rss_mb": round(mem["rss_mb"], 1),
-                    "rss_growth_mb": round(mem["rss_mb"] - self._rss0, 1),
-                    "peak_rss_mb": round(mem["peak_rss_mb"], 1)})
+        row.update(
+            {
+                "wall_time_s": round(time.perf_counter() - self._t0, 3),
+                "rss_mb": round(mem["rss_mb"], 1),
+                "rss_growth_mb": round(mem["rss_mb"] - self._rss0, 1),
+                "peak_rss_mb": round(mem["peak_rss_mb"], 1),
+            }
+        )
 
         os.makedirs(self.out_dir, exist_ok=True)
         tag = f"{self.meta['dataset']}_{self.meta['output']}".replace(" ", "_")
@@ -361,9 +442,11 @@ class PerfRun:
         with open(os.path.join(self.out_dir, f"{tag}_{self.meta['mode']}.json"), "w") as f:
             json.dump(detail, f, indent=2)
         _upsert_summary(os.path.join(self.out_dir, "performance_summary.csv"), row)
-        print(f"  -> performance: {row['total_flops']:.3e} FLOPs total, "
-              f"{row['model_state_bytes'] / 1024:.1f} KiB model state, "
-              f"peak RSS {row['peak_rss_mb']:.0f} MiB  ({self.out_dir}/)")
+        print(
+            f"  -> performance: {row['total_flops']:.3e} FLOPs total, "
+            f"{row['model_state_bytes'] / 1024:.1f} KiB model state, "
+            f"peak RSS {row['peak_rss_mb']:.0f} MiB  ({self.out_dir}/)"
+        )
         return row
 
 
@@ -374,8 +457,11 @@ def _upsert_summary(path: str, row: dict) -> None:
     rows = []
     if os.path.exists(path):
         with open(path, newline="") as f:
-            rows = [r for r in csv.DictReader(f)
-                    if tuple(r.get(k) for k in _KEY) != tuple(str(row[k]) for k in _KEY)]
+            rows = [
+                r
+                for r in csv.DictReader(f)
+                if tuple(r.get(k) for k in _KEY) != tuple(str(row[k]) for k in _KEY)
+            ]
     rows.append({k: str(v) for k, v in row.items()})
     rows.sort(key=lambda r: tuple(r.get(k, "") for k in _KEY))
     columns = list(dict.fromkeys(list(row) + [c for r in rows for c in r]))

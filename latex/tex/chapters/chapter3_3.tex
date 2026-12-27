@@ -4,7 +4,9 @@
 With the data prepared (Section~\ref{sec:rgl-data}) and the layer defined
 (Section~\ref{sec:rgl-layer}), the weights $\mathbf{W}^{(l)}$ of layer $l$ are
 determined by a local objective that is computed exclusively from the goodness
-values of this layer, while all layers below are frozen. The section presents
+values of this layer. The context and the residual target that the layers below
+provide are constants for it, and all layers are updated in the same loop
+(Section~\ref{sec:rgl-procedure}). The section presents
 the objective (Section~\ref{sec:rgl-loss}), its optimum
 (Section~\ref{sec:rgl-proper}), its gradient
 (Section~\ref{sec:rgl-gradient}) and the optimization over a fixed number of
@@ -48,10 +50,12 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{img/rgl/fig_rgl_softmax_onehot.pdf}
-    \caption{One-hot target and layer distribution for one validation sample of
-        layer 1. Setting: $M = 41$, $\chi = 4$, $E = 100$ epochs,
-        $\eta = 3\cdot10^{-3}$ (constant), $B = 32$. The grid values are
-        standardized residuals. (a) One-hot target $\boldsymbol{\varpi}^{(l)}$
+    \caption{One-hot target and layer distribution for one sample of layer 1
+        that is not part of the fit set of this illustration. Setting: $M = 41$,
+        $\chi = 4$, $E = 100$ epochs, $\eta = 3\cdot10^{-3}$ (constant),
+        $B = 32$; a single layer is trained on the Diabetes Progression dataset,
+        with $10\,\%$ of the data held out so that the sample is unseen. The grid
+        values are standardized residuals. (a) One-hot target $\boldsymbol{\varpi}^{(l)}$
         with the residual target $t^{(l)}$. (b)--(d) Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after
         initialization, after epoch 1, and after training, with the readout
         $\sum_m p^{(l)}_m v^{(l)}_m$.}
@@ -60,7 +64,8 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 
 Figure~\ref{fig:rgl-softmax-onehot} shows the one-hot target and the
 distribution $\mathbf{p}^{(l)}$ for the sample with the median readout error
-among the in-range validation samples of a model trained on the Diabetes
+among the in-range samples that were held out for this illustration, of a model
+trained on the Diabetes
 Progression dataset~\parencite{Efron2004}. The distribution is nearly flat
 after initialization and the first epoch and concentrated on a narrower region
 of the grid after training. What a layer leaves unexplained is passed on as the
@@ -227,7 +232,11 @@ incurs the non-negative penalty $\mathbb{E}_{\mathbf{x}}\,
     \mathbf{p}^{(l)})$, which vanishes only if the distribution of the positive
 candidate does not depend on $\mathbf{x}$. These statements hold for the
 population minimizer of a model with sufficient capacity, not necessarily for a
-finite width, a finite fit set, or a finite number of updates.
+finite width, a finite fit set, or a finite number of updates. They also refer
+to a given target distribution: the residual target of a deeper layer changes
+while the layers below it learn (Section~\ref{sec:rgl-procedure}), so that the
+minimizer moves, and the statement describes the optimum for the state of the
+layers below at one instant, not the convergence of the simultaneous training.
 
 \subsection{Local Gradient Computation}
 \label{sec:rgl-gradient}
@@ -269,8 +278,9 @@ The gradients of the weights are then
     \end{aligned}
 \end{equation}
 These expressions contain only the input of the layer, its own activity and
-its own goodness. The context $\mathbf{u}^{(l)}$ is formed from layers that are
-already frozen and is treated as a constant. No derivative is propagated into
+its own goodness. The context $\mathbf{u}^{(l)}$ and the residual target
+$t^{(l)}$ are produced by the layers below with their current weights, and the
+layer treats both as constants (stop-gradient), as it does the grid. No derivative is propagated into
 earlier layers, and no quantity of later layers is required. The update is
 therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}, and the gradient does not contain
 information about the residual targets of later layers. A training step evaluates all $M$ candidates for every sample, but as in the
@@ -281,11 +291,18 @@ and the candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}}
 therefore costs about $B\, n^{(l)} d^{(l)} + M K n^{(l)}$ multiply-adds in
 matrix products plus $B\, M\, n^{(l)}$ element-wise operations, instead of
 $B\, M\, n^{(l)} (d^{(l)} + K)$ multiply-adds, and the memory is dominated by
-the $B \times M \times n^{(l)}$ array of activities. As a measurement, training
+the $B \times M \times n^{(l)}$ array of activities. The distribution
+$\mathbf{p}^{(l)}$ that the loss needs also yields the local prediction and
+thereby the residual target of the next layer
+(Section~\ref{sec:rgl-residual}), so that this target costs no additional
+evaluation of the grid. In addition, the candidate ranges are re-fitted at the
+beginning of every epoch, which requires one forward pass of the fit set through
+the cascade, including the readout of all layers but the last (the sorting for
+the quantiles is not counted). As a measurement, training
 the three layers on Diabetes Progression ($M = 41$, $B = 32$, widths $64$, $32$,
-$16$, $E = 200$) requires about $5.1\cdot10^{9}$ floating-point operations, $60\,\%$
-of them element-wise (a matrix product counts $2k$ operations per output entry
-of inner dimension $k$, any other operation one per element).
+$16$, $E = 200$) requires about $6.1\cdot10^{9}$ floating-point operations,
+including the refresh of the ranges (a matrix product counts $2k$ operations per
+output entry of inner dimension $k$, any other operation one per element).
 
 \begin{figure}[H]
     \centering
@@ -305,32 +322,40 @@ candidate a small positive one proportional to its probability.
 \subsection{Optimization}
 \label{sec:rgl-optimization}
 
-The gradient of the preceding subsection is applied in the training loop of a
-layer. The loop starts with the initialization of the weights and then repeats
-the sequence of loss, gradient and update for $E$ epochs. The weights are
+The gradient of the preceding subsection is applied in a training loop that
+updates all layers together. The loop starts with the initialization of the
+weights of every layer and then repeats the sequence of range refresh, loss,
+gradient and update for $E$ epochs. The weights are
 initialized from a normal distribution with variance $2 / (d^{(l)} +
     K)$~\parencite{He2015}, which was derived for \gls{relu} units and keeps the scale of
 the activities, and thus of the goodness, from growing or vanishing at the
-beginning. In every epoch, the fit set is shuffled and processed in
+beginning. In every epoch, the candidate ranges are re-fitted
+(Section~\ref{sec:rgl-range}), the fit set is shuffled and processed in
 mini-batches of size $B$~\parencite{Bottou2018}. Mini-batches are used because
 a step evaluates all $M$ candidates of every sample, so that processing the
 whole fit set at once would be costly, and the shuffling prevents that the
 updates depend on the order of the samples. An incomplete final batch is
 dropped, so that an epoch consists of $\lfloor n_{\mathrm{fit}} / B \rfloor$ (Appendix~\ref{app:elementary})
-updates with batches of equal size. The parameters are updated with the Adam
+steps with batches of equal size. In every step, the layers are visited in the
+order $l = 1,\ldots,L$ with their current weights: layer $l$ evaluates the
+goodness of the grid, the loss and the gradient, forms from the same forward
+pass the context and the residual target of layer $l+1$
+(Section~\ref{sec:rgl-residual}), and is then updated, so that the context and
+the target of layer $l+1$ stem from the weights of layer $l$ before its update
+in this step. The parameters are updated with the Adam
 optimizer \parencite{Kingma2015}, which scales the step of every parameter by
 estimates of the moments of its gradient and thereby requires little tuning for
 gradients of different scale, as they occur here due to the data-dependent
 scale of the goodness. Its moment estimates are maintained separately for every
-layer. The learning rate $\eta$ is constant during the training of a layer, and
+layer. The learning rate $\eta$ is constant, and
 neither a regularization of the weights nor a clipping of the gradient is
 applied.
 
 \paragraph{Fixed number of epochs.}
-The training of a layer is deliberately kept simple. The number of epochs $E$
+The training is deliberately kept simple. The number of epochs $E$
 is fixed in advance and is the same for every layer, and the weights after the
-last epoch are the weights of the layer, which is then frozen
-(Section~\ref{sec:rgl-residual}). Only the fit set enters the training of a
-layer. The \gls{rgl} of this chapter thereby consists of the residual cascade targets
+last epoch are the weights of the layer; no layer is frozen before that
+(Section~\ref{sec:rgl-procedure}). Only the fit set enters the training, and
+nothing is selected on held-out data. The \gls{rgl} of this chapter thereby consists of the residual cascade targets
 and the input skip connections, together with the scoring of candidate values,
 and it does not rely on further training enhancements.

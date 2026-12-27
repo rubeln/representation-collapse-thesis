@@ -1,0 +1,23 @@
+% nMAE: mean +- std over seeds; lower is better, best value bold
+\begin{tabular}{lrrrrr}
+\toprule
+Target & Adam-Base & FF-Base & FF-RCT & FF-RGL & FF-RGL-NoVal \\
+\midrule
+California Housing & 0.304 $\pm$ 0.002 & 0.384 $\pm$ 0.005 & 0.365 $\pm$ 0.004 & 0.309 $\pm$ 0.009 & \textbf{0.298 $\pm$ 0.005} \\
+Diabetes & 0.674 $\pm$ 0.067 & 0.597 $\pm$ 0.070 & \textbf{0.577 $\pm$ 0.125} & 0.662 $\pm$ 0.112 & 0.649 $\pm$ 0.085 \\
+Energy Eff. (heating) & \textbf{0.041 $\pm$ 0.002} & 0.293 $\pm$ 0.033 & 0.181 $\pm$ 0.006 & 0.045 $\pm$ 0.003 & 0.047 $\pm$ 0.013 \\
+Energy Eff. (cooling) & \textbf{0.060 $\pm$ 0.007} & 0.249 $\pm$ 0.016 & 0.229 $\pm$ 0.016 & 0.140 $\pm$ 0.025 & 0.126 $\pm$ 0.010 \\
+Superconductivity & 0.216 $\pm$ 0.027 & 0.505 $\pm$ 0.018 & 0.397 $\pm$ 0.006 & \textbf{0.203 $\pm$ 0.017} & 0.205 $\pm$ 0.012 \\
+Concrete & \textbf{0.202 $\pm$ 0.010} & 0.434 $\pm$ 0.023 & 0.345 $\pm$ 0.038 & 0.226 $\pm$ 0.021 & 0.219 $\pm$ 0.015 \\
+Airfoil & \textbf{0.169 $\pm$ 0.016} & 0.559 $\pm$ 0.027 & 0.469 $\pm$ 0.020 & 0.277 $\pm$ 0.013 & 0.249 $\pm$ 0.011 \\
+Wine Quality & 0.627 $\pm$ 0.024 & 0.661 $\pm$ 0.129 & \textbf{0.611 $\pm$ 0.051} & 0.618 $\pm$ 0.035 & 0.612 $\pm$ 0.028 \\
+Bike Sharing & \textbf{0.159 $\pm$ 0.013} & 0.484 $\pm$ 0.014 & 0.453 $\pm$ 0.009 & 0.163 $\pm$ 0.008 & 0.160 $\pm$ 0.003 \\
+Auto MPG & 0.275 $\pm$ 0.018 & 0.363 $\pm$ 0.056 & 0.279 $\pm$ 0.033 & \textbf{0.251 $\pm$ 0.038} & 0.252 $\pm$ 0.041 \\
+Appliances Energy & 0.398 $\pm$ 0.016 & 0.417 $\pm$ 0.003 & 0.415 $\pm$ 0.008 & 0.400 $\pm$ 0.020 & \textbf{0.387 $\pm$ 0.006} \\
+Machine Tool Wear & \textbf{0.072 $\pm$ 0.018} & 0.208 $\pm$ 0.018 & 0.165 $\pm$ 0.008 & 0.090 $\pm$ 0.005 & 0.090 $\pm$ 0.011 \\
+UJIIndoorLoc (long.) & 0.116 $\pm$ 0.020 & 0.303 $\pm$ 0.070 & 0.268 $\pm$ 0.031 & \textbf{0.090 $\pm$ 0.012} & 0.113 $\pm$ 0.016 \\
+UJIIndoorLoc (lat.) & 0.234 $\pm$ 0.067 & 0.254 $\pm$ 0.029 & 0.359 $\pm$ 0.044 & \textbf{0.171 $\pm$ 0.015} & 0.175 $\pm$ 0.018 \\
+\midrule
+Mean (14 targets) & \textbf{0.253} & 0.408 & 0.365 & 0.260 & 0.256 \\
+\bottomrule
+\end{tabular}

@@ -1,5 +1,0 @@
-method,mean_nRMSE,mean_nMAE,rel_MSE_vs_FF-Base,rel_MAE_vs_FF-Base
-Adam-Base,0.4074,0.2532,0.3455,0.4926
-FF-Base,0.5736,0.4081,1.0,1.0
-FF-RCT,0.5169,0.3651,0.7802,0.8842
-FF-RGL,0.4132,0.2604,0.3986,0.5318

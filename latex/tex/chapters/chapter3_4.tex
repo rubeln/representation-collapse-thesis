@@ -2,11 +2,14 @@
 \label{sec:rgl-cascade}
 
 Contrastive training yields a goodness landscape but not yet a prediction, and
-a greedily and locally trained layer cannot be expected to explain the target
+a locally trained layer cannot be expected to explain the target
 completely. The prediction of a layer is therefore read out from its landscape
-(Section~\ref{sec:rgl-readout}), the layer is frozen, what it has not explained
-becomes the target of the next layer (Section~\ref{sec:rgl-residual}), and all
-layers contribute to the prediction (Section~\ref{sec:rgl-inference}).
+(Section~\ref{sec:rgl-readout}), what it has not explained becomes the target of
+the next layer (Section~\ref{sec:rgl-residual}), all layers are trained
+simultaneously on these targets (Section~\ref{sec:rgl-procedure}), and all
+layers contribute to the prediction (Section~\ref{sec:rgl-inference}). The
+section ends with what the experiments say about the two principles inside the
+\gls{rgl} (Section~\ref{sec:rgl-principles}).
 
 \subsection{Readout by Candidate Scoring}
 \label{sec:rgl-readout}
@@ -45,21 +48,26 @@ product with the context block and $M$ element-wise passes over the units.
 \subsection{Residual Targets and Cascade Construction}
 \label{sec:rgl-residual}
 
-A greedily trained layer explains only part of the target and cannot be
+A locally trained layer explains only part of the target and cannot be
 corrected by a backward error signal. The unexplained part is therefore passed
 on as the target of the next layer, as in gradient boosting, where each model is
 fitted to the residuals of its predecessors~\parencite{Friedman2001}. This is
-the principle of Section~\ref{sec:residual-cascade-targets}: after training, a
-layer is frozen, and the residual target of the next layer is the current one
-minus the local prediction (Equation~\eqref{eq:sol-next-target}),
+the principle of Section~\ref{sec:residual-cascade-targets}: the residual target
+of the next layer is the current one minus the local prediction
+(Equation~\eqref{eq:sol-next-target}),
 \begin{equation}
     \label{eq:rgl-residual}
     t^{(1)} = y, \qquad t^{(l+1)} = t^{(l)} - r^{(l)}(\mathbf{x}) ,
 \end{equation}
-evaluated for every fit-set sample and treated as a constant. The truncated cascade predicts $\hat{y}^{(k)}(\mathbf{x}) =
+evaluated for every sample of the mini-batch with the weights that the layers
+$1,\ldots,l$ have in this training step, and treated as a constant. The layers
+are not frozen, so the residual target of layer $l+1$ is not a fixed property of
+the data but a function of the current weights of the layers below, and it
+changes while they learn. The truncated cascade predicts $\hat{y}^{(k)}(\mathbf{x}) =
 \sum_{l=1}^{k} r^{(l)}(\mathbf{x})$, and by telescoping
-(Equation~\eqref{eq:sol-global-error}) its fit-set error equals the negative
-remaining residual, $\hat{y}^{(k)} - y = -t^{(k+1)}$.
+(Equation~\eqref{eq:sol-global-error}) its error equals the negative remaining
+residual, $\hat{y}^{(k)} - y = -t^{(k+1)}$, for the weights at hand; this holds
+for the fit set with the final weights as well.
 
 As the mean of a distribution with non-vanishing spread, the local prediction is
 drawn towards the center of the range~\parencite{Galton1886} and underestimates
@@ -73,7 +81,8 @@ profile) can be computed afterwards but does not alter the network.
 
 The new residual also determines the candidate range and grid of the next layer
 (Equations~\eqref{eq:rgl-range} and~\eqref{eq:rgl-grid}), which are generally
-narrower and denser because the spread of the residual shrinks. The first layer
+narrower and denser because the spread of the residual shrinks, and which are
+re-fitted to it at the beginning of every epoch. The first layer
 thus decides on the coarse position of the target and later layers refine the
 remaining error on a smaller scale. This resembles the successive interval
 refinement of Liu et al.~\parencite{Liu2026}
@@ -82,7 +91,8 @@ residual instead of fixed bins.
 
 \paragraph{Relation to the principles of the preceding chapter.}
 Every layer is trained only on its own residual target, no gradient crosses a
-layer boundary, and the target is determined by the frozen layers below it. The
+layer boundary, and the target is determined by the current weights of the layers
+below it, which the layer treats as constants. The
 scalar prediction head assumed in Section~\ref{sec:residual-cascade-targets} is
 replaced by the readout of Equation~\eqref{eq:rgl-local-prediction}, which is
 computed from the goodness landscape. The input skip connections
@@ -96,44 +106,78 @@ training guards against deeper layers that fit noise.
 \subsection{Training Procedure}
 \label{sec:rgl-procedure}
 
-Each step depends on the previous one: the grid needs the residual target, the
-training needs the grid, the readout needs the trained weights, and the next
-target needs the readout. All weights are determined on the fit set, and no step
-requires a backward pass through more than one layer.
+The layers depend on each other only from lower to higher: the target and the
+context of a layer come from the layers below it, never from those above. The
+training exploits this by updating all layers in the same loop instead of
+training them one after another~\parencite{NIPS2006}. In every step, the layers
+are visited in order with their current weights; layer $l$ first computes its
+loss and gradient and the quantities that layer $l+1$ needs, and is then
+updated. All weights are determined on the fit set, and no step requires a
+backward pass across a layer boundary.
 \begin{enumerate}
-    \item Standardize the data and split it into fit, validation and test set
-          (Section~\ref{sec:rgl-preprocessing}). Set $t^{(1)} = y$, $\mathbf{u}^{(1)} =
-              \mathbf{x}$ and $l = 1$ for the fit set. The validation set is only
-          reported and is not used in the following steps.
-    \item Determine the candidate range and the grid of layer $l$ from its residual
-          target (Equations~\eqref{eq:rgl-range} and~\eqref{eq:rgl-grid}), construct the
-          population code of the grid candidates, and initialize the weights.
-    \item Train the layer for $E$ epochs on the contrastive objective
-          (Equation~\eqref{eq:rgl-loss}), whereby the context $\mathbf{u}^{(l)}$ is
-          constant. The weights after the last epoch are the weights of the layer.
-    \item Freeze the layer. Compute the
-          local prediction $r^{(l)}$ (Equation~\eqref{eq:rgl-local-prediction}), the
-          residual targets $t^{(l+1)}$ (Equation~\eqref{eq:rgl-residual}) and the context
-          $\mathbf{u}^{(l+1)}$ (Equation~\eqref{eq:rgl-hand-over} and
-          Equation~\eqref{eq:rgl-context}) for the fit set.
-    \item If $l < L$, increase $l$ by one and continue with step~2.
+    \item Standardize the data and split it into fit and test set
+          (Section~\ref{sec:rgl-preprocessing}). No validation set is held out.
+    \item Initialize the weights of all $L$ layers and construct the population
+          code of the grid candidates, which is the same for every range
+          (Section~\ref{sec:rgl-bump}). Fit the candidate range and grid of each
+          layer to the residual that the still untrained layers below it produce
+          (Equations~\eqref{eq:rgl-range} and~\eqref{eq:rgl-grid}).
+    \item For each of the $E$ epochs:
+          \begin{enumerate}
+              \item Re-fit the candidate range and grid of every layer to its
+                    residual target on the fit set under the current weights
+                    (forward pass without learning).
+              \item Shuffle the fit set and, for each mini-batch, set
+                    $t^{(1)} = y$ and $\mathbf{u}^{(1)} = \mathbf{x}$ and visit the
+                    layers $l = 1,\ldots,L$:
+                    \begin{enumerate}
+                        \item Evaluate the goodness of the grid, the distribution
+                              $\mathbf{p}^{(l)}$, the loss
+                              (Equation~\eqref{eq:rgl-loss}) with the positive
+                              candidate nearest to $t^{(l)}$, and the gradient
+                              (Equation~\eqref{eq:rgl-grad-w}).
+                        \item If $l < L$, compute from the same forward pass the
+                              local prediction $r^{(l)}$
+                              (Equation~\eqref{eq:rgl-local-prediction}), the residual
+                              target $t^{(l+1)}$ (Equation~\eqref{eq:rgl-residual}) and
+                              the context $\mathbf{u}^{(l+1)}$
+                              (Equations~\eqref{eq:rgl-hand-over}
+                              and~\eqref{eq:rgl-context}).
+                        \item Update $\mathbf{W}^{(l)}$ with Adam.
+                    \end{enumerate}
+          \end{enumerate}
+    \item The weights after the last epoch are the weights of the network; no
+          epoch, layer or depth is selected.
 \end{enumerate}
+
+\paragraph{Moving context and target.}
+Because the layers below keep learning, the context and the residual target of a
+deeper layer are not stationary. In the first epochs, the layers below are poor
+predictors, so that the residual of a deeper layer is large and resembles $y$;
+as they improve, it shrinks and the task of the deeper layer narrows to what is
+left. The refresh of the ranges in step~3(a) follows this shrinkage once per
+epoch, and within an epoch the residual may drift beyond the range of its layer,
+in which case the target is assigned to the boundary
+(Section~\ref{sec:rgl-range}). Since a layer is trained on a target that it
+cannot influence but that depends on the weights below it, the optimum of
+Section~\ref{sec:rgl-proper} is not guaranteed to be approached, and the
+procedure is simply run for the fixed number of epochs.
 
 \subsection{Inference}
 \label{sec:rgl-inference}
 
-After all $L$ layers have been trained and frozen, the network is complete. The
-depth $L$ is fixed before training by the layer widths and not selected; since a
-deeper layer fits an increasingly small residual that may be noise of the fit
-set~\parencite{Hastie2009}, the prediction nevertheless uses all layers.
+After the last epoch, the network is complete. The depth $L$ is fixed before
+training by the layer widths and not selected; since a deeper layer fits an
+increasingly small residual that may be noise of the fit set~\parencite{Hastie2009}, the
+prediction nevertheless uses all layers.
 
 The prediction for a new input $\mathbf{x}$ is obtained by a single forward
 sweep through the $L$ layers. In each layer, the candidate-free
 pre-activation is computed from the context, the goodness is evaluated on the
-candidate grid, and the local prediction $r^{(l)}(\mathbf{x})$ is read out by
-Equation~\eqref{eq:rgl-local-prediction}. The context of the next layer is
-formed from the same candidate-free pre-activation. The prediction is the
-sum~\parencite{Friedman2001}
+candidate grid of the last epoch, and the local prediction $r^{(l)}(\mathbf{x})$
+is read out by Equation~\eqref{eq:rgl-local-prediction}. The context of the next
+layer is formed from the same candidate-free pre-activation. The prediction is
+the sum~\parencite{Friedman2001}
 \begin{equation}
     \label{eq:rgl-prediction}
     \hat{y}(\mathbf{x}) = \sum_{l=1}^{L} r^{(l)}(\mathbf{x}),
@@ -141,3 +185,97 @@ sum~\parencite{Friedman2001}
 which is transformed back to the original scale as described in
 Section~\ref{sec:rgl-preprocessing}. The true target is not used at inference, and the candidates only scan the
 landscape, so train-time and test-time computations use the same comparison.
+
+\subsection{Role of the Two Principles in the RGL}
+\label{sec:rgl-principles}
+
+The residual cascade targets (Section~\ref{sec:rgl-residual}) and the input skip
+connections (Section~\ref{sec:rgl-context}) are the two principles of
+Section~\ref{sec:solution}, and the \gls{rgl} contains both. Two sets of
+experiments in Chapter~\ref{chap:experiments} show what each contributes. The
+first adds only the two principles to the basic implementation, \gls{ffbase}
+$\to$ \gls{ffresda}. The second removes one principle at a time from the
+\gls{rgl} and leaves everything else unchanged (candidate grid, population code,
+$M$, $K$, $\chi$, normalization, optimizer, mini-batches, fit set):
+\begin{itemize}
+    \item \gls{rglnores} trains every layer on $t^{(l)} = y$ instead of
+          Equation~\eqref{eq:rgl-residual}, each with the grid of $y$. Since all
+          $L$ layers then predict $y$, their sum would count $y$ $L$ times, and
+          the output is the mean of the $L$ local predictions. It is thus an
+          ensemble of $L$ predictors and not an additive decomposition.
+    \item \gls{rglnoskip} omits the input from the context of the layers $l > 1$,
+          $\mathbf{u}^{(l)} = \mathbf{h}^{(l-1)}$.
+\end{itemize}
+Table~\ref{tab:exp-ladder} in Section~\ref{sec:exp-performance} lists the effect
+on the test $\mathrm{MSE}$ as the ratio of the second to the first method per
+target (geometric mean and median over the $14$ targets of
+Chapter~\ref{chap:experiments}); a ratio below $1$ means that the second method
+has the lower error. The numbers quoted below are taken from it.
+
+\paragraph{In the basic implementation, the principles help.}
+Adding the two principles to \gls{ffbase} lowers its $\mathrm{MSE}$ by about one
+fifth in the geometric mean and on $12$ of $14$ targets, and by more than the
+margin of Section~\ref{sec:exp-protocol} on seven of them. This is the setting
+for which Chapter~\ref{chap:limitations} diagnosed the problem: in \gls{ffbase},
+nothing gives a deeper layer a task of its own or access to what its predecessor
+discarded, and the two principles supply exactly this. The experiment adds nothing else, so this
+reduction is attributable to them, and it is the evidence on which the
+principles rest.
+
+\paragraph{In the RGL, they are not what makes it accurate.}
+Inside the \gls{rgl}, the same two principles do not improve the error. Without
+the input skip connections, the $\mathrm{MSE}$ is unchanged in the geometric mean
+($0.99$) and lower on $7$ of $14$ targets. Without the residual targets, it is
+lower on $11$ of $14$ targets and about a fifth lower in the geometric mean
+($0.82$); the \gls{rgl} with the residual cascade has an $\mathrm{MSE}$ about
+$22\,\%$ above that of \gls{rglnores}. The reduction is beyond the margin on five
+targets (Machine Tool Wear, both UJIIndoorLoc targets, Concrete, heating load),
+and the only target on which removing the cascade is clearly worse is Auto MPG
+(ratio $1.48$). Removing the skip connections is beyond the margin in both
+directions: better on cooling load, heating load and Concrete ($0.67$ to $0.70$),
+worse on Auto MPG ($1.50$) and UJIIndoorLoc longitude ($1.92$). Both ablated
+variants keep the gain of the \gls{rgl} over \gls{ffresda}: their ratios to
+\gls{ffresda} are $0.44$ and $0.53$, against $0.53$ for the full \gls{rgl}. For the default \gls{rgl} this means that its accuracy does not
+come from the two principles but from the components that were not ablated, i.e.,
+the candidate scoring with its contrastive softmax objective, the population
+code, the normalization and the optimizer, and that the experiments do not show
+a benefit of the residual cascade, or on average of the skip connections, for the
+test error of the \gls{rgl}.
+
+\paragraph{Interpretation.}
+A plausible reading, which the experiments do not test, is that the candidate
+scoring is a second remedy for the same problem and makes the first redundant.
+In \gls{ffbase}, a layer can satisfy its objective without a task that depends on
+the target. In the \gls{rgl}, each layer is a complete regressor of its target:
+the cross-entropy over the candidates is a proper scoring rule, and a layer that
+ignores $\mathbf{x}$ incurs a penalty (Section~\ref{sec:rgl-proper}). A layer of
+\gls{rglnores} therefore does not collapse to a task without content, and the
+mean of its $L$ predictions of $y$ behaves like an ensemble, which lowers the
+variance of the prediction. In addition, the target of a deeper layer of the
+cascade moves while the layers below learn (Section~\ref{sec:rgl-procedure}),
+whereas that of \gls{rglnores} is the fixed $y$. Neither explanation is
+isolated by the experiments. The experiments also measure only the test error:
+whether the deeper layers of \gls{rglnores} and \gls{rglnoskip} add less to the
+first than those of the default \gls{rgl}, for which the error of the cascade
+is on average lower after the last layer than after the first
+(Section~\ref{sec:exp-depth}), or collapse in rank, is not known, so no
+statement about lazy depth in the ablated variants is made.
+
+\paragraph{Consequence for the default RGL.}
+The \gls{rgl} of this chapter keeps both principles because it applies them as
+the design of Chapter~\ref{chap:limitations}, not because the ablations select
+them. The evidence for the two principles lies in the basic forward-only
+implementation, where they lower the error on $12$ of $14$ targets. In the
+\gls{rgl}, the candidate scoring already provides most of what they are meant to
+supply, and the two principles are compatible with it: the skip connections
+leave the average error unchanged, and the residual cascade does not lower it.
+What the residual cascade adds that \gls{rglnores} lacks is its structure: the
+additive decomposition in which the error of the network equals the remaining
+residual (Equation~\eqref{eq:sol-global-error}) and grids that refine at a
+shrinking scale. It costs about $24\,\%$ more operations in a training run than
+\gls{rglnores} (the inference cost is equal); the skip connections cost about
+$12\,\%$ more in training than in \gls{rglnoskip} and about $4\,\%$ more in
+inference. If test error alone decided, the data would favor \gls{rglnores}
+over the default. The remaining limits of this comparison, among them that only
+one principle is removed at a time and that the two output rules differ, are
+stated in Section~\ref{sec:exp-discussion}.

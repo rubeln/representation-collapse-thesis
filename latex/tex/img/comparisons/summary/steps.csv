@@ -1,7 +1,0 @@
-first,second,geo_mean,median,n_second_better,n_targets
-FF-Base,FF-RCT,0.7802,0.7864,13,14
-FF-RCT,FF-RGL,0.5109,0.5965,11,14
-FF-Base,FF-RGL,0.3986,0.3868,12,14
-Adam-Base,FF-Base,2.8947,2.814,3,14
-Adam-Base,FF-RCT,2.2583,1.8067,5,14
-Adam-Base,FF-RGL,1.1538,1.0547,5,14

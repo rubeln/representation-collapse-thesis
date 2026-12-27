@@ -4,68 +4,103 @@
 \paragraph{Findings.}
 The expected ordering within the \gls{ff} family is confirmed
 (Section~\ref{sec:exp-performance}): the geometric mean $\mathrm{MSE}$ ratio to
-\gls{ffbase} is $0.78$ for \gls{ffresda} ($13$ of $14$ targets better) and $0.40$
-for the \gls{rgl} ($12$ of $14$). The \gls{rgl} reaches $1.15$ times the
-$\mathrm{MSE}$ of \gls{adambase}, beats it on $5$ of $14$ targets, and closes about
-$86\,\%$ of the gap between \gls{ffbase} and \gls{adambase} without reaching it on
-the smooth targets. The two principles alone bring a part of the gain; the
-larger part appears when the residual target is part of a contrastive objective
-of every layer, a step that changes several components at once. The same
-measures did not improve the backpropagated network, which is plausible because
-they compensate for a missing global error signal
+\gls{ffbase} is $0.79$ for \gls{ffresda} ($12$ of $14$ targets better) and $0.42$
+for the \gls{rgl} ($11$ of $14$). The \gls{rgl} reaches $1.33$ times the
+$\mathrm{MSE}$ of \gls{adambase} trained with the same batch size, beats it on
+$4$ of $14$ targets, and closes about $75\,\%$ of the gap between \gls{ffbase} and
+\gls{adambase} on the logarithmic scale without reaching it on the smooth
+targets. The same measures did not improve the backpropagated network, which is
+plausible because they compensate for a missing global error signal
 (Section~\ref{sec:exp-methods}).
 
-\gls{ffbase} and \gls{ffresda} need $3$ to $4$ times fewer training operations than
-\gls{adambase}, the \gls{rgl} about $1.1$ times (Section~\ref{sec:exp-cost}); the
-training operations correlate with the error except for \gls{ffresda}, which
-lowers the error with about $25\,\%$ fewer operations than \gls{ffbase}. The price
-of the \gls{rgl} is an inference cost about $25$ times that of \gls{ffbase} and the
-largest memory per update ($1.4$ to $2.0$ MiB).
+The ablations qualify what this means for the principles. In the basic
+implementation, the step from \gls{ffbase} to \gls{ffresda} is attributable to
+skip connections and residual targets alone and lowers the $\mathrm{MSE}$ by about a
+fifth on $12$ of $14$ targets. Inside the \gls{rgl}, the same principles do not
+add accuracy: removing the input skip connections leaves the error unchanged
+($0.99$), and removing the residual targets lowers it ($0.82$, $11$ of $14$
+targets, mean \gls{nrmse} level with that of \gls{adambase}). Most of the gain of
+the \gls{rgl} over \gls{ffresda} thus survives the removal of either principle
+and comes from the components that were not ablated, in particular the candidate
+scoring with a softmax contrast. The default \gls{rgl} is consequently not the
+best variant of its own family on accuracy; it is dominated by \gls{rglnores}
+in error and cost, and its design is justified by the additive structure and the
+principles of Chapter~\ref{chap:rgl}, not by an accuracy gain over the variants
+(Section~\ref{sec:rgl-principles}).
+
+In the budget-aware comparison (Section~\ref{sec:exp-cost}), \gls{ffbase} and
+\gls{adambase} need similar training operations ($10$ and $12$ GFLOPs), and
+\gls{ffresda} $1.22$ times those of \gls{ffbase}; no forward-only method is
+cheaper to train than backpropagation with mini-batches, although every update
+of \gls{ffbase} and \gls{ffresda} is cheaper. The \gls{rgl} needs about $4$
+times the training operations of \gls{adambase} for a higher error, and its inference costs
+about $25$ times that of \gls{ffbase}, with the largest memory per update ($1.4$
+to $2.0$ MiB). Possible advantages of forward-only training, such as purely
+local updates without a backward pass, are therefore not seen in operation counts
+or memory on these networks; the experiments do not address other benefits.
 
 The evidence on lazy depth and dimensional collapse
 (Section~\ref{sec:exp-depth}) is positive but partial. The effective rank of
-layer 3 relative to layer 1 rises from $0.32$ over $0.56$ to $0.92$ for
+layer 3 relative to layer 1 rises from $0.28$ over $0.56$ to $0.94$ for
 \gls{ffbase}, \gls{ffresda} and \gls{rgl}, while the error falls in the same
-order. The deeper layers are used more by the \gls{rgl} (median ratio $1.07$
-against $0.87$ and $1.05$), but the difference in the median is small and
-concentrated on the smooth targets (heating load $4.0$, Bike Sharing $1.8$,
-Airfoil $1.7$); lazy depth remains on noise-dominated targets, and the absolute
-effective rank is low ($10.3$ of $64$ in layer 1). It is established for the
-three layers and datasets of this chapter that the \gls{rgl} avoids a growth of
-the collapse, not that the improvement of the error is caused by it; the
-backpropagated network has an equally low and decreasing effective rank
-($9.2$, $7.5$, $3.2$) without lazy depth, so the rank alone does not predict
-whether layers are useful.
+order. The deeper layers are used more by the \gls{rgl} (geometric mean of the
+error ratio $1.24$ against $0.95$ and $1.06$), but the difference in the median
+is small ($1.06$ against $0.88$ and $1.05$) and concentrated on the smooth targets
+(heating load $3.5$, Airfoil $2.0$, Bike Sharing $1.7$); lazy depth remains on
+noise-dominated targets, and the absolute effective rank is low ($10.1$ of $64$
+in layer 1). It is established for the three layers and datasets of this chapter
+that the \gls{rgl} avoids a growth of the collapse, not that the improvement of
+the error is caused by it; the backpropagated network has an equally low and
+decreasing effective rank ($12.1$, $8.8$, $5.3$) without lazy depth, so the rank
+alone does not predict whether layers are useful. Whether the variants of the
+\gls{rgl} share the spectra of the default was not examined.
 
 The \gls{rgl} is not better than the \gls{ffr} on any of the three common datasets
 (Section~\ref{sec:exp-ffr}): the difference is within the protocol effects on
-Appliances Energy (factor $1.20$ in $\mathrm{MSE}$) and larger on Machine Tool
-Wear ($3.6$) and UJIIndoorLoc ($28$). Because the comparison relies on published
-numbers from a different protocol, it is no ranking of the two methods.
+Appliances Energy (factor $1.17$ in $\mathrm{MSE}$) and larger on Machine Tool
+Wear ($4.9$) and UJIIndoorLoc ($35$). On these two datasets, \gls{adambase} and
+\gls{rglnores} are much closer to the \gls{ffr} than the \gls{rgl}. Because the
+comparison relies on published numbers from a different protocol, it is no
+ranking of the two methods.
 
 \paragraph{Limitations.}
 \begin{itemize}
-    \item \emph{Statistical power:} multiple seeds give only a coarse estimate
-          of the variation, differences below the margin of
-          Section~\ref{sec:exp-protocol} are not interpreted, and a single failed
-          seed of \gls{adambase} (UJIIndoorLoc latitude, Machine Tool Wear) shifts
-          its means markedly. Layer-wise analyses, spectra and cost measurements
-          use one seed, and the spectrum of the untrained \gls{rgl} was computed
-          only for the effective rank (Table~\ref{tab:exp-spectrum}).
-    \item \emph{No selection on held-out data:} this makes the ablation within
-          the \gls{ff} family fairer but leaves the \gls{rgl} and \gls{adambase}
-          exposed to overfitting in later epochs and layers; no test-error
-          history was recorded.
+    \item \emph{Statistical power:} five seeds give only a coarse estimate of the
+          variation, differences below the margin of
+          Section~\ref{sec:exp-protocol} are not interpreted, and single seeds
+          shift means markedly on some targets (e.g., Diabetes for
+          \gls{adambase}). The layer-wise error ratios are averaged over the
+          seeds, whereas the spectra of the \gls{rgl} and the cost measurements
+          rest on one seed, and the spectrum of the untrained \gls{rgl} was
+          computed only for the effective rank (Table~\ref{tab:exp-spectrum}).
+    \item \emph{No selection on held-out data:} the \gls{rgl} and \gls{adambase}
+          are trained for a fixed number of epochs on the entire training portion
+          and are exposed to overfitting in later epochs; no test-error history
+          was recorded.
     \item \emph{Tuning and attribution:} hyperparameters were not tuned
-          systematically, training budgets differ between methods, and the gains
-          of the \gls{rgl} cannot be attributed to individual components since no
-          ablation of the \gls{rgl} itself was carried out.
+          systematically. The ablations remove one principle at a time and keep
+          the other components of the \gls{rgl}, namely the candidate-grid
+          scoring, the Gaussian population code with $K=16$ units, the layer
+          normalization and the softmax cross-entropy objective, so these are
+          not ablated, nor is a combined removal of both principles. \gls{rglnores}
+          also changes the output rule (mean instead of sum of the layer
+          readouts). The gain of the \gls{rgl} over \gls{ffresda} is
+          therefore still a combination of several components.
+    \item \emph{Asymmetric learning rules and budgets:} \gls{ffbase} and
+          \gls{ffresda} use a custom local update per sample, not Adam, and the
+          \gls{rgl} and \gls{adambase} use Adam with mini-batches. The
+          comparison of \gls{ffbase} and \gls{ffresda} with the others thus
+          mixes the architecture with the learning rule and the number of
+          updates; the budget-aware analysis reports these but does not equalize
+          them. Wall-clock times were not measured.
     \item \emph{Collapse analysis:} it rests on the effective rank of three
           layers and, for the spectra, one example dataset; it shows isotropy,
-          not usefulness for the target.
+          not usefulness for the target, and no causal link from the rank to the
+          error is shown. The ablations have no layer-wise or spectral
+          analysis.
     \item \emph{Scope:} only \gls{ff} networks were examined, so the expectation
           of Chapter~\ref{chap:limitations} for forward-only networks in general
-          is not tested, nor are variants of the \gls{rgl} (soft targets,
+          is not tested, nor are further variants of the \gls{rgl} (soft targets,
           validation-based selection, other ways of passing information). The
           benchmarks are small tabular datasets (at most about $21\,000$ samples)
           with three-layer networks.

@@ -49,7 +49,7 @@ improve with further depth, whereas additional layers typically reduce the
 error of a network trained with backpropagation. In the experiments of
 Chapter~\ref{chap:experiments}, the deeper layers of the \gls{ff} baseline
 remove none of the error of the first layer in the median over
-$14$ targets (ratio $0.87$; about $5\,\%$ for the enhanced baseline \gls{ffresda}) (Section~\ref{sec:exp-depth}). This thesis calls this symptom
+$14$ targets (ratio $0.88$; about $4\,\%$ for the enhanced baseline \gls{ffresda}) (Section~\ref{sec:exp-depth}). This thesis calls this symptom
 \emph{lazy depth}: the layers are trained and cost parameters and computation,
 but they are \enquote{lazy} in that they add little to what the first layers
 have already provided.
@@ -105,23 +105,35 @@ The thesis makes the following contributions.
           (Chapter~\ref{chap:rgl}).
     \item \emph{Evaluation.} It compares four methods (a network trained with
           backpropagation and three \gls{ff} variants, from \gls{ffbase}
-          over \gls{ffresda} to the \gls{rgl}) on twelve tabular
-          datasets with fourteen targets and multiple seeds, with respect to error, lazy depth,
-          effective rank of the representations, and cost, and it compares the
+          over \gls{ffresda} to the \gls{rgl}) and two ablations of the
+          \gls{rgl}, which remove the residual targets or the input skip
+          connections, on twelve tabular
+          datasets with fourteen targets and five seeds, with respect to error, lazy depth,
+          effective rank of the representations, and cost, including a
+          budget-aware comparison of error with training operations, updates,
+          inference and memory. The backpropagation reference uses the same
+          mini-batch size as the \gls{rgl}. The thesis also compares the
           \gls{rgl} with the published results of the \gls{ffr}
           (Chapter~\ref{chap:experiments}).
 \end{enumerate}
 
 \paragraph{Main findings.}
 Skip connections and residual cascade targets alone lower the mean squared error
-of the \gls{ff} baseline by about $22\,\%$ (geometric mean over $14$ targets,
-better on $13$), and the \gls{rgl}, in which the residual target is part of every
-layer's objective, by about $60\,\%$ (better on $12$). The effective rank of its
-layers hardly decreases with depth (layer 3 at $92\,\%$ of layer 1, against
-$56\,\%$ for \gls{ffresda} and $32\,\%$ for \gls{ffbase}), but the absolute rank
-stays low. The \gls{rgl} remains about $7\,\%$ behind backpropagation in
-\gls{rmse}, its inference is about $25$ times more expensive than that of
-\gls{ffbase}, and it is not better than the \gls{ffr} on the shared datasets
+of the \gls{ff} baseline by about $21\,\%$ (geometric mean over $14$ targets,
+better on $12$), and the \gls{rgl}, in which the residual target is part of every
+layer's objective, by about $58\,\%$ (better on $11$). Inside the \gls{rgl},
+however, removing the input skip connections leaves the error unchanged, and
+removing the residual targets lowers it by about $18\,\%$, so that most of the
+gain of the \gls{rgl} comes from components that were not ablated, above all the
+candidate scoring, and the evidence for the two measures rests on the basic
+implementation. The effective rank of the layers of the \gls{rgl} hardly
+decreases with depth (layer 3 at $94\,\%$ of layer 1, against
+$56\,\%$ for \gls{ffresda} and $28\,\%$ for \gls{ffbase}), but the absolute rank
+stays low. The \gls{rgl} has $1.33$ times the mean squared error of
+backpropagation (about $15\,\%$ more \gls{rmse}) and closes about $75\,\%$ of the gap
+between \gls{ffbase} and backpropagation on a logarithmic scale; it needs about
+$4$ times the training operations of backpropagation, and its inference is
+about $25$ times more expensive than that of \gls{ffbase}. It is not better than the \gls{ffr} on the shared datasets
 (published numbers, different protocol).
 
 \section{Scope and Delimitation}
@@ -137,8 +149,12 @@ limitations is in Section~\ref{sec:exp-discussion}.
     \item \emph{No solution of dimensional collapse.} The absolute effective
           rank stays low, and lazy depth is reduced, not eliminated.
     \item \emph{No causal claim.} The error decreases and the collapse does not
-          grow with depth, but causality is not shown, and no ablation of the
-          \gls{rgl} itself is part of the experiments.
+          grow with depth, but causality is not shown for the spectral rank.
+    \item \emph{Not ablated.} The ablations remove one of the two measures at a
+          time. The candidate-grid scoring, the Gaussian population code with
+          $16$ units, the layer normalization, and the softmax cross-entropy
+          objective of the \gls{rgl} are not ablated, so the gain of the
+          \gls{rgl} cannot be attributed to them or to the two measures.
     \item \emph{No claim of superiority} over backpropagation, the \gls{ffr}, or
           other ways of applying the two measures.
     \item \emph{Not covered.} Biological plausibility, dedicated hardware and
@@ -183,8 +199,7 @@ a sample. Quantities of a specific sample $i$ carry the sample index as a
 subscript (e.g., $\mathbf{x}_i$ or $\mathbf{h}^{(l)}_i$). If a quantity carries
 several subscripts, the sample index comes first (e.g., $p^{(l)}_{i,m}$). Since
 the layer index occupies the superscript, a power of an indexed quantity is
-written with parentheses (e.g., $(a^{(l)}_j)^2$). Quantities of the validation
-set carry the subscript $\mathrm{val}$ (e.g., $\mathbf{x}_{\mathrm{val}}$). The
+written with parentheses (e.g., $(a^{(l)}_j)^2$). The
 symbol $t$ without a layer index denotes the continuous training time. The data
 of a mini-batch or of a dataset are collected in matrices whose rows correspond
 to samples and whose columns correspond to units.

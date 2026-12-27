@@ -1,0 +1,24 @@
+% mean MSE / mean MSE of FF-RGL
+\begin{tabular}{lrrrrr}
+\toprule
+Target & Adam-Base & FF-Base & FF-RCT & FF-RGL & FF-RGL-NoVal \\
+\midrule
+California Housing & 0.97 & 1.34 & 1.22 & 1.00 & \textbf{0.94} \\
+Diabetes & 1.09 & 0.77 & \textbf{0.74} & 1.00 & 1.00 \\
+Energy Eff. (heating) & \textbf{0.71} & 34.67 & 14.82 & 1.00 & 0.94 \\
+Energy Eff. (cooling) & \textbf{0.17} & 2.90 & 2.40 & 1.00 & 0.86 \\
+Superconductivity & \textbf{0.92} & 4.37 & 2.76 & 1.00 & 1.01 \\
+Concrete & \textbf{0.81} & 3.00 & 1.91 & 1.00 & 0.90 \\
+Airfoil & \textbf{0.40} & 3.24 & 2.41 & 1.00 & 0.81 \\
+Wine Quality & 1.15 & 1.05 & \textbf{0.91} & 1.00 & 0.98 \\
+Bike Sharing & \textbf{0.86} & 6.90 & 6.16 & 1.00 & 0.98 \\
+Auto MPG & 1.22 & 2.33 & 1.19 & 1.00 & \textbf{0.99} \\
+Appliances Energy & 0.99 & 1.13 & 1.09 & 1.00 & \textbf{0.94} \\
+Machine Tool Wear & 1.72 & 1.81 & \textbf{0.99} & 1.00 & 1.30 \\
+UJIIndoorLoc (long.) & \textbf{0.72} & 3.81 & 2.79 & 1.00 & 1.90 \\
+UJIIndoorLoc (lat.) & 2.36 & \textbf{0.67} & 1.49 & 1.00 & 1.11 \\
+\midrule
+Geo. mean (14 targets) & \textbf{0.87} & 2.51 & 1.96 & 1.00 & 1.02 \\
+Targets better than ref. & 9 & 2 & 3 & 0 & 10 \\
+\bottomrule
+\end{tabular}

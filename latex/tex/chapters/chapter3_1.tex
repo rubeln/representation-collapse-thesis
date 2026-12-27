@@ -9,7 +9,7 @@ in contrast, provides only the correct pair, namely a sample with its target
 value, and the wrong values form a continuum that cannot be enumerated. This
 section therefore describes the preparation that is carried out before the
 first weight is updated, and part of which is repeated for every layer of the
-cascade.
+cascade and, for the candidate range, in every epoch.
 
 First, the data are split and standardized, so that data are held out for the
 assessment and all layers work on a common scale
@@ -18,8 +18,11 @@ discretized into a grid of candidate values that stand in for the continuum of
 wrong values (Section~\ref{sec:rgl-range}). Third, every sample is paired with
 all of these candidates, and the pairs are divided into positive and negative
 data (Section~\ref{sec:rgl-negatives}). The second and the third step depend on
-the target of the layer and are therefore performed anew for every layer,
-because the target changes along the cascade (Section~\ref{sec:rgl-residual}).
+the target of the layer and are therefore performed for every layer, because
+the target changes along the cascade (Section~\ref{sec:rgl-residual}); since
+all layers are trained at the same time, the residual target of a deeper layer
+also changes during the training, and the range is re-fitted to it at the
+beginning of every epoch (Section~\ref{sec:rgl-procedure}).
 
 \subsection{Data Preparation}
 \label{sec:rgl-preprocessing}
@@ -31,23 +34,15 @@ because the target changes along the cascade (Section~\ref{sec:rgl-residual}).
             lab/.style={font=\scriptsize}
         ]
         % full dataset (total width 10 cm = 100 %)
-        \node[seg, minimum width=2cm, fill=orange!45, anchor=south west] (te) at (0,1.8) {test};
-        \node[seg, minimum width=8cm, fill=gray!20, anchor=south west] (tr) at (2,1.8) {training portion};
+        \node[seg, minimum width=2cm, fill=orange!45, anchor=south west] (te) at (0,0) {test};
+        \node[seg, minimum width=8cm, fill=blue!40, anchor=south west] (fi) at (2,0) {fit set $\mathcal{D}_{\mathrm{fit}}$ (training portion)};
         \node[lab, anchor=south] at (te.north) {$20\,\%$};
-        \node[lab, anchor=south] at (tr.north) {$80\,\%$};
-        % split of the training portion
-        \node[seg, minimum width=1cm, fill=green!40, anchor=south west] (va) at (2,0) {val.};
-        \node[seg, minimum width=7cm, fill=blue!40, anchor=south west] (fi) at (3,0) {fit set $\mathcal{D}_{\mathrm{fit}}$};
-        \node[lab, anchor=north] at (va.south) {$10\,\%$};
-        \node[lab, anchor=north] at (fi.south) {$70\,\%$};
-        \draw[dashed, gray] (tr.south west) -- (va.north west);
-        \draw[dashed, gray] (tr.south east) -- (fi.north east);
+        \node[lab, anchor=south] at (fi.north) {$80\,\%$};
     \end{tikzpicture}
-    \caption{Split of a dataset. The test portion is separated first. From the
-        remaining training portion, a validation set of $12.5\,\%$ (i.e., $10\,\%$
-        of all samples) is held out, and the rest forms the fit set on which all
-        weights are determined. The validation set is only reported and does not
-        influence the training.}
+    \caption{Split of a dataset. The test portion is separated first. The
+        remaining training portion is the fit set on which all weights are
+        determined; no validation set is held out, since nothing in the training
+        is selected on held-out data.}
     \label{fig:rgl-split}
 \end{figure}
 
@@ -56,32 +51,30 @@ of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input $\mathbf{x}_i \in
     \mathbb{R}^{d}$ and a scalar target $y_{\mathrm{raw},i} \in \mathbb{R}$. The
 dataset is split randomly into a training and a test
 portion~\parencite{Hastie2009}, the split made first because the final
-assessment needs data on which the network has not been fitted. From the
-training portion, a \emph{validation set} $\mathcal{D}_{\mathrm{val}}$ is held
-out, and the remaining \emph{fit set} $\mathcal{D}_{\mathrm{fit}}$ with
-$n_{\mathrm{fit}}$ samples determines all weights of the network. The validation
-set is only used to report the error on unseen samples; it selects neither the
-weights of a layer among the states during its training nor the depth of the
-cascade, since every layer is trained for a fixed number of epochs and the
-prediction uses all layers (Sections~\ref{sec:rgl-optimization}
-and~\ref{sec:rgl-inference}). The test portion is used exclusively for the final
+assessment needs data on which the network has not been fitted. The training
+portion is the \emph{fit set} $\mathcal{D}_{\mathrm{fit}}$ with
+$n_{\mathrm{fit}}$ samples and determines all weights of the network. No
+validation set is held out from it, because nothing is selected on held-out
+data: every layer is trained for a fixed number of epochs, the weights of the
+last epoch are kept, and the prediction uses all layers
+(Sections~\ref{sec:rgl-optimization} and~\ref{sec:rgl-inference}). A validation
+set that only reports an error and selects nothing would remove samples from the
+fit set without influencing the network, which weighs most for small datasets.
+The test portion is used exclusively for the final
 assessment~\parencite{Hastie2009}.
 
 In the experiments of this thesis, the samples are permuted with a fixed random
-seed; the first $20\,\%$ form the test portion, a random $12.5\,\%$ of the
-remaining training portion (i.e., $10\,\%$ of the data) forms the validation
-set, and the other $70\,\%$ form the fit set (Figure~\ref{fig:rgl-split}). The
-seed makes the split reproducible, and the experiments of
-Chapter~\ref{chap:experiments} repeat the training with multiple seeds, each
-with its own split. The only exception is UJIIndoorLoc, whose test set is fixed
-by its authors (Section~\ref{sec:exp-datasets}); its validation set is then
-$12.5\,\%$ of its training file, and its target is scaled to $[0,1]$ instead of
-being standardized. Since the validation set selects nothing, every sample held
-out for it is no longer available for fitting the weights, so for a small
-dataset such as Diabetes Progression ($442$ samples, split into $310$ fit, $44$
-validation and $88$ test) the validation error is a noisy estimate. There is no
-general rule for the sizes of the parts, as they depend on the signal-to-noise
-ratio and on the number of samples~\parencite{Hastie2009}.
+seed; the first $20\,\%$ form the test portion, and the other $80\,\%$ form the
+fit set (Figure~\ref{fig:rgl-split}). The seed makes the split reproducible, and
+the experiments of Chapter~\ref{chap:experiments} repeat the training with
+multiple seeds, each with its own split. For a small dataset such as Diabetes
+Progression ($442$ samples), the fit set has $354$ and the test portion $88$
+samples. The only exception to the random split is UJIIndoorLoc, whose test set
+is fixed by its authors (Section~\ref{sec:exp-datasets}); its whole training
+file is the fit set, and its target is scaled to $[0,1]$ instead of being
+standardized. There is no general rule for the sizes of the parts, as they
+depend on the signal-to-noise ratio and on the number of
+samples~\parencite{Hastie2009}.
 
 \paragraph{Standardization.} The goodness is formed from squared activities,
 and the candidate range and the widths of the population code are derived from
@@ -89,17 +82,13 @@ the scale of the target, so the scale of the data enters the training directly
 and the raw units of a dataset (for instance prices or counts) would make the
 same hyperparameters behave differently across datasets. The input features are
 therefore standardized to zero mean and unit variance~\parencite{LeCun1998}
-with the statistics of the entire training portion (fit set and validation
-set), so that no information of the test portion enters the training. The target
-is standardized analogously with the mean $\mu_y$ and the standard deviation
-$\tau_y$ of the training portion, $y = (y_{\mathrm{raw}} - \mu_y) / \tau_y$, and
-predictions are transformed back by $\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} +
-\mu_y$. All quantities in the remainder of this chapter refer to the
-standardized values. Computing the statistics on the whole training portion
-rather than on the fit set alone is a slight deviation from a strict separation
-of the data, but it is limited to a per-feature mean and standard deviation
-computed without a model, and no weight of the network is determined on the
-validation set. All features of the datasets used in this thesis are numeric;
+with the statistics of the fit set, so that no information of the test portion
+enters the training. The target is standardized analogously with the mean
+$\mu_y$ and the standard deviation $\tau_y$ of the fit set, $y =
+(y_{\mathrm{raw}} - \mu_y) / \tau_y$, and predictions are transformed back by
+$\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} + \mu_y$. All quantities in the
+remainder of this chapter refer to the standardized values. All features of the
+datasets used in this thesis are numeric;
 features that encode categories by integers are standardized like the others,
 and no one-hot encoding of the input is applied, so that the input dimension $d$
 equals the number of columns of the dataset. This is not to be confused with
@@ -110,9 +99,9 @@ affected~\parencite[Section~9.6]{Hastie2009}.
 
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
-With the data prepared, the next step is carried out at the beginning of the
-training of every layer, before its weights are initialized: the candidates
-that the layer will score are defined. In \gls{ff} classification, a layer is shown
+With the data prepared, the next step defines the candidates that the layers
+will score. It is carried out before the first weight update and repeated at the
+beginning of every epoch (see below). In \gls{ff} classification, a layer is shown
 the input together with a label and returns a goodness that is high if the
 label fits the input~\parencite{hinton2022forward}. In the \gls{rgl}, the label is
 replaced by a \emph{candidate value} $v$, a hypothetical target value, and the
@@ -132,12 +121,19 @@ advance but is adapted to the residual target $t^{(l)}$ that the layer has to
 model. This is necessary because every layer of the cascade models a different
 residual (Section~\ref{sec:rgl-residual}): a grid that suits the first layer
 would be far too wide for a deeper layer, whose residual is smaller, and most
-of its candidates would be wasted on values that do not occur.
+of its candidates would be wasted on values that do not occur. Because all
+layers are trained at the same time, the residual of a deeper layer is not
+fixed either: it is what the layers below leave unexplained with their
+\emph{current} weights and shrinks as they learn. The grid of a layer is
+therefore fitted to its residual before the first update, where the layers
+below are still untrained, and re-fitted at the beginning of every epoch from a
+forward pass of the fit set through the cascade with the current weights
+(no weights are changed by it).
 
 The range of a layer is spanned by the $\alpha$-quantiles
 $\operatorname{Q}_{\alpha}(\cdot)$ (Appendix~\ref{app:statistics}) of the
 residual targets $\{t^{(l)}_i\}_{i \in \mathcal{D}_{\mathrm{fit}}}$ of the fit
-set, with $\alpha_0 = 0.001$ and $1 - \alpha_0$,
+set under the current weights, with $\alpha_0 = 0.001$ and $1 - \alpha_0$,
 \begin{equation}
     \label{eq:rgl-range}
     v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}), \qquad
@@ -149,14 +145,16 @@ linear interpolation between the sorted values
 (Appendix~\ref{app:statistics}), and for $n_{\mathrm{fit}} \lesssim 1/\alpha_0
 = 1000$ it lies between the two most extreme residuals on each side, so a single
 outlier substantially determines the range (for Diabetes Progression,
-$n_{\mathrm{fit}} = 310$, $\operatorname{Q}_{\alpha_0}$ lies $31\,\%$ of the way
+$n_{\mathrm{fit}} = 354$, $\operatorname{Q}_{\alpha_0}$ lies $35\,\%$ of the way
 from the smallest to the second smallest value). For smaller datasets, an
 outlier then widens the range and some candidates fall where no targets occur;
 $\alpha_0$ is not adapted to $n_{\mathrm{fit}}$ and would have to be chosen
 larger if robustness were also required there. The price of the quantiles is
 that the residual targets of about $0.1\,\%$ of the samples on each side lie
 beyond the range and are assigned to its boundary
-(Section~\ref{sec:rgl-negatives}). Unlike a window symmetric around zero, the
+(Section~\ref{sec:rgl-negatives}). Since the residual keeps changing within an
+epoch while the range is only re-fitted at its beginning, slightly more samples
+can lie outside during the epoch; they are treated in the same way. Unlike a window symmetric around zero, the
 range follows the distribution of the residual, so a skewed target is not
 truncated on its long side and no candidates are provided on its short side.
 
@@ -171,19 +169,26 @@ same width,
 \end{equation}
 where $\Delta^{(l)}$ is the spacing of the grid. Note that $M$, the number of
 candidate values that are tried, is distinct from the number $K$ of components
-that encode each single candidate (Section~\ref{sec:rgl-bump}). The same grid is used during
-training, where it provides the candidates that are contrasted, and during
-inference, where it is scanned for the prediction. Since the range is derived
-from the residual of the layer, the resolution of the grid adapts to the layer.
-A deeper layer models a residual of which its predecessors have already
-explained a part (Section~\ref{sec:rgl-residual}), so that its range is
+that encode each single candidate (Section~\ref{sec:rgl-bump}). Re-fitting the
+range changes $v^{(l)}_{\min}$, $v^{(l)}_{\max}$ and thereby the value of every
+grid candidate, but not its \emph{relative} position in the range: the $m$-th
+candidate is always the $m$-th of $M$ equidistant points, and its code
+(Section~\ref{sec:rgl-bump}) is the same for every range. What the weights of a
+layer have learned about the candidate with index $m$ therefore remains valid
+when the range is re-fitted; only the value that this candidate stands for
+changes. The grid fitted at the beginning of the last epoch is used during
+inference, where it is scanned for the prediction, and in every epoch during
+training, where it provides the candidates that are contrasted. Since the range
+is derived from the residual of the layer, the resolution of the grid adapts to
+the layer. A deeper layer models a residual of which its predecessors have
+already explained a part (Section~\ref{sec:rgl-residual}), so that its range is
 generally narrower, and it resolves it in the same number of steps.
 
 \subsection{Positive and Negative Data}
 \label{sec:rgl-negatives}
 
-Once the grid of a layer is fixed, the training data of the layer can be
-assembled. In \gls{ff}, a layer is trained to separate positive from negative
+Once the grid of a layer is fixed for an epoch, the training data of a step can
+be assembled. In \gls{ff}, a layer is trained to separate positive from negative
 data~\parencite{hinton2022forward}, so this is the step in which the contrast
 is established, and it is the replacement for the sampling of negative data in
 the original algorithm. In the \gls{rgl}, a data point is a pair $(\mathbf{x}, v)$ of
@@ -234,6 +239,8 @@ away, and each of them contributes to the objective
 
 \paragraph{Positive datum.}
 The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
+It is formed in the same training step from the current weights of the layers
+below (Section~\ref{sec:rgl-residual}).
 The assignment of the positive datum therefore consists of three steps. First,
 the target is \emph{clipped} to the range of the layer (Appendix~\ref{app:elementary})~\parencite{Dixon1960},
 which yields the restricted target $\tilde{t}^{(l)} =

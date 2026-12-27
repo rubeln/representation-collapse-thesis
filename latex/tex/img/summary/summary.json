@@ -1,0 +1,3574 @@
+{
+ "meta": {
+  "seeds": [
+   42
+  ],
+  "metrics": [
+   "nRMSE",
+   "nMAE",
+   "MSE"
+  ],
+  "stats": [
+   "mean",
+   "median",
+   "iqr",
+   "std",
+   "min",
+   "max"
+  ],
+  "budget_columns": [
+   "train_GFLOPs",
+   "total_GFLOPs",
+   "inference_kFLOPs_per_sample",
+   "update_count",
+   "peak_heap_MiB",
+   "peak_inference_heap_MiB",
+   "state_KiB"
+  ],
+  "definitions": "(identical to ``plots/thesis_numbers.py``)\n    sigma_train   std of the training portion of that seed's split (the ``y_std`` of the RGL ``data/*.npz``); UJIIndoorLoc:\n                  population std of ``trainingData.csv`` and, because its file errors are divided by the training RANGE,\n                  nRMSE = RMSE_01 * range / sigma_train.\n    nRMSE, nMAE   RMSE / sigma_train, MAE / sigma_train.         MSE = nRMSE^2 (standardised-target MSE).\n    median, IQR   numpy percentile (linear interpolation): IQR = P75 - P25 over the seeds.   std = sample std (ddof=1).\n    train_GFLOPs  FLOPs of the training updates (+ the per-epoch range refresh of RGL), diagnostic evaluation excluded.\n    total_GFLOPs  the ``total_flops`` column of the performance file (training + the evaluation done during the run);\n                  this is the number the earlier thesis tables used.\n    inference_kFLOPs_per_sample   FLOPs of one single-sample prediction.\n    update_count  number of optimiser steps of the whole run: one per sample for the online methods, one per mini-batch\n                  for B=32 methods; for RGL one *simultaneous* step updates all layers (``update_steps``, or the\n                  layer updates ``n_updates`` divided by the active depth for runs recorded before that column existed).\n    peak_heap_MiB peak additional heap of one training step (tracemalloc);  state_KiB: parameters + optimiser state + buffers.\n    wall_clock_seconds   only with --wall-clock: ``wall_time_s`` of the base-seed run.  It includes the FLOP / memory\n                  probes and is only comparable when the runs shared hardware and thread settings (OMP/OPENBLAS = 1).\nFLOPs / memory are only recorded for the base seed (they do not depend on the seed).",
+  "methods": {
+   "Adam-Base": {
+    "project": "fo_basic",
+    "results_dir": "results_comparison_adam",
+    "mode": "adam"
+   },
+   "Adam-Base-MB32": {
+    "project": "fo_basic",
+    "results_dir": "results_comparison_adam_mb32",
+    "mode": "adam_mb32"
+   },
+   "FF-Base": {
+    "project": "fo_basic",
+    "results_dir": "results_comparison_forward",
+    "mode": "forward_once"
+   },
+   "FF-RCT": {
+    "project": "fo_rct",
+    "results_dir": "results",
+    "mode": "forward_once"
+   },
+   "FF-RGL": {
+    "project": "ff_residual_goodness_landscape",
+    "results_dir": "results",
+    "mode": "forward_forward"
+   },
+   "FF-RGL-Val": {
+    "project": "ff_residual_goodness_landscape",
+    "results_dir": "results",
+    "mode": "forward_forward_val"
+   },
+   "FF-RGL-NoResidual": {
+    "project": "ff_residual_goodness_landscape",
+    "results_dir": "results",
+    "mode": "forward_forward_noresidual"
+   },
+   "FF-RGL-NoSkip": {
+    "project": "ff_residual_goodness_landscape",
+    "results_dir": "results",
+    "mode": "forward_forward_noskip"
+   }
+  }
+ },
+ "records": [
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "California_Housing_MedHouseVal",
+   "target_label": "California Housing",
+   "target_order": 0,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.4706046171781756,
+     "nMAE": 0.3023878730740613,
+     "MSE": 0.2214687057094172
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.4706046171781756,
+     "median": 0.4706046171781756,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4706046171781756,
+     "max": 0.4706046171781756
+    },
+    "nMAE": {
+     "mean": 0.3023878730740613,
+     "median": 0.3023878730740613,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3023878730740613,
+     "max": 0.3023878730740613
+    },
+    "MSE": {
+     "mean": 0.2214687057094172,
+     "median": 0.2214687057094172,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2214687057094172,
+     "max": 0.2214687057094172
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 186.5063424,
+    "total_GFLOPs": 212.9296704,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 3302400.0,
+    "peak_heap_MiB": 0.14031219482421875,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Diabetes_Progress",
+   "target_label": "Diabetes",
+   "target_order": 1,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.9750398655481186,
+     "nMAE": 0.7386497138081373,
+     "MSE": 0.9507027394080932
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.9750398655481186,
+     "median": 0.9750398655481186,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.9750398655481186,
+     "max": 0.9750398655481186
+    },
+    "nMAE": {
+     "mean": 0.7386497138081373,
+     "median": 0.7386497138081373,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7386497138081373,
+     "max": 0.7386497138081373
+    },
+    "MSE": {
+     "mean": 0.9507027394080932,
+     "median": 0.9507027394080932,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.9507027394080932,
+     "max": 0.9507027394080932
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 4.1434992,
+    "total_GFLOPs": 4.731978,
+    "inference_kFLOPs_per_sample": 6.657,
+    "update_count": 70800.0,
+    "peak_heap_MiB": 0.14032745361328125,
+    "peak_inference_heap_MiB": 0.00341033935546875,
+    "state_KiB": 78.0234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Energy_Efficiency_Heating_Load",
+   "target_label": "Energy Eff. (heating)",
+   "target_order": 2,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.05103407353292815,
+     "nMAE": 0.03866325677356437,
+     "MSE": 0.0026044766613643176
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.05103407353292815,
+     "median": 0.05103407353292815,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.05103407353292815,
+     "max": 0.05103407353292815
+    },
+    "nMAE": {
+     "mean": 0.03866325677356437,
+     "median": 0.03866325677356437,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.03866325677356437,
+     "max": 0.03866325677356437
+    },
+    "MSE": {
+     "mean": 0.0026044766613643176,
+     "median": 0.0026044766613643176,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.0026044766613643176,
+     "max": 0.0026044766613643176
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 6.946548,
+    "total_GFLOPs": 7.9297416,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 123000.0,
+    "peak_heap_MiB": 0.14031219482421875,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Energy_Efficiency_Cooling_Load",
+   "target_label": "Energy Eff. (cooling)",
+   "target_order": 3,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.08231171135424174,
+     "nMAE": 0.057895802054921924,
+     "MSE": 0.006775217826064009
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.08231171135424174,
+     "median": 0.08231171135424174,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.08231171135424174,
+     "max": 0.08231171135424174
+    },
+    "nMAE": {
+     "mean": 0.057895802054921924,
+     "median": 0.057895802054921924,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.057895802054921924,
+     "max": 0.057895802054921924
+    },
+    "MSE": {
+     "mean": 0.006775217826064009,
+     "median": 0.006775217826064009,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.006775217826064009,
+     "max": 0.006775217826064009
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 6.946548,
+    "total_GFLOPs": 7.9297416,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 123000.0,
+    "peak_heap_MiB": 0.14031219482421875,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Superconductivity_Critical_Temp",
+   "target_label": "Superconductivity",
+   "target_order": 4,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.3024526693344035,
+     "nMAE": 0.20067164085239753,
+     "MSE": 0.09147761718750604
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.3024526693344035,
+     "median": 0.3024526693344035,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3024526693344035,
+     "max": 0.3024526693344035
+    },
+    "nMAE": {
+     "mean": 0.20067164085239753,
+     "median": 0.20067164085239753,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.20067164085239753,
+     "max": 0.20067164085239753
+    },
+    "MSE": {
+     "mean": 0.09147761718750604,
+     "median": 0.09147761718750604,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.09147761718750604,
+     "max": 0.09147761718750604
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 446.4639016,
+    "total_GFLOPs": 513.4210886,
+    "inference_kFLOPs_per_sample": 15.745,
+    "update_count": 3402200.0,
+    "peak_heap_MiB": 0.3656005859375,
+    "peak_inference_heap_MiB": 0.0039520263671875,
+    "state_KiB": 184.5234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Concrete_Compressive_Strength",
+   "target_label": "Concrete",
+   "target_order": 5,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.30418693810625164,
+     "nMAE": 0.20391004168537555,
+     "MSE": 0.09252969331445657
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.30418693810625164,
+     "median": 0.30418693810625164,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.30418693810625164,
+     "max": 0.30418693810625164
+    },
+    "nMAE": {
+     "mean": 0.20391004168537555,
+     "median": 0.20391004168537555,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.20391004168537555,
+     "max": 0.20391004168537555
+    },
+    "MSE": {
+     "mean": 0.09252969331445657,
+     "median": 0.09252969331445657,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.09252969331445657,
+     "max": 0.09252969331445657
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 9.3072448,
+    "total_GFLOPs": 10.6258508,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 164800.0,
+    "peak_heap_MiB": 0.14031219482421875,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Airfoil_Sound_Pressure",
+   "target_label": "Airfoil",
+   "target_order": 6,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.25673758515551015,
+     "nMAE": 0.16894952867198076,
+     "MSE": 0.06591418763148282
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.25673758515551015,
+     "median": 0.25673758515551015,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.25673758515551015,
+     "max": 0.25673758515551015
+    },
+    "nMAE": {
+     "mean": 0.16894952867198076,
+     "median": 0.16894952867198076,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.16894952867198076,
+     "max": 0.16894952867198076
+    },
+    "MSE": {
+     "mean": 0.06591418763148282,
+     "median": 0.06591418763148282,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.06591418763148282,
+     "max": 0.06591418763148282
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 12.8490024,
+    "total_GFLOPs": 14.6577126,
+    "inference_kFLOPs_per_sample": 6.017,
+    "update_count": 240600.0,
+    "peak_heap_MiB": 0.140289306640625,
+    "peak_inference_heap_MiB": 0.0033721923828125,
+    "state_KiB": 70.5234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Wine_Quality_Quality",
+   "target_label": "Wine Quality",
+   "target_order": 7,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.8995818928341711,
+     "nMAE": 0.6377096555521046,
+     "MSE": 0.8092475819151101
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.8995818928341711,
+     "median": 0.8995818928341711,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.8995818928341711,
+     "max": 0.8995818928341711
+    },
+    "nMAE": {
+     "mean": 0.6377096555521046,
+     "median": 0.6377096555521046,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6377096555521046,
+     "max": 0.6377096555521046
+    },
+    "MSE": {
+     "mean": 0.8092475819151101,
+     "median": 0.8092475819151101,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.8092475819151101,
+     "max": 0.8092475819151101
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 15.244288,
+    "total_GFLOPs": 17.414131,
+    "inference_kFLOPs_per_sample": 6.785,
+    "update_count": 256000.0,
+    "peak_heap_MiB": 0.1403350830078125,
+    "peak_inference_heap_MiB": 0.00341796875,
+    "state_KiB": 79.5234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Bike_Sharing_Count",
+   "target_label": "Bike Sharing",
+   "target_order": 8,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.22449921175897103,
+     "nMAE": 0.1487487663821252,
+     "MSE": 0.05039989608039932
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.22449921175897103,
+     "median": 0.22449921175897103,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.22449921175897103,
+     "max": 0.22449921175897103
+    },
+    "nMAE": {
+     "mean": 0.1487487663821252,
+     "median": 0.1487487663821252,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1487487663821252,
+     "max": 0.1487487663821252
+    },
+    "MSE": {
+     "mean": 0.05039989608039932,
+     "median": 0.05039989608039932,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.05039989608039932,
+     "max": 0.05039989608039932
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 168.4386176,
+    "total_GFLOPs": 192.466823,
+    "inference_kFLOPs_per_sample": 6.913,
+    "update_count": 2780800.0,
+    "peak_heap_MiB": 0.14034271240234375,
+    "peak_inference_heap_MiB": 0.00342559814453125,
+    "state_KiB": 81.0234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Auto_MPG_MPG",
+   "target_label": "Auto MPG",
+   "target_order": 9,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.39207357622143246,
+     "nMAE": 0.2935104547394909,
+     "MSE": 0.1537216891710634
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.39207357622143246,
+     "median": 0.39207357622143246,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.39207357622143246,
+     "max": 0.39207357622143246
+    },
+    "nMAE": {
+     "mean": 0.2935104547394909,
+     "median": 0.2935104547394909,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2935104547394909,
+     "max": 0.2935104547394909
+    },
+    "MSE": {
+     "mean": 0.1537216891710634,
+     "median": 0.1537216891710634,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1537216891710634,
+     "max": 0.1537216891710634
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 3.4823856,
+    "total_GFLOPs": 3.9741888,
+    "inference_kFLOPs_per_sample": 6.273,
+    "update_count": 62800.0,
+    "peak_heap_MiB": 0.1403045654296875,
+    "peak_inference_heap_MiB": 0.003387451171875,
+    "state_KiB": 73.5234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Appliances_Energy_Appliances",
+   "target_label": "Appliances Energy",
+   "target_order": 10,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.7914058553810678,
+     "nMAE": 0.38766750380919357,
+     "MSE": 0.6263232279314396
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.7914058553810678,
+     "median": 0.7914058553810678,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7914058553810678,
+     "max": 0.7914058553810678
+    },
+    "nMAE": {
+     "mean": 0.38766750380919357,
+     "median": 0.38766750380919357,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.38766750380919357,
+     "max": 0.38766750380919357
+    },
+    "MSE": {
+     "mean": 0.6263232279314396,
+     "median": 0.6263232279314396,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6263232279314396,
+     "max": 0.6263232279314396
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 239.7628832,
+    "total_GFLOPs": 274.6267342,
+    "inference_kFLOPs_per_sample": 8.833,
+    "update_count": 3157600.0,
+    "peak_heap_MiB": 0.1542510986328125,
+    "peak_inference_heap_MiB": 0.0035400390625,
+    "state_KiB": 103.5234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "Machine_Tool_Wear_Vb",
+   "target_label": "Machine Tool Wear",
+   "target_order": 11,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.1441187249396485,
+     "nMAE": 0.06440849448047549,
+     "MSE": 0.020770206878230064
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.1441187249396485,
+     "median": 0.1441187249396485,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1441187249396485,
+     "max": 0.1441187249396485
+    },
+    "nMAE": {
+     "mean": 0.06440849448047549,
+     "median": 0.06440849448047549,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.06440849448047549,
+     "max": 0.06440849448047549
+    },
+    "MSE": {
+     "mean": 0.020770206878230064,
+     "median": 0.020770206878230064,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.020770206878230064,
+     "max": 0.020770206878230064
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 66.7161504,
+    "total_GFLOPs": 76.8649644,
+    "inference_kFLOPs_per_sample": 24.705,
+    "update_count": 328800.0,
+    "peak_heap_MiB": 0.6395721435546875,
+    "peak_inference_heap_MiB": 0.004486083984375,
+    "state_KiB": 289.5234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "UJIIndoorLoc_Longitude",
+   "target_label": "UJIIndoorLoc (long.)",
+   "target_order": 12,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.2320290037625578,
+     "nMAE": 0.1271699872402732,
+     "MSE": 0.05383745858704506
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.2320290037625578,
+     "median": 0.2320290037625578,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2320290037625578,
+     "max": 0.2320290037625578
+    },
+    "nMAE": {
+     "mean": 0.1271699872402732,
+     "median": 0.1271699872402732,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1271699872402732,
+     "max": 0.1271699872402732
+    },
+    "MSE": {
+     "mean": 0.05383745858704506,
+     "median": 0.05383745858704506,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.05383745858704506,
+     "max": 0.05383745858704506
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 2315.7383736,
+    "total_GFLOPs": 2618.5643688,
+    "inference_kFLOPs_per_sample": 71.937,
+    "update_count": 3987400.0,
+    "peak_heap_MiB": 1.8297958374023438,
+    "peak_inference_heap_MiB": 0.009521484375,
+    "state_KiB": 843.0234375
+   }
+  },
+  {
+   "method": "Adam-Base",
+   "method_order": 0,
+   "target": "UJIIndoorLoc_Latitude",
+   "target_label": "UJIIndoorLoc (lat.)",
+   "target_order": 13,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.2816730189385415,
+     "nMAE": 0.17928255398271464,
+     "MSE": 0.07933968959795197
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.2816730189385415,
+     "median": 0.2816730189385415,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2816730189385415,
+     "max": 0.2816730189385415
+    },
+    "nMAE": {
+     "mean": 0.17928255398271464,
+     "median": 0.17928255398271464,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.17928255398271464,
+     "max": 0.17928255398271464
+    },
+    "MSE": {
+     "mean": 0.07933968959795197,
+     "median": 0.07933968959795197,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.07933968959795197,
+     "max": 0.07933968959795197
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 2315.7383736,
+    "total_GFLOPs": 2618.5643688,
+    "inference_kFLOPs_per_sample": 71.937,
+    "update_count": 3987400.0,
+    "peak_heap_MiB": 1.8297958374023438,
+    "peak_inference_heap_MiB": 0.009521484375,
+    "state_KiB": 843.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "California_Housing_MedHouseVal",
+   "target_label": "California Housing",
+   "target_order": 0,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.4594437839206181,
+     "nMAE": 0.30926994128546326,
+     "MSE": 0.2110885905832956
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.4594437839206181,
+     "median": 0.4594437839206181,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4594437839206181,
+     "max": 0.4594437839206181
+    },
+    "nMAE": {
+     "mean": 0.30926994128546326,
+     "median": 0.30926994128546326,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.30926994128546326,
+     "max": 0.30926994128546326
+    },
+    "MSE": {
+     "mean": 0.2110885905832956,
+     "median": 0.2110885905832956,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2110885905832956,
+     "max": 0.2110885905832956
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 63.9110376,
+    "total_GFLOPs": 90.3343656,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 103200.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Diabetes_Progress",
+   "target_label": "Diabetes",
+   "target_order": 1,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.6401889986399547,
+     "nMAE": 0.327654235263227,
+     "MSE": 0.4098419539796279
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.6401889986399547,
+     "median": 0.6401889986399547,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6401889986399547,
+     "max": 0.6401889986399547
+    },
+    "nMAE": {
+     "mean": 0.327654235263227,
+     "median": 0.327654235263227,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.327654235263227,
+     "max": 0.327654235263227
+    },
+    "MSE": {
+     "mean": 0.4098419539796279,
+     "median": 0.4098419539796279,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4098419539796279,
+     "max": 0.4098419539796279
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1.4191176,
+    "total_GFLOPs": 2.0075964,
+    "inference_kFLOPs_per_sample": 6.657,
+    "update_count": 2400.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.00341033935546875,
+    "state_KiB": 78.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Energy_Efficiency_Heating_Load",
+   "target_label": "Energy Eff. (heating)",
+   "target_order": 2,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.057701096083036904,
+     "nMAE": 0.04256457086528683,
+     "MSE": 0.0033294164891838566
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.057701096083036904,
+     "median": 0.057701096083036904,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.057701096083036904,
+     "max": 0.057701096083036904
+    },
+    "nMAE": {
+     "mean": 0.04256457086528683,
+     "median": 0.04256457086528683,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.04256457086528683,
+     "max": 0.04256457086528683
+    },
+    "MSE": {
+     "mean": 0.0033294164891838566,
+     "median": 0.0033294164891838566,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.0033294164891838566,
+     "max": 0.0033294164891838566
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 2.387392,
+    "total_GFLOPs": 3.3705856,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 4000.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Energy_Efficiency_Cooling_Load",
+   "target_label": "Energy Eff. (cooling)",
+   "target_order": 3,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.10241315114770433,
+     "nMAE": 0.06892784714510915,
+     "MSE": 0.010488453528002532
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.10241315114770433,
+     "median": 0.10241315114770433,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.10241315114770433,
+     "max": 0.10241315114770433
+    },
+    "nMAE": {
+     "mean": 0.06892784714510915,
+     "median": 0.06892784714510915,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.06892784714510915,
+     "max": 0.06892784714510915
+    },
+    "MSE": {
+     "mean": 0.010488453528002532,
+     "median": 0.010488453528002532,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.010488453528002532,
+     "max": 0.010488453528002532
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 2.387392,
+    "total_GFLOPs": 3.3705856,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 4000.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Superconductivity_Critical_Temp",
+   "target_label": "Superconductivity",
+   "target_order": 4,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.30102210253876366,
+     "nMAE": 0.19041124888037497,
+     "MSE": 0.09061430621685794
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.30102210253876366,
+     "median": 0.30102210253876366,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.30102210253876366,
+     "max": 0.30102210253876366
+    },
+    "nMAE": {
+     "mean": 0.19041124888037497,
+     "median": 0.19041124888037497,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.19041124888037497,
+     "max": 0.19041124888037497
+    },
+    "MSE": {
+     "mean": 0.09061430621685794,
+     "median": 0.09061430621685794,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.09061430621685794,
+     "max": 0.09061430621685794
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 136.3858144,
+    "total_GFLOPs": 203.3430014,
+    "inference_kFLOPs_per_sample": 15.745,
+    "update_count": 106400.0,
+    "peak_heap_MiB": 0.43323516845703125,
+    "peak_inference_heap_MiB": 0.0039520263671875,
+    "state_KiB": 184.5234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Concrete_Compressive_Strength",
+   "target_label": "Concrete",
+   "target_order": 5,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.3007238684715035,
+     "nMAE": 0.198562893953467,
+     "MSE": 0.09043484506846614
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.3007238684715035,
+     "median": 0.3007238684715035,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3007238684715035,
+     "max": 0.3007238684715035
+    },
+    "nMAE": {
+     "mean": 0.198562893953467,
+     "median": 0.198562893953467,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.198562893953467,
+     "max": 0.198562893953467
+    },
+    "MSE": {
+     "mean": 0.09043484506846614,
+     "median": 0.09043484506846614,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.09043484506846614,
+     "max": 0.09043484506846614
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 3.191594,
+    "total_GFLOPs": 4.5102,
+    "inference_kFLOPs_per_sample": 6.401,
+    "update_count": 5200.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.00339508056640625,
+    "state_KiB": 75.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Airfoil_Sound_Pressure",
+   "target_label": "Airfoil",
+   "target_order": 6,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.26182643591743937,
+     "nMAE": 0.19483550194029242,
+     "MSE": 0.06855308254522899
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.26182643591743937,
+     "median": 0.26182643591743937,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.26182643591743937,
+     "max": 0.26182643591743937
+    },
+    "nMAE": {
+     "mean": 0.19483550194029242,
+     "median": 0.19483550194029242,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.19483550194029242,
+     "max": 0.19483550194029242
+    },
+    "MSE": {
+     "mean": 0.06855308254522899,
+     "median": 0.06855308254522899,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.06855308254522899,
+     "max": 0.06855308254522899
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 4.4547316,
+    "total_GFLOPs": 6.2634418,
+    "inference_kFLOPs_per_sample": 6.017,
+    "update_count": 7600.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.0033721923828125,
+    "state_KiB": 70.5234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Wine_Quality_Quality",
+   "target_label": "Wine Quality",
+   "target_order": 7,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.9095081284183872,
+     "nMAE": 0.64037123096301,
+     "MSE": 0.8272050356591176
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.9095081284183872,
+     "median": 0.9095081284183872,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.9095081284183872,
+     "max": 0.9095081284183872
+    },
+    "nMAE": {
+     "mean": 0.64037123096301,
+     "median": 0.64037123096301,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.64037123096301,
+     "max": 0.64037123096301
+    },
+    "MSE": {
+     "mean": 0.8272050356591176,
+     "median": 0.8272050356591176,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.8272050356591176,
+     "max": 0.8272050356591176
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 5.172456,
+    "total_GFLOPs": 7.342299,
+    "inference_kFLOPs_per_sample": 6.785,
+    "update_count": 8000.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.00341796875,
+    "state_KiB": 79.5234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Bike_Sharing_Count",
+   "target_label": "Bike Sharing",
+   "target_order": 8,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.23110487040114389,
+     "nMAE": 0.15325209139391766,
+     "MSE": 0.05340946112312951
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.23110487040114389,
+     "median": 0.23110487040114389,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.23110487040114389,
+     "max": 0.23110487040114389
+    },
+    "nMAE": {
+     "mean": 0.15325209139391766,
+     "median": 0.15325209139391766,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.15325209139391766,
+     "max": 0.15325209139391766
+    },
+    "MSE": {
+     "mean": 0.05340946112312951,
+     "median": 0.05340946112312951,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.05340946112312951,
+     "max": 0.05340946112312951
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 56.980379,
+    "total_GFLOPs": 81.0085844,
+    "inference_kFLOPs_per_sample": 6.913,
+    "update_count": 87000.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.00342559814453125,
+    "state_KiB": 81.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Auto_MPG_MPG",
+   "target_label": "Auto MPG",
+   "target_order": 9,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.4138960090075768,
+     "nMAE": 0.2922409718221643,
+     "MSE": 0.1713099062724001
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.4138960090075768,
+     "median": 0.4138960090075768,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4138960090075768,
+     "max": 0.4138960090075768
+    },
+    "nMAE": {
+     "mean": 0.2922409718221643,
+     "median": 0.2922409718221643,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2922409718221643,
+     "max": 0.2922409718221643
+    },
+    "MSE": {
+     "mean": 0.1713099062724001,
+     "median": 0.1713099062724001,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1713099062724001,
+     "max": 0.1713099062724001
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1.19917,
+    "total_GFLOPs": 1.6909732,
+    "inference_kFLOPs_per_sample": 6.273,
+    "update_count": 2000.0,
+    "peak_heap_MiB": 0.20850372314453125,
+    "peak_inference_heap_MiB": 0.003387451171875,
+    "state_KiB": 73.5234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Appliances_Energy_Appliances",
+   "target_label": "Appliances Energy",
+   "target_order": 10,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.8126315117444732,
+     "nMAE": 0.41583908681517356,
+     "MSE": 0.660369973880108
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.8126315117444732,
+     "median": 0.8126315117444732,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.8126315117444732,
+     "max": 0.8126315117444732
+    },
+    "nMAE": {
+     "mean": 0.41583908681517356,
+     "median": 0.41583908681517356,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.41583908681517356,
+     "max": 0.41583908681517356
+    },
+    "MSE": {
+     "mean": 0.660369973880108,
+     "median": 0.660369973880108,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.660369973880108,
+     "max": 0.660369973880108
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 78.154862,
+    "total_GFLOPs": 113.018713,
+    "inference_kFLOPs_per_sample": 8.833,
+    "update_count": 98800.0,
+    "peak_heap_MiB": 0.22229766845703125,
+    "peak_inference_heap_MiB": 0.0035400390625,
+    "state_KiB": 103.5234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "Machine_Tool_Wear_Vb",
+   "target_label": "Machine Tool Wear",
+   "target_order": 11,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.12629343565109957,
+     "nMAE": 0.08953637724017106,
+     "MSE": 0.015950031888558428
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.12629343565109957,
+     "median": 0.12629343565109957,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.12629343565109957,
+     "max": 0.12629343565109957
+    },
+    "nMAE": {
+     "mean": 0.08953637724017106,
+     "median": 0.08953637724017106,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.08953637724017106,
+     "max": 0.08953637724017106
+    },
+    "MSE": {
+     "mean": 0.015950031888558428,
+     "median": 0.015950031888558428,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.015950031888558428,
+     "max": 0.015950031888558428
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 19.7380648,
+    "total_GFLOPs": 29.8868788,
+    "inference_kFLOPs_per_sample": 24.705,
+    "update_count": 10400.0,
+    "peak_heap_MiB": 0.7066726684570312,
+    "peak_inference_heap_MiB": 0.004486083984375,
+    "state_KiB": 289.5234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "UJIIndoorLoc_Longitude",
+   "target_label": "UJIIndoorLoc (long.)",
+   "target_order": 12,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.1287209345006949,
+     "nMAE": 0.08018029505969183,
+     "MSE": 0.01656907897873219
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.1287209345006949,
+     "median": 0.1287209345006949,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1287209345006949,
+     "max": 0.1287209345006949
+    },
+    "nMAE": {
+     "mean": 0.08018029505969183,
+     "median": 0.08018029505969183,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.08018029505969183,
+     "max": 0.08018029505969183
+    },
+    "MSE": {
+     "mean": 0.01656907897873219,
+     "median": 0.01656907897873219,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.01656907897873219,
+     "max": 0.01656907897873219
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 657.0651816,
+    "total_GFLOPs": 959.8911768,
+    "inference_kFLOPs_per_sample": 71.937,
+    "update_count": 124800.0,
+    "peak_heap_MiB": 1.8940811157226562,
+    "peak_inference_heap_MiB": 0.009521484375,
+    "state_KiB": 843.0234375
+   }
+  },
+  {
+   "method": "Adam-Base-MB32",
+   "method_order": 1,
+   "target": "UJIIndoorLoc_Latitude",
+   "target_label": "UJIIndoorLoc (lat.)",
+   "target_order": 13,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.32801393418885,
+     "nMAE": 0.15784654126677633,
+     "MSE": 0.10759314102204721
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.32801393418885,
+     "median": 0.32801393418885,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.32801393418885,
+     "max": 0.32801393418885
+    },
+    "nMAE": {
+     "mean": 0.15784654126677633,
+     "median": 0.15784654126677633,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.15784654126677633,
+     "max": 0.15784654126677633
+    },
+    "MSE": {
+     "mean": 0.10759314102204721,
+     "median": 0.10759314102204721,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.10759314102204721,
+     "max": 0.10759314102204721
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 657.0651816,
+    "total_GFLOPs": 959.8911768,
+    "inference_kFLOPs_per_sample": 71.937,
+    "update_count": 124800.0,
+    "peak_heap_MiB": 1.8940811157226562,
+    "peak_inference_heap_MiB": 0.009521484375,
+    "state_KiB": 843.0234375
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "California_Housing_MedHouseVal",
+   "target_label": "California Housing",
+   "target_order": 0,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.5461145228991223,
+     "nMAE": 0.38881878757228777,
+     "MSE": 0.298241072121336
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.5461145228991223,
+     "median": 0.5461145228991223,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5461145228991223,
+     "max": 0.5461145228991223
+    },
+    "nMAE": {
+     "mean": 0.38881878757228777,
+     "median": 0.38881878757228777,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.38881878757228777,
+     "max": 0.38881878757228777
+    },
+    "MSE": {
+     "mean": 0.298241072121336,
+     "median": 0.298241072121336,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.298241072121336,
+     "max": 0.298241072121336
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 44.0143872,
+    "total_GFLOPs": 71.4160512,
+    "inference_kFLOPs_per_sample": 6.638,
+    "update_count": 3302400.0,
+    "peak_heap_MiB": 0.05350494384765625,
+    "peak_inference_heap_MiB": 0.0047760009765625,
+    "state_KiB": 25.015625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Diabetes_Progress",
+   "target_label": "Diabetes",
+   "target_order": 1,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.8130630641209283,
+     "nMAE": 0.6652910105682662,
+     "MSE": 0.6610715462377128
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.8130630641209283,
+     "median": 0.8130630641209283,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.8130630641209283,
+     "max": 0.8130630641209283
+    },
+    "nMAE": {
+     "mean": 0.6652910105682662,
+     "median": 0.6652910105682662,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6652910105682662,
+     "max": 0.6652910105682662
+    },
+    "MSE": {
+     "mean": 0.6610715462377128,
+     "median": 0.6610715462377128,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6610715462377128,
+     "max": 0.6610715462377128
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 0.983412,
+    "total_GFLOPs": 1.5930184,
+    "inference_kFLOPs_per_sample": 6.896,
+    "update_count": 70800.0,
+    "peak_heap_MiB": 0.0535888671875,
+    "peak_inference_heap_MiB": 0.004791259765625,
+    "state_KiB": 26.015625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Energy_Efficiency_Heating_Load",
+   "target_label": "Energy Eff. (heating)",
+   "target_order": 2,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.3625310799967743,
+     "nMAE": 0.27162139673977814,
+     "MSE": 0.13142878396362756
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.3625310799967743,
+     "median": 0.3625310799967743,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3625310799967743,
+     "max": 0.3625310799967743
+    },
+    "nMAE": {
+     "mean": 0.27162139673977814,
+     "median": 0.27162139673977814,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.27162139673977814,
+     "max": 0.27162139673977814
+    },
+    "MSE": {
+     "mean": 0.13142878396362756,
+     "median": 0.13142878396362756,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.13142878396362756,
+     "max": 0.13142878396362756
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1.645248,
+    "total_GFLOPs": 2.6648448,
+    "inference_kFLOPs_per_sample": 6.638,
+    "update_count": 123000.0,
+    "peak_heap_MiB": 0.05352783203125,
+    "peak_inference_heap_MiB": 0.0047760009765625,
+    "state_KiB": 25.015625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Energy_Efficiency_Cooling_Load",
+   "target_label": "Energy Eff. (cooling)",
+   "target_order": 3,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.3181943855907782,
+     "nMAE": 0.23059347356085508,
+     "MSE": 0.10124766702149282
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.3181943855907782,
+     "median": 0.3181943855907782,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3181943855907782,
+     "max": 0.3181943855907782
+    },
+    "nMAE": {
+     "mean": 0.23059347356085508,
+     "median": 0.23059347356085508,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.23059347356085508,
+     "max": 0.23059347356085508
+    },
+    "MSE": {
+     "mean": 0.10124766702149282,
+     "median": 0.10124766702149282,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.10124766702149282,
+     "max": 0.10124766702149282
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1.641312,
+    "total_GFLOPs": 2.6609088,
+    "inference_kFLOPs_per_sample": 6.638,
+    "update_count": 123000.0,
+    "peak_heap_MiB": 0.05350494384765625,
+    "peak_inference_heap_MiB": 0.0047760009765625,
+    "state_KiB": 25.015625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Superconductivity_Critical_Temp",
+   "target_label": "Superconductivity",
+   "target_order": 4,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.7025024720240269,
+     "nMAE": 0.5038822855067043,
+     "MSE": 0.49350972319986874
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.7025024720240269,
+     "median": 0.7025024720240269,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7025024720240269,
+     "max": 0.7025024720240269
+    },
+    "nMAE": {
+     "mean": 0.5038822855067043,
+     "median": 0.5038822855067043,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5038822855067043,
+     "max": 0.5038822855067043
+    },
+    "MSE": {
+     "mean": 0.49350972319986874,
+     "median": 0.49350972319986874,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.49350972319986874,
+     "max": 0.49350972319986874
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 108.955455,
+    "total_GFLOPs": 177.230948,
+    "inference_kFLOPs_per_sample": 16.055,
+    "update_count": 3402200.0,
+    "peak_heap_MiB": 0.1270599365234375,
+    "peak_inference_heap_MiB": 0.00533294677734375,
+    "state_KiB": 61.515625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Concrete_Compressive_Strength",
+   "target_label": "Concrete",
+   "target_order": 5,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.575165390853995,
+     "nMAE": 0.4555830894828999,
+     "MSE": 0.3308152268362288
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.575165390853995,
+     "median": 0.575165390853995,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.575165390853995,
+     "max": 0.575165390853995
+    },
+    "nMAE": {
+     "mean": 0.4555830894828999,
+     "median": 0.4555830894828999,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4555830894828999,
+     "max": 0.4555830894828999
+    },
+    "MSE": {
+     "mean": 0.3308152268362288,
+     "median": 0.3308152268362288,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3308152268362288,
+     "max": 0.3308152268362288
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 2.1990912,
+    "total_GFLOPs": 3.5665192,
+    "inference_kFLOPs_per_sample": 6.638,
+    "update_count": 164800.0,
+    "peak_heap_MiB": 0.0535736083984375,
+    "peak_inference_heap_MiB": 0.0047760009765625,
+    "state_KiB": 25.015625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Airfoil_Sound_Pressure",
+   "target_label": "Airfoil",
+   "target_order": 6,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.7367704636640211,
+     "nMAE": 0.5827318893696665,
+     "MSE": 0.5428307161276966
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.7367704636640211,
+     "median": 0.7367704636640211,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7367704636640211,
+     "max": 0.7367704636640211
+    },
+    "nMAE": {
+     "mean": 0.5827318893696665,
+     "median": 0.5827318893696665,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5827318893696665,
+     "max": 0.5827318893696665
+    },
+    "MSE": {
+     "mean": 0.5428307161276966,
+     "median": 0.5428307161276966,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5428307161276966,
+     "max": 0.5428307161276966
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 3.0212142,
+    "total_GFLOPs": 4.9002648,
+    "inference_kFLOPs_per_sample": 6.251,
+    "update_count": 240600.0,
+    "peak_heap_MiB": 0.0534820556640625,
+    "peak_inference_heap_MiB": 0.00475311279296875,
+    "state_KiB": 23.515625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Wine_Quality_Quality",
+   "target_label": "Wine Quality",
+   "target_order": 7,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.783422246722471,
+     "nMAE": 0.5751237704643921,
+     "MSE": 0.6137504166596842
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.783422246722471,
+     "median": 0.783422246722471,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.783422246722471,
+     "max": 0.783422246722471
+    },
+    "nMAE": {
+     "mean": 0.5751237704643921,
+     "median": 0.5751237704643921,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5751237704643921,
+     "max": 0.5751237704643921
+    },
+    "MSE": {
+     "mean": 0.6137504166596842,
+     "median": 0.6137504166596842,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6137504166596842,
+     "max": 0.6137504166596842
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 3.609344,
+    "total_GFLOPs": 5.855939,
+    "inference_kFLOPs_per_sample": 7.025,
+    "update_count": 256000.0,
+    "peak_heap_MiB": 0.05352783203125,
+    "peak_inference_heap_MiB": 0.00479888916015625,
+    "state_KiB": 26.515625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Bike_Sharing_Count",
+   "target_label": "Bike Sharing",
+   "target_order": 8,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.668355423897724,
+     "nMAE": 0.47656254619396515,
+     "MSE": 0.4466989726535063
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.668355423897724,
+     "median": 0.668355423897724,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.668355423897724,
+     "max": 0.668355423897724
+    },
+    "nMAE": {
+     "mean": 0.47656254619396515,
+     "median": 0.47656254619396515,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.47656254619396515,
+     "max": 0.47656254619396515
+    },
+    "MSE": {
+     "mean": 0.4466989726535063,
+     "median": 0.4466989726535063,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4466989726535063,
+     "max": 0.4466989726535063
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 39.9211648,
+    "total_GFLOPs": 64.787038,
+    "inference_kFLOPs_per_sample": 7.154,
+    "update_count": 2780800.0,
+    "peak_heap_MiB": 0.05353546142578125,
+    "peak_inference_heap_MiB": 0.0048065185546875,
+    "state_KiB": 27.015625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Auto_MPG_MPG",
+   "target_label": "Auto MPG",
+   "target_order": 9,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.5570361379852855,
+     "nMAE": 0.37193016829751335,
+     "MSE": 0.310289259021562
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.5570361379852855,
+     "median": 0.5570361379852855,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5570361379852855,
+     "max": 0.5570361379852855
+    },
+    "nMAE": {
+     "mean": 0.37193016829751335,
+     "median": 0.37193016829751335,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.37193016829751335,
+     "max": 0.37193016829751335
+    },
+    "MSE": {
+     "mean": 0.310289259021562,
+     "median": 0.310289259021562,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.310289259021562,
+     "max": 0.310289259021562
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 0.8208588,
+    "total_GFLOPs": 1.3311644,
+    "inference_kFLOPs_per_sample": 6.509,
+    "update_count": 62800.0,
+    "peak_heap_MiB": 0.053497314453125,
+    "peak_inference_heap_MiB": 0.00476837158203125,
+    "state_KiB": 24.515625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Appliances_Energy_Appliances",
+   "target_label": "Appliances Energy",
+   "target_order": 10,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.869438187405199,
+     "nMAE": 0.41331801870099244,
+     "MSE": 0.7559227617184379
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.869438187405199,
+     "median": 0.869438187405199,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.869438187405199,
+     "max": 0.869438187405199
+    },
+    "nMAE": {
+     "mean": 0.41331801870099244,
+     "median": 0.41331801870099244,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.41331801870099244,
+     "max": 0.41331801870099244
+    },
+    "MSE": {
+     "mean": 0.7559227617184379,
+     "median": 0.7559227617184379,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7559227617184379,
+     "max": 0.7559227617184379
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 57.3009672,
+    "total_GFLOPs": 93.1752502,
+    "inference_kFLOPs_per_sample": 9.089,
+    "update_count": 3157600.0,
+    "peak_heap_MiB": 0.05364990234375,
+    "peak_inference_heap_MiB": 0.00492095947265625,
+    "state_KiB": 34.515625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "Machine_Tool_Wear_Vb",
+   "target_label": "Machine Tool Wear",
+   "target_order": 11,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.28415785296663537,
+     "nMAE": 0.19996580463595562,
+     "MSE": 0.08074568540260797
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.28415785296663537,
+     "median": 0.28415785296663537,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.28415785296663537,
+     "max": 0.28415785296663537
+    },
+    "nMAE": {
+     "mean": 0.19996580463595562,
+     "median": 0.19996580463595562,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.19996580463595562,
+     "max": 0.19996580463595562
+    },
+    "MSE": {
+     "mean": 0.08074568540260797,
+     "median": 0.08074568540260797,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.08074568540260797,
+     "max": 0.08074568540260797
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 16.471236,
+    "total_GFLOPs": 26.776154,
+    "inference_kFLOPs_per_sample": 25.085,
+    "update_count": 328800.0,
+    "peak_heap_MiB": 0.206695556640625,
+    "peak_inference_heap_MiB": 0.00586700439453125,
+    "state_KiB": 96.515625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "UJIIndoorLoc_Longitude",
+   "target_label": "UJIIndoorLoc (long.)",
+   "target_order": 12,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.3884919940600382,
+     "nMAE": 0.3021410107200351,
+     "MSE": 0.15092602944874475
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.3884919940600382,
+     "median": 0.3884919940600382,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3884919940600382,
+     "max": 0.3884919940600382
+    },
+    "nMAE": {
+     "mean": 0.3021410107200351,
+     "median": 0.3021410107200351,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3021410107200351,
+     "max": 0.3021410107200351
+    },
+    "MSE": {
+     "mean": 0.15092602944874475,
+     "median": 0.15092602944874475,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.15092602944874475,
+     "max": 0.15092602944874475
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 577.5669152,
+    "total_GFLOPs": 883.5459008,
+    "inference_kFLOPs_per_sample": 72.686,
+    "update_count": 3987400.0,
+    "peak_heap_MiB": 0.38968658447265625,
+    "peak_inference_heap_MiB": 0.01132965087890625,
+    "state_KiB": 281.015625
+   }
+  },
+  {
+   "method": "FF-Base",
+   "method_order": 2,
+   "target": "UJIIndoorLoc_Latitude",
+   "target_label": "UJIIndoorLoc (lat.)",
+   "target_order": 13,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.29260424187816964,
+     "nMAE": 0.2226045699865446,
+     "MSE": 0.0856172423650984
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.29260424187816964,
+     "median": 0.29260424187816964,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.29260424187816964,
+     "max": 0.29260424187816964
+    },
+    "nMAE": {
+     "mean": 0.2226045699865446,
+     "median": 0.2226045699865446,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2226045699865446,
+     "max": 0.2226045699865446
+    },
+    "MSE": {
+     "mean": 0.0856172423650984,
+     "median": 0.0856172423650984,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.0856172423650984,
+     "max": 0.0856172423650984
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 577.5669152,
+    "total_GFLOPs": 883.5459008,
+    "inference_kFLOPs_per_sample": 72.686,
+    "update_count": 3987400.0,
+    "peak_heap_MiB": 0.38968658447265625,
+    "peak_inference_heap_MiB": 0.01132965087890625,
+    "state_KiB": 281.015625
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "California_Housing_MedHouseVal",
+   "target_label": "California Housing",
+   "target_order": 0,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.5210467994682066,
+     "nMAE": 0.36908104230087896,
+     "MSE": 0.27148976723606155
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.5210467994682066,
+     "median": 0.5210467994682066,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5210467994682066,
+     "max": 0.5210467994682066
+    },
+    "nMAE": {
+     "mean": 0.36908104230087896,
+     "median": 0.36908104230087896,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.36908104230087896,
+     "max": 0.36908104230087896
+    },
+    "MSE": {
+     "mean": 0.27148976723606155,
+     "median": 0.27148976723606155,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.27148976723606155,
+     "max": 0.27148976723606155
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 52.6633728,
+    "total_GFLOPs": 52.696099584,
+    "inference_kFLOPs_per_sample": 7.928,
+    "update_count": 3302400.0,
+    "peak_heap_MiB": 0.06203460693359375,
+    "peak_inference_heap_MiB": 0.006744384765625,
+    "state_KiB": 29.171875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Diabetes_Progress",
+   "target_label": "Diabetes",
+   "target_order": 1,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.8708261641145623,
+     "nMAE": 0.7115916853634965,
+     "MSE": 0.7583382081064826
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.8708261641145623,
+     "median": 0.8708261641145623,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.8708261641145623,
+     "max": 0.8708261641145623
+    },
+    "nMAE": {
+     "mean": 0.7115916853634965,
+     "median": 0.7115916853634965,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7115916853634965,
+     "max": 0.7115916853634965
+    },
+    "MSE": {
+     "mean": 0.7583382081064826,
+     "median": 0.7583382081064826,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7583382081064826,
+     "max": 0.7583382081064826
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1.1924844,
+    "total_GFLOPs": 1.193221488,
+    "inference_kFLOPs_per_sample": 8.376,
+    "update_count": 70800.0,
+    "peak_heap_MiB": 0.06354522705078125,
+    "peak_inference_heap_MiB": 0.0067901611328125,
+    "state_KiB": 30.921875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Energy_Efficiency_Heating_Load",
+   "target_label": "Energy Eff. (heating)",
+   "target_order": 2,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.25434261449188916,
+     "nMAE": 0.17548046417925528,
+     "MSE": 0.06469016554656974
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.25434261449188916,
+     "median": 0.25434261449188916,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.25434261449188916,
+     "max": 0.25434261449188916
+    },
+    "nMAE": {
+     "mean": 0.17548046417925528,
+     "median": 0.17548046417925528,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.17548046417925528,
+     "max": 0.17548046417925528
+    },
+    "MSE": {
+     "mean": 0.06469016554656974,
+     "median": 0.06469016554656974,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.06469016554656974,
+     "max": 0.06469016554656974
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1.961481,
+    "total_GFLOPs": 1.962693984,
+    "inference_kFLOPs_per_sample": 7.928,
+    "update_count": 123000.0,
+    "peak_heap_MiB": 0.06203460693359375,
+    "peak_inference_heap_MiB": 0.006744384765625,
+    "state_KiB": 29.171875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Energy_Efficiency_Cooling_Load",
+   "target_label": "Energy Eff. (cooling)",
+   "target_order": 3,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.295772528486494,
+     "nMAE": 0.2161568486199155,
+     "MSE": 0.0874813886072939
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.295772528486494,
+     "median": 0.295772528486494,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.295772528486494,
+     "max": 0.295772528486494
+    },
+    "nMAE": {
+     "mean": 0.2161568486199155,
+     "median": 0.2161568486199155,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2161568486199155,
+     "max": 0.2161568486199155
+    },
+    "MSE": {
+     "mean": 0.0874813886072939,
+     "median": 0.0874813886072939,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.0874813886072939,
+     "max": 0.0874813886072939
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1.955577,
+    "total_GFLOPs": 1.956789984,
+    "inference_kFLOPs_per_sample": 7.928,
+    "update_count": 123000.0,
+    "peak_heap_MiB": 0.06203460693359375,
+    "peak_inference_heap_MiB": 0.006744384765625,
+    "state_KiB": 29.171875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Superconductivity_Critical_Temp",
+   "target_label": "Superconductivity",
+   "target_order": 4,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.5490309684609532,
+     "nMAE": 0.3892000237348762,
+     "MSE": 0.3014350043291722
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.5490309684609532,
+     "median": 0.5490309684609532,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5490309684609532,
+     "max": 0.5490309684609532
+    },
+    "nMAE": {
+     "mean": 0.3892000237348762,
+     "median": 0.3892000237348762,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3892000237348762,
+     "max": 0.3892000237348762
+    },
+    "MSE": {
+     "mean": 0.3014350043291722,
+     "median": 0.3014350043291722,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3014350043291722,
+     "max": 0.3014350043291722
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 165.1393858,
+    "total_GFLOPs": 165.24262436,
+    "inference_kFLOPs_per_sample": 24.28,
+    "update_count": 3402200.0,
+    "peak_heap_MiB": 0.12949371337890625,
+    "peak_inference_heap_MiB": 0.00841522216796875,
+    "state_KiB": 93.046875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Concrete_Compressive_Strength",
+   "target_label": "Concrete",
+   "target_order": 5,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.39345831884781,
+     "nMAE": 0.30127643691637923,
+     "MSE": 0.15480944867054494
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.39345831884781,
+     "median": 0.39345831884781,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.39345831884781,
+     "max": 0.39345831884781
+    },
+    "nMAE": {
+     "mean": 0.30127643691637923,
+     "median": 0.30127643691637923,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.30127643691637923,
+     "max": 0.30127643691637923
+    },
+    "MSE": {
+     "mean": 0.15480944867054494,
+     "median": 0.15480944867054494,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.15480944867054494,
+     "max": 0.15480944867054494
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 2.6280656,
+    "total_GFLOPs": 2.629698768,
+    "inference_kFLOPs_per_sample": 7.928,
+    "update_count": 164800.0,
+    "peak_heap_MiB": 0.06203460693359375,
+    "peak_inference_heap_MiB": 0.006744384765625,
+    "state_KiB": 29.171875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Airfoil_Sound_Pressure",
+   "target_label": "Airfoil",
+   "target_order": 6,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.6294245782957872,
+     "nMAE": 0.47682059329175275,
+     "MSE": 0.3961752997628296
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.6294245782957872,
+     "median": 0.6294245782957872,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6294245782957872,
+     "max": 0.6294245782957872
+    },
+    "nMAE": {
+     "mean": 0.47682059329175275,
+     "median": 0.47682059329175275,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.47682059329175275,
+     "max": 0.47682059329175275
+    },
+    "MSE": {
+     "mean": 0.3961752997628296,
+     "median": 0.3961752997628296,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3961752997628296,
+     "max": 0.3961752997628296
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 3.5096322,
+    "total_GFLOPs": 3.511809,
+    "inference_kFLOPs_per_sample": 7.256,
+    "update_count": 240600.0,
+    "peak_heap_MiB": 0.0597686767578125,
+    "peak_inference_heap_MiB": 0.00667572021484375,
+    "state_KiB": 26.546875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Wine_Quality_Quality",
+   "target_label": "Wine Quality",
+   "target_order": 7,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.7955174838818104,
+     "nMAE": 0.5900122111419877,
+     "MSE": 0.6328480671616465
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.7955174838818104,
+     "median": 0.7955174838818104,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7955174838818104,
+     "max": 0.7955174838818104
+    },
+    "nMAE": {
+     "mean": 0.5900122111419877,
+     "median": 0.5900122111419877,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5900122111419877,
+     "max": 0.5900122111419877
+    },
+    "MSE": {
+     "mean": 0.6328480671616465,
+     "median": 0.6328480671616465,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6328480671616465,
+     "max": 0.6328480671616465
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 4.426496,
+    "total_GFLOPs": 4.4292394,
+    "inference_kFLOPs_per_sample": 8.6,
+    "update_count": 256000.0,
+    "peak_heap_MiB": 0.064300537109375,
+    "peak_inference_heap_MiB": 0.00681304931640625,
+    "state_KiB": 31.796875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Bike_Sharing_Count",
+   "target_label": "Bike Sharing",
+   "target_order": 8,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.6323620258909421,
+     "nMAE": 0.4481697530065929,
+     "MSE": 0.3998817317888966
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.6323620258909421,
+     "median": 0.6323620258909421,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6323620258909421,
+     "max": 0.6323620258909421
+    },
+    "nMAE": {
+     "mean": 0.4481697530065929,
+     "median": 0.4481697530065929,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4481697530065929,
+     "max": 0.4481697530065929
+    },
+    "MSE": {
+     "mean": 0.3998817317888966,
+     "median": 0.3998817317888966,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3998817317888966,
+     "max": 0.3998817317888966
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 49.3286112,
+    "total_GFLOPs": 49.3592746,
+    "inference_kFLOPs_per_sample": 8.824,
+    "update_count": 2780800.0,
+    "peak_heap_MiB": 0.06505584716796875,
+    "peak_inference_heap_MiB": 0.0068359375,
+    "state_KiB": 32.671875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Auto_MPG_MPG",
+   "target_label": "Auto MPG",
+   "target_order": 9,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.4310836643636635,
+     "nMAE": 0.313381872789596,
+     "MSE": 0.1858331256812037
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.4310836643636635,
+     "median": 0.4310836643636635,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4310836643636635,
+     "max": 0.4310836643636635
+    },
+    "nMAE": {
+     "mean": 0.313381872789596,
+     "median": 0.313381872789596,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.313381872789596,
+     "max": 0.313381872789596
+    },
+    "MSE": {
+     "mean": 0.1858331256812037,
+     "median": 0.1858331256812037,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1858331256812037,
+     "max": 0.1858331256812037
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 0.9723324,
+    "total_GFLOPs": 0.972933312,
+    "inference_kFLOPs_per_sample": 7.704,
+    "update_count": 62800.0,
+    "peak_heap_MiB": 0.061279296875,
+    "peak_inference_heap_MiB": 0.00672149658203125,
+    "state_KiB": 28.296875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Appliances_Energy_Appliances",
+   "target_label": "Appliances Energy",
+   "target_order": 10,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.852642394435882,
+     "nMAE": 0.4113123585675905,
+     "MSE": 0.7269990527893542
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.852642394435882,
+     "median": 0.852642394435882,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.852642394435882,
+     "max": 0.852642394435882
+    },
+    "nMAE": {
+     "mean": 0.4113123585675905,
+     "median": 0.4113123585675905,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4113123585675905,
+     "max": 0.4113123585675905
+    },
+    "MSE": {
+     "mean": 0.7269990527893542,
+     "median": 0.7269990527893542,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7269990527893542,
+     "max": 0.7269990527893542
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 77.0801736,
+    "total_GFLOPs": 77.128263848,
+    "inference_kFLOPs_per_sample": 12.184,
+    "update_count": 3157600.0,
+    "peak_heap_MiB": 0.076385498046875,
+    "peak_inference_heap_MiB": 0.00717926025390625,
+    "state_KiB": 45.796875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "Machine_Tool_Wear_Vb",
+   "target_label": "Machine Tool Wear",
+   "target_order": 11,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.21595072899115367,
+     "nMAE": 0.16067474110358085,
+     "MSE": 0.0466347173518107
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.21595072899115367,
+     "median": 0.21595072899115367,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.21595072899115367,
+     "max": 0.21595072899115367
+    },
+    "nMAE": {
+     "mean": 0.16067474110358085,
+     "median": 0.16067474110358085,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.16067474110358085,
+     "max": 0.16067474110358085
+    },
+    "MSE": {
+     "mean": 0.0466347173518107,
+     "median": 0.0466347173518107,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.0466347173518107,
+     "max": 0.0466347173518107
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 26.2707912,
+    "total_GFLOPs": 26.2871748,
+    "inference_kFLOPs_per_sample": 39.96,
+    "update_count": 328800.0,
+    "peak_heap_MiB": 0.21019744873046875,
+    "peak_inference_heap_MiB": 0.01026153564453125,
+    "state_KiB": 154.296875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "UJIIndoorLoc_Longitude",
+   "target_label": "UJIIndoorLoc (long.)",
+   "target_order": 12,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.3808549385315273,
+     "nMAE": 0.2674150132950593,
+     "MSE": 0.14505048420385344
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.3808549385315273,
+     "median": 0.3808549385315273,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3808549385315273,
+     "max": 0.3808549385315273
+    },
+    "nMAE": {
+     "mean": 0.2674150132950593,
+     "median": 0.2674150132950593,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2674150132950593,
+     "max": 0.2674150132950593
+    },
+    "MSE": {
+     "mean": 0.14505048420385344,
+     "median": 0.14505048420385344,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.14505048420385344,
+     "max": 0.14505048420385344
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 977.7543414,
+    "total_GFLOPs": 977.890567776,
+    "inference_kFLOPs_per_sample": 122.616,
+    "update_count": 3987400.0,
+    "peak_heap_MiB": 0.3988189697265625,
+    "peak_inference_heap_MiB": 0.02152252197265625,
+    "state_KiB": 477.171875
+   }
+  },
+  {
+   "method": "FF-RCT",
+   "method_order": 3,
+   "target": "UJIIndoorLoc_Latitude",
+   "target_label": "UJIIndoorLoc (lat.)",
+   "target_order": 13,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.6039729181214499,
+     "nMAE": 0.40741382751988403,
+     "MSE": 0.36478328582413966
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.6039729181214499,
+     "median": 0.6039729181214499,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6039729181214499,
+     "max": 0.6039729181214499
+    },
+    "nMAE": {
+     "mean": 0.40741382751988403,
+     "median": 0.40741382751988403,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.40741382751988403,
+     "max": 0.40741382751988403
+    },
+    "MSE": {
+     "mean": 0.36478328582413966,
+     "median": 0.36478328582413966,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.36478328582413966,
+     "max": 0.36478328582413966
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 977.7543414,
+    "total_GFLOPs": 977.890567776,
+    "inference_kFLOPs_per_sample": 122.616,
+    "update_count": 3987400.0,
+    "peak_heap_MiB": 0.3988189697265625,
+    "peak_inference_heap_MiB": 0.02152252197265625,
+    "state_KiB": 477.171875
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "California_Housing_MedHouseVal",
+   "target_label": "California Housing",
+   "target_order": 0,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.4558455625865231,
+     "nMAE": 0.2975275918677485,
+     "MSE": 0.20779517692982374
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.4558455625865231,
+     "median": 0.4558455625865231,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4558455625865231,
+     "max": 0.4558455625865231
+    },
+    "nMAE": {
+     "mean": 0.2975275918677485,
+     "median": 0.2975275918677485,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2975275918677485,
+     "max": 0.2975275918677485
+    },
+    "MSE": {
+     "mean": 0.20779517692982374,
+     "median": 0.20779517692982374,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.20779517692982374,
+     "max": 0.20779517692982374
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 281.0653032,
+    "total_GFLOPs": 281.906411709,
+    "inference_kFLOPs_per_sample": 173.05,
+    "update_count": 103200.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 139.3359375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Diabetes_Progress",
+   "target_label": "Diabetes",
+   "target_order": 1,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.961475744475213,
+     "nMAE": 0.74082695588937,
+     "MSE": 0.9244356072141651
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.961475744475213,
+     "median": 0.961475744475213,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.961475744475213,
+     "max": 0.961475744475213
+    },
+    "nMAE": {
+     "mean": 0.74082695588937,
+     "median": 0.74082695588937,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.74082695588937,
+     "max": 0.74082695588937
+    },
+    "MSE": {
+     "mean": 0.9244356072141651,
+     "median": 0.9244356072141651,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.9244356072141651,
+     "max": 0.9244356072141651
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 6.0992902,
+    "total_GFLOPs": 6.117299655,
+    "inference_kFLOPs_per_sample": 173.498,
+    "update_count": 2200.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 144.5859375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Energy_Efficiency_Heating_Load",
+   "target_label": "Energy Eff. (heating)",
+   "target_order": 2,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.055460851012909096,
+     "nMAE": 0.039892611136740884,
+     "MSE": 0.0030759059950761
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.055460851012909096,
+     "median": 0.055460851012909096,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.055460851012909096,
+     "max": 0.055460851012909096
+    },
+    "nMAE": {
+     "mean": 0.039892611136740884,
+     "median": 0.039892611136740884,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.039892611136740884,
+     "max": 0.039892611136740884
+    },
+    "MSE": {
+     "mean": 0.0030759059950761,
+     "median": 0.0030759059950761,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.0030759059950761,
+     "max": 0.0030759059950761
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 10.385785,
+    "total_GFLOPs": 10.416959806,
+    "inference_kFLOPs_per_sample": 173.05,
+    "update_count": 3800.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 139.3359375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Energy_Efficiency_Cooling_Load",
+   "target_label": "Energy Eff. (cooling)",
+   "target_order": 3,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.17853463395703967,
+     "nMAE": 0.12731241672091834,
+     "MSE": 0.03187461552217414
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.17853463395703967,
+     "median": 0.17853463395703967,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.17853463395703967,
+     "max": 0.17853463395703967
+    },
+    "nMAE": {
+     "mean": 0.12731241672091834,
+     "median": 0.12731241672091834,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.12731241672091834,
+     "max": 0.12731241672091834
+    },
+    "MSE": {
+     "mean": 0.03187461552217414,
+     "median": 0.03187461552217414,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.03187461552217414,
+     "max": 0.03187461552217414
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 10.385785,
+    "total_GFLOPs": 10.416959806,
+    "inference_kFLOPs_per_sample": 173.05,
+    "update_count": 3800.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 139.3359375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Superconductivity_Critical_Temp",
+   "target_label": "Superconductivity",
+   "target_order": 4,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.32020619629747826,
+     "nMAE": 0.19291276583231948,
+     "MSE": 0.10253200814729918
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.32020619629747826,
+     "median": 0.32020619629747826,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.32020619629747826,
+     "max": 0.32020619629747826
+    },
+    "nMAE": {
+     "mean": 0.19291276583231948,
+     "median": 0.19291276583231948,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.19291276583231948,
+     "max": 0.19291276583231948
+    },
+    "MSE": {
+     "mean": 0.10253200814729918,
+     "median": 0.10253200814729918,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.10253200814729918,
+     "max": 0.10253200814729918
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 460.3174122,
+    "total_GFLOPs": 461.322843973,
+    "inference_kFLOPs_per_sample": 189.402,
+    "update_count": 106200.0,
+    "peak_heap_MiB": 1.4439010620117188,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 330.9609375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Concrete_Compressive_Strength",
+   "target_label": "Concrete",
+   "target_order": 5,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.2906972433972293,
+     "nMAE": 0.20285942020016637,
+     "MSE": 0.08450488731874797
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.2906972433972293,
+     "median": 0.2906972433972293,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2906972433972293,
+     "max": 0.2906972433972293
+    },
+    "nMAE": {
+     "mean": 0.20285942020016637,
+     "median": 0.20285942020016637,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.20285942020016637,
+     "max": 0.20285942020016637
+    },
+    "MSE": {
+     "mean": 0.08450488731874797,
+     "median": 0.08450488731874797,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.08450488731874797,
+     "max": 0.08450488731874797
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 13.7425834,
+    "total_GFLOPs": 13.784557322,
+    "inference_kFLOPs_per_sample": 173.05,
+    "update_count": 5000.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 139.3359375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Airfoil_Sound_Pressure",
+   "target_label": "Airfoil",
+   "target_order": 6,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.3339656575872418,
+     "nMAE": 0.24076687793022364,
+     "MSE": 0.11153306044767883
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.3339656575872418,
+     "median": 0.3339656575872418,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.3339656575872418,
+     "max": 0.3339656575872418
+    },
+    "nMAE": {
+     "mean": 0.24076687793022364,
+     "median": 0.24076687793022364,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.24076687793022364,
+     "max": 0.24076687793022364
+    },
+    "MSE": {
+     "mean": 0.11153306044767883,
+     "median": 0.11153306044767883,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.11153306044767883,
+     "max": 0.11153306044767883
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 19.7612734,
+    "total_GFLOPs": 19.821997271,
+    "inference_kFLOPs_per_sample": 172.378,
+    "update_count": 7400.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 131.4609375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Wine_Quality_Quality",
+   "target_label": "Wine Quality",
+   "target_order": 7,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.8116101662358671,
+     "nMAE": 0.5963831869530297,
+     "MSE": 0.6587110619374119
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.8116101662358671,
+     "median": 0.8116101662358671,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.8116101662358671,
+     "max": 0.8116101662358671
+    },
+    "nMAE": {
+     "mean": 0.5963831869530297,
+     "median": 0.5963831869530297,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.5963831869530297,
+     "max": 0.5963831869530297
+    },
+    "MSE": {
+     "mean": 0.6587110619374119,
+     "median": 0.6587110619374119,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6587110619374119,
+     "max": 0.6587110619374119
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 22.31716,
+    "total_GFLOPs": 22.382587189,
+    "inference_kFLOPs_per_sample": 173.722,
+    "update_count": 8000.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 147.2109375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Bike_Sharing_Count",
+   "target_label": "Bike Sharing",
+   "target_order": 8,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.25440804203685036,
+     "nMAE": 0.15896477167725456,
+     "MSE": 0.06472345185302382
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.25440804203685036,
+     "median": 0.25440804203685036,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.25440804203685036,
+     "max": 0.25440804203685036
+    },
+    "nMAE": {
+     "mean": 0.15896477167725456,
+     "median": 0.15896477167725456,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.15896477167725456,
+     "max": 0.15896477167725456
+    },
+    "MSE": {
+     "mean": 0.06472345185302382,
+     "median": 0.06472345185302382,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.06472345185302382,
+     "max": 0.06472345185302382
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 244.1407956,
+    "total_GFLOPs": 244.855078049,
+    "inference_kFLOPs_per_sample": 173.946,
+    "update_count": 86800.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 149.8359375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Auto_MPG_MPG",
+   "target_label": "Auto MPG",
+   "target_order": 9,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.372137490503069,
+     "nMAE": 0.2933466035477479,
+     "MSE": 0.13848631183792176
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.372137490503069,
+     "median": 0.372137490503069,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.372137490503069,
+     "max": 0.372137490503069
+    },
+    "nMAE": {
+     "mean": 0.2933466035477479,
+     "median": 0.2933466035477479,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2933466035477479,
+     "max": 0.2933466035477479
+    },
+    "MSE": {
+     "mean": 0.13848631183792176,
+     "median": 0.13848631183792176,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.13848631183792176,
+     "max": 0.13848631183792176
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 4.9971186,
+    "total_GFLOPs": 5.012976694,
+    "inference_kFLOPs_per_sample": 172.826,
+    "update_count": 1800.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 136.7109375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Appliances_Energy_Appliances",
+   "target_label": "Appliances Energy",
+   "target_order": 10,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.7951561653728821,
+     "nMAE": 0.39249716055175915,
+     "MSE": 0.6322733273305063
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.7951561653728821,
+     "median": 0.7951561653728821,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.7951561653728821,
+     "max": 0.7951561653728821
+    },
+    "nMAE": {
+     "mean": 0.39249716055175915,
+     "median": 0.39249716055175915,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.39249716055175915,
+     "max": 0.39249716055175915
+    },
+    "MSE": {
+     "mean": 0.6322733273305063,
+     "median": 0.6322733273305063,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.6322733273305063,
+     "max": 0.6322733273305063
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 309.9132162,
+    "total_GFLOPs": 310.751041572,
+    "inference_kFLOPs_per_sample": 177.306,
+    "update_count": 98600.0,
+    "peak_heap_MiB": 1.4224319458007812,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 189.2109375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "Machine_Tool_Wear_Vb",
+   "target_label": "Machine Tool Wear",
+   "target_order": 11,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.2750239078124243,
+     "nMAE": 0.09679146888979041,
+     "MSE": 0.07563814986841687
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.2750239078124243,
+     "median": 0.2750239078124243,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.2750239078124243,
+     "max": 0.2750239078124243
+    },
+    "nMAE": {
+     "mean": 0.09679146888979041,
+     "median": 0.09679146888979041,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.09679146888979041,
+     "max": 0.09679146888979041
+    },
+    "MSE": {
+     "mean": 0.07563814986841687,
+     "median": 0.07563814986841687,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.07563814986841687,
+     "max": 0.07563814986841687
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 60.0673566,
+    "total_GFLOPs": 60.177163171,
+    "inference_kFLOPs_per_sample": 205.082,
+    "update_count": 10200.0,
+    "peak_heap_MiB": 1.5122604370117188,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 514.7109375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "UJIIndoorLoc_Longitude",
+   "target_label": "UJIIndoorLoc (long.)",
+   "target_order": 12,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.35466352057883627,
+     "nMAE": 0.125947189187512,
+     "MSE": 0.1257862128293746
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.35466352057883627,
+     "median": 0.35466352057883627,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.35466352057883627,
+     "max": 0.35466352057883627
+    },
+    "nMAE": {
+     "mean": 0.125947189187512,
+     "median": 0.125947189187512,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.125947189187512,
+     "max": 0.125947189187512
+    },
+    "MSE": {
+     "mean": 0.1257862128293746,
+     "median": 0.1257862128293746,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.1257862128293746,
+     "max": 0.1257862128293746
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1745.9296666,
+    "total_GFLOPs": 1746.410877258,
+    "inference_kFLOPs_per_sample": 287.738,
+    "update_count": 124600.0,
+    "peak_heap_MiB": 2.0021514892578125,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 1483.3359375
+   }
+  },
+  {
+   "method": "FF-RGL",
+   "method_order": 4,
+   "target": "UJIIndoorLoc_Latitude",
+   "target_label": "UJIIndoorLoc (lat.)",
+   "target_order": 13,
+   "n_seeds": 1,
+   "per_seed": {
+    "42": {
+     "nRMSE": 0.4367934725712565,
+     "nMAE": 0.16658983082236795,
+     "MSE": 0.19078853768085702
+    }
+   },
+   "aggregate": {
+    "nRMSE": {
+     "mean": 0.4367934725712565,
+     "median": 0.4367934725712565,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.4367934725712565,
+     "max": 0.4367934725712565
+    },
+    "nMAE": {
+     "mean": 0.16658983082236795,
+     "median": 0.16658983082236795,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.16658983082236795,
+     "max": 0.16658983082236795
+    },
+    "MSE": {
+     "mean": 0.19078853768085702,
+     "median": 0.19078853768085702,
+     "iqr": 0.0,
+     "std": NaN,
+     "min": 0.19078853768085702,
+     "max": 0.19078853768085702
+    }
+   },
+   "budget": {
+    "train_GFLOPs": 1745.9296666,
+    "total_GFLOPs": 1746.410877258,
+    "inference_kFLOPs_per_sample": 287.738,
+    "update_count": 124600.0,
+    "peak_heap_MiB": 2.0021514892578125,
+    "peak_inference_heap_MiB": 0.0237579345703125,
+    "state_KiB": 1483.3359375
+   }
+  }
+ ]
+}
