@@ -2,9 +2,13 @@
 \label{sec:exp-ffr}
 
 The \gls{ffr} of Liu et al.~\parencite{Liu2026} is currently the strongest
-\gls{ff} approach to regression. Like the \gls{rgl}, it replaces positive and
-negative data by a contrast between discretized target values and refines the
-prediction from layer to layer (Section~\ref{sec:residual-cascade-targets}).
+\gls{ff} approach to regression. Like Contribution~B, the \gls{rglcore}, it replaces positive and
+negative data by a contrast between discretized target values, and like the
+\gls{rgl} with its residual cascade targets it refines the prediction from layer
+to layer (Section~\ref{sec:residual-cascade-targets}). The \gls{rglcore}
+is the closer relative of the two, since both train every layer on the complete
+target; the \gls{rgl} is listed because it is the combined variant of the
+evaluation.
 Appliances Energy, Machine Tool Wear and UJIIndoorLoc were included in this
 thesis to enable the comparison. Since the code of the \gls{ffr} is not public and
 a re-implementation from the paper alone would not be guaranteed to equal the
@@ -17,10 +21,13 @@ for the differences (Section~\ref{sec:exp-ffr-reasons}).
 
 \subsection{Design of the Two Methods}
 \label{sec:exp-ffr-design}
-Both methods train every layer with a local cross-entropy over discretized
+The \gls{ffr}, the \gls{rglcore} and the \gls{rgl} train every layer with a local cross-entropy over discretized
 target values; the softmax of the goodness over these values is read as a
-distribution, its mean is the prediction of the layer, and deeper layers refine
-what the shallower ones predict. Only the specialties of the \gls{ffr} are listed
+distribution, its mean is the prediction of the layer. In the \gls{rglcore}, as
+in the \gls{ffr}, every layer predicts the complete target and the prediction is
+the uniform mean over the layers (Section~\ref{sec:rgl-aggregation}); in the
+\gls{rgl}, deeper layers predict the residual of what the shallower ones have
+predicted and the predictions are summed. Only the specialties of the \gls{ffr} are listed
 here~\parencite{Liu2026}: the units of a layer are divided into disjoint groups,
 one per equal-width bin of the target range, and the goodness of a group is its
 mean squared activity, so one forward pass yields the goodness of all bins. The
@@ -32,12 +39,12 @@ squared error without gradient into the layers. The network has three hidden
 layers of $256$ units, and the hyperparameters are set per dataset.
 
 Two differences matter. First, the head of the \gls{ffr} is trained with the
-squared error, whereas the \gls{rgl} optimizes a cross-entropy and has no head;
-the $\mathrm{MSE}$ of the \gls{rgl} is $1.33$ times that of the
+squared error, whereas the \gls{rglcore} and the \gls{rgl} optimize a cross-entropy and have no head;
+the $\mathrm{MSE}$ of the \gls{rglcore} is $1.10$ times and that of the \gls{rgl} $1.33$ times that of the
 squared-error-trained \gls{adambase} in the geometric mean over the $14$ targets
 (Section~\ref{sec:exp-performance}), which does not point to the objective
 as a general handicap. On the smooth targets of this section, however, the
-factor is larger ($3.8$ on Machine Tool Wear), so a contribution of the
+factors are larger ($1.5$ for the \gls{rglcore} and $3.8$ for the \gls{rgl} on Machine Tool Wear), so a contribution of the
 objective cannot be excluded there. Second, the \gls{ffr} obtains the goodness of all
 bins from one forward pass, whereas the \gls{rgl} needs one evaluation per
 candidate, which is the origin of its inference cost
@@ -103,59 +110,64 @@ architecture trained with backpropagation and a global squared error.
 \begin{table}[t]
     \centering
     \caption{Test error of \acrshort{ffr} (published values of Liu et al.) and of
-        the \acrshort{rgl} (this thesis, mean over seeds) in the unit of the target and as \acrshort{nrmse}.
+        the \acrshort{rglcore} and the \acrshort{rgl} (this thesis, mean over seeds) in the unit of the target and as \acrshort{nrmse}.
         The published values are converted with the standard deviation $\tau_y$
         of the training target of the splits of this thesis. BP-UR: the
         architecture of \acrshort{ffr} trained with backpropagation
         (Liu et al.). UJIIndoorLoc: coordinates scaled to $[0,1]$,
-        \acrshort{rgl} and \acrshort{adambase} averaged over both coordinates for the \acrshort{rmse} (root of the
+        \acrshort{rglcore}, \acrshort{rgl} and \acrshort{adambase} averaged over both coordinates for the \acrshort{rmse} (root of the
         mean of the squared errors), $\tau_y$ of longitude / latitude.
         $^{*}$: \acrshort{ffr} publishes
         one value for both coordinates, equal errors are assumed. Ratio: $\mathrm{MSE}$
-        of the \acrshort{rgl} divided by that of \acrshort{ffr}.}
+        of the \acrshort{rglcore} (C) or the \acrshort{rgl} (R) divided by that of \acrshort{ffr}.}
     \label{tab:exp-ffr-results}
-    \footnotesize
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{@{}llrrrrr@{}}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}llrrrrrrr@{}}
         \toprule
-        Dataset & Measure & \acrshort{ffr} & BP-UR & \acrshort{rgl} & \acrshort{adambase} & Ratio \\
+        Dataset & Measure & \acrshort{ffr} & BP-UR & \acrshort{rglcore} & \acrshort{rgl} & \acrshort{adambase} & Ratio C & Ratio R \\
         \midrule
         Appliances Energy
-        & \acrshort{rmse} [Wh]         & $76.8$  & $78.5$  & $82.9$  & $82.9$  & $1.17$ \\
+        & \acrshort{rmse} [Wh]         & $76.8$  & $78.5$  & $80.6$  & $82.9$  & $82.9$  & $1.10$ & $1.17$ \\
         ($\tau_y = 103.0$\,Wh)
-        & \acrshort{nrmse}             & $0.746$ & $0.762$ & $0.805$ & $0.805$ & \\
+        & \acrshort{nrmse}             & $0.746$ & $0.762$ & $0.783$ & $0.805$ & $0.805$ & & \\
         \addlinespace
         Machine Tool Wear
-        & \acrshort{rmse} [$\mu$m]     & $13.5$  & $12.3$  & $30.0$  & $15.3$  & $4.9$ \\
+        & \acrshort{rmse} [$\mu$m]     & $13.5$  & $12.3$  & $19.0$  & $30.0$  & $15.3$  & $2.0$ & $4.9$ \\
         ($\tau_y = 114.5$\,$\mu$m)
-        & \acrshort{nrmse}             & $0.118$ & $0.107$ & $0.262$ & $0.134$ & \\
+        & \acrshort{nrmse}             & $0.118$ & $0.107$ & $0.166$ & $0.262$ & $0.134$ & & \\
         \addlinespace
         UJIIndoorLoc
-        & \acrshort{rmse} [$0$--$1$]   & $0.017$ & $0.018$ & $0.100$ & $0.061$ & $35$ \\
+        & \acrshort{rmse} [$0$--$1$]   & $0.017$ & $0.018$ & $0.063$ & $0.100$ & $0.061$ & $14$ & $35$ \\
         ($\tau_y = 0.316$ / $0.247$)
-        & \acrshort{nrmse} longitude   & $0.054^{*}$ & $0.057^{*}$ & $0.257$ & $0.139$ & \\
-        & \acrshort{nrmse} latitude    & $0.069^{*}$ & $0.073^{*}$ & $0.470$ & $0.299$ & \\
+        & \acrshort{nrmse} longitude   & $0.054^{*}$ & $0.057^{*}$ & $0.171$ & $0.257$ & $0.139$ & & \\
+        & \acrshort{nrmse} latitude    & $0.069^{*}$ & $0.073^{*}$ & $0.289$ & $0.470$ & $0.299$ & & \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Nominally, the \gls{ffr} is better than the \gls{rgl} on all three datasets, by a
-factor of $1.17$ in $\mathrm{MSE}$ on Appliances Energy, $4.9$ on Machine Tool
-Wear and $35$ on UJIIndoorLoc, where the test set differs. On Appliances Energy,
-the factor is of the size of the protocol effect (the \gls{ffr} has $0.96$ times
+Nominally, the \gls{ffr} is better than the \gls{rglcore} on all three datasets, by a
+factor of $1.10$ in $\mathrm{MSE}$ on Appliances Energy, $2.0$ on Machine Tool
+Wear and $14$ on UJIIndoorLoc, where the test set differs. The factors of the combined \gls{rgl} are
+$1.17$, $4.9$ and $35$, i.e., the \gls{rglcore} is the closer one on every dataset. On Appliances Energy,
+the factors are of the size of the protocol effect (the \gls{ffr} has $0.96$ times
 the $\mathrm{MSE}$ of BP-UR, the \gls{rgl} $1.00$ times that of \gls{adambase},
 and \gls{adambase} $1.11$ times that of BP-UR) and of the spread that the split
 alone can cause, so no difference can be established. On Machine Tool Wear and
 UJIIndoorLoc, the picture differs from the one on Appliances Energy: \gls{adambase} comes close to the
 \gls{ffr} ($1.29$ times the $\mathrm{MSE}$ of the \gls{ffr} on Machine Tool Wear and
 $1.56$ times that of BP-UR; $12.8$ times that of the \gls{ffr} on UJIIndoorLoc),
-whereas the \gls{rgl} is $3.8$ and $3.4$ times (longitude; $2.5$ for latitude)
+whereas the \gls{rglcore} is $1.5$ and $1.5$ times (longitude; $0.93$ for latitude)
+and the \gls{rgl} $3.8$ and $3.4$ times (longitude; $2.5$ for latitude)
 the $\mathrm{MSE}$ of \gls{adambase}. The gap to the \gls{ffr} on these two
 datasets is thus not explained by the protocol alone and, for the \gls{rgl}, not
-by forward-only training in general, since \gls{rglnores} roughly halves it (root of the
-mean squared error $20.4$\,$\mu$m on Machine Tool Wear and $0.071$ on
-UJIIndoorLoc, i.e., $2.3$ and about $17$ times the $\mathrm{MSE}$ of the
-\gls{ffr}).
+by forward-only training in general, since leaving out the residual cascade targets and
+the skip connections lowers it substantially: the root of the
+mean squared error is $19.0$\,$\mu$m for the \gls{rglcore} on Machine Tool Wear and $0.063$ on
+UJIIndoorLoc, i.e., $2.0$ and $14$ times the $\mathrm{MSE}$ of the
+\gls{ffr}, against $30.0$\,$\mu$m and $0.100$ for the \gls{rgl}. The \gls{rglnores}, which only
+omits the residual targets, lies between the two ($21.0$\,$\mu$m, $0.067$;
+$2.4$ and $16$ times the $\mathrm{MSE}$ of the \gls{ffr}).
 
 \subsection{Possible Reasons for the Differences}
 \label{sec:exp-ffr-reasons}
@@ -169,7 +181,7 @@ computation), so that the \gls{rmse}, which weights large errors heavily~\parenc
 depends on which spikes fall into the test split.
 The ranking also depends on the error measure~\parencite{Chai2014}: \gls{ffr} has a lower \gls{rmse} than BP-UR
 ($76.8$ against $78.5$) but a higher mean absolute error ($41.4$ against $37.4$);
-the mean absolute error of the \gls{rgl} ($40.5$\,Wh) is on par with that of \gls{ffr} ($41.4$\,Wh).
+the mean absolute errors of the \gls{rglcore} ($38.9$\,Wh) and the \gls{rgl} ($40.5$\,Wh) are on par with that of \gls{ffr} ($41.4$\,Wh).
 Moreover, no network of either study approaches what tree ensembles reach with
 additional time features: Candanedo et al. report a test \gls{rmse} of $66.65$\,Wh
 (\gls{nrmse} $0.65$) for gradient boosting with time-of-day and day-of-week
@@ -193,8 +205,8 @@ observations are consistent with this reading. (i) \gls{adambase}, which has no
 regularization and trains for $200$ epochs, reaches an \gls{nrmse} of $0.134$ on this dataset,
 close to the level of \gls{ffr} ($0.118$) and BP-UR ($0.107$; $\mathrm{MSE}$ $1.56$ times that of BP-UR),
 so that near-duplicate interpolation by a plain network is nearly sufficient
-to reach the published level; the \gls{rgl} ($0.262$) does not,
-which makes the gap of the \gls{rgl} specific to its design and not a property of the data.
+to reach the published level; the \gls{rgl} ($0.262$) does not, and the \gls{rglcore} ($0.166$) only in part,
+which makes the gap specific to the design and not a property of the data.
 (ii) \gls{ffr} applies no weight decay, clipping or schedule,
 uses a network with $8$ times the weights of the three \gls{rgl} layers and
 performs about $25\,000$ updates per layer on this dataset against about $10\,200$ for the
@@ -205,12 +217,16 @@ from $13.5$ to $31.4$\,$\mu$m (Table~3 of the paper~\parencite{Liu2026}), i.e., 
 $30.0\,\mu$m of the \gls{rgl}. The \gls{rgl} uses a one-hot target on the nearest candidate and
 encourages the ordinal structure only by the smoothness of the population code
 (Section~\ref{sec:rgl-negatives}), so that a soft target is a candidate for an
-improvement of the \gls{rgl} that this thesis does not test. (iv) \gls{rglnores},
-which trains every layer on the target $y$ itself, as \gls{ffr} does, lowers the \gls{rmse} from
-$30.0$ to $20.4\,\mu$m (UJIIndoorLoc: $0.100 \to 0.071$), roughly halving the gap to \gls{ffr} on both datasets;
+improvement of the \gls{rgl} that this thesis does not test. (iv) \gls{rglnores}
+and the \gls{rglcore}, which train every layer on the target $y$ itself, as \gls{ffr} does, lower the \gls{rmse} from
+$30.0$ to $21.0$ and $19.0\,\mu$m (UJIIndoorLoc: $0.100 \to 0.067$ and $0.063$), and the gap to \gls{ffr}
+in $\mathrm{MSE}$ from a factor of $4.9$ to $2.4$ and $2.0$ (UJIIndoorLoc: $35 \to 16$ and $14$);
 the \gls{ffr} predicts the complete target in every layer, and the residual
-cascade of the \gls{rgl} may thus work against the near-duplicate regime. This is
-one dataset and a hypothesis.
+cascade of the \gls{rgl} may thus work against the near-duplicate regime. The
+direction is the same on the two datasets, but each is one dataset and the
+reading remains a hypothesis; it is also in line with the substitution found in
+Section~\ref{sec:exp-performance}, where the residual targets lower the accuracy
+of the candidate-scoring architecture on exactly these datasets.
 To decide between capacity, budget and regularization, the \gls{rgl} would have to be
 trained with the budget and width of \gls{ffr}, and both methods would have to be
 evaluated with a split by tool.
@@ -228,7 +244,7 @@ samples coincide with a position of the training file (at the same resolution), 
 median distance to the nearest training position is $0.9$\,m, and the file comes from other
 measurement sessions~\parencite{TorresSospedra2014}. The error on this test set measures generalization to unseen
 positions and sessions and not the lookup of known ones, which alone can explain a
-higher error than that of \gls{ffr} without any difference between the methods; \gls{adambase} is closer to \gls{ffr} than the \gls{rgl} ($12.8$ against $35$ times its $\mathrm{MSE}$) but also far from it.
+higher error than that of \gls{ffr} without any difference between the methods; \gls{adambase} is closer to \gls{ffr} than the \gls{rgl} ($12.8$ against $35$ times its $\mathrm{MSE}$) and about as close as the \gls{rglcore} ($14$) but also far from it.
 The mapping from fingerprint to position is discontinuous (the longitudes of the
 three buildings have a standard deviation of $123$\,m on a range of $391$\,m),
 and a distribution over discretized values can represent it sharply, whereas a
@@ -248,13 +264,13 @@ width and budget, per-dataset hyperparameters, the number of training samples, t
 dataset versions, the split, and a possible selection on the test split~\parencite{Bouthillier2021,Cawley2010}. The comparison of the numbers is therefore no evidence
 for or against the design of \gls{ffr}, in particular since the margin on Appliances Energy
 is of the size of the unknown protocol effects, and the margins on Machine Tool Wear
-(factor $4.9$ in $\mathrm{MSE}$) and on UJIIndoorLoc (factor $35$) cannot be
+(factor $2.0$ for the \gls{rglcore}, $4.9$ for the \gls{rgl}) and on UJIIndoorLoc (factors $14$ and $35$) cannot be
 separated from them without a common protocol. What the
 numbers do support is that discretizing the target and refining it over the
 layers gets close to the accuracy of backpropagation on nearly deterministic
 tasks in the \gls{ffr}: it is within a factor of $1.2$ of BP-UR on Machine
-Tool Wear. The \gls{rgl} is within a factor of $1.33$ of \gls{adambase} in the
-geometric mean over the $14$ targets, but not on these two datasets (factors
-$3.8$ on Machine Tool Wear and $3.4$ and $2.5$ on the UJIIndoorLoc coordinates), and it does not reach the level of
-the \gls{ffr}. \gls{rglnores} reduces the distance on both datasets, which makes the residual targets the first
-component to examine when the \gls{rgl} is compared with the \gls{ffr}.
+Tool Wear. The \gls{rglcore} is within a factor of $1.10$ and the \gls{rgl} of $1.33$ of \gls{adambase} in the
+geometric mean over the $14$ targets, but the \gls{rgl} not on these two datasets (factors
+$3.8$ on Machine Tool Wear and $3.4$ and $2.5$ on the UJIIndoorLoc coordinates), and neither reaches the level of
+the \gls{ffr}. The \gls{rglcore} reduces the distance on both datasets, which makes the residual targets and the skip
+connections the first components to examine when the combined \gls{rgl} is compared with the \gls{ffr}.

@@ -1,14 +1,31 @@
-\chapter{Limitations of the Forward-Forward Algorithm for Regression}
+\chapter{Lazy Depth in Forward-Forward Regression and a Structural Remedy}
 \label{chap:limitations}
 
-This chapter analyzes why the \gls{ff} algorithm is difficult to
-apply to regression, and it derives which kind of remedy is compatible with \gls{ff}.
+This chapter introduces the problem that the thesis addresses and presents the
+first of two remedies. The problem is \emph{lazy depth}: when a network for
+regression is trained layer by layer from local objectives, as in the
+\gls{ff} algorithm, the layers added to it hardly improve the prediction, and
+the representations of the deeper layers concentrate on few directions. The two
+remedies attack it at different points. \emph{Contribution~A}, the subject of
+this chapter, is a structural and target-level remedy: it changes \emph{what}
+each layer predicts (the part of the target that the preceding layers have not
+explained, \emph{residual cascade targets}) and \emph{what} it sees (the input
+in addition to the representation of its predecessor, \emph{input skip
+connections}). It is applied to the simplest \gls{ff} network for regression,
+which is trained with a scalar error, and yields \gls{ffresda}.
+\emph{Contribution~B}, an objective-level remedy that replaces the local
+objective itself, follows in Chapter~\ref{chap:rgl}; the two are evaluated
+separately and in combination in Chapter~\ref{chap:experiments}.
+
 Section~\ref{sec:problem} identifies two problems, namely the construction of
 negative data for a continuous target and the learning dynamics of greedy,
-layer-wise training. Section~\ref{sec:alternatives} derives requirements for a
-remedy and identifies the boosting principle as the most suitable direction for
-further investigation. Section~\ref{sec:solution} presents measures that follow
-from this conclusion.
+layer-wise training, introduces the scalar-error baseline \gls{ffbase}, and
+explains why lazy depth is a consequence of the local structure. Section~\ref{sec:alternatives}
+derives requirements for a remedy and identifies the boosting principle as the
+most suitable direction. Section~\ref{sec:solution} presents the two measures of
+Contribution~A and the method \gls{ffresda} that results from them. The chapter
+is self-contained in the sense that Contribution~A needs neither the candidate
+scoring nor any other component of Chapter~\ref{chap:rgl}.
 
 \input{chapters/chapter2_1}
 

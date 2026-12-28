@@ -1,4 +1,4 @@
-\section{Counteracting Lazy Depth in Local Training}
+\section{Counteracting Lazy Depth in Local Training (Contribution A)}
 \label{sec:solution}
 
 Section~\ref{sec:problem} identified lazy depth as the reason for the early
@@ -9,12 +9,17 @@ layers. Second, information that a layer discards cannot be recovered by the
 subsequent layers, since these only receive its output.
 Section~\ref{sec:alternatives} identified the boosting principle as the most
 suitable direction, since it addresses this problem within local training. This
-section presents two measures that follow from these findings. \emph{Residual
-    cascade targets} transfer the boosting principle to the layers of a network and
-thereby make every layer relevant for the final prediction without a global
-error signal, and \emph{input skip connections} prevent information about the
-input from being lost along the layers. Both measures are introduced here as
-principles. Their formal definition as part of the \gls{rgl} follows in Chapter~\ref{chap:rgl}.
+section presents the two measures of Contribution~A that follow from these
+findings. \emph{Residual cascade targets} transfer the boosting principle to the
+layers of a network and thereby make every layer relevant for the final
+prediction without a global error signal, and \emph{input skip connections}
+prevent information about the input from being lost along the layers. Both
+measures are first introduced as principles for layers with a local prediction
+and then applied to the scalar-error baseline \gls{ffbase} of
+Section~\ref{sec:ffbase}, which yields \gls{ffresda}
+(Section~\ref{sec:ffrct}). They change nothing about the local objective of the
+layers, which is why they form a structural remedy that is independent of how
+the objective is chosen.
 
 \subsection{Residual Cascade Targets}
 \label{sec:residual-cascade-targets}
@@ -53,9 +58,15 @@ is not drawn there.
 \paragraph{Definition of the residual targets.}
 The proposed solution assigns to each layer the part of the target that the
 preceding layers have not yet explained. Every layer $l$ is equipped with a
-scalar prediction head that outputs the local prediction $r^{(l)}$
-(Equation~\eqref{eq:rgl-local-prediction}), and the prediction of the network
-is the sum of these local predictions. The first layer is trained on the actual
+scalar prediction head that outputs the local prediction $r^{(l)}$. In
+\gls{ffresda}, this is a linear neuron on the normalized representation
+$\mathbf{h}^{(l)}$ of the layer (Equation~\eqref{eq:sol-head}),
+\begin{equation}
+    \label{eq:sol-head}
+    r^{(l)} = \mathbf{w}^{(l)\top} \mathbf{h}^{(l)} + b^{(l)} ,
+\end{equation}
+and the prediction of the network is the sum of these local predictions. The
+first layer is trained on the actual
 target, $t^{(1)} = y$. The error that remains after the prediction of the first
 layer then becomes the target of the second layer, whose task is to predict
 this error and thereby to reduce it. The same holds for every deeper layer
@@ -96,7 +107,7 @@ The residual targets counteract the greedy dimensional collapse, and thereby
 the lazy depth, of Section~\ref{sec:greedy-representation-learning}, in which
 every layer amplifies the few directions that suffice for the identical task.
 The following argument is made for an idealized layer; the assumption it
-requires is stated at the end and compared with the \gls{rgl}. Let
+requires is stated at the end. Let
 $\mathcal{F}^{(l)}$ denote the set of functions of the representation of layer
 $l$ that the layer can use for its prediction, closed under sums and multiples
 (e.g., all linear read-outs). Consider a mini-batch of $B$ samples, indexed by
@@ -129,23 +140,12 @@ on the same target and amplify the same few directions. The argument requires
 that the prediction is the squared-error optimum within a linear space
 $\mathcal{F}^{(l)}$, as for a linear read-out trained to convergence; like the
 analysis in Section~\ref{sec:greedy-representation-learning}, it describes an
-idealized situation and is not a proof that the collapse is prevented.
-
-% Note: proof-read
-The \gls{rgl} does not satisfy this assumption. Its local prediction is the
-mean of the candidates under a softmax over goodness values
-(Equation~\eqref{eq:rgl-local-prediction}) and not a linear read-out, and its
-layers are trained with a cross-entropy over candidates for a fixed number of
-epochs and not to a squared-error optimum, so
-Equations~\eqref{eq:sol-orthogonality} and~\eqref{eq:sol-head-converged} do not
-follow for it. What remains is the population result of
-Section~\ref{sec:rgl-proper}: if a layer attains the minimizer of its objective
-with sufficient capacity, its prediction equals the conditional expectation of
-the residual target up to the resolution of the candidate grid, so that
-whatever the layer can express of the input is removed from the target of its
-successors, but only in this idealized case. That the residual targets reduce
-the collapse in the \gls{rgl} is therefore a motivation to be checked by the
-depth profiles of the experiments and not a consequence of the argument above.
+idealized situation and is not a proof that the collapse is prevented. The
+linear heads of \gls{ffresda} are trained online with one sample per update and
+not to convergence, so the orthogonality of
+Equations~\eqref{eq:sol-orthogonality} and~\eqref{eq:sol-head-converged} holds
+for them only approximately; whether the principle works is decided by the
+experiments of Chapter~\ref{chap:experiments}, not by this argument.
 
 \subsection{Input Skip Connections}
 \label{sec:input-skip-connections}
@@ -164,17 +164,29 @@ $\mathbf{W}^{(1)}$, regardless of $\mathbf{W}^{(2)}$. A direction removed by
 the first layer can thus not be recovered by the targets alone as long as the
 layers are only connected in a chain.
 
-To prevent this, the standardized input of the network is passed on to every
+To prevent this, the input of the network is passed on to every
 layer in addition to the representation of the preceding layer. Layer $l > 1$
 receives the concatenation $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)};\,
-        \mathbf{x}]$ (Equation~\eqref{eq:rgl-context}). Information about the input is
+        \mathbf{x}]$ (Equation~\eqref{eq:sol-context}),
+\begin{equation}
+    \label{eq:sol-context}
+    \mathbf{u}^{(1)} = \mathbf{x}, \qquad
+    \mathbf{u}^{(l)} = [\,\mathbf{h}^{(l-1)} ;\, \mathbf{x}\,] \quad (l > 1),
+\end{equation}
+as in skip connections of residual and densely connected
+networks~\parencite{He2016,Huang2017}, except that the input is concatenated at
+the beginning of the layer and not added behind it. The reason is that every
+layer is trained on a local objective that is computed from its own activity.
+Only information that enters the layer can shape this activity, whereas an
+input that is added behind the layer would bypass it. In \gls{ffresda}, the two
+parts are normalized separately to unit length, so that both are on a
+comparable scale. Information about the input is
 thereby available at every depth, independent of what the preceding layers have
 retained. A layer can use $\mathbf{h}^{(l-1)}$ to build on the features of its
 predecessor and $\mathbf{x}$ to model the aspects of the residual target for
 which these features are insufficient.
 
 \paragraph{Effect in the linear model.}
-% Note: proof-read
 The consequence can be illustrated with the two stacked linear layers of the
 preceding section, $\mathbf{h}^{(1)} = \mathbf{W}^{(1)} \mathbf{x}$ and
 $\mathbf{h}^{(2)} = \mathbf{W}^{(2)} \mathbf{h}^{(1)}$, as considered by Jing
@@ -211,7 +223,6 @@ $\operatorname{rank}(\mathbf{A} + \mathbf{B}) \geq \operatorname{rank}(\mathbf{B
     \operatorname{rank}\bigl(\mathbf{P}^{(2)} \mathbf{W}^{(1)} + \mathbf{S}^{(2)}\bigr)
     \geq \operatorname{rank}\bigl(\mathbf{S}^{(2)}\bigr) - q .
 \end{equation}
-% Note: proof-read
 If $\mathbf{S}^{(2)}$ can transmit all $d$ directions of the input (which
 requires that the second layer has at least $d$ units), the right-hand side is
 $d - q$: the second layer transmits at least as many directions as the first
@@ -236,13 +247,43 @@ suppressed a part of the input. The skip connections do not prevent the
 representation of an individual layer from collapsing, they only prevent this
 collapse from removing information for the subsequent layers.
 
-The two principles are the foundation of the \gls{rgl} developed in the next
-chapter. They address the lazy depth caused by dimensional collapse in greedy
-training, but not the missing construction of negative data for a continuous
-target, and they are not sufficient on their own: the skip connections leave
-the collapse within an individual layer untouched, and the residual targets
-presuppose that every layer can learn a useful part of the residual.
-Chapter~\ref{chap:rgl} therefore realizes both principles in a layer that
-scores candidate values, whose grid supplies the negative data, and complements
-them with a normalization of the representation that is handed over to the next
-layer.
+\subsection{The Resulting Method FF-RCT}
+\label{sec:ffrct}
+
+Applying both measures to the scalar-error baseline \gls{ffbase}
+(Section~\ref{sec:ffbase}) and changing nothing else yields \gls{ffresda}
+(residual cascade targets, RCT). A layer $l$ receives the context
+$\mathbf{u}^{(l)}$ of Equation~\eqref{eq:sol-context} and has its own linear
+head (Equation~\eqref{eq:sol-head}). For every sample, all layers and heads are
+updated simultaneously from one forward sweep, and nothing is frozen:
+\begin{enumerate}
+    \item Compute the activities, the representations $\mathbf{h}^{(l)}$ and the
+          local predictions $r^{(l)}$ of all layers with the current weights.
+    \item For $l = 1, \ldots, L$, with $t^{(1)} = y$: form the local error
+          $e^{(l)} = r^{(l)} - t^{(l)}$; update the layer by the goodness
+          update of Equation~\eqref{eq:ffbase-update} with $e^{(l)}$ in place of
+          the global error $e$, and the head by the delta rule
+          $\Delta \mathbf{w}^{(l)} = - \eta_{\mathrm{out}}\, e^{(l)}\,
+          \mathbf{h}^{(l)}$; and pass on the residual target $t^{(l+1)} = t^{(l)}
+          - r^{(l)}$ (Equation~\eqref{eq:sol-next-target}), computed from the
+          prediction before the update and treated as a constant.
+    \item The prediction of the network is $\hat{y} = \sum_{l=1}^{L} r^{(l)}$.
+\end{enumerate}
+\gls{ffbase} is the special case without both measures: a single output neuron
+on the last layer, one global error for all layers, and the input reaching the
+first layer only. The pair \gls{ffbase} $\to$ \gls{ffresda} therefore differs in
+exactly the two measures of this section, which makes it the cleanest test of
+Contribution~A (Chapter~\ref{chap:experiments}).
+
+\paragraph{Position of Contribution~A.}
+Contribution~A is a complete, minimal mechanism. It needs no negative data, no
+candidate values and no change of the objective of the layers, and it leaves
+the goodness update of \gls{ffbase} untouched. It also has limits that are
+visible from its construction: the skip connections leave the collapse within
+an individual layer untouched, the residual targets presuppose that every layer
+can learn a useful part of the residual, and the objective of every layer is
+still the weak update by a scalar error, which carries little information
+about the shape of the target. Contribution~B addresses the last point from the
+other side. Chapter~\ref{chap:rgl} replaces the local objective by a contrast
+between candidate target values, and Chapter~\ref{chap:experiments} tests the
+two remedies separately and in combination.

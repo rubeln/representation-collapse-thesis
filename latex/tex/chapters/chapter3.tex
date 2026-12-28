@@ -1,45 +1,67 @@
-\chapter[Residual Goodness Landscapes]{Residual Goodness Landscapes: Forward-Forward Regression by Candidate Scoring}
+\chapter[Candidate-Grid Contrastive Scoring]{Candidate-Grid Contrastive Scoring with Population Coding: The RGL-Core}
 \label{chap:rgl}
 
 \usetikzlibrary{arrows.meta, positioning, calc}
-This chapter describes how a neural network is trained for scalar regression
-with the \gls{ff} algorithm so that the two problems identified in
-Chapter~\ref{chap:limitations} are addressed: the lack of a natural
-construction of negative data for a continuous target, and the lazy depth that
-results from dimensional collapse in greedy, local training. The method is
-referred to as the \gls{rgl}. It retains the defining properties of \gls{ff},
-namely a goodness function, a contrast between positive and negative data, and
-strictly local weight updates without any error signal that is propagated
-backwards~\parencite{hinton2022forward}, and it realizes the two principles of
-Section~\ref{sec:solution}, residual cascade targets and input skip
-connections, as part of the architecture.
+This chapter presents Contribution~B, an \emph{objective-level} remedy for the
+problem of Chapter~\ref{chap:limitations}. Contribution~A left the local
+objective of the layers untouched and changed what they predict and see. The
+objective of \gls{ffbase}, however, is weak: a layer is told only by how much
+and in which direction a single scalar error should move its goodness
+(Equation~\eqref{eq:ffbase-update}), and the original \gls{ff} contrast of
+positive against negative data is a binary decision that carries little
+information about a continuous target. Contribution~B therefore replaces the
+local learning objective itself. Every layer is trained to rank the true target
+value above a grid of competing candidate values of the same input, with a
+proper scoring rule, and thereby becomes a standalone probabilistic regressor
+of the target that is trained purely locally. The resulting method is the
+\gls{rglcore}. It retains the defining properties of \gls{ff}, namely a
+goodness function, a contrast between positive and negative data, and strictly
+local weight updates without any error signal that is propagated
+backwards~\parencite{hinton2022forward}, and it solves the first problem of
+Chapter~\ref{chap:limitations}, the missing negative data for a continuous
+target, by constructing them from the candidates.
 
-The chapter presents the simplest variant of the solution found in the course
-of this research. A basic implementation that adds only input skip connections
-and a residual readout to basic \gls{ff} (\gls{ffresda} in
-Chapter~\ref{chap:experiments}) serves as the test of the principles alone,
-whereas the \gls{rgl} extends it by the scoring of candidate values, so that
-the residual target becomes part of the objective of every layer and the
-potential of the solution can be demonstrated. Two ablations of the \gls{rgl},
-\gls{rglnores} (without residual cascade targets) and \gls{rglnoskip} (without
-input skip connections), show how much of the result depends on each of the two
-principles inside the \gls{rgl} (Section~\ref{sec:rgl-principles}). The methods
-are compared, together with further methods, in
-Chapter~\ref{chap:experiments}. The training of the \gls{rgl} is deliberately
-simple: all layers are trained at the same time and none is ever frozen, the
-number of epochs is fixed, the weights of the last epoch are kept, no part of
-the data is held out to select anything, and all layers are used, so that
-nothing in the training guards against a deeper layer that fits noise
-(Sections~\ref{sec:rgl-procedure} and~\ref{sec:rgl-inference}).
+The \gls{rglcore} rests on three components, which are developed in this
+order in the chapter.
+\begin{enumerate}
+    \item \emph{Gaussian population coding} with $K = 16$ components. The
+          candidate value is encoded by the joint activity of $K$ Gaussian
+          detectors instead of a single number, so that a layer has a rich and
+          smooth geometry of target values to work with
+          (Section~\ref{sec:rgl-bump}).
+    \item \emph{Candidate-grid contrastive scoring.} A layer evaluates the
+          goodness of a grid of candidate target values and is trained with the
+          softmax cross-entropy, a proper scoring rule, to rank the true
+          candidate above the others (Sections~\ref{sec:rgl-negatives}
+          and~\ref{sec:rgl-loss}).
+    \item \emph{Representation stabilization and optimization.} Layer
+          normalization of the representation that a layer hands to its
+          successor keeps the activities well conditioned across layers without
+          global backpropagation (Section~\ref{sec:rgl-hand-over}), and
+          mini-batch Adam optimizes the layers
+          (Section~\ref{sec:rgl-optimization}).
+\end{enumerate}
+The chapter deliberately presents the \gls{rglcore} on its own. In it, every
+layer is trained on the target $y$ itself, and a layer sees only the
+representation of its predecessor. The two measures of Contribution~A, residual
+cascade targets and input skip connections, are not part of it. The training is
+simple: all layers are trained at the same time, the number of epochs is fixed,
+the weights of the last epoch are kept, no part of the data is held out to
+select anything, and all layers are used (Sections~\ref{sec:rgl-procedure}
+and~\ref{sec:rgl-inference}). Chapter~\ref{chap:experiments} evaluates the
+\gls{rglcore} against \gls{ffbase} and \gls{ffresda} and tests whether the two
+contributions can be combined; the end of this chapter states how
+(Section~\ref{sec:rgl-bridge}).
 
 \paragraph{Idea.}
 Hinton's original formulation of \gls{ff} classifies a sample by appending every
 possible label to it and selecting the label that yields the highest goodness
 \cite{hinton2022forward}. For a continuous target, this enumeration is not
-possible, which was identified as the first problem in Chapter~\ref{chap:limitations}. The \gls{rgl}
+possible, which was identified as the first problem in Chapter~\ref{chap:limitations}. The \gls{rglcore}
 transfers the idea to the continuum. Every layer is given the input
-$\mathbf{x}$ together with a \emph{candidate value} $v \in \mathbb{R}$ and
-assesses whether $v$ is a plausible target for $\mathbf{x}$. For a fixed input,
+$\mathbf{x}$, or the representation that its predecessor has formed from it,
+together with a \emph{candidate value} $v \in \mathbb{R}$ and
+assesses whether $v$ is a plausible target. For a fixed input,
 the goodness of a layer is therefore a function of the
 candidate~\parencite{hinton2022forward}, which is called the \emph{goodness
     landscape} of the input. Training shapes this landscape such that the true
@@ -52,11 +74,9 @@ contrast. The prediction is not a grid value but the mean of the candidates
 weighted by their goodness~\parencite{Rothe2016}, so that it is not restricted
 to the grid (Sections~\ref{sec:rgl-negatives} and~\ref{sec:rgl-readout}).
 
-The two principles of Section~\ref{sec:solution}, residual cascade targets and
-input skip connections, are applied as introduced there. The further components
-added as algorithmic enhancements to \gls{ff} of the \gls{rgl} are the population code of
+The components added to \gls{ff} are the population code of
 the candidates~\parencite{Pouget2000}, the contrast of all candidates of an
-input by a softmax~\parencite{Bridle1990} and the readout by the
+input by a softmax~\parencite{Bridle1990}, and the readout by the
 goodness-weighted mean of the candidates~\parencite{Rothe2016}. The idea of
 discretizing the target range into candidates is inspired by the binning of Liu
 et al.~\parencite{Liu2026}.
@@ -72,44 +92,40 @@ et al.~\parencite{Liu2026}.
         ]
         % layers
         \node[box] (L1) at (0,0)    {Layer 1\\[-1pt] $\mathcal{G}^{(1)}(\mathbf{x}, v)$};
-        \node[box] (L2) at (5.2,0)  {Layer 2\\[-1pt] $\mathcal{G}^{(2)}(\mathbf{x}, v)$};
-        \node[box] (L3) at (10.4,0) {Layer $L$\\[-1pt] $\mathcal{G}^{(L)}(\mathbf{x}, v)$};
+        \node[box] (L2) at (5.2,0)  {Layer 2\\[-1pt] $\mathcal{G}^{(2)}(\mathbf{h}^{(1)}, v)$};
+        \node[box] (L3) at (10.4,0) {Layer $L$\\[-1pt] $\mathcal{G}^{(L)}(\mathbf{h}^{(L-1)}, v)$};
 
-        % hand-over of the representation
+        % input and hand-over of the representation
+        \node[tnode] (X) at (-2.4,0) {$\mathbf{x}$};
+        \draw[->] (X) -- (L1.west);
         \draw[->] (L1.east) -- node[lab, above] {$\mathbf{h}^{(1)}$} (L2.west);
         \draw[->] (L2.east) -- node[lab, above] {$\mathbf{h}^{(2)}$} node[lab, below] {$\cdots$} (L3.west);
 
-        % input skip connections
-        \node[tnode] (X) at (-2.0,-2.3) {$\mathbf{x}$};
-        \draw[->] (X) -- (-0.8,-2.3) -- ([xshift=-0.8cm]L1.south);
-        \draw[-] (-0.8,-2.3) -- (11.2,-2.3);
-        \draw[->] (5.2-0.8,-2.3) -- ([xshift=-0.8cm]L2.south);
-        \draw[->] (10.4-0.8,-2.3) -- ([xshift=-0.8cm]L3.south);
-        \node[lab, below] at (5.2,-2.3) {input skip connections};
+        % common target
+        \node[tnode] (T) at (5.2,3.0) {target $y$ (training only), the same for every layer};
+        \draw[->] ([xshift=-2.4cm]T.south) -- (L1.north);
+        \draw[->] (T.south) -- (L2.north);
+        \draw[->] ([xshift=2.4cm]T.south) -- (L3.north);
 
-        % residual targets
-        \node[tnode] (T1) at (0,3.0)    {$t^{(1)} = y$};
-        \node[tnode] (T2) at (5.2,3.0)  {$t^{(2)} = t^{(1)} - r^{(1)}$};
-        \node[tnode] (T3) at (10.4,3.0) {$t^{(L)} = t^{(L-1)} - r^{(L-1)}$};
-        \foreach \i/\n in {1/1, 2/2, 3/L} {
-                \draw[->] ([xshift=-0.5cm]T\i.south) -- node[lab, left] {$t^{(\n)}$} ([xshift=-0.5cm]L\i.north);
-            }
-        \foreach \i/\j in {1/2, 2/3} {
-                \draw[->] ([xshift=0.5cm]L\i.north) -- node[lab, right, pos=0.45] {$r^{(\i)}$} (T\j.south west);
-            }
-        \node[lab, anchor=south] at (5.2,3.5) {residual targets (training only)};
+        % layer predictions and mean
+        \node[tnode] (Y) at (5.2,-2.9) {$\hat{y} = \frac{1}{L}\sum_{l=1}^{L} r^{(l)}$};
+        \draw[->] ([xshift=-0.5cm]L1.south) -- node[lab, left, pos=0.4] {$r^{(1)}$} (Y.north west);
+        \draw[->] (L2.south) -- node[lab, left, pos=0.4] {$r^{(2)}$} (Y.north);
+        \draw[->] ([xshift=0.5cm]L3.south) -- node[lab, right, pos=0.4] {$r^{(L)}$} (Y.north east);
     \end{tikzpicture}
-    \caption{Structure of the Residual Goodness Landscape. Every layer scores
-        pairs of an input $\mathbf{x}$ and a candidate value $v$ by its goodness
-        $\mathcal{G}^{(l)}$. Layer $l$ is trained on the residual target $t^{(l)}$ and
-        its local prediction $r^{(l)}$ is read out from its goodness landscape. The
-        representation $\mathbf{h}^{(l)}$ passed to the next layer does not depend
-        on a candidate, and the input $\mathbf{x}$ reaches every layer directly.
-        All layers are updated in the same training step; the residual targets
-        and the representations are formed in this step from the current weights
-        of the layers below and are constants for the layer that receives them.
-        The dots stand for omitted layers that continue in the same way for larger $L$. The number of units
-        $n^{(l)}$ can be chosen freely for every layer.}
+    \caption{Structure of the \gls{rglcore}. Every layer scores pairs of an
+        input and a candidate value $v$ by its goodness $\mathcal{G}^{(l)}$,
+        where the input is $\mathbf{x}$ for layer 1 and the representation
+        $\mathbf{h}^{(l-1)}$ of the predecessor for the layers above. Every
+        layer is trained on the same target $y$, and its local prediction
+        $r^{(l)}$ is read out from its goodness landscape. The representation
+        $\mathbf{h}^{(l)}$ passed to the next layer does not depend on a
+        candidate. All layers are updated in the same training step, and the
+        representations are formed in this step from the current weights of
+        the layers below and are constants for the layer that receives them.
+        The network output is the mean of the local predictions. The dots stand
+        for omitted layers. The number of units $n^{(l)}$ can be chosen freely
+        for every layer.}
     \label{fig:rgl-overview}
 \end{figure}
 
@@ -119,32 +135,28 @@ hand-over representation, which is described in the following sections. The
 network consists of $L$ layers that are trained simultaneously in one loop over
 a fixed number of epochs, and none of them is frozen at any time
 (Figure~\ref{fig:rgl-overview}). Since no error signal is passed backwards, the
-update of a layer needs only the context and the target that the layers below
-deliver in the same forward pass, and the layer treats both as constants. In
-contrast to greedy layer-wise training~\parencite{NIPS2006}, these quantities
-are not stationary, because the layers below keep learning; the candidate range
-of every layer is therefore re-fitted to its current residual at the beginning
-of every epoch. Layer $l$ is trained not on the target $y$ but on the
-\emph{residual target} $t^{(l)}$
-(Equation~\eqref{eq:sol-residual-target})~\parencite{Friedman2001}, the part of
-$y$ that the layers $1,\ldots,l-1$ currently have not explained; its landscape
-is trained to favor $t^{(l)}$ over the other candidates, and the
-goodness-weighted mean of the candidates~\parencite{Rothe2016} is the local
-prediction $r^{(l)}$. This prediction is subtracted from the residual target,
-and the result is the target of the next layer, whose candidate range is
-adapted to it. The prediction of the network is the sum of the local
-predictions, and the input $\mathbf{x}$ reaches every layer in addition to the
-representation of its predecessor~\parencite{He2016,Huang2017}. The widths
+update of a layer needs only the context that the layer below delivers in the
+same forward pass, and the layer treats it as a constant. In
+contrast to greedy layer-wise training~\parencite{NIPS2006}, this context is
+not stationary, because the layers below keep learning. Every layer is trained
+on the same target $y$: its landscape is trained to favor the candidate
+nearest to $y$ over the other candidates, and the goodness-weighted mean of the
+candidates~\parencite{Rothe2016} is its local prediction $r^{(l)}$. Since all
+layers predict the same quantity, the prediction of the network is the mean of
+the local predictions. The widths
 $n^{(l)}$ are free hyperparameters and need not be equal, since the layers are
 connected only through the representation $\mathbf{h}^{(l)}$ of dimension
-$n^{(l)}$ (Section~\ref{sec:rgl-context}). The following sections describe the
+$n^{(l)}$ (Section~\ref{sec:rgl-context}). The notation carries a layer index
+on the target, the candidate range and the grid, although these are identical
+for all layers of the \gls{rglcore}; the same equations then describe the
+combined method of Chapter~\ref{chap:experiments}, in which the targets differ
+from layer to layer. The following sections describe the
 components in the order in which they are needed: the data, candidates and
 contrast (Section~\ref{sec:rgl-data}), the structure of a single layer
 (Section~\ref{sec:rgl-layer}), its local training
-(Section~\ref{sec:rgl-training}), and the readout, cascade, simultaneous
-training and inference (Section~\ref{sec:rgl-cascade}), which ends with the
-role of the two principles inside the \gls{rgl}
-(Section~\ref{sec:rgl-principles}).
+(Section~\ref{sec:rgl-training}), and the readout, the aggregation of the layers,
+the training procedure and inference (Section~\ref{sec:rgl-cascade}), which ends
+with the bridge to the evaluation (Section~\ref{sec:rgl-bridge}).
 
 \input{chapters/chapter3_1}
 

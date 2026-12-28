@@ -4,8 +4,7 @@
 With the data prepared (Section~\ref{sec:rgl-data}) and the layer defined
 (Section~\ref{sec:rgl-layer}), the weights $\mathbf{W}^{(l)}$ of layer $l$ are
 determined by a local objective that is computed exclusively from the goodness
-values of this layer. The context and the residual target that the layers below
-provide are constants for it, and all layers are updated in the same loop
+values of this layer. The context that the layer below provides is a constant for it, and all layers are updated in the same loop
 (Section~\ref{sec:rgl-procedure}). The section presents
 the objective (Section~\ref{sec:rgl-loss}), its optimum
 (Section~\ref{sec:rgl-proper}), its gradient
@@ -55,8 +54,8 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
         $\chi = 4$, $E = 100$ epochs, $\eta = 3\cdot10^{-3}$ (constant),
         $B = 32$; a single layer is trained on the Diabetes Progression dataset,
         with $10\,\%$ of the data held out so that the sample is unseen. The grid
-        values are standardized residuals. (a) One-hot target $\boldsymbol{\varpi}^{(l)}$
-        with the residual target $t^{(l)}$. (b)--(d) Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after
+        values are standardized target values. (a) One-hot target $\boldsymbol{\varpi}^{(l)}$
+        with the target $t^{(l)}$. (b)--(d) Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after
         initialization, after epoch 1, and after training, with the readout
         $\sum_m p^{(l)}_m v^{(l)}_m$.}
     \label{fig:rgl-softmax-onehot}
@@ -68,8 +67,8 @@ among the in-range samples that were held out for this illustration, of a model
 trained on the Diabetes
 Progression dataset~\parencite{Efron2004}. The distribution is nearly flat
 after initialization and the first epoch and concentrated on a narrower region
-of the grid after training. What a layer leaves unexplained is passed on as the
-residual target of the next layer (Section~\ref{sec:rgl-residual}).
+of the grid after training. The readout of this distribution is the local
+prediction of the layer (Section~\ref{sec:rgl-readout}).
 
 \begin{figure}[H]
     \centering
@@ -135,7 +134,7 @@ be chosen. These are the differences that the readout evaluates at inference
 (Section~\ref{sec:rgl-readout}).
 
 \paragraph{Delimitation from related formulations.}
-The \gls{rgl} keeps the defining properties of \gls{ff} named at the beginning
+The \gls{rglcore} keeps the defining properties of \gls{ff} named at the beginning
 of this chapter: squared-activity goodness, contrast between positive and
 negative data of the same input, and local training without a backward error
 signal~\parencite{hinton2022forward}. It differs in three respects: a layer
@@ -147,7 +146,7 @@ locally trained energy-based model with the negative goodness as
 energy~\parencite{Gustafsson2020}, or as a local cross-entropy classifier over
 the grid cells~\parencite{Nokland2019}; unlike the latter, however, the candidate
 is an input of the layer and the scores are its own goodness values, so no
-auxiliary output weights exist. Whether the \gls{rgl} is still \gls{ff} depends
+auxiliary output weights exist. Whether the \gls{rglcore} is still \gls{ff} depends
 on the definition: it is a different method if \gls{ff} means the
 threshold-based loss on two forward passes, and an instance of it if \gls{ff}
 means goodness, positive--negative contrast and local learning. This thesis uses
@@ -233,7 +232,7 @@ incurs the non-negative penalty $\mathbb{E}_{\mathbf{x}}\,
 candidate does not depend on $\mathbf{x}$. These statements hold for the
 population minimizer of a model with sufficient capacity, not necessarily for a
 finite width, a finite fit set, or a finite number of updates. They also refer
-to a given target distribution: the residual target of a deeper layer changes
+to a given context: the context of a deeper layer changes
 while the layers below it learn (Section~\ref{sec:rgl-procedure}), so that the
 minimizer moves, and the statement describes the optimum for the state of the
 layers below at one instant, not the convergence of the simultaneous training.
@@ -278,12 +277,11 @@ The gradients of the weights are then
     \end{aligned}
 \end{equation}
 These expressions contain only the input of the layer, its own activity and
-its own goodness. The context $\mathbf{u}^{(l)}$ and the residual target
-$t^{(l)}$ are produced by the layers below with their current weights, and the
-layer treats both as constants (stop-gradient), as it does the grid. No derivative is propagated into
+its own goodness. The context $\mathbf{u}^{(l)}$
+is produced by the layer below with its current weights, and the
+layer treats it as a constant (stop-gradient), as it does the grid and the target. No derivative is propagated into
 earlier layers, and no quantity of later layers is required. The update is
-therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}, and the gradient does not contain
-information about the residual targets of later layers. A training step evaluates all $M$ candidates for every sample, but as in the
+therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}. A training step evaluates all $M$ candidates for every sample, but as in the
 readout (Section~\ref{sec:rgl-readout}) the candidate-free term
 $\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ is computed once per sample
 and the candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}}
@@ -291,17 +289,10 @@ and the candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}}
 therefore costs about $B\, n^{(l)} d^{(l)} + M K n^{(l)}$ multiply-adds in
 matrix products plus $B\, M\, n^{(l)}$ element-wise operations, instead of
 $B\, M\, n^{(l)} (d^{(l)} + K)$ multiply-adds, and the memory is dominated by
-the $B \times M \times n^{(l)}$ array of activities. The distribution
-$\mathbf{p}^{(l)}$ that the loss needs also yields the local prediction and
-thereby the residual target of the next layer
-(Section~\ref{sec:rgl-residual}), so that this target costs no additional
-evaluation of the grid. In addition, the candidate ranges are re-fitted at the
-beginning of every epoch, which requires one forward pass of the fit set through
-the cascade, including the readout of all layers but the last (the sorting for
-the quantiles is not counted). As a measurement, training
+the $B \times M \times n^{(l)}$ array of activities. As a measurement, training
 the three layers on Diabetes Progression ($M = 41$, $B = 32$, widths $64$, $32$,
-$16$, $E = 200$) requires about $6.1\cdot10^{9}$ floating-point operations,
-including the refresh of the ranges (a matrix product counts $2k$ operations per
+$16$, $E = 200$) requires about $4.5\cdot10^{9}$ floating-point operations,
+including the evaluation of the test portion (a matrix product counts $2k$ operations per
 output entry of inner dimension $k$, any other operation one per element).
 
 \begin{figure}[H]
@@ -324,13 +315,12 @@ candidate a small positive one proportional to its probability.
 
 The gradient of the preceding subsection is applied in a training loop that
 updates all layers together. The loop starts with the initialization of the
-weights of every layer and then repeats the sequence of range refresh, loss,
+weights of every layer and then repeats the sequence of loss,
 gradient and update for $E$ epochs. The weights are
 initialized from a normal distribution with variance $2 / (d^{(l)} +
     K)$~\parencite{He2015}, which was derived for \gls{relu} units and keeps the scale of
 the activities, and thus of the goodness, from growing or vanishing at the
-beginning. In every epoch, the candidate ranges are re-fitted
-(Section~\ref{sec:rgl-range}), the fit set is shuffled and processed in
+beginning. In every epoch, the fit set is shuffled and processed in
 mini-batches of size $B$~\parencite{Bottou2018}. Mini-batches are used because
 a step evaluates all $M$ candidates of every sample, so that processing the
 whole fit set at once would be costly, and the shuffling prevents that the
@@ -339,15 +329,17 @@ dropped, so that an epoch consists of $\lfloor n_{\mathrm{fit}} / B \rfloor$ (Ap
 steps with batches of equal size. In every step, the layers are visited in the
 order $l = 1,\ldots,L$ with their current weights: layer $l$ evaluates the
 goodness of the grid, the loss and the gradient, forms from the same forward
-pass the context and the residual target of layer $l+1$
-(Section~\ref{sec:rgl-residual}), and is then updated, so that the context and
-the target of layer $l+1$ stem from the weights of layer $l$ before its update
+pass the context of layer $l+1$
+(Section~\ref{sec:rgl-hand-over}), and is then updated, so that the context of
+layer $l+1$ stems from the weights of layer $l$ before its update
 in this step. The parameters are updated with the Adam
 optimizer \parencite{Kingma2015}, which scales the step of every parameter by
 estimates of the moments of its gradient and thereby requires little tuning for
 gradients of different scale, as they occur here due to the data-dependent
 scale of the goodness. Its moment estimates are maintained separately for every
-layer. The learning rate $\eta$ is constant, and
+layer. Mini-batch Adam is the optimization component of Contribution~B: the
+loss of the layer is smooth in the weights, so that a standard adaptive
+optimizer can be applied to it directly. The learning rate $\eta$ is constant, and
 neither a regularization of the weights nor a clipping of the gradient is
 applied.
 
@@ -356,6 +348,6 @@ The training is deliberately kept simple. The number of epochs $E$
 is fixed in advance and is the same for every layer, and the weights after the
 last epoch are the weights of the layer; no layer is frozen before that
 (Section~\ref{sec:rgl-procedure}). Only the fit set enters the training, and
-nothing is selected on held-out data. The \gls{rgl} of this chapter thereby consists of the residual cascade targets
-and the input skip connections, together with the scoring of candidate values,
-and it does not rely on further training enhancements.
+nothing is selected on held-out data. The \gls{rglcore} of this chapter thereby consists of the population code,
+the contrastive scoring of candidate values, the layer normalization and
+mini-batch Adam, and it does not rely on further training enhancements.

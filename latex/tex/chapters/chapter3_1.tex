@@ -8,8 +8,7 @@ wrong label to the input~\parencite{hinton2022forward}. A regression dataset,
 in contrast, provides only the correct pair, namely a sample with its target
 value, and the wrong values form a continuum that cannot be enumerated. This
 section therefore describes the preparation that is carried out before the
-first weight is updated, and part of which is repeated for every layer of the
-cascade and, for the candidate range, in every epoch.
+first weight is updated.
 
 First, the data are split and standardized, so that data are held out for the
 assessment and all layers work on a common scale
@@ -17,12 +16,9 @@ assessment and all layers work on a common scale
 discretized into a grid of candidate values that stand in for the continuum of
 wrong values (Section~\ref{sec:rgl-range}). Third, every sample is paired with
 all of these candidates, and the pairs are divided into positive and negative
-data (Section~\ref{sec:rgl-negatives}). The second and the third step depend on
-the target of the layer and are therefore performed for every layer, because
-the target changes along the cascade (Section~\ref{sec:rgl-residual}); since
-all layers are trained at the same time, the residual target of a deeper layer
-also changes during the training, and the range is re-fitted to it at the
-beginning of every epoch (Section~\ref{sec:rgl-procedure}).
+data (Section~\ref{sec:rgl-negatives}). Since every layer of the \gls{rglcore}
+is trained on the same target $y$, the second and the third step are the same
+for every layer.
 
 \subsection{Data Preparation}
 \label{sec:rgl-preprocessing}
@@ -100,10 +96,9 @@ affected~\parencite[Section~9.6]{Hastie2009}.
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
 With the data prepared, the next step defines the candidates that the layers
-will score. It is carried out before the first weight update and repeated at the
-beginning of every epoch (see below). In \gls{ff} classification, a layer is shown
+will score. It is carried out once before the first weight update. In \gls{ff} classification, a layer is shown
 the input together with a label and returns a goodness that is high if the
-label fits the input~\parencite{hinton2022forward}. In the \gls{rgl}, the label is
+label fits the input~\parencite{hinton2022forward}. In the \gls{rglcore}, the label is
 replaced by a \emph{candidate value} $v$, a hypothetical target value, and the
 layer answers the question ``if the answer were $v$, does this look right for
 this input?''. The layer never receives the true value at inference, so it has
@@ -116,24 +111,17 @@ input (Section~\ref{sec:rgl-negatives}). Since the incorrect values are a
 continuum, a finite set of candidates stands in for them.\newline
 Every layer scores candidate values on a finite \emph{candidate grid}, which
 discretizes the continuous target range so that the goodness can be evaluated
-on a finite set of values~\parencite{Torgo1997}. The grid is not fixed in
-advance but is adapted to the residual target $t^{(l)}$ that the layer has to
-model. This is necessary because every layer of the cascade models a different
-residual (Section~\ref{sec:rgl-residual}): a grid that suits the first layer
-would be far too wide for a deeper layer, whose residual is smaller, and most
-of its candidates would be wasted on values that do not occur. Because all
-layers are trained at the same time, the residual of a deeper layer is not
-fixed either: it is what the layers below leave unexplained with their
-\emph{current} weights and shrinks as they learn. The grid of a layer is
-therefore fitted to its residual before the first update, where the layers
-below are still untrained, and re-fitted at the beginning of every epoch from a
-forward pass of the fit set through the cascade with the current weights
-(no weights are changed by it).
+on a finite set of values~\parencite{Torgo1997}. The grid is adapted to the
+target $t^{(l)}$ that the layer has to model. In the \gls{rglcore}, this is the
+standardized target itself, $t^{(l)} = y$ for every layer, so that the range and
+the grid are the same for all layers and are fitted once to the fit set before
+the first update. The layer index is kept in the notation below for the reason
+given in the overview of this chapter.
 
-The range of a layer is spanned by the $\alpha$-quantiles
+The range is spanned by the $\alpha$-quantiles
 $\operatorname{Q}_{\alpha}(\cdot)$ (Appendix~\ref{app:statistics}) of the
-residual targets $\{t^{(l)}_i\}_{i \in \mathcal{D}_{\mathrm{fit}}}$ of the fit
-set under the current weights, with $\alpha_0 = 0.001$ and $1 - \alpha_0$,
+targets $\{t^{(l)}_i\}_{i \in \mathcal{D}_{\mathrm{fit}}}$ of the fit
+set, with $\alpha_0 = 0.001$ and $1 - \alpha_0$,
 \begin{equation}
     \label{eq:rgl-range}
     v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}), \qquad
@@ -143,19 +131,17 @@ Quantiles instead of the extreme values make the range robust against single
 outliers~\parencite{Huber2009}, but only for a large fit set: the quantile is a
 linear interpolation between the sorted values
 (Appendix~\ref{app:statistics}), and for $n_{\mathrm{fit}} \lesssim 1/\alpha_0
-= 1000$ it lies between the two most extreme residuals on each side, so a single
+= 1000$ it lies between the two most extreme targets on each side, so a single
 outlier substantially determines the range (for Diabetes Progression,
 $n_{\mathrm{fit}} = 354$, $\operatorname{Q}_{\alpha_0}$ lies $35\,\%$ of the way
 from the smallest to the second smallest value). For smaller datasets, an
 outlier then widens the range and some candidates fall where no targets occur;
 $\alpha_0$ is not adapted to $n_{\mathrm{fit}}$ and would have to be chosen
 larger if robustness were also required there. The price of the quantiles is
-that the residual targets of about $0.1\,\%$ of the samples on each side lie
+that the targets of about $0.1\,\%$ of the samples on each side lie
 beyond the range and are assigned to its boundary
-(Section~\ref{sec:rgl-negatives}). Since the residual keeps changing within an
-epoch while the range is only re-fitted at its beginning, slightly more samples
-can lie outside during the epoch; they are treated in the same way. Unlike a window symmetric around zero, the
-range follows the distribution of the residual, so a skewed target is not
+(Section~\ref{sec:rgl-negatives}). Unlike a window symmetric around zero, the
+range follows the distribution of the target, so a skewed target is not
 truncated on its long side and no candidates are provided on its short side.
 
 Within this range, the grid consists of $M$ equidistant
@@ -169,31 +155,23 @@ same width,
 \end{equation}
 where $\Delta^{(l)}$ is the spacing of the grid. Note that $M$, the number of
 candidate values that are tried, is distinct from the number $K$ of components
-that encode each single candidate (Section~\ref{sec:rgl-bump}). Re-fitting the
-range changes $v^{(l)}_{\min}$, $v^{(l)}_{\max}$ and thereby the value of every
-grid candidate, but not its \emph{relative} position in the range: the $m$-th
-candidate is always the $m$-th of $M$ equidistant points, and its code
-(Section~\ref{sec:rgl-bump}) is the same for every range. What the weights of a
-layer have learned about the candidate with index $m$ therefore remains valid
-when the range is re-fitted; only the value that this candidate stands for
-changes. The grid fitted at the beginning of the last epoch is used during
-inference, where it is scanned for the prediction, and in every epoch during
-training, where it provides the candidates that are contrasted. Since the range
-is derived from the residual of the layer, the resolution of the grid adapts to
-the layer. A deeper layer models a residual of which its predecessors have
-already explained a part (Section~\ref{sec:rgl-residual}), so that its range is
-generally narrower, and it resolves it in the same number of steps.
+that encode each single candidate (Section~\ref{sec:rgl-bump}). The $m$-th
+candidate is always the $m$-th of $M$ equidistant points of the range, and its
+code (Section~\ref{sec:rgl-bump}) depends only on this relative position and
+not on the values of $v^{(l)}_{\min}$ and $v^{(l)}_{\max}$. The same grid is
+used during training, where it provides the candidates that are contrasted, and
+at inference, where it is scanned for the prediction.
 
 \subsection{Positive and Negative Data}
 \label{sec:rgl-negatives}
 
-Once the grid of a layer is fixed for an epoch, the training data of a step can
+Once the grid is fixed, the training data of a step can
 be assembled. In \gls{ff}, a layer is trained to separate positive from negative
 data~\parencite{hinton2022forward}, so this is the step in which the contrast
 is established, and it is the replacement for the sampling of negative data in
-the original algorithm. In the \gls{rgl}, a data point is a pair $(\mathbf{x}, v)$ of
+the original algorithm. In the \gls{rglcore}, a data point is a pair $(\mathbf{x}, v)$ of
 an input and a candidate value. The pair of a sample $i$ with the grid
-candidate that is nearest to its residual target is the \emph{positive} datum.
+candidate that is nearest to its target is the \emph{positive} datum.
 Since the set of incorrect candidates is a continuum and cannot be enumerated
 (Section~\ref{sec:classification-regression-problem}), the \emph{negative} data
 of the same input are the remaining candidates of the grid, i.e., all values
@@ -238,9 +216,7 @@ away, and each of them contributes to the objective
 \end{figure}
 
 \paragraph{Positive datum.}
-The residual target $t^{(l)}_i$ generally does not coincide with a grid point.
-It is formed in the same training step from the current weights of the layers
-below (Section~\ref{sec:rgl-residual}).
+The target $t^{(l)}_i = y_i$ generally does not coincide with a grid point.
 The assignment of the positive datum therefore consists of three steps. First,
 the target is \emph{clipped} to the range of the layer (Appendix~\ref{app:elementary})~\parencite{Dixon1960},
 which yields the restricted target $\tilde{t}^{(l)} =
@@ -274,21 +250,16 @@ If the target lies exactly on a grid point, the deviation vanishes.
 
 This deviation is the price of the simple contrast. It does not restrict the
 prediction to the grid, because the prediction of a layer is not the positive
-candidate but the mean of the candidates (Section~\ref{sec:rgl-readout}). What
-remains of the deviation is part of the residual target of the next layer,
-which is computed from the prediction of the layer and not from the grid point
-(Section~\ref{sec:rgl-residual}).
+candidate but the mean of the candidates (Section~\ref{sec:rgl-readout}).
 
 \paragraph{Relation to the discretization of the target.}
 Section~\ref{sec:classification-regression-problem} identified three drawbacks
 of casting regression as classification with bins~\parencite{Torgo1997}:
 bounded precision, loss of the ordinal structure, and the inability to predict
-outside the range. The grid of the \gls{rgl} resembles such bins, but it
+outside the range. The grid of the \gls{rglcore} resembles such bins, but it
 mitigates them. The first drawback is reduced: the prediction is a mean over
 the grid rather than a selected bin (Section~\ref{sec:rgl-readout}), so it can
-take any value within the range, and what the grid does not resolve remains in
-the residual, which the next layer models on a generally finer grid
-(Section~\ref{sec:rgl-residual}); the minimizer of the objective still
+take any value within the range; the minimizer of the objective still
 reproduces the conditional expectation only up to the deviation of
 Equation~\eqref{eq:rgl-discretization-error}
 (Section~\ref{sec:rgl-proper}). The second is reduced because neighboring
@@ -297,12 +268,10 @@ goodness values, though the loss does not penalize a wrong candidate more
 strongly the farther it is, so the ordinal structure is only encouraged by the
 smoothness of the code and not enforced; HL-Gauss instead replaces the one-hot
 target with a Gaussian centered at the target and integrated over the grid
-cells, which is an alternative not part of the \gls{rgl}
+cells, which is an alternative not part of the \gls{rglcore}
 here~\parencite{Imani2018,Farebrother2024}. The third drawback is not removed:
 a single layer cannot predict beyond its range $[v^{(l)}_{\min},
-v^{(l)}_{\max}]$, which the cascade only partly compensates, since the part of
-an extreme target that a layer cannot reach remains in its residual
-(Section~\ref{sec:rgl-residual}); the range is, however, determined by the data
-and need not be chosen in advance. The successive refinement of intervals by
-Liu et al.~\parencite{Liu2026} is related to the cascade of the \gls{rgl}
-(Section~\ref{sec:rgl-residual}).% Note: proof-read when having understood 3.4
+v^{(l)}_{\max}]$; the range is, however, determined by the data
+and need not be chosen in advance. The successive refinement of intervals from
+layer to layer by Liu et al.~\parencite{Liu2026} is a different way of
+increasing the precision and is not part of the \gls{rglcore}.

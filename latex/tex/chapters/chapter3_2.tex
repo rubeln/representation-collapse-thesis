@@ -109,8 +109,7 @@ candidates are both spread evenly over the same range, and the width
 $\omega^{(l)}$ is proportional to the spacing of the centers, so that
 $v^{(l)}_{\min}$ and $v^{(l)}_{\max}$ cancel in
 Equation~\eqref{eq:rgl-bump}. The $M$ codes are therefore the same for every
-range, are computed once before the training, and remain valid when the range
-is re-fitted (Section~\ref{sec:rgl-range}).
+range and are computed once before the training.
 
 The code turns the number $v$ into $K$ numbers (for $K = 5$ on $[0,1]$, a
 candidate $v = 0.5$ yields $(0.03, 0.41, 1.00, 0.41, 0.03)$ by
@@ -133,49 +132,36 @@ because the codes of neighboring candidates are similar, so are their goodness
 values, which gives the landscape a smooth dependence on the
 candidate~\parencite{Moody1989}.
 
-\subsection{Context and Input Skip Connections}
+\subsection{Context}
 \label{sec:rgl-context}
 The second input of a layer is the context. It is produced by the preceding
 layer in the same training step, from the weights that this layer has at that
-moment, and it is where the input skip connections of
-Section~\ref{sec:input-skip-connections} are realized. The \emph{context}
+moment. The \emph{context}
 $\mathbf{u}^{(l)} \in \mathbb{R}^{d^{(l)}}$ of layer $l$
 contains the information about the sample that is independent of the candidate.
 For the first layer, it is the input itself. For all deeper layers, it is the
-concatenation of the representation $\mathbf{h}^{(l-1)} \in
-    \mathbb{R}^{n^{(l-1)}}$ of the preceding layer
-(Equation~\eqref{eq:rgl-hand-over}) with the input $\mathbf{x}$,
+representation $\mathbf{h}^{(l-1)} \in \mathbb{R}^{n^{(l-1)}}$ of the preceding
+layer (Equation~\eqref{eq:rgl-hand-over}),
 \begin{equation}
     \label{eq:rgl-context}
     \mathbf{u}^{(1)} = \mathbf{x}, \qquad
-    \mathbf{u}^{(l)} = [\,\mathbf{h}^{(l-1)} ;\, \mathbf{x}\,] \quad (l > 1),
+    \mathbf{u}^{(l)} = \mathbf{h}^{(l-1)} \quad (l > 1),
 \end{equation}
-so that $d^{(1)} = d$ and $d^{(l)} = n^{(l-1)} + d$ for $l > 1$. The concatenation with
-$\mathbf{x}$ is the input skip connection of
-Section~\ref{sec:input-skip-connections}~\parencite{He2016,Huang2017}.
-Every layer therefore has access to the unaltered input, even if the preceding
-layers suppressed some of its directions. The skip connection is placed at the
-beginning of a layer, i.e., at its input, and not at its end as in the additive
-shortcuts of residual networks~\parencite{He2016}. The reason is that every
-layer is trained on a local objective that is computed from its own goodness.
-Only information that enters the layer can shape this goodness, whereas an input
-that is added behind the layer would bypass it. With the concatenation at the
-input, the layer can furthermore decide through its weights how much it relies
-on the input and how much on the representation of its predecessor; both parts
-are on a comparable scale, since $\mathbf{x}$ is standardized
-(Section~\ref{sec:rgl-preprocessing}) and $\mathbf{h}^{(l-1)}$ is normalized
-(Section~\ref{sec:rgl-hand-over}). The context of a deeper layer changes while
+so that $d^{(1)} = d$ and $d^{(l)} = n^{(l-1)}$ for $l > 1$. A deeper layer
+therefore sees the input only through the representation that its predecessor
+has formed, and it builds on the features of the predecessor instead of
+starting from the input. The context of a deeper layer changes while
 the layers below it learn, and the layer is trained on the context it receives
-in each step. In the ablation \gls{rglnoskip}
-(Section~\ref{sec:rgl-principles}), the input is not concatenated, so that
-$\mathbf{u}^{(l)} = \mathbf{h}^{(l-1)}$ and $d^{(l)} = n^{(l-1)}$ for $l > 1$.
+in each step. The \gls{rglcore} adds nothing to this chain. Whether a direct
+connection of the input to every layer, as in Contribution~A, adds anything on
+top of the candidate scoring is a question for Chapter~\ref{chap:experiments}.
 
 \subsection{Pre-Activation and Goodness}
 \label{sec:rgl-goodness}
 Given the context and the code of the candidate, the layer has to produce one
 number that states how well the pair fits. This number is the goodness, the
 quantity that \gls{ff} contrasts between positive and negative data. Hinton's
-goodness, the squared activity of a layer, was kept for the \gls{rgl} because it is
+goodness, the squared activity of a layer, was kept for the \gls{rglcore} because it is
 computed from the activity of the layer alone and thereby permits purely local
 training~\parencite{hinton2022forward}. The activity is produced by a single
 layer of \gls{relu} units that receives the context and the code of the candidate side
@@ -232,7 +218,7 @@ do the same for other values, and the goodness is high at those candidates for
 which many units that are active in the context are also tuned to the
 candidate. This is how the landscape obtains its peak at the true value. The
 training objective of Section~\ref{sec:rgl-training} aims at a landscape in
-which the true residual target obtains a higher goodness than the other
+which the true target obtains a higher goodness than the other
 candidates of the same input.
 
 \subsection{Hand-Over of the Representation}
@@ -257,7 +243,7 @@ zero. It is rectified and normalized,
 where $\operatorname{LN}$ is layer normalization without learnable parameters (Appendix~\ref{app:elementary})~\parencite{Ba2016}. As in Section~\ref{sec:ff-layer-norm}~\parencite{hinton2022forward}, the normalization
 removes the magnitude of the activity, so that the next layer cannot read the goodness of its
 predecessor but has to form its own. It also keeps the scale of the context of the
-next layer independent of the weights of layer $l$, which change during the training. In contrast to the normalization by the L2
+next layer independent of the weights of layer $l$, which change during the training: since no gradient connects the layers, this normalization is what keeps the activities of consecutive layers well conditioned, and it is the third component of Contribution~B besides the population code and the contrastive scoring. In contrast to the normalization by the L2
 norm in Equation~\eqref{eq:layer-norm}~\parencite{hinton2022forward}, the mean is subtracted in addition~\parencite{Ba2016}, which
 yields components of zero mean and unit variance.
 The representation $\mathbf{h}^{(l)}$ is computed from the weights of layer $l$

@@ -38,8 +38,11 @@ consequence of its design as a classification algorithm: the set of wrong labels
 cannot be enumerated for a continuous target, so that it is not obvious how
 negative data should be constructed
 (Section~\ref{sec:classification-regression-problem}). This problem has to be
-solved to apply \gls{ff} to regression at all, but it can be solved, as the
-method of Chapter~\ref{chap:rgl} shows, and it is not the focus of this thesis.
+solved to apply \gls{ff} to regression at all. One can avoid it with a scalar
+error that replaces the contrast between positive and negative data, as the
+baseline \gls{ffbase} of Section~\ref{sec:ffbase} does, or solve it by
+constructing the contrast from candidate values of the target, as Contribution~B
+of Chapter~\ref{chap:rgl} does. It is not the focus of this thesis.
 
 The second problem concerns the learning dynamics and persists even if the first
 one is solved. In preliminary experiments, the layers added to an \gls{ff}
@@ -72,17 +75,23 @@ its depth, and because its cause is the greedy, local structure that defines
 forward-only training and not a detail of \gls{ff}. A remedy must therefore work
 within this structure: delivering a global error signal to every layer would
 remove the cause but also what makes the network forward-only
-(Section~\ref{sec:remedy-requirements}).
+(Section~\ref{sec:remedy-requirements}). The thesis presents two such remedies
+of the same problem. They attack it at different points: one changes the
+\emph{structure of the targets and inputs} of the layers, the other the
+\emph{objective} that every layer optimizes.
 
 \paragraph{Aim of the thesis.}
 The aim is \emph{not} to solve dimensional collapse, but to point out this
-weakness, make it measurable, and show measures that counteract it within local
-training and improve the predictive performance (scope: Section~\ref{sec:scope}).
+weakness, make it measurable, and show two measures that counteract it within local
+training and improve the predictive performance, each on its own and in
+combination (scope: Section~\ref{sec:scope}).
 
 \section{Contributions}
 \label{sec:contributions}
 
-The thesis makes the following contributions.
+The thesis makes the following contributions. Contributions~A and~B are two
+distinct remedies of the same problem; each is presented so that it can be
+understood and evaluated without the other.
 
 \begin{enumerate}
     \item \emph{Diagnosis.} It argues that lazy depth and dimensional collapse
@@ -92,49 +101,58 @@ The thesis makes the following contributions.
           the collapse with depth for \gls{ff} on regression benchmarks
           (Sections~\ref{sec:greedy-representation-learning}
           and~\ref{sec:relevance-ff}).
-    \item \emph{Measures.} It derives requirements for a remedy that is
-          compatible with local training and presents two measures that meet
-          them: \emph{residual cascade targets}, which transfer the boosting
-          principle to the layers of a network, and \emph{input skip
+    \item \emph{Contribution~A: residual cascade targets and input skip
+          connections.} It derives requirements for a remedy that is
+          compatible with local training and presents two structural measures
+          that meet them: \emph{residual cascade targets}, which transfer the
+          boosting principle to the layers of a network, and \emph{input skip
           connections}, which keep information about the input available at
-          every depth (Sections~\ref{sec:alternatives} and~\ref{sec:solution}).
-    \item \emph{Realization.} It develops the \gls{rgl}, an \gls{ff} network for
+          every depth. They are applied to the scalar-error baseline and yield
+          \gls{ffresda} (Sections~\ref{sec:alternatives} and~\ref{sec:solution}).
+    \item \emph{Contribution~B: candidate-grid contrastive scoring with
+          population coding.} It develops the \gls{rglcore}, an \gls{ff} network for
           scalar regression that scores candidate target values by their
-          goodness, so that negative data arise from the candidates themselves
-          and the two measures become part of the architecture
-          (Chapter~\ref{chap:rgl}).
-    \item \emph{Evaluation.} It compares four methods (a network trained with
-          backpropagation and three \gls{ff} variants, from \gls{ffbase}
-          over \gls{ffresda} to the \gls{rgl}) and two ablations of the
-          \gls{rgl}, which remove the residual targets or the input skip
-          connections, on twelve tabular
-          datasets with fourteen targets and five seeds, with respect to error, lazy depth,
-          effective rank of the representations, and cost, including a
-          budget-aware comparison of error with training operations, updates,
-          inference and memory. The backpropagation reference uses the same
-          mini-batch size as the \gls{rgl}. The thesis also compares the
-          \gls{rgl} with the published results of the \gls{ffr}
-          (Chapter~\ref{chap:experiments}).
+          goodness, so that negative data arise from the candidates themselves.
+          Every layer is trained on the target itself with a softmax
+          cross-entropy over the candidates, a Gaussian population code, layer
+          normalization and mini-batch Adam (Chapter~\ref{chap:rgl}).
+    \item \emph{Evaluation.} It compares \gls{adambase}, \gls{ffbase}, \gls{ffresda}
+          and the \gls{rglcore} and their combination, the \gls{rgl}, which adds the
+          measures of Contribution~A to the \gls{rglcore}, together with the two intermediate variants
+          that add only the residual targets or only the input skip
+          connections ($2\times2$ design), on twelve tabular
+          datasets with fourteen targets and five seeds. It answers four
+          questions: whether Contribution~A works alone, whether Contribution~B
+          works alone, whether the two complement each other, and how both
+          compare with backpropagation in error, effective rank, lazy depth and
+          cost, including a budget-aware comparison of error with training
+          operations, updates, inference and memory. The backpropagation
+          reference uses the same mini-batch size as the candidate-scoring
+          variants. The thesis also compares both with the published
+          results of the \gls{ffr} (Chapter~\ref{chap:experiments}).
 \end{enumerate}
 
 \paragraph{Main findings.}
-Skip connections and residual cascade targets alone lower the mean squared error
-of the \gls{ff} baseline by about $21\,\%$ (geometric mean over $14$ targets,
-better on $12$), and the \gls{rgl}, in which the residual target is part of every
-layer's objective, by about $58\,\%$ (better on $11$). Inside the \gls{rgl},
-however, removing the input skip connections leaves the error unchanged, and
-removing the residual targets lowers it by about $18\,\%$, so that most of the
-gain of the \gls{rgl} comes from components that were not ablated, above all the
-candidate scoring, and the evidence for the two measures rests on the basic
-implementation. The effective rank of the layers of the \gls{rgl} hardly
-decreases with depth (layer 3 at $94\,\%$ of layer 1, against
-$56\,\%$ for \gls{ffresda} and $28\,\%$ for \gls{ffbase}), but the absolute rank
-stays low. The \gls{rgl} has $1.33$ times the mean squared error of
-backpropagation (about $15\,\%$ more \gls{rmse}) and closes about $75\,\%$ of the gap
-between \gls{ffbase} and backpropagation on a logarithmic scale; it needs about
-$4$ times the training operations of backpropagation, and its inference is
-about $25$ times more expensive than that of \gls{ffbase}. It is not better than the \gls{ffr} on the shared datasets
-(published numbers, different protocol).
+Contribution~A alone lowers the mean squared error of the \gls{ff} baseline by
+about $21\,\%$ (geometric mean over $14$ targets, better on $12$).
+Contribution~B alone lowers it by about $65\,\%$ (better on $13$) and closes
+about $92\,\%$ of the gap between \gls{ffbase} and backpropagation on a
+logarithmic scale, whereas Contribution~A closes about $20\,\%$. The two do not
+complement each other: adding the residual targets and the skip connections to
+the \gls{rglcore} raises its mean squared error by about $21\,\%$ (better on only
+$5$ of $14$ targets), mainly on the datasets with many inputs and nearly
+deterministic targets, and the skip connections alone leave it unchanged. Within
+the candidate-scoring architecture the two remedies are therefore substitutes,
+and the accuracy of the \gls{rgl} is not explained by the principles of
+Contribution~A. The \gls{rglcore} has $1.10$ times the mean squared error of
+backpropagation (the combined \gls{rgl} $1.33$ times); it needs about $3.2$ times
+the training operations of backpropagation ($4.3$ for the \gls{rgl}), and its
+inference is about $25$ times more expensive than that of \gls{ffbase}. The
+effective rank of the layers of the \gls{rgl} hardly decreases with depth (layer
+3 at $94\,\%$ of layer 1, against $56\,\%$ for \gls{ffresda} and $28\,\%$ for
+\gls{ffbase}), but the absolute rank stays low, and no such analysis exists for
+the \gls{rglcore}. Neither variant is better than the \gls{ffr} on the shared
+datasets (published numbers, different protocol).
 
 \section{Scope and Delimitation}
 \label{sec:scope}
@@ -148,15 +166,20 @@ limitations is in Section~\ref{sec:exp-discussion}.
           layers, and only \gls{ff} networks among forward-only networks.
     \item \emph{No solution of dimensional collapse.} The absolute effective
           rank stays low, and lazy depth is reduced, not eliminated.
-    \item \emph{No causal claim.} The error decreases and the collapse does not
-          grow with depth, but causality is not shown for the spectral rank.
-    \item \emph{Not ablated.} The ablations remove one of the two measures at a
-          time. The candidate-grid scoring, the Gaussian population code with
-          $16$ units, the layer normalization, and the softmax cross-entropy
-          objective of the \gls{rgl} are not ablated, so the gain of the
-          \gls{rgl} cannot be attributed to them or to the two measures.
+    \item \emph{No causal claim beyond Contribution~A.} The causal evidence for
+          the two structural measures rests on the comparison of \gls{ffbase}
+          and \gls{ffresda}. Inside the candidate-scoring architecture, the
+          error and the collapse are reduced, but causality is not shown for the
+          spectral rank.
+    \item \emph{Components of Contribution~B not ablated individually.} The
+          comparison of \gls{ffbase} with the \gls{rglcore} changes the
+          objective, the population code, the layer normalization, the optimizer
+          and the size of the update at once; the gain cannot be attributed to
+          one of them. The output rule also differs between the variants with and
+          without residual targets, and there is no layer-wise or spectral
+          analysis of the \gls{rglcore}.
     \item \emph{No claim of superiority} over backpropagation, the \gls{ffr}, or
-          other ways of applying the two measures.
+          other ways of applying the measures.
     \item \emph{Not covered.} Biological plausibility, dedicated hardware and
           wall-clock time.
 \end{itemize}
@@ -166,8 +189,9 @@ limitations is in Section~\ref{sec:exp-discussion}.
 
 Section~\ref{sec:notation-background} introduces notation and the \gls{ff}
 algorithm, Chapter~\ref{chap:limitations} analyzes why \gls{ff} is difficult to
-apply to regression and derives the two measures, Chapter~\ref{chap:rgl}
-realizes them in the \gls{rgl}, Chapter~\ref{chap:experiments} evaluates it, and
+apply to regression and presents Contribution~A, Chapter~\ref{chap:rgl}
+presents Contribution~B, the \gls{rglcore}, Chapter~\ref{chap:experiments}
+evaluates both alone and in combination (the \gls{rgl}), and
 Chapter~\ref{chap:conclusion} concludes. The appendices define mathematical
 helper functions (Appendix~\ref{AnhangA}) and give additional effective-rank
 results (Appendix~\ref{app:effective-rank}).

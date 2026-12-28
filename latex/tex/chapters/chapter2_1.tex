@@ -8,10 +8,15 @@ of greedy, layer-wise training. The first problem results from the design of \gl
 as a classification algorithm and concerns the data that is presented to the
 layers. The second problem results from the local training that defines \gls{ff} and
 concerns how the layers learn. Since it persists even if the first problem is
-solved, it is the main problem of this chapter and constrains which remedies
-are possible. The section closes with this conclusion in
-Section~\ref{sec:relevance-ff}, and Section~\ref{sec:alternatives} examines
-which existing approaches are compatible with it.
+solved, it is the main problem of this thesis and constrains which remedies
+are possible. The section first describes the first problem and the simplest
+way around it, the scalar-error baseline \gls{ffbase}
+(Sections~\ref{sec:classification-regression-problem} and~\ref{sec:ffbase}),
+then analyzes the second problem on this baseline
+(Section~\ref{sec:greedy-representation-learning}), and closes with the
+conclusion that lazy depth is a consequence of the greedy, local structure in
+Section~\ref{sec:relevance-ff}. Section~\ref{sec:alternatives} examines which
+existing approaches are compatible with this conclusion.
 
 \subsection{From Classification to Regression}
 \label{sec:classification-regression-problem}
@@ -51,6 +56,63 @@ state-of-the-art performance (Chapter~\ref{chap:rgl}). It is therefore unclear
 how the goodness-based mechanism can be transferred to unconstrained scalar
 targets without discretization, which motivates the investigation of \gls{ff}
 for regression in this thesis.
+
+Two ways of dealing with the missing negative data are pursued in this thesis.
+The simplest one drops the contrast between positive and negative data
+altogether and trains the layers with a scalar error
+(Section~\ref{sec:ffbase}). This is the baseline on which the problem of
+lazy depth is analyzed and on which Contribution~A is built. The second one
+keeps the contrast and constructs the negative data from a grid of candidate
+target values; it is Contribution~B and the subject of
+Chapter~\ref{chap:rgl}.
+
+\subsection{The Scalar-Error Baseline FF-Base}
+\label{sec:ffbase}
+
+\gls{ffbase} is the simplest \gls{ff} network for scalar regression that this
+thesis considers. No \gls{ff} implementation for regression is available as a
+reference (Hinton's \gls{ff} is a classification algorithm, and the code of the
+\gls{ffr} is not public), so \gls{ffbase} is a custom implementation. It keeps
+the defining elements of \gls{ff} that do not depend on negative data, namely a
+goodness function and strictly local weight updates, and it replaces the
+contrast between positive and negative data by a single scalar error.
+
+Consider a network with $L$ hidden layers of \gls{relu} units. The input of
+layer $l$ is the output of layer $l-1$ (for $l = 1$ the input $\mathbf{x}$),
+extended by a constant bias component and normalized to unit length by the L2
+norm (Section~\ref{sec:ff-layer-norm}); this input is denoted
+$\mathbf{u}^{(l)}$. The activity is $\mathbf{a}^{(l)} =
+\operatorname{ReLU}(\mathbf{W}^{(l)} \mathbf{u}^{(l)})$, and the goodness is
+the sum of the squared activities as in the original \gls{ff},
+$\mathcal{G}^{(l)} = \sum_j (a^{(l)}_j)^2$. The output of the network is a
+single linear neuron on the normalized activity $\mathbf{h}^{(L)}$ of the last
+layer,
+\begin{equation}
+    \label{eq:ffbase-output}
+    \hat{y} = \mathbf{w}^{\top} \mathbf{h}^{(L)} + b ,
+\end{equation}
+and its deviation from the target, the \emph{scalar error} $e = \hat{y} - y$,
+is the only quantity that is shared between the layers. Every layer is
+updated along the gradient of its own goodness, scaled by this error
+(Equation~\eqref{eq:ffbase-update}),
+\begin{equation}
+    \label{eq:ffbase-update}
+    \Delta \mathbf{W}^{(l)} = - \eta\, e\, \frac{\partial \mathcal{G}^{(l)}}{\partial \mathbf{W}^{(l)}} ,
+\end{equation}
+so that the goodness of a layer is lowered if the prediction is too high and
+raised if it is too low. The output neuron is trained with the delta rule
+$\Delta \mathbf{w} = - \eta_{\mathrm{out}}\, e\, \mathbf{h}^{(L)}$. The update
+of Equation~\eqref{eq:ffbase-update} is local in the sense of \gls{ff}: the
+derivative of the goodness depends only on the activity and the input of the
+layer, no derivative crosses a layer boundary, and the error $e$ is a single
+number that is broadcast to all layers and not a gradient. Chapter~\ref{chap:experiments}
+gives the learning rates and the clipping of the update that are used.
+
+\gls{ffbase} is a weak learner on purpose. The contrast of \gls{ff} is gone,
+and the objective of every layer is the same: to move its goodness in the
+direction that reduces the one global error. All layers therefore receive
+identical information about the target, and none has a task of its own; this
+is the setting in which the problem of the next subsection is analyzed.
 
 \subsection{Greedy Representation Learning}
 \label{sec:greedy-representation-learning}
@@ -139,10 +201,10 @@ once cannot be recovered.
 This effect is aggravated if the local objective is a squared-error regression
 loss on a linear read-out, as in forward-only regressors with a local
 prediction head per layer. It does not apply to the goodness objective of
-\gls{ff} or to the cross-entropy over candidate values of the \gls{rgl}
-(Chapter~\ref{chap:rgl}); for these objectives, the argument of this subsection
-is limited to the greedy structure and to the implicit regularization described
-below. With a linear read-out, the prediction depends on the representation
+\gls{ff} or to the cross-entropy over candidate values of
+Contribution~B (Chapter~\ref{chap:rgl}); for these objectives, the argument of
+this subsection is limited to the greedy structure and to the implicit
+regularization described below. With a linear read-out, the prediction depends on the representation
 only through its projection onto the single direction given by the read-out
 weights, so the gradient of the local error with respect to the representation
 is a multiple of this direction. The update therefore mainly strengthens the
@@ -259,7 +321,8 @@ either. L2 normalization and layer normalization
 every sample separately and cannot increase the rank of the matrix of
 representations, so the rank inequality above is unaffected. They can, however,
 change the covariance spectrum, so whether they weaken the collapse is an
-empirical question. In the trained networks of Chapter~\ref{chap:rgl}, layer
+empirical question. In the trained networks of the \gls{rgl}
+(Chapter~\ref{chap:experiments}), layer
 normalization raises the effective rank only slightly (by about one unit in the
 median) and leaves it far below the width of the first layer
 (Appendix~\ref{app:effective-rank-norm}).
@@ -289,7 +352,13 @@ this structure instead of only changing how negative data is generated. A
 remedy that delivers a global error signal to every layer would remove the
 cause but also the local training that defines \gls{ff}. Because the cause is
 shared by all forward-only networks, a remedy that works within the local
-structure is expected to benefit them as well. The next section identifies the
-approach that best meets this requirement, and Section~\ref{sec:solution}
-presents the measures, which are evaluated for networks trained with \gls{ff}
-in Chapter~\ref{chap:experiments}.
+structure is expected to benefit them as well. Two points of attack remain
+within the local structure. A remedy can change the \emph{structure and the
+targets} of the layers, i.e., what each layer predicts and what it sees, and
+leave the local objective as it is; this is Contribution~A, which the next
+section derives and Section~\ref{sec:solution} presents. Or it can change the
+\emph{local objective} itself, so that every layer solves a richer task than
+reducing a scalar error; this is Contribution~B of Chapter~\ref{chap:rgl}. The
+next section identifies the approach that best meets the requirements for the
+first, and both remedies are evaluated for networks trained with \gls{ff} in
+Chapter~\ref{chap:experiments}.

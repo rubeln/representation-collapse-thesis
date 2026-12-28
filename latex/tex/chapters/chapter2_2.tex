@@ -65,6 +65,8 @@ target value, avoid the discretization of the
 target~\parencite{Gustafsson2020}. They are trained end-to-end on a single
 global loss and do not address the layer-wise dynamics that cause lazy depth,
 so they are complementary to the boosting direction rather than a replacement.
+Scoring candidate values is, however, the starting point of Contribution~B
+(Chapter~\ref{chap:rgl}), which transfers it to locally trained layers.
 
 Two further lines of work are close to the approach pursued here.
 Cascade-Correlation~\parencite{Fahlman1990} grows a network one hidden unit at
@@ -73,16 +75,14 @@ is trained to covary with the residual error, and is frozen afterwards while the
 output weights are retrained. Residual targets, frozen predecessors and a
 connection of the input to every new unit are therefore already present there,
 and the two principles of Section~\ref{sec:solution} can be regarded as their
-counterparts for layers trained with \gls{ff}. The \gls{rgl} of
-Chapter~\ref{chap:rgl} differs in that it trains whole layers instead of single
-units with a goodness contrast rather than a covariance, has no trainable output
-layer (the prediction is read from the goodness landscape and the layer
-predictions are summed), and gives a layer only the representation of its
-predecessor and the input rather than the outputs of all earlier units. Local
+counterparts for layers trained with \gls{ff}. \gls{ffresda}
+(Section~\ref{sec:ffrct}) differs in that it trains whole layers instead of
+single units with a goodness update scaled by an error rather than a
+covariance, trains all layers simultaneously and freezes none, and gives a
+layer only the representation of its predecessor and the input rather than the
+outputs of all earlier units. Local
 layer-wise learning~\parencite{Nokland2019,Belilovsky2019} also trains every
 layer with its own local loss, but all layers share the same target through a
 local auxiliary head, so the targets of deeper layers do not depend on what the
-preceding layers have explained. The \gls{rgl} differs by the residual targets
-and input skip connections that address lazy depth, and by letting the candidate
-value enter the layer as an input, as the label does in \gls{ff}, instead of
-being predicted by an auxiliary head.
+preceding layers have explained. \gls{ffresda} differs by the residual targets
+and input skip connections that address lazy depth.
