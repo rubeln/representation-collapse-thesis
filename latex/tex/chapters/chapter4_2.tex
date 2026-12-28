@@ -62,7 +62,7 @@ $\mathrm{MSE}$ ratios.
     \end{tabular}
 \end{table}
 
-\paragraph{Enhancements of \acrshort{ff}.}
+\paragraph{Minimal test of the two principles.}
 \gls{ffresda} has a lower mean \gls{nrmse} than \gls{ffbase} ($0.516$ against
 $0.568$), an $\mathrm{MSE}$ ratio of $0.79$ (about $21\,\%$ lower), and is better
 on $12$ of $14$ targets (unchanged on Diabetes). The reduction exceeds the margin
@@ -71,10 +71,11 @@ Superconductivity, Concrete, Airfoil, Auto MPG, Machine Tool Wear, UJIIndoorLoc
 longitude); the only target on which \gls{ffresda} is worse is UJIIndoorLoc
 latitude (ratio $2.19$). Skip connections and residual cascade targets alone
 thus lower the error of \gls{ffbase} but leave most of the gap to
-\gls{adambase}. This is the minimal test of the two principles, and the
-mechanism claims of this thesis rest on it, since nothing else changes between
-the two methods.
+\gls{adambase}. This pair is the minimal test of the two principles: nothing else changes
+between the two methods, so all causal evidence for the principles in this thesis
+rests on it.
 
+\paragraph{Step to candidate scoring.}
 The \gls{rgl} lowers the error further. Its $\mathrm{MSE}$ is lower than that of
 \gls{ffbase} on $11$ of $14$ targets; the geometric mean ratio is $0.42$ (about
 $58\,\%$ lower, mean \gls{nrmse} $0.568 \to 0.417$), and relative to
@@ -90,31 +91,6 @@ UJIIndoorLoc latitude (ratio $1.81$), and worse than \gls{ffresda} on Diabetes
 objective, population code, normalization, optimizer), so its gain cannot be
 attributed to a single one; the ablations below isolate the two principles
 inside the \gls{rgl} but not the other components.
-
-\paragraph{Comparison with backpropagation.}
-\gls{adambase} receives a global error signal in every layer and, like the
-\gls{rgl}, is trained with mini-batches of $32$. Its mean
-\gls{nrmse} is $0.386$ against $0.417$ for the \gls{rgl}, and the $\mathrm{MSE}$ of
-the \gls{rgl} is $1.33$ times that of \gls{adambase} in the geometric mean
-($1.13$ in the median); for the \gls{nmae}, the factor is $1.04$.
-\gls{adambase} is better on the smooth targets: the $\mathrm{MSE}$ of the \gls{rgl}
-is $3.8$ times that of \gls{adambase} on Machine Tool Wear, $3.4$ times on
-UJIIndoorLoc longitude, $2.5$ times on its latitude, $1.9$ times on Airfoil, $1.4$ times
-on the cooling load and $1.2$ times on Bike Sharing, all beyond the margin. The \gls{rgl} has a lower $\mathrm{MSE}$ on $4$ of $14$
-targets (a lower \gls{nmae} on $6$), beyond the margin on the heating load ($0.62$) and on
-Wine Quality ($0.78$). On the remaining six targets (California Housing,
-Diabetes, Superconductivity, Concrete, Auto MPG, Appliances Energy) the
-difference is within the margin. With mini-batches of $32$, no seed of
-\gls{adambase} fails on a single target:
-its \gls{nrmse} lies between $0.13$ and $0.14$ over the five seeds on Machine Tool
-Wear and between $0.24$ and $0.38$ on UJIIndoorLoc latitude; the largest spread
-remains on Diabetes ($0.64$ to $1.01$). The \gls{rgl} does not reach
-backpropagation, but it closes about $75\,\%$ of the gap between \gls{ffbase}
-and \gls{adambase} on the logarithmic scale of the $\mathrm{MSE}$ ratio
-(Equation~\eqref{eq:exp-gap}; $3.16$ for \gls{ffbase}, $1.33$ for the
-\gls{rgl}; \gls{ffresda}: about $20\,\%$, Table~\ref{tab:exp-ladder}). No
-history of the test error over the epochs was recorded, so it is not known
-whether \gls{adambase} or the \gls{rgl} overfit in the last epochs.
 
 \begin{table}[htbp]
     \centering
@@ -151,7 +127,7 @@ whether \gls{adambase} or the \gls{rgl} overfit in the last epochs.
     \end{tabular}
 \end{table}
 
-\paragraph{Ablations of the RGL.}
+\paragraph{Ablations of the RGL: the principles do not carry its accuracy.}
 Table~\ref{tab:exp-ablation} lists the errors of \gls{rglnores} and
 \gls{rglnoskip}, and Table~\ref{tab:exp-ladder} their $\mathrm{MSE}$ ratios to the
 \gls{rgl}. Inside the \gls{rgl}, neither principle lowers the error. Without the
@@ -208,18 +184,63 @@ $0.386$; $\mathrm{MSE}$ ratio $1.09$, $93\,\%$ of the gap closed).
     \end{tabular}
 \end{table}
 
-What the ablations say about the \gls{rgl} is limited by their design
-(Section~\ref{sec:rgl-principles}). Both variants keep most of the gain of the
-\gls{rgl} over \gls{ffresda} (ratios $0.44$ and $0.53$ against $0.53$), so this gain
-does not come from either principle but from the components that were not
-ablated, i.e., the candidate scoring and the components that come with it. The
-experiment removes one principle at a time and says nothing about removing
-both. \gls{rglnores} also differs in its output rule (the mean instead of the sum
-of the layer predictions), so its result combines the removal of the target with
-that of the additive structure. The step from \gls{ffresda} to the \gls{rgl}
-therefore remains confounded for the remaining components. The evidence that the
-two principles lower the error rests on the basic implementation, where
-\gls{ffbase} $\to$ \gls{ffresda} lowers it by about a fifth, not on the \gls{rgl}.
+This is the central negative result of the ablations. Both variants keep most
+of the gain of the \gls{rgl} over \gls{ffresda} (ratios $0.44$ and $0.53$
+against $0.53$ for the \gls{rgl}), so this gain does not come from either
+principle but from the components that were not ablated: the candidate-grid
+scoring, the Gaussian population code, the layer normalization, the softmax
+cross-entropy objective and the optimizer. Two results are therefore separate:
+the two principles help the basic forward-only network, and the candidate
+scoring carries the bulk of the accuracy of the \gls{rgl}. The residual
+cascade targets even cost accuracy inside the \gls{rgl}.
+
+Two hypotheses, neither tested by the experiments, may explain why the removal
+of the residual targets helps. \emph{Implicit redundancy:} the cross-entropy over
+the candidates is a proper scoring rule, so each layer of \gls{rglnores} learns
+a complete regressor of $y$, and the mean of the $L$ layers behaves like an
+ensemble of predictors with lower variance, without needing a residual target to
+give a deeper layer a task of its own (Section~\ref{sec:rgl-principles}).
+\emph{Target stationarity:} \gls{rglnores} trains every layer on the fixed $y$,
+whereas a deeper layer of the \gls{rgl} is trained on a residual that moves every
+epoch while the layers below learn (Section~\ref{sec:rgl-procedure}). The
+datasets on which the removal helps most, Machine Tool Wear and UJIIndoorLoc,
+are those with $151$ and $520$ inputs, an observation that fits either
+explanation and does not separate them.
+
+The ablations have limits. They remove one principle at a time and say nothing
+about removing both. \gls{rglnores} also changes the output rule (the mean
+instead of the sum of the layer predictions), so its result combines the
+removal of the target with that of the additive structure. The step from
+\gls{ffresda} to the \gls{rgl} therefore remains confounded for the components
+that were not ablated. The evidence that the two principles lower the error
+rests on the basic implementation, where \gls{ffbase} $\to$ \gls{ffresda}
+lowers it by about a fifth, not on the \gls{rgl}.
+
+\paragraph{Comparison with mini-batch Adam-Base.}
+\gls{adambase} receives a global error signal in every layer and, like the
+\gls{rgl}, is trained with mini-batches of $32$. Its mean
+\gls{nrmse} is $0.386$ against $0.417$ for the \gls{rgl} and $0.389$ for
+\gls{rglnores}, and the $\mathrm{MSE}$ of
+the \gls{rgl} is $1.33$ times that of \gls{adambase} in the geometric mean
+($1.13$ in the median); for the \gls{nmae}, the factor is $1.04$.
+\gls{adambase} is better on the smooth targets: the $\mathrm{MSE}$ of the \gls{rgl}
+is $3.8$ times that of \gls{adambase} on Machine Tool Wear, $3.4$ times on
+UJIIndoorLoc longitude, $2.5$ times on its latitude, $1.9$ times on Airfoil, $1.4$ times
+on the cooling load and $1.2$ times on Bike Sharing, all beyond the margin. The \gls{rgl} has a lower $\mathrm{MSE}$ on $4$ of $14$
+targets (a lower \gls{nmae} on $6$), beyond the margin on the heating load ($0.62$) and on
+Wine Quality ($0.78$). On the remaining six targets (California Housing,
+Diabetes, Superconductivity, Concrete, Auto MPG, Appliances Energy) the
+difference is within the margin. With mini-batches of $32$, no seed of
+\gls{adambase} fails on a single target:
+its \gls{nrmse} lies between $0.13$ and $0.14$ over the five seeds on Machine Tool
+Wear and between $0.24$ and $0.38$ on UJIIndoorLoc latitude; the largest spread
+remains on Diabetes ($0.64$ to $1.01$). The \gls{rgl} does not reach
+backpropagation, but it closes about $75\,\%$ of the gap between \gls{ffbase}
+and \gls{adambase} on the logarithmic scale of the $\mathrm{MSE}$ ratio
+(Equation~\eqref{eq:exp-gap}; $3.16$ for \gls{ffbase}, $1.33$ for the
+\gls{rgl}; \gls{ffresda}: about $20\,\%$, Table~\ref{tab:exp-ladder}). No
+history of the test error over the epochs was recorded, so it is not known
+whether \gls{adambase} or the \gls{rgl} overfit in the last epochs.
 
 \paragraph{Overall ranking.}
 Within the \gls{ff} family, the ordering \gls{rgl} $<$ \gls{ffresda} $<$
@@ -246,7 +267,7 @@ subsection concern the \gls{rgl} as a whole.
 
 Figure~\ref{fig:exp-error-ratio} shows $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ for
 all methods and targets, and Figure~\ref{fig:exp-depth-collapse}\,(b) condenses it to
-one point per target and method. The median is $0.88$ for \gls{ffbase} and $1.05$ for
+one point per target and method. The median is $0.88$ for \gls{ffbase} and $1.04$ for
 \gls{ffresda}. For \gls{ffresda}, the deeper layers remove only about $4\,\%$ of the error of layer
 1 in the median, and the ratio stays below $1.4$ on every target. For \gls{ffbase}, the ratio is below $1$
 on $9$ of $14$ targets, i.e., a linear probe on layer 1 is better than the output of the
@@ -308,9 +329,11 @@ still decrease from layer 1 to layer 2 on several targets (e.g., heating load, A
 \gls{adambase} shows the opposite of lazy depth on most targets: the median is
 $2.16$, the ratio exceeds $1.5$ on $8$ targets, and the deeper layers remove
 $54\,\%$ of the error of the layer-1 probe in the median (the \gls{rgl}:
-$6\,\%$). Since a probe on an untrained layer 1 is a weak reference, this is an
-upper bound, but backpropagation uses the depth that forward-only schemes leave
-largely unused. It does not on Diabetes and Wine Quality ($0.78$ and $0.70$).
+$6\,\%$). The reference is a linear probe on layer 1 and therefore a restricted
+predictor, so the share is an upper bound; still, backpropagation uses the depth
+that forward-only schemes leave largely unused. It does not on Diabetes and Wine
+Quality ($0.78$ and $0.70$). As shown below, the effective rank of \gls{adambase}
+nevertheless falls with depth.
 
 \paragraph{Spectra.}
 Table~\ref{tab:exp-spectrum} and Figure~\ref{fig:exp-depth-collapse}\,(a) give the
@@ -333,13 +356,16 @@ for \gls{ffbase} and from $10.4$ and $6.2$ to $8.8$ and $5.3$ for
 \gls{adambase}. For \gls{ffresda} and the \gls{rgl}, the change in layer 3 is
 small ($-4\,\%$ and $-5\,\%$). The rank of layer 1 falls for all four methods.
 
-A low and decreasing effective rank is not sufficient for lazy depth:
-\gls{adambase} has a decreasing effective rank ($12.1$, $8.8$, $5.3$, falling
-further than that of \gls{ffresda}) but no lazy
-depth on most targets (median ratio $2.16$), whereas \gls{ffbase} and
-\gls{ffresda} show both. Layers before a scalar output may need few directions,
-so the effective rank says whether the collapse grows with depth, not whether
-the layers are useful.
+A low and decreasing effective rank neither causes nor predicts lazy depth, so
+the two phenomena are separable. \gls{adambase} has a decreasing effective rank
+($12.1$, $8.8$, $5.3$; $L_3/L_1 = 0.44$, falling further than \gls{ffresda} with
+$0.56$) but no lazy depth on most targets (median ratio $2.16$), whereas
+\gls{ffbase} and \gls{ffresda} show lazy depth. A plausible reason is that the
+global gradient couples the weights upstream and downstream, so that a layer
+with few directions is still used by the layers after it; this is not tested
+here. Layers before a scalar output may also need few directions. The effective
+rank thus says whether the collapse grows with depth, not whether the layers are
+useful.
 
 Figure~\ref{fig:exp-spectrum} shows the spectra on Concrete, where the
 \gls{rgl} lowers the error clearly (\gls{nrmse} $0.338$ against $0.577$ for
@@ -465,22 +491,26 @@ in the median (between $3.0$ and $6.5$ over the targets) and $4.3$ times
     \end{tabular}
 \end{table}
 
-\paragraph{Error per budget.}
-\gls{ffresda} lowers the $\mathrm{MSE}$ of \gls{ffbase} by $21\,\%$ for $22\,\%$
-more training operations; the \gls{rgl} lowers it by $58\,\%$ for $6.2$ times the
-operations. Relative to \gls{adambase}, no forward-only method is on the
-efficient frontier of error and training operations: \gls{adambase} reaches a
-median \gls{nrmse} of $0.306$ with $12.5$ GFLOPs, whereas the \gls{rgl} needs
-$4.3$ times these operations for $0.338$, and \gls{ffbase} and \gls{ffresda}
-need similar operations for $0.56$ and $0.52$. Within the \gls{ff} family,
-\gls{ffbase} is the cheapest, \gls{ffresda} lowers the error at little extra
-cost, and \gls{rglnores} reaches the lowest error. The default \gls{rgl} is not
-on this frontier: \gls{rglnores} has a lower error with about $19\,\%$ fewer
-training operations and the same inference cost, and \gls{rglnoskip} has the
-same error ($\mathrm{MSE}$ ratio $0.99$) with about $11\,\%$ fewer training
-operations and about $4\,\%$ fewer inference operations. The principles are thus not paid for by a gain at equal cost: they
-add training operations without lowering the error of the \gls{rgl}, although
-they add structure (the additive decomposition of Section~\ref{sec:rgl-residual}).
+\paragraph{Error per budget (Pareto view).}
+A method is on the frontier of error and training operations if no other method
+has both a lower error and fewer operations. \emph{Global frontier:}
+\gls{adambase} dominates every \gls{ff} variant, with a median \gls{nrmse} of
+$0.306$ at $12.5$ GFLOPs and $6.7$ kFLOPs of inference; the \gls{rgl} needs
+$4.3$ times these training operations for $0.338$, and \gls{ffbase} and
+\gls{ffresda} need similar operations as \gls{adambase} for $0.56$ and $0.52$.
+\emph{Frontier within the \gls{ff} family:} \gls{ffbase} is the cheapest,
+\gls{ffresda} lowers its $\mathrm{MSE}$ by $21\,\%$ for $22\,\%$ more training
+operations, and \gls{rglnores} has the lowest error ($0.324$ at $35.4$ GFLOPs,
+$4.7$ times \gls{ffbase}). The default \gls{rgl} lowers the $\mathrm{MSE}$ of
+\gls{ffbase} by $58\,\%$ for $6.2$ times the operations, but it is dominated by
+\gls{rglnores}: higher error ($0.338$) although \gls{rglnores} needs about
+$19\,\%$ fewer training operations (geometric mean over the targets) and has the
+same inference cost. \gls{rglnoskip} has about the same error
+as the \gls{rgl} ($\mathrm{MSE}$ ratio $0.99$) with about $11\,\%$ fewer
+training operations and about $4\,\%$ fewer inference operations. The
+principles are thus not paid for by a gain at equal cost: inside the \gls{rgl}
+they add training operations without lowering the error, although they add
+structure (the additive decomposition of Section~\ref{sec:rgl-residual}).
 Wall-clock time was not measured, so the \glspl{flop} only indicate the order of
 the training times.
 

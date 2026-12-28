@@ -86,6 +86,9 @@ local goodness classifier:
   ensemble of the ``L`` depth-wise predictions).  ``noresidual_readout="last"``
   uses the final layer's readout ``r_L`` only.  ``depth_profile`` truncates the
   same way (mean of the first ``l`` readouts, or the ``l``-th readout).
+* ``residual=False, skip=False`` (**RGL-NoResidual-NoSkip**): both of the above at once.  Every layer is trained on
+  ``y`` and sees only the previous layer's LayerNorm output (``ctx_dim(l) = hidden[l-1]``); the network output is the
+  same mean of the layer readouts as in RGL-NoResidual.
 """
 
 from __future__ import annotations
@@ -100,6 +103,7 @@ VARIANTS = {
     "rgl": (True, True),  # the main method
     "noresidual": (False, True),  # RGL-NoResidual
     "noskip": (True, False),  # RGL-NoSkip
+    "noresidual_noskip": (False, False),  # RGL-NoResidual-NoSkip: both ablations at once
 }
 NORESIDUAL_READOUTS = ("mean", "last")
 

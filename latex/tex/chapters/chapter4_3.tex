@@ -206,8 +206,8 @@ $30.0\,\mu$m of the \gls{rgl}. The \gls{rgl} uses a one-hot target on the neares
 encourages the ordinal structure only by the smoothness of the population code
 (Section~\ref{sec:rgl-negatives}), so that a soft target is a candidate for an
 improvement of the \gls{rgl} that this thesis does not test. (iv) \gls{rglnores},
-which trains every layer on the target $y$ itself, as \gls{ffr} does, reaches
-$20.4\,\mu$m, much closer to \gls{ffr} than the \gls{rgl} with the residual targets;
+which trains every layer on the target $y$ itself, as \gls{ffr} does, lowers the \gls{rmse} from
+$30.0$ to $20.4\,\mu$m (UJIIndoorLoc: $0.100 \to 0.071$), roughly halving the gap to \gls{ffr} on both datasets;
 the \gls{ffr} predicts the complete target in every layer, and the residual
 cascade of the \gls{rgl} may thus work against the near-duplicate regime. This is
 one dataset and a hypothesis.

@@ -21,9 +21,9 @@ its result depends on each of the two principles. Five questions are addressed.
           from \gls{ffbase} over \gls{ffresda} to the \gls{rgl}, and how does
           the \gls{rgl} compare with a network trained by backpropagation with
           mini-batches (Section~\ref{sec:exp-performance})?
-    \item Do the two principles still matter inside the \gls{rgl}, i.e., what
-          happens if the residual cascade targets or the input skip connections
-          are removed from it (Section~\ref{sec:exp-performance})?
+    \item Do residual cascade targets and input skip connections remain
+          necessary for predictive performance inside the \gls{rgl}, as tested by
+          single-component ablations (Section~\ref{sec:exp-performance})?
     \item Does the \gls{rgl} reduce lazy depth and dimensional collapse, the
           problems that motivated it (Section~\ref{sec:exp-depth})?
     \item What does the \gls{rgl} cost in computation and memory, and what does
@@ -39,21 +39,26 @@ Chapter~\ref{chap:conclusion}.
 Chapter~\ref{chap:limitations} concluded that lazy depth and dimensional
 collapse result from the greedy, local training and not from \gls{ff} as such,
 so a remedy within this structure is expected to help. The claim is tested at
-three levels within the \gls{ff} family and one comparison with the literature.
-\gls{ffresda} is the minimal realization of the remedy (input skip connections
-and residual cascade targets added to \gls{ffbase}, nothing else), so its
-comparison with \gls{ffbase} is the core test of the principles alone. The
-\gls{rgl} is the only strict Forward-Forward algorithm of the three; it shows
-how far the error can be lowered if the residual target is part of a
-contrastive objective, i.e., the potential of the idea. Since the step from
-\gls{ffresda} to the \gls{rgl} changes several components at once, two
-ablations of the \gls{rgl} itself, \gls{rglnores} and \gls{rglnoskip}, test
-whether the two principles still contribute inside it. \gls{adambase} serves as
-the reference with a global error signal in every layer, trained with the same
-mini-batch size as the \gls{rgl}, and the \gls{rgl} is not expected to
-outperform it. Finally, the \gls{rgl} is compared with the published results of
-the \gls{ffr} (Section~\ref{sec:exp-ffr}). Whether the remedy helps forward-only
-networks other than \gls{ff} networks is not tested
+three levels within the \gls{ff} family and one comparison with the literature,
+and the \gls{ff} methods have two separate roles.
+\begin{itemize}
+    \item \gls{ffbase} $\to$ \gls{ffresda} is the \emph{clean, minimal test of the
+          two principles}: input skip connections and residual cascade targets
+          are added to \gls{ffbase} and nothing else changes, so the effect
+          can be attributed to them.
+    \item The \gls{rgl} and its ablations \gls{rglnores} and \gls{rglnoskip} test
+          whether the two principles \emph{still drive the performance} once
+          candidate-grid scoring, the population code, layer normalization and
+          Adam are introduced. The \gls{rgl} is the only strict Forward-Forward
+          algorithm of the three and shows how far the error can be lowered;
+          since the step from \gls{ffresda} to the \gls{rgl} changes several
+          components at once, the ablations remove one principle at a time.
+\end{itemize}
+\gls{adambase} serves as the reference with a global error signal in every
+layer, trained with the same mini-batch size as the \gls{rgl}, and the \gls{rgl}
+is not expected to outperform it. Finally, the \gls{rgl} is compared with the
+published results of the \gls{ffr} (Section~\ref{sec:exp-ffr}). Whether the
+remedy helps forward-only networks other than \gls{ff} networks is not tested
 (Section~\ref{sec:exp-discussion}).
 
 \input{chapters/chapter4_1}

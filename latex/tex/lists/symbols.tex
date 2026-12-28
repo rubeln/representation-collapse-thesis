@@ -278,7 +278,7 @@
 
 \newglossaryentry{symb:iota}{name=\ensuremath{\iota},
 	sort={i04},
-	description={Index of the positive candidate, i.e., the grid candidate nearest to the residual target, $\iota^{(l)}(t^{(l)})$},
+	description={Index of the positive candidate, i.e., the grid candidate nearest to the target of the layer, $\iota^{(l)}(t^{(l)})$},
 	unit={},
 	type=symbolslist}
 
@@ -471,7 +471,7 @@
 
 \newglossaryentry{symb:varpi}{name=\ensuremath{\boldsymbol{\varpi}},
 	sort={p06},
-	description={One-hot distribution over the grid that encodes the positive candidate of a residual target, $\boldsymbol{\varpi} \in \mathbb{R}^{M}$, entries $\varpi_m$; $\varpi_{i,m} = \varpi_m(t^{(l)}_i)$ for sample $i$},
+	description={One-hot distribution over the grid that encodes the positive candidate of the target of a layer, $\boldsymbol{\varpi} \in \mathbb{R}^{M}$, entries $\varpi_m$; $\varpi_{i,m} = \varpi_m(t^{(l)}_i)$ for sample $i$},
 	unit={},
 	type=symbolslist}
 
@@ -503,7 +503,7 @@
 % --- r
 \newglossaryentry{symb:rl}{name=\ensuremath{r},
 	sort={r01},
-	description={Local prediction of layer $l$ (mean of the grid candidates under $\mathbf{p}$)},
+	description={Local prediction of layer $l$ (Chapter 2: output of the linear head of the layer; Chapter 3: mean of the grid candidates under $\mathbf{p}$)},
 	unit={},
 	type=symbolslist}
 
@@ -595,13 +595,13 @@
 
 \newglossaryentry{symb:tl}{name=\ensuremath{t^{(l)}},
 	sort={t02},
-	description={Residual target of layer $l$},
+	description={Target of layer $l$ ($t^{(l)} = y$ in the RGL-Core; residual target, i.e., the part of $y$ that the layers below have not explained, with residual cascade targets)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:ttilde}{name=\ensuremath{\tilde{t}^{(l)}},
 	sort={t03},
-	description={Residual target of layer $l$ restricted to the candidate range},
+	description={Target of layer $l$ restricted to the candidate range},
 	unit={},
 	type=symbolslist}
 
@@ -626,7 +626,7 @@
 % --- u
 \newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}},
 	sort={u01},
-	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}^{(1)} = \mathbf{x}$, $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)}; \mathbf{x}]$ for $l > 1$)},
+	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}^{(1)} = \mathbf{x}$ and $\mathbf{u}^{(l)} = \mathbf{h}^{(l-1)}$ for $l > 1$ in the RGL-Core; $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)}; \mathbf{x}]$ with input skip connections)},
 	unit={},
 	type=symbolslist}
 
@@ -726,7 +726,7 @@
 
 \newglossaryentry{symb:yhatk}{name=\ensuremath{\hat{y}^{(k)}},
 	sort={y05},
-	description={Prediction of the cascade truncated after layer $k$},
+	description={Prediction of the network truncated after layer $k$ (sum of the first $k$ local predictions with residual cascade targets, mean of the first $k$ without)},
 	unit={},
 	type=symbolslist}
 

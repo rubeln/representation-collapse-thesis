@@ -25,12 +25,14 @@ Controls (all off by default, they do not change the main method)
 ``--variant noresidual``  RGL-NoResidual: every layer is trained on ``y`` instead of the residual cascade target,
                      output = mean of the layer readouts (``--noresidual-readout last``: final layer's readout).
 ``--variant noskip``      RGL-NoSkip: layers > 1 get only the previous layer's output, not the raw input ``x``.
+``--variant noresidual_noskip``  RGL-NoResidual-NoSkip: both of the above at once (no residual targets, no raw input).
 The ablations fit on the whole training portion like the main method.  Each combination writes its own files
 (``<tag>_forward_forward[_<variant>][_val][_s<seed>].pkl``, performance row with that ``mode``) next to the main
 method's and never overwrites them, see ``model.variant_mode``.
 
 Output:
-  trained_models/<tag>_<mode>.pkl       (<mode> = forward_forward, ..._noresidual, ..._noskip, forward_forward_val)
+  trained_models/<tag>_<mode>.pkl       (<mode> = forward_forward, ..._noresidual, ..._noskip, ..._noresidual_noskip,
+                                         forward_forward_val)
   results/<tag>_training.png   (goodness landscape of layer 1 + depth profile)
   performance/                 (FLOPs / memory, see perf_tracker.py)
 
@@ -39,6 +41,7 @@ Usage:
     python3 train.py --datasets Diabetes,Airfoil --epochs 60
     python3 train.py --seeds 3 --val-split
     python3 train.py --seeds 3 --variant noresidual
+    python3 train.py --seeds 3 --variant noresidual_noskip
 """
 
 from __future__ import annotations
@@ -361,7 +364,8 @@ def parse_args():
         choices=sorted(VARIANTS),
         default="rgl",
         help="rgl = main method; noresidual = every layer trained on y (RGL-NoResidual); "
-        "noskip = layers > 1 without the raw input (RGL-NoSkip)",
+        "noskip = layers > 1 without the raw input (RGL-NoSkip); noresidual_noskip = both "
+        "(RGL-NoResidual-NoSkip)",
     )
     ap.add_argument(
         "--val-split",
@@ -375,7 +379,7 @@ def parse_args():
         dest="noresidual_readout",
         choices=NORESIDUAL_READOUTS,
         default="mean",
-        help="--variant noresidual only: network output = mean of the layer readouts (default) "
+        help="--variant noresidual / noresidual_noskip only: network output = mean of the layer readouts (default) "
         "or the final layer's readout",
     )
     cfg = ap.parse_args()
