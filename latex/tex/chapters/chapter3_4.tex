@@ -1,14 +1,11 @@
 \section{Readout, Aggregation and Inference}
 \label{sec:rgl-cascade}
 
-Contrastive training yields a goodness landscape but not yet a prediction. The
-prediction of a layer is therefore read out from its landscape
-(Section~\ref{sec:rgl-readout}), the predictions of the layers are aggregated
-into the output of the network (Section~\ref{sec:rgl-aggregation}), all layers
-are trained simultaneously (Section~\ref{sec:rgl-procedure}), and all layers
-contribute to the prediction (Section~\ref{sec:rgl-inference}). The section
-ends with a summary of the \gls{rglcore} and the bridge to the evaluation
-(Section~\ref{sec:rgl-bridge}).
+Contrastive training yields a goodness landscape but not yet a prediction. This
+section reads out the prediction of a layer (Section~\ref{sec:rgl-readout}),
+aggregates the layers (Section~\ref{sec:rgl-aggregation}), summarizes the training
+(Section~\ref{sec:rgl-procedure}) and inference (Section~\ref{sec:rgl-inference}), and
+ends with the bridge to the evaluation (Section~\ref{sec:rgl-bridge}).
 
 \subsection{Readout by Candidate Scoring}
 \label{sec:rgl-readout}
@@ -26,15 +23,12 @@ the mean of the candidates under this distribution,
 \end{equation}
 This is the continuous counterpart of Hinton's rule of trying every
 label~\parencite{hinton2022forward}, except that the goodness values of all
-candidates are combined instead of selecting the best one~\parencite{Rothe2016}.
-The mean is used because it minimizes the expected squared error under the
-distribution~\parencite{Hastie2009}, whereas the mode does not if the
-distribution is broad or multimodal, and because the maximum locates the peak
-only up to the resolution $\Delta^{(l)}$ and jumps when the landscape changes
-slightly, whereas the mean depends continuously on the goodness values. By
-Section~\ref{sec:rgl-proper}, a layer that attains the minimizer of its
-objective thus approximates the conditional expectation of the target up to
-$\Delta^{(l)}/2$.
+candidates are combined instead of selecting the best one~\parencite{Rothe2016}. The
+mean minimizes the expected squared error under the
+distribution~\parencite{Hastie2009}, whereas the mode does not for a broad or
+multimodal distribution and jumps when the landscape changes slightly. By
+Section~\ref{sec:rgl-proper}, a layer that attains the minimizer of its objective
+approximates the conditional expectation of the target up to $\Delta^{(l)}/2$.
 
 The evaluation of the grid is inexpensive. By
 Equation~\eqref{eq:rgl-preactivation}, the pre-activation for $v^{(l)}_m$ is the
@@ -47,139 +41,106 @@ product with the context block and $M$ element-wise passes over the units.
 \subsection{Aggregation of the Layers}
 \label{sec:rgl-aggregation}
 
-In the \gls{rglcore}, every layer is trained on the same target $y$, so that
-every layer is a complete regressor of $y$ that differs from the others only in
-what it sees: layer 1 sees the input, and a deeper layer sees the
-representation that its predecessor has formed from it. There is no
-decomposition of the target, and no layer is responsible for what another has
-left unexplained. Since all $L$ local predictions $r^{(1)}, \ldots, r^{(L)}$
-estimate the same quantity, summing them would count $y$ $L$ times, and the
-output of the network is their mean,
+In the \gls{rglcore}, every layer is trained on the same target $y$ and is thus a
+complete regressor of $y$ that differs from the others only in what it sees;
+there is no decomposition of the target. Since all $L$ local predictions estimate
+the same quantity, summing them would count $y$ $L$ times, and the output is
+their mean,
 \begin{equation}
     \label{eq:rgl-prediction}
     \hat{y}(\mathbf{x}) = \frac{1}{L} \sum_{l=1}^{L} r^{(l)}(\mathbf{x}).
 \end{equation}
 The network is thus an ensemble of $L$ depth-wise predictors that share their
-lower layers. The mean of predictors whose errors are not perfectly correlated
-has a lower variance than the single predictors~\parencite{Hastie2009}. The
-truncated network $\hat{y}^{(k)}(\mathbf{x}) = \frac{1}{k}\sum_{l=1}^{k}
-r^{(l)}(\mathbf{x})$, the mean of the first $k$ layers, is the depth profile of
-the network and can be computed afterwards on held-out data; it does not alter
-the network. There is no guarantee that the error decreases with every layer
-or that additional layers help on unseen data~\parencite{Hastie2009}, and the
-\gls{rglcore} contains no mechanism that decides on this: every layer is trained
-for a fixed number of epochs, and the prediction uses all layers.
+lower layers, and the mean of predictors with not perfectly correlated errors has
+a lower variance than the single ones~\parencite{Hastie2009}. The truncated mean of
+the first $k$ layers, $\hat{y}^{(k)} = \frac{1}{k}\sum_{l=1}^{k} r^{(l)}$, is the
+depth profile of the network and can be computed afterwards on held-out data. There
+is no guarantee that additional layers help on unseen data~\parencite{Hastie2009}, and
+the \gls{rglcore} contains no mechanism that decides on this.
 
 \paragraph{Why a complete regressor per layer.}
-The role of the \gls{rglcore} in the argument of this thesis is that of a
-remedy at the level of the objective. In \gls{ffbase}, a layer can satisfy its
-objective without a task that depends on the target: the single scalar error
-moves the goodness of every layer in the same direction, and a layer is
-rewarded for the few directions that suffice for this
-(Section~\ref{sec:greedy-representation-learning}). In the \gls{rglcore}, each
-layer solves a richer task. The cross-entropy over the candidates is a proper
-scoring rule, and a layer that ignores its context incurs a penalty
-(Section~\ref{sec:rgl-proper}); a layer is therefore pushed to represent the
-distribution of the target given its input and not only a direction in which a
-scalar can be reduced. That this prevents the collapse of the representations,
-or that deeper layers are used better, is a plausible reading of the objective
-but not a result of this chapter. The \gls{rglcore} contains no mechanism that
-assigns a deeper layer a task different from that of the first, and the
-normalization of Equation~\eqref{eq:rgl-hand-over} does not restore a lost
-direction (Section~\ref{sec:relevance-ff}). What the experiments of
-Chapter~\ref{chap:experiments} measure for the \gls{rglcore} is the error and
-the cost.
+The \gls{rglcore} is a remedy at the level of the objective. In \gls{ffbase}, a
+layer can satisfy its objective without a task that depends on the target: the
+single scalar error moves the goodness of every layer in the same direction
+(Section~\ref{sec:greedy-representation-learning}). In the \gls{rglcore}, each layer
+solves a richer task: the cross-entropy over the candidates is a proper scoring
+rule, and a layer that ignores its context incurs a penalty
+(Section~\ref{sec:rgl-proper}), so that it is pushed to represent the distribution of
+the target given its input and not only one direction. That this prevents the
+collapse or makes deeper layers more useful is a plausible reading of the
+objective but not a result of this chapter: the \gls{rglcore} assigns a deeper
+layer no task different from that of the first, and the normalization of
+Equation~\eqref{eq:rgl-hand-over} does not restore a lost direction
+(Section~\ref{sec:relevance-ff}). Chapter~\ref{chap:experiments} measures its error
+and cost.
 
 \subsection{Training Procedure}
 \label{sec:rgl-procedure}
 
-The layers depend on each other only from lower to higher: the context of a
-layer comes from the layers below it, never from those above. The
-training exploits this by updating all layers in the same loop instead of
-training them one after another~\parencite{NIPS2006}. In every step, the layers
-are visited in order with their current weights; layer $l$ first computes its
-loss and gradient and the context that layer $l+1$ needs, and is then
-updated. All weights are determined on the fit set, and no step requires a
-backward pass across a layer boundary.
-\begin{enumerate}
-    \item Standardize the data and split it into fit and test set
-          (Section~\ref{sec:rgl-preprocessing}). No validation set is held out.
-    \item Fit the candidate range and grid to the target $y$ on the fit set
-          (Equations~\eqref{eq:rgl-range} and~\eqref{eq:rgl-grid}), which is the
-          same for every layer, initialize the weights of all $L$ layers, and
-          construct the population code of the grid candidates
-          (Section~\ref{sec:rgl-bump}).
-    \item For each of the $E$ epochs: shuffle the fit set and, for each
-          mini-batch, set $\mathbf{u}^{(1)} = \mathbf{x}$ and visit the layers
-          $l = 1,\ldots,L$:
-          \begin{enumerate}
-              \item Evaluate the goodness of the grid, the distribution
-                    $\mathbf{p}^{(l)}$, the loss
-                    (Equation~\eqref{eq:rgl-loss}) with the positive
-                    candidate nearest to $y$, and the gradient
-                    (Equation~\eqref{eq:rgl-grad-w}).
-              \item If $l < L$, compute from the same forward pass the
-                    context $\mathbf{u}^{(l+1)}$
-                    (Equations~\eqref{eq:rgl-hand-over}
-                    and~\eqref{eq:rgl-context}).
-              \item Update $\mathbf{W}^{(l)}$ with Adam.
-          \end{enumerate}
-    \item The weights after the last epoch are the weights of the network; no
-          epoch, layer or depth is selected.
-\end{enumerate}
+The context of a layer comes from the layers below it, never from those above,
+so all layers are updated in the same loop instead of one after
+another~\parencite{NIPS2006}; no step requires a backward pass across a layer
+boundary. Figure~\ref{fig:rgl-algorithm} summarizes the training.
 
-\paragraph{Moving context.}
-Because the layers below keep learning, the context of a deeper layer is not
-stationary. In the first epochs, the layers below are poor, so that the
-representation that they hand over carries little that is useful; as they
-improve, the task of the deeper layer changes with its input. Since a layer is
-trained on a context that it cannot influence but that depends on the weights
-below it, the optimum of Section~\ref{sec:rgl-proper} is not guaranteed to be
-approached, and the procedure is simply run for the fixed number of epochs.
+\begin{figure}[htbp]
+    \centering
+    \fbox{\begin{minipage}{0.96\textwidth}
+        \small
+        \textbf{Input:} fit set $\mathcal{D}_{\mathrm{fit}}$, widths $n^{(l)}$, $M$, $K$, $\chi$, $B$, $E$, $\eta$.\\
+        1.\ Standardize the data (Section~\ref{sec:rgl-preprocessing}); fit range and grid to $y$
+        (Equations~\eqref{eq:rgl-range}, \eqref{eq:rgl-grid}); encode the grid
+        (Section~\ref{sec:rgl-bump}); initialize all $L$ layers.\\
+        2.\ \textbf{for} each of the $E$ epochs: shuffle $\mathcal{D}_{\mathrm{fit}}$;\\
+        3.\ \quad \textbf{for} each mini-batch: set $\mathbf{u}^{(1)} = \mathbf{x}$;\\
+        4.\ \quad\quad \textbf{for} $l = 1,\ldots,L$:\\
+        5.\ \quad\quad\quad evaluate goodness on the grid, $\mathbf{p}^{(l)}$, the loss
+        (Equation~\eqref{eq:rgl-loss}) with the positive candidate nearest to $y$, and the gradient
+        (Equation~\eqref{eq:rgl-grad-w});\\
+        6.\ \quad\quad\quad if $l < L$: form $\mathbf{u}^{(l+1)}$ from the same forward pass
+        (Equations~\eqref{eq:rgl-hand-over}, \eqref{eq:rgl-context});\\
+        7.\ \quad\quad\quad update $\mathbf{W}^{(l)}$ with Adam.\\
+        8.\ The weights after the last epoch are the network; no epoch, layer or depth is selected.
+    \end{minipage}}
+    \caption{Training algorithm of the \gls{rglcore}.}
+    \label{fig:rgl-algorithm}
+\end{figure}
+
+The context of a deeper layer is not stationary, because the layers below keep
+learning: in the first epochs they hand over little that is useful, and as they
+improve, the task of the deeper layer changes. The optimum of
+Section~\ref{sec:rgl-proper} is therefore not guaranteed to be approached, and the
+procedure is simply run for the fixed number of epochs.
 
 \subsection{Inference}
 \label{sec:rgl-inference}
 
-After the last epoch, the network is complete. The depth $L$ is fixed before
-training by the layer widths and not selected; since a deeper layer may fit
-noise of the fit set~\parencite{Hastie2009}, the prediction nevertheless uses
-all layers.
-
-The prediction for a new input $\mathbf{x}$ is obtained by a single forward
-sweep through the $L$ layers. In each layer, the candidate-free
-pre-activation is computed from the context, the goodness is evaluated on the
-candidate grid, and the local prediction $r^{(l)}(\mathbf{x})$
-is read out by Equation~\eqref{eq:rgl-local-prediction}. The context of the next
-layer is formed from the same candidate-free pre-activation. The prediction is
-the mean of Equation~\eqref{eq:rgl-prediction}, which is transformed back to the
-original scale as described in
-Section~\ref{sec:rgl-preprocessing}. The true target is not used at inference,
-and the candidates only scan the landscape, so train-time and test-time
-computations use the same comparison. The price of this procedure is the
-inference cost: the goodness of every layer is evaluated for all $M$
-candidates, which is compared with the other methods in
+The depth $L$ is fixed before training by the layer widths and not selected, and
+the prediction uses all layers. For a new input $\mathbf{x}$, a single forward
+sweep computes in each layer the candidate-free pre-activation from the context,
+evaluates the goodness on the grid, and reads out $r^{(l)}(\mathbf{x})$ by
+Equation~\eqref{eq:rgl-local-prediction}; the context of the next layer is formed
+from the same pre-activation. The prediction is the mean of
+Equation~\eqref{eq:rgl-prediction}, transformed back to the original scale
+(Section~\ref{sec:rgl-preprocessing}). The true target is not used at inference.
+The price is the inference cost: the goodness of every layer is evaluated for
+all $M$ candidates, which is compared with the other methods in
 Section~\ref{sec:exp-cost}.
 
-\subsection{The RGL-Core as a Standalone Method and the Bridge to the Evaluation}
+\subsection{Bridge to the Evaluation}
 \label{sec:rgl-bridge}
 
-The \gls{rglcore} is complete as it stands. It consists of the Gaussian
-population code with $K = 16$ components, the grid of $M = 41$ candidates with
-the contrast of all other candidates and the softmax cross-entropy as the
-objective of every layer, layer normalization of the representation that is
-handed on, and mini-batch Adam; every layer is trained on $y$ and the layer
-predictions are averaged. It contains neither of the two measures of
-Contribution~A. What distinguishes it from the methods of Chapter~\ref{chap:limitations} is its
-objective: unlike in \gls{ffbase}, every layer is trained with a
-proper scoring rule over candidate values, and unlike in \gls{ffresda}, every layer
-solves the complete regression problem and is not asked to explain only what
-its predecessors left over.
+The \gls{rglcore} consists of the Gaussian population code with $K = 16$ components,
+the grid of $M = 41$ candidates with the softmax cross-entropy as the objective of
+every layer, layer normalization of the handed-over representation, and
+mini-batch Adam; every layer is trained on $y$ and the layer predictions are
+averaged. It contains neither measure of Contribution~A. Unlike in \gls{ffbase},
+every layer is trained with a proper scoring rule over candidate values, and
+unlike in \gls{ffresda}, every layer solves the complete regression problem.
 
 In Chapter~\ref{chap:experiments}, we evaluate the \gls{rglcore} on its own and
 test whether combining it with Contribution~A's residual cascade targets and
 input skip connections, which yields the combined \gls{rgl}, provides
 complementary gains. The layer-indexed notation of this chapter is chosen so
-that the combination changes only the target of a layer, which becomes the
-residual of its predecessors, the context, which receives the input in
-addition, and the aggregation, which becomes a sum
+that the combination changes only the target of a layer, the context, which
+receives the input in addition, and the aggregation, which becomes a sum
 (Section~\ref{sec:exp-rgl}).

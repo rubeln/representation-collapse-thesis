@@ -1,12 +1,11 @@
 \section{Experimental Settings}
 \label{sec:exp-settings}
 
-This section describes the datasets, the compared methods and the protocol under
-which all results of this chapter are obtained. All networks have three hidden
-layers of $64$, $32$ and $16$ units and are trained for $200$ epochs on the
-entire training portion of a dataset. No method
-selects weights, epochs or depth on held-out data: all use the weights of the
-last epoch and all layers.
+This section describes the datasets, the methods and the protocol. All networks
+have three hidden layers of $64$, $32$ and $16$ units and are trained for $200$
+epochs on the entire training portion; no method selects weights, epochs or
+depth on held-out data, and all use the weights of the last epoch and all
+layers.
 
 \subsection{Datasets}
 \label{sec:exp-datasets}
@@ -21,16 +20,14 @@ Machine Tool Wear and UJIIndoorLoc are also part of the evaluation of the
 \gls{ffr} (Section~\ref{sec:exp-ffr}).
 
 \paragraph{UJIIndoorLoc.}
-Eleven datasets are split randomly (Section~\ref{sec:exp-protocol}).
-UJIIndoorLoc follows the protocol of its authors: the training file trains, and
-the validation file ($1111$ samples from other measurement sessions) is the
-fixed test set, so seeds change only the initialization and the sample order. The value $100$ (access point not
-detected) is replaced by $-105$. As in the evaluation of the \gls{ffr}, the
+UJIIndoorLoc follows the protocol of its authors: the training file trains and
+the validation file ($1111$ samples from other sessions) is the fixed test set,
+so seeds change only the initialization and sample order. The value $100$
+(access point not detected) is replaced by $-105$, and as in the \gls{ffr}, the
 coordinates are scaled to $[0, 1]$ with the minimum and range of the training
-file, so errors are first relative to the coordinate range (a value of $0.05$
-means $5\,\%$ of the range) and are converted to the standardized scale for the
-aggregates by multiplication with the ratio of the range to the standard
-deviation of the training target (Section~\ref{sec:exp-protocol}).
+file; errors are converted to the standardized scale for the aggregates by the
+ratio of the range to the standard deviation of the training target
+(Section~\ref{sec:exp-protocol}). The other eleven datasets are split randomly.
 
 \begin{table}[htbp]
     \centering
@@ -211,31 +208,17 @@ their own local update rule instead of Adam. The hyperparameters were fixed
 during the development of each method and not tuned per dataset.
 
 \paragraph{Prediction error.}
-The trained network predicts the test portion, and the prediction is transformed
-back to the unit of the target with the mean and the standard deviation $\tau_y$
-of the training portion. For the aggregates over the seeds, the mean of the
-errors in this unit is divided by the $\tau_y$ of the first seed, which differs
-between the splits by about $1\,\%$ (Section~\ref{sec:exp-ffr-comparability}). With the errors $e_i = \hat{y}_i - y_i$ of the
-$n_{\mathrm{test}}$ test samples in this unit, the errors of the complete network
-with $L=3$ hidden layers are
-\begin{equation}
-    \label{eq:exp-errors}
-    \mathrm{RMSE} = \sqrt{\frac{1}{n_{\mathrm{test}}} \sum_{i=1}^{n_{\mathrm{test}}} e_i^2},
-    \qquad
-    \mathrm{MAE} = \frac{1}{n_{\mathrm{test}}} \sum_{i=1}^{n_{\mathrm{test}}} |e_i| ,
-\end{equation}
-and their normalized versions
-\begin{equation}
-    \label{eq:exp-normalized}
-    \mathrm{nRMSE} = \frac{\mathrm{RMSE}}{\tau_y}, \qquad
-    \mathrm{nMAE} = \frac{\mathrm{MAE}}{\tau_y} .
-\end{equation}
-The \gls{nrmse} is the \gls{rmse} on the standardized scale, and its square is
-the \gls{mse} of the standardized target (Appendix~\ref{app:statistics}).
-Predicting the training mean gives an \gls{nrmse} of about $1$. The \gls{nmae}
-is normalized in the same way. For UJIIndoorLoc, $\tau_y$ is the standard
-deviation of the training target, to which the errors relative to the range are
-converted (Section~\ref{sec:exp-datasets}).
+The prediction on the test portion is transformed back to the unit of the target
+with the mean and standard deviation $\tau_y$ of the training portion. With the
+errors $e_i = \hat{y}_i - y_i$ of the $n_{\mathrm{test}}$ test samples,
+$\mathrm{RMSE} = \sqrt{n_{\mathrm{test}}^{-1} \sum_i e_i^2}$ and
+$\mathrm{MAE} = n_{\mathrm{test}}^{-1} \sum_i |e_i|$, and the normalized versions
+are $\mathrm{nRMSE} = \mathrm{RMSE}/\tau_y$ and $\mathrm{nMAE} = \mathrm{MAE}/\tau_y$.
+The \gls{nrmse} is the \gls{rmse} on the standardized scale, its square is the
+\gls{mse} of the standardized target (Appendix~\ref{app:statistics}), and
+predicting the training mean gives about $1$. For aggregates over the seeds, the
+mean error is divided by the $\tau_y$ of the first seed, which differs between
+splits by about $1\,\%$ (Section~\ref{sec:exp-ffr-comparability}).
 
 \paragraph{Aggregation.}
 Per target, \gls{nrmse} and \gls{nmae} are the mean over the seeds. Across

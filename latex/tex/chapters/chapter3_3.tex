@@ -61,59 +61,85 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
     \label{fig:rgl-softmax-onehot}
 \end{figure}
 
-Figure~\ref{fig:rgl-softmax-onehot} shows the one-hot target and the
-distribution $\mathbf{p}^{(l)}$ for the sample with the median readout error
-among the in-range samples that were held out for this illustration, of a model
-trained on the Diabetes
-Progression dataset~\parencite{Efron2004}. The distribution is nearly flat
-after initialization and the first epoch and concentrated on a narrower region
-of the grid after training. The readout of this distribution is the local
-prediction of the layer (Section~\ref{sec:rgl-readout}).
+Figure~\ref{fig:rgl-softmax-onehot} shows that the distribution $\mathbf{p}^{(l)}$,
+nearly flat after initialization and the first epoch, concentrates on a narrow
+region of the grid after training (Diabetes Progression~\parencite{Efron2004}); its
+readout is the local prediction of the layer (Section~\ref{sec:rgl-readout}).
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}
-        \begin{axis}[
-                name=ff, width=0.47\textwidth, height=5cm,
-                title={(a) \acrshort{ff} with threshold $\theta$},
-                xlabel={goodness $\mathcal{G}$}, ylabel={loss},
-                domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
-                xtick={1}, xticklabels={$\theta$},
-                legend style={font=\scriptsize, at={(0.5,-0.32)}, anchor=north},
-                grid=major, grid style={gray!25},
-            ]
-            \addplot[thick, blue] {ln(1+exp(1-x))};
-            \addlegendentry{positive}
-            \addplot[thick, red, dashed] {ln(1+exp(x-1))};
-            \addlegendentry{negative}
-        \end{axis}
-        \begin{axis}[
-                at={(ff.east)}, anchor=west, xshift=1.2cm,
-                width=0.47\textwidth, height=5cm,
-                title={(b) Symmetric loss},
-                xlabel={$\mathcal{G}^{-} - \mathcal{G}^{+}$},
-                domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
-                legend style={font=\scriptsize, at={(0.5,-0.32)}, anchor=north},
-                grid=major, grid style={gray!25},
-            ]
-            \addplot[thick, blue] {ln(1+exp(x))};
-            \addlegendentry{$\chi = 1$}
-            \addplot[thick, orange!80!black, dashed] {ln(1+exp(2*x))};
-            \addlegendentry{$\chi = 2$}
-        \end{axis}
-    \end{tikzpicture}
-    \caption{Loss of a pair with a single negative candidate. $\mathcal{G}^{+}$ and
-        $\mathcal{G}^{-}$ denote the goodness of the positive and of the negative
-        datum with sample data. (a) The \acrshort{ff} loss evaluates the positive and the negative
-        datum separately against the threshold $\theta$ and thus depends on the absolute
-        level of the goodness. (b) The symmetric loss depends only on the difference
-        $\mathcal{G}^{-} - \mathcal{G}^{+}$ of the two goodness values; the sharpness $\chi$ steepens it.}
+    \begin{minipage}[t]{0.60\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                    name=ff, width=0.56\linewidth, height=4.4cm,
+                    title={\footnotesize (a) \acrshort{ff}, threshold $\theta$},
+                    xlabel={goodness $\mathcal{G}$}, ylabel={loss},
+                    domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
+                    xtick={1}, xticklabels={$\theta$},
+                    legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
+                    grid=major, grid style={gray!25},
+                ]
+                \addplot[thick, blue] {ln(1+exp(1-x))};
+                \addlegendentry{positive}
+                \addplot[thick, red, dashed] {ln(1+exp(x-1))};
+                \addlegendentry{negative}
+            \end{axis}
+            \begin{axis}[
+                    at={(ff.east)}, anchor=west, xshift=0.9cm,
+                    width=0.56\linewidth, height=4.4cm,
+                    title={\footnotesize (b) Symmetric loss},
+                    xlabel={$\mathcal{G}^{-} - \mathcal{G}^{+}$},
+                    domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
+                    legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
+                    grid=major, grid style={gray!25},
+                ]
+                \addplot[thick, blue] {ln(1+exp(x))};
+                \addlegendentry{$\chi = 1$}
+                \addplot[thick, orange!80!black, dashed] {ln(1+exp(2*x))};
+                \addlegendentry{$\chi = 2$}
+            \end{axis}
+        \end{tikzpicture}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.37\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                    width=\linewidth, height=4.4cm,
+                    title={\footnotesize (c) Sharpness $\chi$},
+                    ybar, bar width=2pt, enlargelimits=0.04,
+                    xlabel={candidate $m$}, ylabel={$p^{(l)}_m$},
+                    xmin=0.5, xmax=15.5, ymin=0, xtick distance=4,
+                    legend style={font=\tiny, legend columns=2, at={(0.5,-0.4)}, anchor=north},
+                    grid=major, grid style={gray!25},
+                ]
+                \addplot[fill=blue!30, draw=none] coordinates {(1,0.0550) (2,0.0582) (3,0.0631) (4,0.0696) (5,0.0767) (6,0.0825) (7,0.0847) (8,0.0825) (9,0.0767) (10,0.0696) (11,0.0631) (12,0.0582) (13,0.0550) (14,0.0531) (15,0.0521)};
+                \addlegendentry{$\chi=0.5$}
+                \addplot[fill=blue!55, draw=none] coordinates {(1,0.0262) (2,0.0330) (3,0.0455) (4,0.0673) (5,0.0993) (6,0.1327) (7,0.1479) (8,0.1327) (9,0.0993) (10,0.0673) (11,0.0455) (12,0.0330) (13,0.0262) (14,0.0228) (15,0.0212)};
+                \addlegendentry{$\chi=2$}
+                \addplot[fill=blue!80!black, draw=none] coordinates {(1,0.0004) (2,0.0009) (3,0.0032) (4,0.0153) (5,0.0721) (6,0.2305) (7,0.3551) (8,0.2305) (9,0.0721) (10,0.0153) (11,0.0032) (12,0.0009) (13,0.0004) (14,0.0002) (15,0.0001)};
+                \addlegendentry{$\chi=8$}
+                \addplot[fill=black, draw=none] coordinates {(1,0.0000) (2,0.0000) (3,0.0000) (4,0.0000) (5,0.0013) (6,0.1306) (7,0.7363) (8,0.1306) (9,0.0013) (10,0.0000) (11,0.0000) (12,0.0000) (13,0.0000) (14,0.0000) (15,0.0000)};
+                \addlegendentry{$\chi=32$}
+            \end{axis}
+        \end{tikzpicture}
+    \end{minipage}
+    \caption{(a, b) Loss of a pair with a single negative candidate;
+        $\mathcal{G}^{+}$ and $\mathcal{G}^{-}$ denote the goodness of the positive
+        and the negative datum. (a) The \acrshort{ff} loss evaluates both
+        separately against the threshold $\theta$ and thus depends on the absolute
+        level of the goodness. (b) The symmetric loss depends only on
+        $\mathcal{G}^{-} - \mathcal{G}^{+}$; the sharpness $\chi$ steepens it.
+        (c) Distribution $\mathbf{p}^{(l)}$ for the same goodness values (a bump
+        around $m=7$, $\mathcal{G}^{(l)}_m = \exp(-(m-7)^2/18)$) and different
+        sharpness $\chi$.}
     \label{fig:rgl-loss-comparison}
 \end{figure}
 
 \paragraph{Relation to the loss of \acrshort{ff}.}
 The loss takes the place of the threshold-based loss of the original \gls{ff}, and
-Figure~\ref{fig:rgl-loss-comparison} contrasts the two forms. With $\iota =
+Figure~\ref{fig:rgl-loss-comparison}\,(a, b) contrasts the two forms. With $\iota =
     \iota^{(l)}(t^{(l)}_i)$ the index of the positive candidate, the loss can be
 written as
 \begin{equation}
@@ -134,61 +160,26 @@ be chosen. These are the differences that the readout evaluates at inference
 (Section~\ref{sec:rgl-readout}).
 
 \paragraph{Delimitation from related formulations.}
-The \gls{rglcore} keeps the defining properties of \gls{ff} named at the beginning
-of this chapter: squared-activity goodness, contrast between positive and
-negative data of the same input, and local training without a backward error
-signal~\parencite{hinton2022forward}. It differs in three respects: a layer
-evaluates the goodness of $M$ candidates per input instead of two data in two
-forward passes (inexpensive owing to the factorization of
-Section~\ref{sec:rgl-readout}), there is no threshold, and the negatives are
-all other grid candidates rather than sampled. Each layer can also be read as a
-locally trained energy-based model with the negative goodness as
-energy~\parencite{Gustafsson2020}, or as a local cross-entropy classifier over
-the grid cells~\parencite{Nokland2019}; unlike the latter, however, the candidate
-is an input of the layer and the scores are its own goodness values, so no
-auxiliary output weights exist. Whether the \gls{rglcore} is still \gls{ff} depends
-on the definition: it is a different method if \gls{ff} means the
-threshold-based loss on two forward passes, and an instance of it if \gls{ff}
-means goodness, positive--negative contrast and local learning. This thesis uses
-the second understanding.
-
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}
-        \begin{axis}[
-                width=0.85\textwidth, height=5cm,
-                ybar, bar width=3pt, enlargelimits=0.04,
-                xlabel={candidate $m$}, ylabel={$p^{(l)}_m$},
-                xmin=0.5, xmax=15.5, ymin=0, xtick distance=2,
-                legend style={font=\scriptsize, legend columns=4, at={(0.5,1.05)}, anchor=south},
-                grid=major, grid style={gray!25},
-            ]
-            \addplot[fill=blue!30, draw=none] coordinates {(1,0.0550) (2,0.0582) (3,0.0631) (4,0.0696) (5,0.0767) (6,0.0825) (7,0.0847) (8,0.0825) (9,0.0767) (10,0.0696) (11,0.0631) (12,0.0582) (13,0.0550) (14,0.0531) (15,0.0521)};
-            \addlegendentry{$\chi=0.5$}
-            \addplot[fill=blue!55, draw=none] coordinates {(1,0.0262) (2,0.0330) (3,0.0455) (4,0.0673) (5,0.0993) (6,0.1327) (7,0.1479) (8,0.1327) (9,0.0993) (10,0.0673) (11,0.0455) (12,0.0330) (13,0.0262) (14,0.0228) (15,0.0212)};
-            \addlegendentry{$\chi=2$}
-            \addplot[fill=blue!80!black, draw=none] coordinates {(1,0.0004) (2,0.0009) (3,0.0032) (4,0.0153) (5,0.0721) (6,0.2305) (7,0.3551) (8,0.2305) (9,0.0721) (10,0.0153) (11,0.0032) (12,0.0009) (13,0.0004) (14,0.0002) (15,0.0001)};
-            \addlegendentry{$\chi=8$}
-            \addplot[fill=black, draw=none] coordinates {(1,0.0000) (2,0.0000) (3,0.0000) (4,0.0000) (5,0.0013) (6,0.1306) (7,0.7363) (8,0.1306) (9,0.0013) (10,0.0000) (11,0.0000) (12,0.0000) (13,0.0000) (14,0.0000) (15,0.0000)};
-            \addlegendentry{$\chi=32$}
-        \end{axis}
-    \end{tikzpicture}
-    \caption{Distribution $\mathbf{p}^{(l)}$ for the same goodness values (a bump around
-        $m=7$, $\mathcal{G}^{(l)}_m = \exp(-(m-7)^2/18)$) and different sharpness
-        $\chi$. A larger $\chi$ concentrates the distribution on the candidate
-        with the highest goodness.}
-    \label{fig:rgl-sharpness}
-\end{figure}
+The \gls{rglcore} keeps the defining properties of \gls{ff}: squared-activity
+goodness, contrast between positive and negative data of the same input, and
+local training~\parencite{hinton2022forward}. It evaluates the goodness of $M$
+candidates per input instead of two data in two forward passes (inexpensive owing
+to the factorization of Section~\ref{sec:rgl-readout}), has no threshold, and uses
+all other grid candidates as negatives. Each layer can be read as a locally
+trained energy-based model with the negative goodness as
+energy~\parencite{Gustafsson2020} or as a local cross-entropy classifier over the
+grid cells~\parencite{Nokland2019}, except that the candidate is an input of the
+layer and no auxiliary output weights exist. Whether it is still \gls{ff} depends
+on the definition; this thesis understands \gls{ff} as goodness, positive--negative
+contrast and local learning.
 
 \paragraph{Role of the sharpness.}
 The goodness has no fixed scale, whereas the softmax is sensitive to it. The
-sharpness $\chi$ therefore scales the goodness values before the softmax and
-controls how strongly differences between candidates are rewarded. A larger
-$\chi$ concentrates $\mathbf{p}^{(l)}$ around the candidate with the highest
-goodness~\parencite{Ackley1985} (Figure~\ref{fig:rgl-sharpness}), and for $\chi
-    \to \infty$ the readout of Section~\ref{sec:rgl-readout} converges to the
-selection of this candidate. Since the goodness has a data-dependent scale,
-$\chi$ and the scale of the weights jointly determine the sharpness.
+sharpness $\chi$ scales the goodness values and controls how strongly differences
+between candidates are rewarded; a larger $\chi$ concentrates $\mathbf{p}^{(l)}$
+around the candidate with the highest goodness~\parencite{Ackley1985}
+(Figure~\ref{fig:rgl-loss-comparison}\,(c)), and for $\chi \to \infty$ the readout of
+Section~\ref{sec:rgl-readout} converges to the selection of this candidate.
 
 \subsection{Population Optimum of the Objective}
 \label{sec:rgl-proper}
@@ -281,73 +272,40 @@ its own goodness. The context $\mathbf{u}^{(l)}$
 is produced by the layer below with its current weights, and the
 layer treats it as a constant (stop-gradient), as it does the grid and the target. No derivative is propagated into
 earlier layers, and no quantity of later layers is required. The update is
-therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}. A training step evaluates all $M$ candidates for every sample, but as in the
-readout (Section~\ref{sec:rgl-readout}) the candidate-free term
-$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ is computed once per sample
-and the candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}}
-\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ once per step for all candidates. A step
-therefore costs about $B\, n^{(l)} d^{(l)} + M K n^{(l)}$ multiply-adds in
-matrix products plus $B\, M\, n^{(l)}$ element-wise operations, instead of
-$B\, M\, n^{(l)} (d^{(l)} + K)$ multiply-adds, and the memory is dominated by
-the $B \times M \times n^{(l)}$ array of activities. As a measurement, training
-the three layers on Diabetes Progression ($M = 41$, $B = 32$, widths $64$, $32$,
-$16$, $E = 200$) requires about $4.5\cdot10^{9}$ floating-point operations,
-including the evaluation of the test portion (a matrix product counts $2k$ operations per
-output entry of inner dimension $k$, any other operation one per element).
+therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}. A training step evaluates all $M$ candidates for every sample; the candidate-free
+term is computed once per sample, which keeps the cost of a step linear in $M$.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{img/rgl/fig_rgl_gradient_signal.pdf}
-    \caption{Local gradient signal of layer 1 for one training sample after epoch 1.
-        Setting: $M = 41$, $\chi = 4$, $B = 32$, Diabetes Progression dataset.
-        (a) Softmax distribution $p^{(l)}_{i,m}$, (b) one-hot target $\varpi^{(l)}_{i,m}$, and
-        (c) the gradient $\partial \ell^{(l)}_i/\partial \mathcal{G}^{(l)}_{i,m} = \chi(p^{(l)}_{i,m} - \varpi^{(l)}_{i,m})$
-        with respect to the goodness of each candidate.}
-    \label{fig:rgl-gradient-signal}
-\end{figure}
-
-Figure~\ref{fig:rgl-gradient-signal} illustrates Equation~\eqref{eq:rgl-dL}:
-the positive candidate receives a large negative gradient and every negative
+Equation~\eqref{eq:rgl-dL} gives the following signal: the positive candidate receives a large negative gradient and every negative
 candidate a small positive one proportional to its probability.
 
 \subsection{Optimization}
 \label{sec:rgl-optimization}
 
-The gradient of the preceding subsection is applied in a training loop that
-updates all layers together. The loop starts with the initialization of the
-weights of every layer and then repeats the sequence of loss,
-gradient and update for $E$ epochs. The weights are
-initialized from a normal distribution with variance $2 / (d^{(l)} +
-    K)$~\parencite{He2015}, which was derived for \gls{relu} units and keeps the scale of
-the activities, and thus of the goodness, from growing or vanishing at the
-beginning. In every epoch, the fit set is shuffled and processed in
-mini-batches of size $B$~\parencite{Bottou2018}. Mini-batches are used because
-a step evaluates all $M$ candidates of every sample, so that processing the
-whole fit set at once would be costly, and the shuffling prevents that the
-updates depend on the order of the samples. An incomplete final batch is
-dropped, so that an epoch consists of $\lfloor n_{\mathrm{fit}} / B \rfloor$ (Appendix~\ref{app:elementary})
-steps with batches of equal size. In every step, the layers are visited in the
-order $l = 1,\ldots,L$ with their current weights: layer $l$ evaluates the
-goodness of the grid, the loss and the gradient, forms from the same forward
-pass the context of layer $l+1$
-(Section~\ref{sec:rgl-hand-over}), and is then updated, so that the context of
-layer $l+1$ stems from the weights of layer $l$ before its update
-in this step. The parameters are updated with the Adam
-optimizer \parencite{Kingma2015}, which scales the step of every parameter by
-estimates of the moments of its gradient and thereby requires little tuning for
-gradients of different scale, as they occur here due to the data-dependent
-scale of the goodness. Its moment estimates are maintained separately for every
-layer. Mini-batch Adam is the optimization component of Contribution~B: the
-loss of the layer is smooth in the weights, so that a standard adaptive
-optimizer can be applied to it directly. The learning rate $\eta$ is constant, and
-neither a regularization of the weights nor a clipping of the gradient is
+The gradient is applied in a loop that updates all layers together for $E$
+epochs. The weights are initialized from a normal distribution with variance
+$2 / (d^{(l)} + K)$~\parencite{He2015}, which was derived for \gls{relu} units and
+keeps the scale of the activities from growing or vanishing at the beginning. In
+every epoch, the fit set is shuffled and processed in mini-batches of size
+$B$~\parencite{Bottou2018}, which is needed because a step evaluates all $M$ candidates
+of every sample; an incomplete final batch is dropped, so that an epoch has
+$\lfloor n_{\mathrm{fit}} / B \rfloor$ steps (Appendix~\ref{app:elementary}). In every
+step, the layers are visited in the order $l = 1,\ldots,L$: layer $l$ evaluates
+the goodness of the grid, the loss and the gradient, forms from the same forward
+pass the context of layer $l+1$ (Section~\ref{sec:rgl-hand-over}), and is then
+updated, so that the context of layer $l+1$ stems from the weights of layer $l$
+before its update. The parameters are updated with Adam~\parencite{Kingma2015},
+which scales the step of every parameter by estimates of the moments of its
+gradient and thereby requires little tuning for the data-dependent scale of the
+goodness; its moments are maintained separately for every layer. Mini-batch Adam
+is the optimization component of Contribution~B. The learning rate $\eta$ is
+constant, and neither regularization of the weights nor gradient clipping is
 applied.
 
 \paragraph{Fixed number of epochs.}
-The training is deliberately kept simple. The number of epochs $E$
-is fixed in advance and is the same for every layer, and the weights after the
-last epoch are the weights of the layer; no layer is frozen before that
-(Section~\ref{sec:rgl-procedure}). Only the fit set enters the training, and
-nothing is selected on held-out data. The \gls{rglcore} of this chapter thereby consists of the population code,
-the contrastive scoring of candidate values, the layer normalization and
-mini-batch Adam, and it does not rely on further training enhancements.
+The training is deliberately simple. The number of epochs $E$ is fixed in advance
+and the same for every layer, the weights after the last epoch are kept, and no
+layer is frozen before that (Section~\ref{sec:rgl-procedure}). Only the fit set
+enters the training, and nothing is selected on held-out data, so that no
+validation set is held out. The \gls{rglcore} thereby consists of the population
+code, the contrastive scoring, the layer normalization and mini-batch Adam, and
+relies on no further training enhancements.

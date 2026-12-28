@@ -1,59 +1,40 @@
 \section{Counteracting Lazy Depth in Local Training (Contribution A)}
 \label{sec:solution}
 
-Section~\ref{sec:problem} identified lazy depth as the reason for the early
-plateau of the training error in greedy, local training and traced it to two
-causes. First, every layer optimizes only its own objective and therefore has
-no incentive to provide information that is useful exclusively for subsequent
-layers. Second, information that a layer discards cannot be recovered by the
-subsequent layers, since these only receive its output.
-Section~\ref{sec:alternatives} identified the boosting principle as the most
-suitable direction, since it addresses this problem within local training. This
-section presents the two measures of Contribution~A that follow from these
-findings. \emph{Residual cascade targets} transfer the boosting principle to the
-layers of a network and thereby make every layer relevant for the final
-prediction without a global error signal, and \emph{input skip connections}
-prevent information about the input from being lost along the layers. Both
-measures are first introduced as principles for layers with a local prediction
-and then applied to the scalar-error baseline \gls{ffbase} of
-Section~\ref{sec:ffbase}, which yields \gls{ffresda}
-(Section~\ref{sec:ffrct}). They change nothing about the local objective of the
-layers, which is why they form a structural remedy that is independent of how
-the objective is chosen.
+Section~\ref{sec:problem} traced lazy depth to two causes: every layer optimizes
+only its own objective and has no incentive to provide information useful
+only to subsequent layers, and information that a layer discards cannot be
+recovered by them. This section presents the two measures of Contribution~A that
+follow from the boosting direction of Section~\ref{sec:alternatives}.
+\emph{Residual cascade targets} transfer the boosting principle to the layers
+and keep every layer relevant without a global error signal, and \emph{input skip
+connections} keep information about the input from being lost along the layers.
+Both are introduced as principles for layers with a local prediction and then
+applied to \gls{ffbase} of Section~\ref{sec:ffbase}, which yields \gls{ffresda}
+(Section~\ref{sec:ffrct}). They leave the local objective untouched, so they form
+a structural remedy independent of how the objective is chosen.
 
 \subsection{Residual Cascade Targets}
 \label{sec:residual-cascade-targets}
 
-In backpropagation, the error of the output is propagated to all layers, such
-that each layer is rewarded for contributing to the final prediction. In local
-training, this global instance is absent, which changes the nature of the
-training substantially. Every layer must still contribute its own share to the
-final prediction, but its training signal may only be computed from quantities
-that are available at this layer. A solution thus requires a local training
-target that keeps deeper layers relevant for the final prediction, although
-they would otherwise lose their relevance because of lazy depth.
+In local training, the global error signal of backpropagation is absent, so the
+training signal of a layer may only be computed from quantities available at
+this layer. A solution requires a local target that keeps deeper layers
+relevant, although they would otherwise lose it through lazy depth.
 
 \paragraph{Relation to boosting and to other variants.}
 Fitting each component of an additive model to the residual of the preceding
-ones is the principle of boosting \parencite{Friedman2001,Buehlmann2007}, which
-builds on the boosting principle identified in
-Section~\ref{sec:boosting-direction}. In contrast to boosting, the components
-are not trained one after another but simultaneously from a single forward
-sweep, and every layer additionally passes its representation on to the next
-layer. The variant presented here is not the only possible realization of
-residual cascade targets. Any scheme in which the target of a layer depends on
-what the preceding layers have already explained makes deeper layers
-significant to the final prediction in the same way.
-
-Such a scheme can be applied to improve other variants of forward-only neural
-networks and is also the basis of the most recent \gls{ff} approach to regression by
-Liu et al.~\parencite{Liu2026}. In their approach, each layer is divided into
-bins that output a high goodness for a certain range of target values, and the
-subsequent layer repeats this principle for finer intervals. The deeper layers
-thus refine the prediction of the preceding layers and cannot become
-irrelevant, as it is the case for the \gls{ff} layers analyzed in the preceding
-section. To the knowledge of the author, the connection to dimensional collapse
-is not drawn there.
+ones is the principle of boosting \parencite{Friedman2001,Buehlmann2007}
+(Section~\ref{sec:boosting-direction}). In contrast to boosting, the components
+are trained simultaneously from a single forward sweep, and every layer passes
+its representation on to the next. Other schemes in which the target of a layer
+depends on what the preceding layers have explained would serve the same
+purpose; the most recent \gls{ff} approach to regression by Liu et
+al.~\parencite{Liu2026} is one: each layer is divided into bins that output a
+high goodness for a range of target values, and the subsequent layer repeats
+this for finer intervals, so that deeper layers refine the prediction and cannot
+become irrelevant. To the knowledge of the author, the connection to
+dimensional collapse is not drawn there.
 
 \paragraph{Definition of the residual targets.}
 The proposed solution assigns to each layer the part of the target that the
@@ -151,18 +132,12 @@ experiments of Chapter~\ref{chap:experiments}, not by this argument.
 \label{sec:input-skip-connections}
 
 Residual cascade targets ensure that deeper layers receive a learning signal,
-but they do not ensure that deeper layers receive the information required to
-use it. Since each layer only receives the output of its predecessor, any
-direction of the input that is suppressed by one layer is unavailable to all
-subsequent layers. This was formalized in the preceding section for two stacked
-linear layers with the weight matrices $\mathbf{W}^{(1)}$ and
-$\mathbf{W}^{(2)}$: the rank of a matrix is the number of independent
-directions that it can transmit, and the rank inequality
-(Equation~\eqref{eq:gr-rank-inequality}) states that the product
+but not the information required to use it: any direction of the input
+suppressed by one layer is unavailable to all subsequent layers. By the rank
+inequality (Equation~\eqref{eq:gr-rank-inequality}), the product
 $\mathbf{W}^{(2)} \mathbf{W}^{(1)}$ cannot transmit more directions than
-$\mathbf{W}^{(1)}$, regardless of $\mathbf{W}^{(2)}$. A direction removed by
-the first layer can thus not be recovered by the targets alone as long as the
-layers are only connected in a chain.
+$\mathbf{W}^{(1)}$, regardless of $\mathbf{W}^{(2)}$, so the targets alone
+cannot recover a removed direction as long as the layers form a chain.
 
 To prevent this, the input of the network is passed on to every
 layer in addition to the representation of the preceding layer. Layer $l > 1$
@@ -239,13 +214,11 @@ reasoning is restricted to the linear model and serves as an explanation, not
 as a proof for the nonlinear network.
 
 \paragraph{Combined effect.}
-The two measures complement each other. The residual targets define \emph{what}
-a deeper layer has to learn, namely the part of the target that remains
-unexplained. The input skip connections ensure that a deeper layer has access
-to the information that is required to learn it, even if the preceding layers
-suppressed a part of the input. The skip connections do not prevent the
-representation of an individual layer from collapsing, they only prevent this
-collapse from removing information for the subsequent layers.
+The residual targets define \emph{what} a deeper layer has to learn, namely the
+unexplained part of the target; the input skip connections ensure that it has
+access to the information needed to learn it. The skip connections do not
+prevent the representation of an individual layer from collapsing, they only
+prevent this collapse from removing information for the subsequent layers.
 
 \subsection{The Resulting Method FF-RCT}
 \label{sec:ffrct}
@@ -276,14 +249,12 @@ exactly the two measures of this section, which makes it the cleanest test of
 Contribution~A (Chapter~\ref{chap:experiments}).
 
 \paragraph{Position of Contribution~A.}
-Contribution~A is a complete, minimal mechanism. It needs no negative data, no
-candidate values and no change of the objective of the layers, and it leaves
-the goodness update of \gls{ffbase} untouched. It also has limits that are
-visible from its construction: the skip connections leave the collapse within
-an individual layer untouched, the residual targets presuppose that every layer
-can learn a useful part of the residual, and the objective of every layer is
-still the weak update by a scalar error, which carries little information
-about the shape of the target. Contribution~B addresses the last point from the
-other side. Chapter~\ref{chap:rgl} replaces the local objective by a contrast
-between candidate target values, and Chapter~\ref{chap:experiments} tests the
-two remedies separately and in combination.
+Contribution~A is a complete, minimal mechanism: it needs no negative data,
+no candidate values and no change of the objective, and leaves the goodness
+update of \gls{ffbase} untouched. Its limits are visible from its construction:
+the skip connections leave the collapse within a layer untouched, the residual
+targets presuppose that every layer can learn a useful part of the residual, and
+the objective of every layer is still a weak update by a scalar error.
+Contribution~B addresses the last point from the other side
+(Chapter~\ref{chap:rgl}); Chapter~\ref{chap:experiments} tests the two remedies
+separately and in combination.

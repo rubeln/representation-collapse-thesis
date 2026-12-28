@@ -1,76 +1,32 @@
 \section{Data, Candidates and Contrast}
 \label{sec:rgl-data}
 
-Training a layer by contrast requires pairs of data that the layer can tell
-apart: positive data that fit together and negative data that do not. In the
-classification setting of \gls{ff}, such pairs arise by appending a correct or a
-wrong label to the input~\parencite{hinton2022forward}. A regression dataset,
-in contrast, provides only the correct pair, namely a sample with its target
-value, and the wrong values form a continuum that cannot be enumerated. This
-section therefore describes the preparation that is carried out before the
-first weight is updated.
-
-First, the data are split and standardized, so that data are held out for the
-assessment and all layers work on a common scale
-(Section~\ref{sec:rgl-preprocessing}). Second, the continuous target range is
-discretized into a grid of candidate values that stand in for the continuum of
-wrong values (Section~\ref{sec:rgl-range}). Third, every sample is paired with
-all of these candidates, and the pairs are divided into positive and negative
-data (Section~\ref{sec:rgl-negatives}). Since every layer of the \gls{rglcore}
-is trained on the same target $y$, the second and the third step are the same
-for every layer.
+Training a layer by contrast requires positive data that fit together and
+negative data that do not. In classification, such pairs arise by appending a
+correct or a wrong label~\parencite{hinton2022forward}; a regression dataset
+provides only the correct pair, and the wrong values form a continuum. This
+section prepares the data before the first weight update: the data are split and
+standardized (Section~\ref{sec:rgl-preprocessing}), the continuous target range is
+discretized into a grid of candidate values (Section~\ref{sec:rgl-range}), and
+every sample is paired with all candidates, divided into positive and negative
+data (Section~\ref{sec:rgl-negatives}). Since every layer of the \gls{rglcore} is
+trained on the same target $y$, the last two steps are the same for all layers.
 
 \subsection{Data Preparation}
 \label{sec:rgl-preprocessing}
 
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[
-            seg/.style={draw, minimum height=0.8cm, font=\small, inner sep=0pt},
-            lab/.style={font=\scriptsize}
-        ]
-        % full dataset (total width 10 cm = 100 %)
-        \node[seg, minimum width=2cm, fill=orange!45, anchor=south west] (te) at (0,0) {test};
-        \node[seg, minimum width=8cm, fill=blue!40, anchor=south west] (fi) at (2,0) {fit set $\mathcal{D}_{\mathrm{fit}}$ (training portion)};
-        \node[lab, anchor=south] at (te.north) {$20\,\%$};
-        \node[lab, anchor=south] at (fi.north) {$80\,\%$};
-    \end{tikzpicture}
-    \caption{Split of a dataset. The test portion is separated first. The
-        remaining training portion is the fit set on which all weights are
-        determined; no validation set is held out, since nothing in the training
-        is selected on held-out data.}
-    \label{fig:rgl-split}
-\end{figure}
-
-The preparation of the data is the first step of the training. The data consist
-of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input $\mathbf{x}_i \in
-    \mathbb{R}^{d}$ and a scalar target $y_{\mathrm{raw},i} \in \mathbb{R}$. The
-dataset is split randomly into a training and a test
-portion~\parencite{Hastie2009}, the split made first because the final
-assessment needs data on which the network has not been fitted. The training
-portion is the \emph{fit set} $\mathcal{D}_{\mathrm{fit}}$ with
-$n_{\mathrm{fit}}$ samples and determines all weights of the network. No
-validation set is held out from it, because nothing is selected on held-out
-data: every layer is trained for a fixed number of epochs, the weights of the
-last epoch are kept, and the prediction uses all layers
-(Sections~\ref{sec:rgl-optimization} and~\ref{sec:rgl-inference}). A validation
-set that only reports an error and selects nothing would remove samples from the
-fit set without influencing the network, which weighs most for small datasets.
-The test portion is used exclusively for the final
-assessment~\parencite{Hastie2009}.
-
-In the experiments of this thesis, the samples are permuted with a fixed random
-seed; the first $20\,\%$ form the test portion, and the other $80\,\%$ form the
-fit set (Figure~\ref{fig:rgl-split}). The seed makes the split reproducible, and
-the experiments of Chapter~\ref{chap:experiments} repeat the training with
-multiple seeds, each with its own split. For a small dataset such as Diabetes
-Progression ($442$ samples), the fit set has $354$ and the test portion $88$
-samples. The only exception to the random split is UJIIndoorLoc, whose test set
-is fixed by its authors (Section~\ref{sec:exp-datasets}); its whole training
-file is the fit set, and its target is scaled to $[0,1]$ instead of being
-standardized. There is no general rule for the sizes of the parts, as they
-depend on the signal-to-noise ratio and on the number of
-samples~\parencite{Hastie2009}.
+The data consist of samples $(\mathbf{x}_i, y_{\mathrm{raw},i})$ with an input
+$\mathbf{x}_i \in \mathbb{R}^{d}$ and a scalar target $y_{\mathrm{raw},i} \in
+\mathbb{R}$. The dataset is split randomly into a training and a test
+portion~\parencite{Hastie2009}. The training portion is the \emph{fit set}
+$\mathcal{D}_{\mathrm{fit}}$ with $n_{\mathrm{fit}}$ samples and determines all
+weights; the test portion is used exclusively for the final assessment. No validation set is held out (Section~\ref{sec:rgl-optimization}). In the
+experiments, the samples are permuted with a fixed seed, the first $20\,\%$ form
+the test portion and the other $80\,\%$ the fit set, and
+Chapter~\ref{chap:experiments} repeats the training with multiple seeds, each
+with its own split. The only exception is UJIIndoorLoc, whose test set is fixed by
+its authors (Section~\ref{sec:exp-datasets}); its whole training file is the fit
+set, and its target is scaled to $[0,1]$ instead of standardized.
 
 \paragraph{Standardization.} The goodness is formed from squared activities,
 and the candidate range and the widths of the population code are derived from
@@ -80,43 +36,29 @@ same hyperparameters behave differently across datasets. The input features are
 therefore standardized to zero mean and unit variance~\parencite{LeCun1998}
 with the statistics of the fit set, so that no information of the test portion
 enters the training. The target is standardized analogously with the mean
-$\mu_y$ and the standard deviation $\tau_y$ of the fit set, $y =
+$\mu_y$ and standard deviation $\tau_y$ of the fit set, $y =
 (y_{\mathrm{raw}} - \mu_y) / \tau_y$, and predictions are transformed back by
 $\hat{y}_{\mathrm{raw}} = \tau_y \hat{y} + \mu_y$. All quantities in the
-remainder of this chapter refer to the standardized values. All features of the
-datasets used in this thesis are numeric;
-features that encode categories by integers are standardized like the others,
-and no one-hot encoding of the input is applied, so that the input dimension $d$
-equals the number of columns of the dataset. This is not to be confused with
-the one-hot distribution of the positive datum, which concerns the target and
-is introduced in Section~\ref{sec:rgl-negatives}. Samples with missing values
-are removed before the split, which is common if only few samples are
-affected~\parencite[Section~9.6]{Hastie2009}.
+remainder of this chapter refer to the standardized values. All features are
+numeric, categorical features encoded by integers are standardized like the
+others, and samples with missing values are removed before the split, which is
+common if only few samples are affected~\parencite[Section~9.6]{Hastie2009}.
 
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
-With the data prepared, the next step defines the candidates that the layers
-will score. It is carried out once before the first weight update. In \gls{ff} classification, a layer is shown
-the input together with a label and returns a goodness that is high if the
-label fits the input~\parencite{hinton2022forward}. In the \gls{rglcore}, the label is
-replaced by a \emph{candidate value} $v$, a hypothetical target value, and the
-layer answers the question ``if the answer were $v$, does this look right for
-this input?''. The layer never receives the true value at inference, so it has
-to test guesses. Several candidates are required for two reasons. At inference,
-the true value is unknown, and the goodness is evaluated for all candidates to
-obtain the goodness landscape from which the prediction is read
-(Section~\ref{sec:rgl-readout}). During training, the true target is the
-positive datum, and the other candidates serve as the negative data of the same
-input (Section~\ref{sec:rgl-negatives}). Since the incorrect values are a
-continuum, a finite set of candidates stands in for them.\newline
-Every layer scores candidate values on a finite \emph{candidate grid}, which
-discretizes the continuous target range so that the goodness can be evaluated
-on a finite set of values~\parencite{Torgo1997}. The grid is adapted to the
-target $t^{(l)}$ that the layer has to model. In the \gls{rglcore}, this is the
-standardized target itself, $t^{(l)} = y$ for every layer, so that the range and
-the grid are the same for all layers and are fitted once to the fit set before
-the first update. The layer index is kept in the notation below for the reason
-given in the overview of this chapter.
+In the \gls{rglcore}, the label of \gls{ff} classification is replaced by a
+\emph{candidate value} $v$, a hypothetical target value, and the layer answers
+the question ``if the answer were $v$, does this look right for this input?''.
+At inference, the goodness is evaluated for all candidates to obtain the
+landscape from which the prediction is read (Section~\ref{sec:rgl-readout}); during
+training, the true target is the positive datum, and the other candidates are
+the negative data of the same input (Section~\ref{sec:rgl-negatives}). Since the
+incorrect values are a continuum, a finite \emph{candidate grid} stands in for
+them~\parencite{Torgo1997}. It is adapted to the target $t^{(l)}$ that the layer has
+to model, which in the \gls{rglcore} is the standardized target itself,
+$t^{(l)} = y$ for every layer, so that range and grid are the same for all
+layers and fitted once to the fit set before the first update. The layer index is
+kept in the notation for the reason given in the chapter overview.
 
 The range is spanned by the $\alpha$-quantiles
 $\operatorname{Q}_{\alpha}(\cdot)$ (Appendix~\ref{app:statistics}) of the
@@ -128,21 +70,16 @@ set, with $\alpha_0 = 0.001$ and $1 - \alpha_0$,
     v^{(l)}_{\max} = \operatorname{Q}_{1-\alpha_0}(t^{(l)}).
 \end{equation}
 Quantiles instead of the extreme values make the range robust against single
-outliers~\parencite{Huber2009}, but only for a large fit set: the quantile is a
-linear interpolation between the sorted values
-(Appendix~\ref{app:statistics}), and for $n_{\mathrm{fit}} \lesssim 1/\alpha_0
-= 1000$ it lies between the two most extreme targets on each side, so a single
-outlier substantially determines the range (for Diabetes Progression,
-$n_{\mathrm{fit}} = 354$, $\operatorname{Q}_{\alpha_0}$ lies $35\,\%$ of the way
-from the smallest to the second smallest value). For smaller datasets, an
-outlier then widens the range and some candidates fall where no targets occur;
-$\alpha_0$ is not adapted to $n_{\mathrm{fit}}$ and would have to be chosen
-larger if robustness were also required there. The price of the quantiles is
-that the targets of about $0.1\,\%$ of the samples on each side lie
-beyond the range and are assigned to its boundary
-(Section~\ref{sec:rgl-negatives}). Unlike a window symmetric around zero, the
-range follows the distribution of the target, so a skewed target is not
-truncated on its long side and no candidates are provided on its short side.
+outliers~\parencite{Huber2009}, but only for a large fit set: for
+$n_{\mathrm{fit}} \lesssim 1/\alpha_0 = 1000$ the quantile lies between the two
+most extreme targets on each side, so that a single outlier substantially
+determines the range (for Diabetes Progression, $n_{\mathrm{fit}} = 354$,
+$\operatorname{Q}_{\alpha_0}$ lies $35\,\%$ of the way from the smallest to the
+second smallest value), and $\alpha_0$ is not adapted to $n_{\mathrm{fit}}$. The
+targets of about $0.1\,\%$ of the samples on each side lie beyond the range and are
+assigned to its boundary (Section~\ref{sec:rgl-negatives}). Unlike a symmetric
+window, the range follows the distribution of the target, so a skewed target is
+not truncated on its long side.
 
 Within this range, the grid consists of $M$ equidistant
 candidates~\parencite{Torgo1997}, which keeps the assignment of the positive
@@ -153,33 +90,24 @@ same width,
     v^{(l)}_m = v^{(l)}_{\min} + (m - 1)\, \Delta^{(l)}, \quad m = 1,\ldots,M,
     \qquad \Delta^{(l)} = \frac{v^{(l)}_{\max} - v^{(l)}_{\min}}{M - 1},
 \end{equation}
-where $\Delta^{(l)}$ is the spacing of the grid. Note that $M$, the number of
-candidate values that are tried, is distinct from the number $K$ of components
-that encode each single candidate (Section~\ref{sec:rgl-bump}). The $m$-th
-candidate is always the $m$-th of $M$ equidistant points of the range, and its
-code (Section~\ref{sec:rgl-bump}) depends only on this relative position and
-not on the values of $v^{(l)}_{\min}$ and $v^{(l)}_{\max}$. The same grid is
-used during training, where it provides the candidates that are contrasted, and
-at inference, where it is scanned for the prediction.
+where $\Delta^{(l)}$ is the spacing of the grid. The number $M$ of candidates is
+distinct from the number $K$ of components that encode each single candidate
+(Section~\ref{sec:rgl-bump}), whose code depends only on the relative position
+of the candidate in the range. The same grid is used during training and at
+inference.
 
 \subsection{Positive and Negative Data}
 \label{sec:rgl-negatives}
 
-Once the grid is fixed, the training data of a step can
-be assembled. In \gls{ff}, a layer is trained to separate positive from negative
-data~\parencite{hinton2022forward}, so this is the step in which the contrast
-is established, and it is the replacement for the sampling of negative data in
-the original algorithm. In the \gls{rglcore}, a data point is a pair $(\mathbf{x}, v)$ of
-an input and a candidate value. The pair of a sample $i$ with the grid
-candidate that is nearest to its target is the \emph{positive} datum.
-Since the set of incorrect candidates is a continuum and cannot be enumerated
-(Section~\ref{sec:classification-regression-problem}), the \emph{negative} data
-of the same input are the remaining candidates of the grid, i.e., all values
-$v^{(l)}_m$ except for the positive one~\parencite{hinton2022forward}. No
-negative values are drawn at random~\parencite{hinton2022forward}, and no
-distance or margin has to be chosen~\parencite{Hadsell2006}. The negative data
-comprise values that are close to the target as well as values that are far
-away, and each of them contributes to the objective
+In \gls{ff}, a layer is trained to separate positive from negative
+data~\parencite{hinton2022forward}; here, a data point is a pair $(\mathbf{x}, v)$
+of an input and a candidate value. The pair of a sample $i$ with the grid
+candidate nearest to its target is the \emph{positive} datum, and the
+\emph{negative} data of the same input are the remaining candidates of the
+grid, i.e., all values $v^{(l)}_m$ except the positive one. No negative values
+are drawn at random, and no distance or margin has to be
+chosen~\parencite{Hadsell2006}. The negative data comprise values close to and far
+from the target, and each contributes to the objective
 (Section~\ref{sec:rgl-loss}).
 
 \begin{figure}[H]
@@ -231,47 +159,32 @@ so that no search over the grid is required. Third, the result is
     \label{eq:rgl-onehot}
     \varpi^{(l)}_m(t^{(l)}) = \mathbb{1}\bigl[m = \iota^{(l)}(t^{(l)})\bigr],
 \end{equation}
-where $\mathbb{1}$ is the indicator function (Appendix~\ref{app:elementary}).
-Its entries are non-negative and sum to one, and the objective of
-Section~\ref{sec:rgl-loss} is written in terms of this distribution. Because of
-the rounding, the positive candidate deviates from the restricted target by at
-most half of the grid spacing,
+where $\mathbb{1}$ is the indicator function (Appendix~\ref{app:elementary}). Its
+entries are non-negative and sum to one, and the objective of
+Section~\ref{sec:rgl-loss} is written in terms of it. Because of the rounding,
+the positive candidate deviates from the restricted target by at most half of the
+grid spacing,
 \begin{equation}
     \label{eq:rgl-discretization-error}
     \bigl\lvert v^{(l)}_{\iota^{(l)}(t^{(l)})} - \tilde{t}^{(l)} \bigr\rvert \le \frac{\Delta^{(l)}}{2},
 \end{equation}
-and because of the clipping, a target outside of the range is assigned to the
-nearest boundary of the range. In the example of
-Figure~\ref{fig:rgl-positive-negative}, the grid consists of $M = 7$ points with
-$\Delta^{(l)} = 1$, and the target $\tilde{t}^{(l)} = 2.3$ is rounded to the
-third grid point $v^{(l)}_3 = 2$. This point is the positive candidate, the
-other six grid points are the negative candidates, and the deviation is $0.3$.
-If the target lies exactly on a grid point, the deviation vanishes.
-
-This deviation is the price of the simple contrast. It does not restrict the
-prediction to the grid, because the prediction of a layer is not the positive
-candidate but the mean of the candidates (Section~\ref{sec:rgl-readout}).
+and a target outside of the range is assigned to the nearest boundary
+(Figure~\ref{fig:rgl-positive-negative}). This deviation is the price of the
+simple contrast; it does not restrict the prediction to the grid, because the
+prediction of a layer is the mean of the candidates
+(Section~\ref{sec:rgl-readout}).
 
 \paragraph{Relation to the discretization of the target.}
-Section~\ref{sec:classification-regression-problem} identified three drawbacks
-of casting regression as classification with bins~\parencite{Torgo1997}:
-bounded precision, loss of the ordinal structure, and the inability to predict
-outside the range. The grid of the \gls{rglcore} resembles such bins, but it
-mitigates them. The first drawback is reduced: the prediction is a mean over
-the grid rather than a selected bin (Section~\ref{sec:rgl-readout}), so it can
-take any value within the range; the minimizer of the objective still
-reproduces the conditional expectation only up to the deviation of
-Equation~\eqref{eq:rgl-discretization-error}
-(Section~\ref{sec:rgl-proper}). The second is reduced because neighboring
-candidates receive similar codes (Section~\ref{sec:rgl-bump}) and thus similar
-goodness values, though the loss does not penalize a wrong candidate more
-strongly the farther it is, so the ordinal structure is only encouraged by the
-smoothness of the code and not enforced; HL-Gauss instead replaces the one-hot
-target with a Gaussian centered at the target and integrated over the grid
-cells, which is an alternative not part of the \gls{rglcore}
-here~\parencite{Imani2018,Farebrother2024}. The third drawback is not removed:
-a single layer cannot predict beyond its range $[v^{(l)}_{\min},
-v^{(l)}_{\max}]$; the range is, however, determined by the data
-and need not be chosen in advance. The successive refinement of intervals from
-layer to layer by Liu et al.~\parencite{Liu2026} is a different way of
-increasing the precision and is not part of the \gls{rglcore}.
+Section~\ref{sec:classification-regression-problem} named three drawbacks of
+casting regression as classification with bins~\parencite{Torgo1997}. The grid of
+the \gls{rglcore} mitigates the first two: the prediction is a mean over the grid
+rather than a selected bin and can take any value within the range
+(Section~\ref{sec:rgl-readout}), and neighboring candidates receive similar codes
+(Section~\ref{sec:rgl-bump}) and thus similar goodness values, although the loss
+does not penalize a wrong candidate more strongly the farther it is, so the
+ordinal structure is encouraged by the smoothness of the code and not enforced.
+HL-Gauss, which replaces the one-hot target by a Gaussian integrated over the
+grid cells, is an alternative that is not part of the
+\gls{rglcore}~\parencite{Imani2018,Farebrother2024}. The third drawback remains: a
+layer cannot predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, which is,
+however, determined by the data.

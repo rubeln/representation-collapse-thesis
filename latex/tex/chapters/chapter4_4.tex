@@ -1,167 +1,105 @@
 \section{Discussion and Limitations}
 \label{sec:exp-discussion}
 
-\paragraph{What the evidence supports.}
-The four questions of this chapter receive the following answers
-(Section~\ref{sec:exp-performance}).
-
-\emph{(1) Contribution~A works on its own, to a moderate degree.} Adding the
-residual cascade targets and the skip connections to \gls{ffbase} lowers the
-$\mathrm{MSE}$ by about a fifth ($0.79$, $12$ of $14$ targets). This pair is the
-only clean causal comparison in the thesis in which a single change of structure
-is isolated, and the statements about the mechanism of Contribution~A are
-anchored on it. Its effect on lazy depth is small: the deeper layers still remove
-little of the error of layer 1, and the effective rank still falls with depth
-(Section~\ref{sec:exp-depth}). The error of \gls{ffresda} stays far from that of
-\gls{adambase} ($2.50$ times its $\mathrm{MSE}$, about $20\,\%$ of the gap
-between \gls{ffbase} and \gls{adambase} closed).
-
-\emph{(2) Contribution~B works on its own, to a large degree.} The \gls{rglcore}
-has $0.35$ times the $\mathrm{MSE}$ of \gls{ffbase} (lower on $13$ of $14$ targets) and closes $92\,\%$ of the gap to
-\gls{adambase} on the logarithmic scale. It is worse than \gls{ffbase} only on Diabetes ($1.16$, within the margin),
-unchanged within the margin on Wine Quality ($0.92$), and better by more than the margin on
-the other $11$ targets. This comparison changes several things at once: the
-objective, the population code, the layer normalization, the optimizer and the
-size of the update (Section~\ref{sec:exp-rgl}), so it shows that the combination of
-the components of Contribution~B is effective, not which of them is
-responsible.
-
-\emph{(3) The two remedies are substitutes, not complements.} In the
-candidate-scoring architecture, Contribution~A adds nothing. The skip connections
-alone are neutral (\gls{rglnores} against \gls{rglcore}: $1.00$), whereas the
-residual targets cost accuracy (\gls{rglnoskip} $1.19$ and the \gls{rgl} $1.21$
-times the $\mathrm{MSE}$ of the \gls{rglcore}, and the \gls{rgl} is better only on
-Airfoil). The loss is concentrated on the datasets with a high-dimensional
-input and a nearly deterministic target (Machine Tool Wear, both coordinates of
-UJIIndoorLoc), where it is a factor of $2$ to $3$. Contribution~A therefore does
-not complement Contribution~B in these experiments. This is a negative result
-for the combination, and it limits what the \gls{rgl} can be said to demonstrate:
-the \gls{rgl} is not better than the \gls{rglcore}, and the structural principles
-of Contribution~A do not explain its accuracy. The comparison is subject to the
-output-rule confound described in Section~\ref{sec:exp-rgl}: without residual
-targets the output is the mean of the layer readouts, with them the sum, so the
-ablation compares two complete rules and not the residual targets alone.
-
-\emph{(4) Compared with backpropagation.} The \gls{rglcore} has $1.10$ times the
-$\mathrm{MSE}$ of \gls{adambase} with the same batch size (geometric mean; median
-$1.06$), is lower on $5$ of $14$ targets and in the mean absolute error on $8$ of
-$14$, and its mean \gls{nrmse} ($0.388$) is that of \gls{adambase} ($0.386$). The
-combined \gls{rgl} has $1.33$ times the $\mathrm{MSE}$ of \gls{adambase}
-and beats it on $4$ of $14$ targets. Both are worse than \gls{adambase} beyond the margin on cooling load,
-Airfoil and Machine Tool Wear and better on heating load and Wine Quality. The two
-principles did not improve the backpropagated network, which is plausible
-because they compensate for a missing global error signal
-(Section~\ref{sec:exp-methods}).
+\paragraph{Synthesis.}
+Contribution~A works on its own, moderately: adding the residual cascade targets
+and the input skip connections to \gls{ffbase} lowers the $\mathrm{MSE}$ by a fifth
+($0.79$, $12$ of $14$ targets), closes about $20\,\%$ of the gap to \gls{adambase},
+and is the only clean causal comparison in the thesis; the statements about its
+mechanism are anchored on it. Contribution~B works on its own, to a much larger
+degree: the \gls{rglcore} has $0.35$ times the $\mathrm{MSE}$ of \gls{ffbase} (lower on
+$13$ of $14$ targets), closes $92\,\%$ of the gap, and has $1.10$ times the
+$\mathrm{MSE}$ of \gls{adambase} with a mean \gls{nrmse} of $0.388$ against $0.386$. It
+changes several components at once, so it shows that their combination is
+effective, not which of them is responsible. The two remedies are substitutes
+and not complements: the skip connections are neutral inside the candidate
+scoring ($1.00$), and the residual targets cost accuracy ($1.19$ and $1.21$ for
+\gls{rglnoskip} and the \gls{rgl}), by factors of $2$ to $3$ on Machine Tool Wear and
+UJIIndoorLoc. This is a negative result for the combination: the \gls{rgl} is not
+better than the \gls{rglcore}, and the principles of Contribution~A do not explain
+its accuracy. The ablation compares complete output rules (mean without, sum with
+residual targets, Section~\ref{sec:exp-rgl}), so it does not isolate the residual
+targets alone.
 
 \paragraph{Lazy depth and dimensional collapse.}
 The evidence (Section~\ref{sec:exp-depth}) is positive but partial. For
 Contribution~A, the effective rank of layer 3 relative to layer 1 rises from
-$0.28$ for \gls{ffbase} to $0.56$ for \gls{ffresda} while the error falls, and the
+$0.28$ for \gls{ffbase} to $0.56$ for \gls{ffresda} while the error falls, but the
 error ratio of the first layer stays at about $1$ ($0.88$ and $1.04$ in the
-median), so Contribution~A lowers the collapse in rank and the error without a
-visible change in the use of depth. The \gls{rgl} has a flat rank ($0.94$) and a
-higher use of the deeper layers (geometric mean of the error ratio $1.24$ against
-$0.95$ and $1.06$), but the difference in the median is small ($1.06$) and
-concentrated on the smooth targets, lazy depth remains on noise-dominated
-targets, and the absolute effective rank is low ($10.1$ of $64$ in layer 1). Since
-the residual targets do not improve the accuracy of the candidate-scoring
-architecture, the flat rank of the \gls{rgl} cannot be attributed to them, and
-since no layer-wise or spectral analysis exists for the \gls{rglcore}, it cannot
-be attributed to Contribution~B either; this is the open point of the evidence
-on the fourth question. Even for the observed cases, it is not shown that the
-lower error is caused by the rank: the backpropagated network has an equally low
-and decreasing effective rank ($12.1$, $8.8$, $5.3$) without lazy depth, so low
-rank alone does not predict lazy depth.
+median), so Contribution~A lowers the collapse in rank and error without a visible
+change in the use of depth. The \gls{rgl} has a flat rank ($0.94$) and a higher use
+of the deeper layers (geometric mean $1.24$), concentrated on the smooth targets;
+lazy depth remains on noise-dominated targets, and the absolute rank is low
+($10.1$ of $64$ in layer 1). Since the residual targets do not improve the
+candidate-scoring architecture and no layer-wise or spectral analysis exists for
+the \gls{rglcore}, the flat rank of the \gls{rgl} cannot be attributed to either
+contribution; this is the open point of the fourth question. The backpropagated
+network has an equally low and decreasing rank ($12.1$, $8.8$, $5.3$) without lazy
+depth, so low rank alone does not predict lazy depth.
 
-\paragraph{Cost.}
-In the budget-aware comparison (Section~\ref{sec:exp-cost}), \gls{adambase}
-needs less than every \gls{ff} variant in error and inference, and in training
-operations except for \gls{ffbase}, which needs $10$ GFLOPs against $12$ for
-\gls{adambase} (medians over the targets); \gls{ffresda} needs $1.22$ times those of \gls{ffbase}. No
-forward-only method with competitive accuracy is thus cheaper to train than
-backpropagation with mini-batches, although every update of \gls{ffbase} and
-\gls{ffresda} is cheaper. The \gls{rglcore} needs about $3.2$ times and the
-\gls{rgl} about $4.3$ times the training operations of \gls{adambase} (median of
-the per-target ratios). Combining the two contributions costs the \gls{rglcore}
-$1.41$ times its training operations (geometric mean) and $4\,\%$ more
-inference operations for no gain in accuracy. The inference of the candidate
-scoring costs about $25$ times that of \gls{ffbase} for both variants (the
-primary practical cost of Contribution~B), with the largest memory per update
-($1.4$ to $2.0$ MiB). Possible advantages of forward-only training, such as
-purely local updates without a backward pass, are not seen in operation counts
-or memory on these networks; the experiments do not address other benefits.
+\paragraph{Cost and the FFR.}
+\gls{adambase} needs less than every \gls{ff} variant in error and inference, and in
+training operations except for \gls{ffbase} ($10$ against $12$ GFLOPs); no
+forward-only method with competitive accuracy is cheaper to train than
+mini-batch backpropagation (Section~\ref{sec:exp-cost}). The \gls{rglcore} needs
+about $3.2$ and the \gls{rgl} $4.3$ times the training operations of
+\gls{adambase}; combining the contributions costs the \gls{rglcore} $1.41$ times its
+training operations and $4\,\%$ more inference for no gain in accuracy. The
+inference of the candidate scoring costs about $25$ times that of \gls{ffbase}, the
+primary practical cost of Contribution~B. Possible advantages of forward-only
+training, such as updates without a backward pass, are not seen in operation counts
+or memory on these networks. Against the \gls{ffr} (Section~\ref{sec:exp-ffr}),
+neither the \gls{rglcore} nor the \gls{rgl} is better on any common dataset (factors
+$1.10$ and $1.17$ on Appliances Energy, $2.0$ and $4.9$ on Machine Tool Wear, $14$
+and $35$ on UJIIndoorLoc); because the comparison uses published numbers under a
+different protocol, it is no ranking.
 
-\paragraph{Comparison with the FFR.}
-Neither the \gls{rglcore} nor the \gls{rgl} is better than the \gls{ffr} on any of
-the three common datasets (Section~\ref{sec:exp-ffr}): the difference is within
-the protocol effects on Appliances Energy (factors $1.10$ and $1.17$ in
-$\mathrm{MSE}$) and larger on Machine Tool Wear ($2.0$ and $4.9$) and
-UJIIndoorLoc ($14$ and $35$). On these two datasets, \gls{adambase} and the
-\gls{rglcore} are much closer to the \gls{ffr} than the \gls{rgl}. Because the
-comparison relies on published numbers from a different protocol, it is no
-ranking of the methods.
-
-\paragraph{Which variant is preferred.}
-On the evidence of this thesis, the \gls{rglcore} is the variant to prefer: it
-has the lowest or an equal error among the candidate-scoring variants in the
-geometric mean (together with \gls{rglnores}), it is the cheapest of them in
-training operations and memory. The \gls{rgl} is kept as the combined variant because
-the thesis asked whether the two contributions complement each other, and the
-answer is that on these data they do not. The \gls{rglnores} has the lowest
-mean \gls{nrmse} ($0.384$) and the lowest median \gls{nrmse} ($0.326$), but the
-differences to the \gls{rglcore} are inside the margin and it costs $1.14$ times
-the training operations, so no preference between the two is derived. The
-residual cascade of Contribution~A would have to improve a different regime, for
-example deeper networks or smaller datasets, to be worth its cost with
-candidate scoring; this thesis does not examine one.
+\paragraph{Preferred variant.}
+The \gls{rglcore} is the variant to prefer: its error is equal to the lowest in the
+geometric mean among the candidate-scoring variants (with \gls{rglnores}, whose
+differences are inside the margin), and it is the cheapest of them in training
+operations and memory. The \gls{rgl} is kept as the combined variant because the
+thesis asked whether the contributions complement each other, and on these data
+they do not. The residual cascade would have to improve a different regime, for
+example deeper networks or smaller datasets, to be worth its cost with candidate
+scoring.
 
 \paragraph{Limitations.}
 \begin{itemize}
-    \item \emph{Statistical power:} five seeds give only a coarse estimate of the
-          variation, differences below the margin of
-          Section~\ref{sec:exp-protocol} are not interpreted, and single seeds
-          shift means markedly on some targets (e.g., Diabetes for
-          \gls{adambase}). \gls{ffbase} has only three seeds ($42$ to $44$) on the two
-          UJIIndoorLoc targets, so its comparisons there are less
-          reliable than the rest. The layer-wise error ratios are averaged over the
-          seeds, whereas the spectra of the \gls{rgl} and the cost measurements
-          rest on one seed, and the spectrum of the untrained \gls{rgl} was
-          computed only for the effective rank (Table~\ref{tab:exp-spectrum}).
-    \item \emph{No selection on held-out data:} the \gls{rglcore}, the \gls{rgl}
-          and \gls{adambase} are trained for a fixed number of epochs on the entire training portion
-          and are exposed to overfitting in later epochs; no test-error history
-          was recorded.
+    \item \emph{Statistical power:} five seeds give a coarse estimate of the
+          variation, and differences below the margin of
+          Section~\ref{sec:exp-protocol} are not interpreted. \gls{ffbase} has only
+          three seeds on the two UJIIndoorLoc targets. The layer-wise error ratios
+          are averaged over the seeds, whereas the spectra of the \gls{rgl} and the cost
+          measurements rest on one seed.
+    \item \emph{No selection on held-out data:} the candidate-scoring variants and
+          \gls{adambase} are trained for a fixed number of epochs on the entire
+          training portion; no test-error history was recorded, so overfitting in
+          late epochs cannot be excluded.
     \item \emph{Tuning and attribution:} hyperparameters were not tuned
-          systematically. The comparison of \gls{ffbase} with the \gls{rglcore}
-          changes the objective, the population code, the layer normalization,
-          the optimizer and the size of the update at once; the components of
-          Contribution~B are not ablated individually, so which of them
-          produces the gain is open. Contribution~A is ablated by the $2\times2$
-          design (the residual targets and the skip connections added to the
-          \gls{rglcore}), but the output rule differs between the variants with
-          and without residual targets (mean instead of sum of the layer
-          readouts), so the effect of the residual targets cannot be separated
-          from the aggregation.
-    \item \emph{Asymmetric learning rules and budgets:} \gls{ffbase} and
-          \gls{ffresda} use a custom local update per sample, not Adam, and the
-          candidate-scoring variants and \gls{adambase} use Adam with mini-batches. The
-          comparison of \gls{ffbase} and \gls{ffresda} with the others thus
-          mixes the architecture with the learning rule and the number of
-          updates; the budget-aware analysis reports these but does not equalize
-          them. Wall-clock times were not measured.
-    \item \emph{Collapse analysis:} it rests on the effective rank of three
-          layers and, for the spectra, one example dataset; it shows isotropy,
-          not usefulness for the target, and no causal link from the rank to the
-          error is shown. The \gls{rglcore} and the two other single-component variants have no layer-wise or spectral
-          analysis, so the effect of Contribution~B on lazy depth and on the
-          effective rank is not measured in isolation.
-    \item \emph{Scope:} only \gls{ff} networks were examined, so the expectation
-          of Chapter~\ref{chap:limitations} for forward-only networks in general
-          is not tested, nor are further variants of the \gls{rgl} (soft targets,
-          validation-based selection, other ways of passing information). The
-          benchmarks are small tabular datasets (at most about $21\,000$ samples)
-          with a single depth of three hidden layers, so a benefit of the residual
-          cascade for deeper networks is neither shown nor excluded.
+          systematically. The step from \gls{ffbase} to the \gls{rglcore} changes the
+          objective, the population code, the layer normalization, the optimizer and
+          the update size at once, and the components of Contribution~B are not
+          ablated individually. The $2\times2$ design ablates Contribution~A, but
+          the output rule differs with and without residual targets (mean instead
+          of sum), so the effect of the residual targets is confounded with the
+          aggregation.
+    \item \emph{Asymmetric rules and budgets:} \gls{ffbase} and \gls{ffresda} update
+          per sample with a custom local rule, the candidate-scoring variants and
+          \gls{adambase} use Adam with mini-batches; the budget-aware analysis
+          reports but does not equalize this. Wall-clock times were not measured.
+    \item \emph{Collapse analysis:} it rests on the effective rank of three layers
+          and one example dataset for the spectra; it shows isotropy, not usefulness
+          for the target, and no causal link from rank to error is shown. The
+          \gls{rglcore} and the two single-component variants have no layer-wise or
+          spectral analysis.
+    \item \emph{Scope:} only \gls{ff} networks of one depth (three hidden layers)
+          on small tabular datasets (at most about $21\,000$ samples) were examined,
+          so the expectation of Chapter~\ref{chap:limitations} for forward-only
+          networks in general and a benefit of the residual cascade for deeper
+          networks are neither shown nor excluded; further variants (soft targets,
+          validation-based selection, other ways of passing information) are not
+          tested.
     \item \emph{FFR comparison:} limited to published numbers under a different
           protocol (Section~\ref{sec:exp-ffr-comparability}).
 \end{itemize}

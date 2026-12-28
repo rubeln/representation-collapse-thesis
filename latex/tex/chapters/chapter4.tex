@@ -11,71 +11,35 @@
 \chapter{Experimental Evaluation}
 \label{chap:experiments}
 
-This chapter evaluates empirically the two remedies for lazy depth and
-dimensional collapse that were derived in Chapters~\ref{chap:limitations}
-and~\ref{chap:rgl}, separately and in combination, for networks that are trained
-without a global error signal. Contribution~A, residual cascade targets and
-input skip connections, is represented by \gls{ffresda}, which adds exactly
-these two measures to the scalar-error baseline \gls{ffbase}. Contribution~B,
-candidate-grid contrastive scoring with population coding, is represented by the
-\gls{rglcore}. Their combination is the \gls{rgl}, and the two variants
-\gls{rglnores} and \gls{rglnoskip}, which add only one of the two measures of
-Contribution~A to the \gls{rglcore}, complete a $2 \times 2$ design of the
-candidate-scoring architecture (Table~\ref{tab:exp-methods}).
-\gls{adambase}, a network of the same shape trained with backpropagation,
-serves as the reference with a global error signal, and the results are
-finally set against the published results of the \gls{ffr} of Liu et
-al.~\parencite{Liu2026}. Four questions are addressed.
+This chapter evaluates the two remedies of Chapters~\ref{chap:limitations}
+and~\ref{chap:rgl}, separately and in combination. Contribution~A is represented
+by \gls{ffresda}, which adds exactly the residual cascade targets and the input
+skip connections to the scalar-error baseline \gls{ffbase}. Contribution~B is
+represented by the \gls{rglcore}. The \gls{rgl} combines both, and \gls{rglnores}
+and \gls{rglnoskip} add only one measure of Contribution~A to the \gls{rglcore}, which
+completes a $2 \times 2$ design (Table~\ref{tab:exp-methods}). \gls{adambase},
+a network of the same shape trained with backpropagation, is the reference with
+a global error signal. Four questions are addressed.
 \begin{enumerate}
-    \item \emph{Does Contribution~A work alone?} Does the step from
-          \gls{ffbase} to \gls{ffresda}, which adds nothing but the residual
-          cascade targets and the input skip connections, lower the error
+    \item \emph{Does Contribution~A work alone?} Does the step from \gls{ffbase}
+          to \gls{ffresda}, which changes nothing else, lower the error
           (Section~\ref{sec:exp-performance})?
-    \item \emph{Does Contribution~B work alone?} Does the step from
-          \gls{ffbase} to the \gls{rglcore}, which replaces the local objective
-          by the contrastive scoring of candidates, lower the error
-          (Section~\ref{sec:exp-performance})?
-    \item \emph{Do the two contributions complement each other?} Does adding
-          the measures of Contribution~A to the \gls{rglcore} lower its error,
-          as tested by \gls{rglnores}, \gls{rglnoskip} and the \gls{rgl}
-          (Section~\ref{sec:exp-performance})?
+    \item \emph{Does Contribution~B work alone?} Does the step from \gls{ffbase}
+          to the \gls{rglcore} lower the error? It replaces the local objective
+          together with the population code, layer normalization, optimizer and
+          update size, so it tests the package, not a single component.
+    \item \emph{Do the two contributions complement each other?} Does adding the
+          measures of Contribution~A to the \gls{rglcore} lower its error
+          (\gls{rglnores}, \gls{rglnoskip}, \gls{rgl})?
     \item \emph{How do both remedies compare with \gls{adambase}} in accuracy,
           effective rank, lazy depth, and computation and memory budget
           (Sections~\ref{sec:exp-performance}, \ref{sec:exp-depth}
           and~\ref{sec:exp-cost})?
 \end{enumerate}
-The comparison with the \gls{ffr} follows in Section~\ref{sec:exp-ffr}. The limitations of the experimental design are discussed in
-Section~\ref{sec:exp-discussion}, and the conclusions follow in
+No \gls{ff} network is expected to outperform \gls{adambase}. Section~\ref{sec:exp-ffr}
+compares the results with the \gls{ffr} of Liu et al.~\parencite{Liu2026},
+Section~\ref{sec:exp-discussion} discusses the limitations, and the conclusions follow in
 Chapter~\ref{chap:conclusion}.
-
-\paragraph{Purpose of the experiments.}
-Chapter~\ref{chap:limitations} concluded that lazy depth and dimensional
-collapse result from the greedy, local training and not from \gls{ff} as such,
-so a remedy within this structure is expected to help. The methods have
-separate roles.
-\begin{itemize}
-    \item \gls{ffbase} $\to$ \gls{ffresda} is the \emph{clean, minimal test of
-          Contribution~A}: input skip connections and residual cascade targets
-          are added to \gls{ffbase} and nothing else changes, so the effect
-          can be attributed to them.
-    \item \gls{ffbase} $\to$ \gls{rglcore} is the test of Contribution~B as a
-          package. The step replaces the local objective, and with it the
-          population code, the layer normalization, the optimizer and the size
-          of an update (mini-batches instead of single samples) at once; the
-          components of Contribution~B are not ablated individually, so the
-          result is a statement about the package and not about a single
-          component.
-    \item The \gls{rglcore}, \gls{rglnores}, \gls{rglnoskip} and the \gls{rgl}
-          form a $2 \times 2$ design in which the two measures of
-          Contribution~A are added to the candidate scoring one at a time and
-          together. This is the test of whether Contribution~A and
-          Contribution~B are complements.
-\end{itemize}
-\gls{adambase} serves as the reference with a global error signal in every
-layer, trained with the same mini-batch size as the candidate-scoring
-networks, and no \gls{ff} network is expected to outperform it. Whether the
-remedies help forward-only networks other than \gls{ff} networks is not tested
-(Section~\ref{sec:exp-discussion}).
 
 \input{chapters/chapter4_1}
 

@@ -1,22 +1,17 @@
 \section{Problems of Applying the Forward-Forward Algorithm to Regression}
 \label{sec:problem}
 
-This section presents the problems that arise when the Forward-Forward
-algorithm is applied to regression tasks. Two problems are distinguished: the
+This section presents two problems of applying \gls{ff} to regression: the
 construction of negative data for continuous targets, and the learning dynamics
-of greedy, layer-wise training. The first problem results from the design of \gls{ff}
-as a classification algorithm and concerns the data that is presented to the
-layers. The second problem results from the local training that defines \gls{ff} and
-concerns how the layers learn. Since it persists even if the first problem is
-solved, it is the main problem of this thesis and constrains which remedies
-are possible. The section first describes the first problem and the simplest
-way around it, the scalar-error baseline \gls{ffbase}
+of greedy, layer-wise training. The first results from the design of \gls{ff} as a
+classification algorithm; the second results from the local training that
+defines \gls{ff}, persists even if the first is solved, and is therefore the main
+problem of this thesis. The section describes the first problem and the
+scalar-error baseline \gls{ffbase}
 (Sections~\ref{sec:classification-regression-problem} and~\ref{sec:ffbase}),
-then analyzes the second problem on this baseline
-(Section~\ref{sec:greedy-representation-learning}), and closes with the
-conclusion that lazy depth is a consequence of the greedy, local structure in
-Section~\ref{sec:relevance-ff}. Section~\ref{sec:alternatives} examines which
-existing approaches are compatible with this conclusion.
+analyzes the second on this baseline
+(Section~\ref{sec:greedy-representation-learning}), and concludes that lazy depth is
+a consequence of the greedy, local structure (Section~\ref{sec:relevance-ff}).
 
 \subsection{From Classification to Regression}
 \label{sec:classification-regression-problem}
@@ -32,30 +27,21 @@ solution as a workaround is to cast the regression problem as a classification
 problem by discretizing the target range into bins. This approach, however, has
 three fundamental drawbacks.
 
-First, the discretization with those bins leads to a loss of information. Each
-bin collapses a whole interval of target values into a single class, so the
-achievable precision is bounded by the bin width. For example, predicting that
-a value lies between $10.0$ and $10.5$ is a considerably weaker statement than
-predicting $10.234$~\parencite[pp. 181--184]{Bishop2006}. Second, the ordinal
-structure of the target is lost. Standard classification treats classes as
-independent categories (e.g., cat, dog, car), such that all misclassifications
-are penalized equally. Applied to binned targets, a prediction of $11$ for a
-true value of $10$ is penalized in the same way as a prediction of $100$,
-unless an ordinal classification scheme is explicitly employed. The model thus
-has no inherent notion of distance between targets~\parencite[pp.
-    137--138]{Bishop2006}. Third, a classifier might struggle to predict classes
-that occur outside of the training data. If a test target exceeds the range
-covered by the training bins, a purely classification-based approach cannot
-produce a correct prediction, which prevents extrapolation~\parencite[pp.
+First, discretization loses information: each bin collapses an interval of
+target values into one class, so the achievable precision is bounded by the bin
+width~\parencite[pp. 181--184]{Bishop2006}. Second, the ordinal structure is
+lost: standard classification penalizes all misclassifications equally, so a
+prediction of $11$ for a true value of $10$ is penalized like a prediction of
+$100$, unless an ordinal scheme is employed
+\parencite[pp. 137--138]{Bishop2006}. Third, a classifier cannot predict classes
+outside the training bins, which prevents extrapolation~\parencite[pp.
     179--181]{Bishop2006}.
 
 Unless these drawbacks are addressed by additional measures, discretization
-makes \gls{ff} theoretically inferior to alternative approaches for regression,
-and such measures would reduce its efficiency without guaranteeing
-state-of-the-art performance (Chapter~\ref{chap:rgl}). It is therefore unclear
-how the goodness-based mechanism can be transferred to unconstrained scalar
-targets without discretization, which motivates the investigation of \gls{ff}
-for regression in this thesis.
+makes \gls{ff} theoretically inferior to alternative approaches for regression
+(Chapter~\ref{chap:rgl}), so it is unclear how the goodness-based mechanism
+can be transferred to unconstrained scalar targets, which motivates the
+investigation of \gls{ff} for regression in this thesis.
 
 Two ways of dealing with the missing negative data are pursued in this thesis.
 The simplest one drops the contrast between positive and negative data
@@ -118,125 +104,105 @@ is the setting in which the problem of the next subsection is analyzed.
 \label{sec:greedy-representation-learning}
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\textwidth]{img/layer_error/ff_base_training_mse_California_Housing.png}
-    \caption{Training (solid) and test error (dashed) of \gls{ffbase} (legend: Forward-Once) and of a network of the same
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/layer_error/ff_base_training_mse_California_Housing.png}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/layer_error/per_dataset/ff_base/California_Housing_MedHouseVal.pdf}
+    \end{minipage}
+    \caption{(a) Training (solid) and test error (dashed) of \gls{ffbase} (legend: Forward-Once) and of a network of the same
         architecture trained with backpropagation (\gls{adambase}, legend: Adam) over the $200$ epochs on California Housing
-        (standardized target). Architecture of $64$, $32$ and $16$ units.}
+        (standardized target; layers of $64$, $32$ and $16$ units). (b) Error of a ridge readout (linear probe) on the input, on each of
+        the three hidden layers separately, and of the network output
+        for the network of (a) (solid: training, dashed: test).}
     \label{fig:ff-training-mse}
 \end{figure}
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=1.0\textwidth]{img/layer_error/per_dataset/ff_base/California_Housing_MedHouseVal.pdf}
-    \caption{Error of a ridge readout (linear probe) on the input, on each of
-        the three hidden layers separately, and of the network output
-        for the network of Figure~\ref{fig:ff-training-mse}
-        (standardized target; solid: training, dashed: test).}
-    \label{fig:ff-layer-probe}
-\end{figure}
 Even if the construction of negative data for continuous targets is set aside,
-\gls{ff} for regression suffers from a second, more fundamental difficulty, which
-concerns the learning dynamics themselves. In the experiments of this thesis, the
-error of \gls{ffbase} hardly decreased after the first epochs, and the layers added little to the prediction of the
-first one. Figure~\ref{fig:ff-training-mse} shows this on California Housing.
-The error of \gls{ffbase} falls from about $0.7$ to $0.33$ within the first $12$
-epochs and then only slowly to $0.29$ on the training and $0.30$ on the test data, whereas the network
-trained with backpropagation reaches $0.14$ and $0.22$. Moreover,
-Figure~\ref{fig:ff-layer-probe} shows that the deeper layers do not represent
-the target better than the first. A linear probe on the first layer has a test error
-of about $0.28$, below the $0.40$ of the input, but those of the second and the
-third layer ($0.29$ and $0.30$) are higher, and the output of the network ($0.30$) is
-not better than the probe on the first layer. The training and test curves are close, so that this is not
-a matter of overfitting. A network trained end to end with the same architecture
-does not show this behavior, as Section~\ref{sec:exp-depth} will show for the
-benchmark datasets of this thesis. Both figures are one run on one dataset, and
-a linear probe only measures what is linearly decodable, so they are an
-illustration and not a proof. This
-subsection argues that this behavior is a consequence of the local, greedy,
-layer-wise training of \gls{ff}. Since no global error gradient as in backpropagation
-reaches the layers, every layer is optimized solely to solve its own task as
-well and as early as possible. This skews its representation towards the few
-directions that suffice for this task, and since the subsequent layers cannot
-restore what is lost, the skew accumulates across the layers into a
-low-dimensional subspace, a phenomenon known as \emph{dimensional collapse}.
+\gls{ff} for regression suffers from a second, more fundamental difficulty in its
+learning dynamics. In the experiments of this thesis, the error of \gls{ffbase}
+hardly decreased after the first epochs, and the layers added little to the
+prediction of the first one. Figure~\ref{fig:ff-training-mse}\,(a) shows this on
+California Housing: the error falls from about $0.7$ to $0.33$ within the first
+$12$ epochs and then only slowly to $0.29$ (training) and $0.30$ (test), whereas
+the network trained with backpropagation reaches $0.14$ and $0.22$. The linear
+probe of Figure~\ref{fig:ff-training-mse}\,(b) shows that the deeper layers do not
+represent the target better than the first: the probe on the first layer has a
+test error of about $0.28$ (input: $0.40$), those of the second and third layer
+($0.29$ and $0.30$) are higher, and the output of the network ($0.30$) is not
+better than the first probe. The training and test curves are close, so this is
+not overfitting, and an end-to-end network of the same architecture does not
+show it (Section~
+ef{sec:exp-depth}). The figure is one run on one dataset and
+a linear probe only measures what is linearly decodable, so it illustrates and
+does not prove. The behavior is argued below to follow from the local, greedy,
+layer-wise training: since no global gradient reaches the layers, every layer
+solves its own task as early as possible, which skews its representation
+towards the few directions that suffice, and since later layers cannot restore
+what is lost, the skew accumulates into a low-dimensional subspace,
+\emph{dimensional collapse}.
 
 \paragraph{Lazy depth.}
-The observable consequence of this behavior is called \emph{lazy depth} in this
-thesis. A network is affected by lazy depth if its additional layers are
-\enquote{lazy}: they are trained and add parameters and computation, but they
-contribute hardly anything to the prediction that the first layers have not
-already provided. The training error then plateaus after the first few layers
-and does not improve with further depth, whereas in a network trained with
-backpropagation, additional layers typically reduce the error further. Lazy
-depth is therefore the symptom, and dimensional collapse, as described in the
-following paragraphs, is its mechanism: a layer whose input has lost most of
-its directions has little left to learn, and since its own objective is already
-satisfied by few directions, it has no incentive to develop the others.
+The observable consequence is called \emph{lazy depth} in this thesis: a network
+is affected if its additional layers are \enquote{lazy}, i.e., trained and costing
+parameters and computation, but contributing hardly anything that the first
+layers have not already provided. The training error plateaus after the first
+few layers, whereas with backpropagation additional layers typically reduce it
+further. Lazy depth is the symptom and dimensional collapse its mechanism: a
+layer whose input has lost most of its directions has little left to learn, and
+its own objective is already satisfied by few directions.
 
 \paragraph{Greedy layer-wise training.}
-As already mentioned above, in backpropagation, a single global loss is
-minimized, and the gradient with respect to the weights of a layer contains the
-error signals of all subsequent layers. A layer is therefore also rewarded for
-providing information that is only useful further downstream. In \gls{ff}, in
-contrast, every layer $l$ has its own local objective $\mathcal{L}^{(l)}$ (cf.
-Equation~\eqref{eq:ff-loss}), which is computed exclusively from the activity
-of this layer, while its input $\mathbf{h}^{(l-1)}$ is treated as a constant
-(stop-gradient, Appendix~\ref{app:derivatives}). In the limit of an
-infinitesimally small learning rate, the weight matrix $\mathbf{W}^{(l)}$ of
-layer $l$ then evolves according to the \emph{local gradient flow}
-(Equation~\eqref{eq:gr-greedy-flow}),
+In backpropagation, a single global loss is minimized, and the gradient of a
+layer contains the error signals of all subsequent layers, so it is rewarded for
+information that is useful downstream. In \gls{ff}, every layer $l$ has its own
+local objective $\mathcal{L}^{(l)}$ (cf. Equation~\eqref{eq:ff-loss}), computed
+exclusively from its own activity, while its input $\mathbf{h}^{(l-1)}$ is
+treated as a constant (stop-gradient, Appendix~\ref{app:derivatives}). For an
+infinitesimally small learning rate, the weights then follow the \emph{local
+gradient flow} (Equation~\eqref{eq:gr-greedy-flow}),
 \begin{equation}
     \label{eq:gr-greedy-flow}
     \dot{\mathbf{W}}^{(l)} = - \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}},
 \end{equation}
-where $\dot{\mathbf{W}}^{(l)}$ denotes the derivative of $\mathbf{W}^{(l)}$ with respect
-to the training time $t$ (Appendix~\ref{app:derivatives}). The right-hand side
-contains no information about subsequent layers. Consequently, a layer has no
-incentive to preserve information that it does not need for its own objective,
-even if a later layer would require it. Since the subsequent layer only
-receives the output of the preceding layer, information that has been discarded
-once cannot be recovered.
+where $\dot{\mathbf{W}}^{(l)}$ is the derivative with respect to the training
+time $t$ (Appendix~\ref{app:derivatives}). The right-hand side contains no
+information about subsequent layers, so a layer has no incentive to preserve
+information that it does not need itself, and information discarded once cannot
+be recovered by the next layer, which only receives its output.
 
-% Note: source that would proof that this argument is valid for not only linear read-out
-% but on a broader term would make this cleaner
 This effect is aggravated if the local objective is a squared-error regression
 loss on a linear read-out, as in forward-only regressors with a local
 prediction head per layer. It does not apply to the goodness objective of
 \gls{ff} or to the cross-entropy over candidate values of
-Contribution~B (Chapter~\ref{chap:rgl}); for these objectives, the argument of
-this subsection is limited to the greedy structure and to the implicit
-regularization described below. With a linear read-out, the prediction depends on the representation
-only through its projection onto the single direction given by the read-out
-weights, so the gradient of the local error with respect to the representation
-is a multiple of this direction. The update therefore mainly strengthens the
-variation along it, while the remaining $n^{(l)} - 1$ directions receive hardly
-any learning signal. A layer optimized to predict the target as precisely and
-as early as possible then has no incentive to develop them, even though they
+Contribution~B (Chapter~\ref{chap:rgl}); for these, the argument is limited to
+the greedy structure and the implicit regularization described below. With a
+linear read-out, the prediction depends on the representation only through its
+projection onto the direction of the read-out weights, so the gradient of the
+local error with respect to the representation is a multiple of this direction.
+The update mainly strengthens the variation along it, while the remaining
+$n^{(l)} - 1$ directions receive hardly any learning signal, even though they
 could carry finer details of the target \parencite[Sec.~2.3]{NIPS2006}. A
-classification objective with $C$ classes, in contrast, requires the
-representation to separate several classes and thereby makes use of more
-directions.
+classification objective with $C$ classes requires the representation to
+separate several classes and thereby uses more directions.
 
 \paragraph{Dimensional collapse.}
-The representations of a layer can be regarded as a cloud of points in a space
-with one dimension per unit. The spread of this cloud along the different
-directions of the space is described by the covariance matrix of the
-representations (Appendix~\ref{app:statistics}) \parencite{Zbontar2021}. If the
-cloud is spread widely along only a few directions and is almost flat along all
-others, the representations effectively occupy a subspace with fewer dimensions
-than the layer has units. This is called \emph{dimensional collapse}
+The representations of a layer form a cloud of points in a space with one
+dimension per unit, whose spread is described by the covariance matrix
+(Appendix~\ref{app:statistics}) \parencite{Zbontar2021}. If the cloud is spread
+widely along only a few directions and is almost flat along all others, the
+representations effectively occupy a subspace with fewer dimensions than the
+layer has units, which is called \emph{dimensional collapse}
 \parencite[Sec.~3]{Jing2022}. It differs from a \emph{complete collapse}, in
-which all representations coincide and the layer outputs a constant. The
-complete collapse is prevented by the negative data of contrastive methods,
-which include \gls{ff}, whereas the dimensional collapse remains possible
-\parencite[Sec.~1]{Jing2022}. It is usually diagnosed by a spectrum of the
-covariance matrix in which many values are close to zero
-\parencite[Sec.~3]{Hua2021}.
-
-A layer affected by dimensional collapse effectively has fewer units than its
-width suggests. Since the subsequent layer only receives the output of the
-layer, a direction along which the representation has lost its variation cannot
-be used by any later layer. In regression, the fine details of the target may
-be encoded in the weak directions that are lost first \parencite{Hua2021}.
+which all representations coincide; the latter is prevented by the negative data
+of contrastive methods, including \gls{ff}, whereas the dimensional collapse
+remains possible \parencite[Sec.~1]{Jing2022}. It is diagnosed by a covariance
+spectrum with many values close to zero \parencite[Sec.~3]{Hua2021}. A direction
+that has lost its variation cannot be used by any later layer, and in
+regression, fine details of the target may be encoded in exactly the weak
+directions that are lost first \parencite{Hua2021}.
 
 \paragraph{Dimensional collapse in contrastive learning.}
 Jing et al.~\parencite{Jing2022} showed that dimensional collapse is a common
@@ -263,16 +229,11 @@ strong directions are amplified faster but none of them vanishes
 
 The proof of Jing et al.~\parencite{Jing2022} concerns the end-to-end training
 of a network with a contrastive loss and does not directly apply to the greedy
-training of \gls{ff} with local objectives. However, the findings can be transferred
-to \gls{ff} in three steps, which makes dimensional collapse a plausible explanation
-for the early plateau of the training error. Each step relies only on the fact
-that every layer is trained on a local objective and receives nothing but the
-output of its predecessor. These properties are not specific to \gls{ff} but define
-the larger class of forward-only networks, of which \gls{ff} is one member. The steps
-are therefore formulated for \gls{ff} and subsequently stated for forward-only
-networks in general.
+training of \gls{ff}. The findings can, however, be transferred in three steps.
+Each relies only on every layer being trained on a local objective and receiving
+nothing but the output of its predecessor, which defines the class of
+forward-only networks, of which \gls{ff} is one member.
 
-% Note: proof-read
 First, the local objective skews the spread of the representation of a layer
 towards the directions that it needs itself. In end-to-end training, a layer is
 at least rewarded by the following layers for preserving directions that they
@@ -330,35 +291,26 @@ median) and leaves it far below the width of the first layer
 Taken together, every layer quickly learns the few directions that suffice for
 its local objective, while the remaining directions, which would carry the
 finer details of the target, are neither amplified by the layer itself nor
-demanded by a subsequent one. Based on
-Section~\ref{sec:greedy-representation-learning} and the analysis of Jing et
-al.~\parencite{Jing2022}, it is concluded that a source of the weak performance
-of \gls{ff} is lazy depth, caused by dimensional collapse, which results from
-its greedy, local, forward-only training rather than from its design as a
-classification algorithm. Since the three steps hold for forward-only networks
-in general, the problem is not specific to \gls{ff}. This conclusion is
-plausible but not proven for \gls{ff}. Appendix~\ref{app:effective-rank}
-confirms that dimensional collapse occurs in the deeper layers of the \gls{ff}
-networks considered in this thesis (Table~\ref{tab:spectrum-collapse}): for
-\gls{ffbase}, the effective rank after training is about half of that at
-initialization in layers 2 and 3 (median ratios $0.48$ and $0.51$), and the
-reduction is weaker in the first layer (median ratio $0.87$), in line with a
-collapse that builds up with depth rather than appearing immediately.
+demanded by a subsequent one. It is concluded that a source of the weak
+performance of \gls{ff} is lazy depth, caused by dimensional collapse, which
+results from its greedy, local, forward-only training rather than from its
+design as a classification algorithm. The three steps hold for forward-only
+networks in general, so the problem is not specific to \gls{ff}. This conclusion
+is plausible but not proven. Appendix~\ref{app:effective-rank} confirms that
+dimensional collapse occurs in the deeper layers of the \gls{ff} networks
+considered here (Table~\ref{tab:spectrum-collapse}): for \gls{ffbase}, the
+effective rank after training is about half of that at initialization in layers
+2 and 3 (median ratios $0.48$ and $0.51$) and weaker in layer 1 ($0.87$), in line
+with a collapse that builds up with depth.
 
 This finding determines how \gls{ff} is pursued further. If lazy depth is
 caused by the greedy, local structure and not by the use of positive and
-negative data, an improvement of \gls{ff} has to counteract the collapse within
-this structure instead of only changing how negative data is generated. A
-remedy that delivers a global error signal to every layer would remove the
-cause but also the local training that defines \gls{ff}. Because the cause is
-shared by all forward-only networks, a remedy that works within the local
-structure is expected to benefit them as well. Two points of attack remain
-within the local structure. A remedy can change the \emph{structure and the
-targets} of the layers, i.e., what each layer predicts and what it sees, and
-leave the local objective as it is; this is Contribution~A, which the next
-section derives and Section~\ref{sec:solution} presents. Or it can change the
-\emph{local objective} itself, so that every layer solves a richer task than
-reducing a scalar error; this is Contribution~B of Chapter~\ref{chap:rgl}. The
-next section identifies the approach that best meets the requirements for the
-first, and both remedies are evaluated for networks trained with \gls{ff} in
-Chapter~\ref{chap:experiments}.
+negative data, an improvement has to counteract the collapse within this
+structure; a remedy that delivers a global error signal to every layer would
+remove the cause but also the local training that defines \gls{ff}. Two points
+of attack remain. A remedy can change the \emph{structure and the targets} of
+the layers, i.e., what each layer predicts and what it sees, and leave the local
+objective as it is; this is Contribution~A (Section~\ref{sec:solution}). Or it
+can change the \emph{local objective} itself, so that every layer solves a richer
+task than reducing a scalar error; this is Contribution~B
+(Chapter~\ref{chap:rgl}). Both are evaluated in Chapter~\ref{chap:experiments}.

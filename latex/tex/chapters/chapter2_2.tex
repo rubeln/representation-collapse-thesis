@@ -1,12 +1,10 @@
 \section{From Greedy Local Objectives to Residual Boosting}
 \label{sec:alternatives}
 
-The preceding section traced the failure of \gls{ff} for regression to the greedy,
-local structure of its training. A remedy must therefore be compatible with
-this structure. This section derives the requirements such a remedy has to meet
-and identifies the boosting principle as the direction best suited to them. The
-other established approaches are discussed afterwards, since they mark the
-boundaries of this choice.
+The preceding section traced the failure of \gls{ff} for regression to the
+greedy, local structure of its training, so a remedy must be compatible with
+it. This section derives the requirements and identifies the boosting principle
+as the best-suited direction; the other approaches mark its boundaries.
 
 \subsection{Requirements for a Remedy}
 \label{sec:remedy-requirements}
@@ -29,60 +27,45 @@ Boosting builds a prediction as an additive model whose components are fitted
 one after another, each to the part of the target that the preceding components
 have not yet explained~\parencite{Friedman2001,Buehlmann2007}. The training
 signal of a component is computed solely from the outputs of the preceding
-components, which are available in the forward pass. Local training is thereby
-preserved, which meets the first requirement. Because every component is fitted
-to a remaining error, it stays relevant for as long as an error remains. This
-counteracts the lack of incentive identified as a cause of lazy depth and meets
-the second requirement. The residuals of a continuous target are continuous, so
-the principle applies directly to regression and meets the third requirement.
-The principle has also been transferred to neural networks.
-GrowNet~\parencite{Badirli2020} uses shallow neural networks as weak learners
-in a gradient boosting framework. It contains, however, a corrective step in
-which the parameters of all weak learners added so far are updated jointly by
-backpropagation, so that it does not meet the first requirement.
-AdaNet~\parencite{Cortes2017} adaptively grows the structure of a network by
-adding subnetworks. Boosting does not prevent the loss of information about the
-input along the layers, which is why it is complemented by a second measure in
-Section~\ref{sec:solution}. For these reasons, the boosting principle is the
-direction that this thesis investigates further.
+components, so local training is preserved (first requirement). Because every
+component is fitted to a remaining error, it stays relevant as long as an error
+remains, which counteracts the missing incentive behind lazy depth (second
+requirement), and the residuals of a continuous target are continuous (third
+requirement). GrowNet~\parencite{Badirli2020} uses shallow networks as weak
+learners in gradient boosting, but updates all learners jointly by
+backpropagation in a corrective step and thus violates the first requirement;
+AdaNet~\parencite{Cortes2017} adaptively grows a network by adding subnetworks.
+Boosting does not prevent the loss of information about the input along the
+layers, which is why Section~\ref{sec:solution} complements it by a second measure.
 
 \subsection{Alternative Training Approaches Without Backpropagation}
 \label{sec:alternatives-backprop}
 
-\Gls{dfa} and \gls{tp} are established alternatives to backpropagation. In
-\gls{dfa}, the output error is sent to every hidden layer via fixed random
-feedback connections~\parencite{NIPS2016_DFA}; in \gls{tp}, every layer receives
-a target computed from the output side of the network
-backwards~\parencite{Lee2015_TP}. Both avoid the weight symmetry of
-backpropagation, but both start from a quantity defined at the output of the
-entire network and deliver it to the layers, so they retain a global
-error-correction signal that \gls{ff} does not have. Adopting them would
-therefore replace \gls{ff} by a different learning algorithm, which is why they
-are not pursued here.
+\Gls{dfa} sends the output error to every hidden layer via fixed random
+feedback connections~\parencite{NIPS2016_DFA}, and \gls{tp} gives every layer a
+target computed backwards from the output~\parencite{Lee2015_TP}. Both start from
+a quantity defined at the output of the entire network and deliver it to the
+layers, so they retain a global error-correction signal that \gls{ff} does not
+have; adopting them would replace \gls{ff} by a different algorithm.
+Lorberbom et al.~\parencite{Lorberbom2023} stay within \gls{ff} and let its layers
+collaborate instead of training them in isolation; this addresses the coupling
+of the layers through the objective, not the targets and inputs of the layers.
 
-Energy-based models for regression, which score pairs of input and candidate
-target value, avoid the discretization of the
-target~\parencite{Gustafsson2020}. They are trained end-to-end on a single
-global loss and do not address the layer-wise dynamics that cause lazy depth,
-so they are complementary to the boosting direction rather than a replacement.
-Scoring candidate values is, however, the starting point of Contribution~B
-(Chapter~\ref{chap:rgl}), which transfers it to locally trained layers.
+Energy-based models for regression score pairs of input and candidate target
+value and avoid the discretization~\parencite{Gustafsson2020}. They are trained
+end to end on a single global loss and do not address the layer-wise dynamics
+behind lazy depth. Scoring candidate values is, however, the starting point of
+Contribution~B (Chapter~\ref{chap:rgl}), which transfers it to locally trained
+layers.
 
-Two further lines of work are close to the approach pursued here.
-Cascade-Correlation~\parencite{Fahlman1990} grows a network one hidden unit at
-a time: each new unit receives the inputs and the outputs of all earlier units,
-is trained to covary with the residual error, and is frozen afterwards while the
-output weights are retrained. Residual targets, frozen predecessors and a
-connection of the input to every new unit are therefore already present there,
-and the two principles of Section~\ref{sec:solution} can be regarded as their
-counterparts for layers trained with \gls{ff}. \gls{ffresda}
-(Section~\ref{sec:ffrct}) differs in that it trains whole layers instead of
-single units with a goodness update scaled by an error rather than a
-covariance, trains all layers simultaneously and freezes none, and gives a
-layer only the representation of its predecessor and the input rather than the
-outputs of all earlier units. Local
-layer-wise learning~\parencite{Nokland2019,Belilovsky2019} also trains every
-layer with its own local loss, but all layers share the same target through a
-local auxiliary head, so the targets of deeper layers do not depend on what the
-preceding layers have explained. \gls{ffresda} differs by the residual targets
-and input skip connections that address lazy depth.
+Cascade-Correlation~\parencite{Fahlman1990} grows a network one hidden unit at a
+time; each new unit receives the inputs and outputs of all earlier units, is
+trained to covary with the residual error and is frozen afterwards. Residual
+targets, frozen predecessors and an input connection to every new unit are
+therefore present there, and the two principles of Section~\ref{sec:solution} can
+be seen as their counterparts for \gls{ff} layers. \gls{ffresda}
+(Section~\ref{sec:ffrct}) trains whole layers with a goodness update scaled by
+an error, trains all layers simultaneously and freezes none. Local layer-wise
+learning~\parencite{Nokland2019,Belilovsky2019} trains every layer with its own
+loss through an auxiliary head, but all layers share the same target, whereas
+\gls{ffresda} derives the target of a layer from what its predecessors have explained.

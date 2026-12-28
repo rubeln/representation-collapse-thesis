@@ -1,31 +1,22 @@
 \section{Results}
 \label{sec:exp-results}
 
-The results cover predictive performance, which answers the first three
-questions of this chapter and, together with the budgets, the fourth, lazy depth
-and dimensional collapse, and computational cost with a budget-aware
-comparison; the comparison with \gls{ffr} follows in Section~\ref{sec:exp-ffr}
-and the discussion in Section~\ref{sec:exp-discussion}.
+The results cover predictive performance (the first three questions and, with the
+budgets, the fourth), lazy depth and dimensional collapse, and computational cost.
 
 \subsection{Predictive Performance}
 \label{sec:exp-performance}
 Table~\ref{tab:exp-results} lists the \gls{nrmse} and \gls{nmae} of the five
-methods that carry the two contributions: the reference \gls{adambase}, the
-scalar-error pair \gls{ffbase} and \gls{ffresda} (Contribution~A), and the
-candidate-scoring methods \gls{rglcore} (Contribution~B) and \gls{rgl}
-(combination). The two single-component variants \gls{rglnores} and
-\gls{rglnoskip} are listed with them in Table~\ref{tab:exp-ablation}. On
-Diabetes, Wine Quality and Appliances Energy, every method of
-Table~\ref{tab:exp-results} reaches
-an \gls{nrmse} between $0.75$ and $0.95$, so these targets are dominated by
-variation that none of the methods explains. On Concrete, Airfoil, Bike Sharing,
-both Energy Efficiency targets, Machine Tool Wear and UJIIndoorLoc (longitude),
-the target is a smooth function of the inputs, the best errors are below $0.33$,
-and the methods differ strongly. Both error measures rank the methods
-nearly identically in the mean, with one swap: \gls{adambase} and the
-\gls{rglcore} change places in the \gls{nmae}, at differences of $0.002$ in the
-\gls{nrmse} and $0.001$ in the \gls{nmae}. The discussion therefore refers to
-the \gls{nrmse} and to $\mathrm{MSE}$ ratios.
+methods that carry the two contributions: \gls{adambase}, the scalar-error pair
+\gls{ffbase} and \gls{ffresda} (Contribution~A), and the candidate-scoring methods
+\gls{rglcore} (Contribution~B) and \gls{rgl} (combination); the single-component
+variants are in Table~\ref{tab:exp-ablation}. Diabetes, Wine Quality and
+Appliances Energy are dominated by variation that no method explains (\gls{nrmse}
+between $0.75$ and $0.95$), whereas on the smooth targets (Concrete, Airfoil, Bike
+Sharing, both Energy Efficiency targets, Machine Tool Wear, UJIIndoorLoc longitude)
+the best errors are below $0.33$ and the methods differ strongly. Both error
+measures rank the methods nearly identically, so the discussion refers to the
+\gls{nrmse} and to $\mathrm{MSE}$ ratios.
 
 \begin{table}[t]
     \centering
@@ -88,23 +79,17 @@ thesis rests on it. Contribution~A works on the scalar-error baseline.
 
 \paragraph{Question 2: Does Contribution~B work alone?}
 The \gls{rglcore} lowers the error of \gls{ffbase} on $13$ of $14$ targets. The
-geometric mean of the $\mathrm{MSE}$ ratio is $0.35$ (about $65\,\%$ lower; mean
-\gls{nrmse} $0.568 \to 0.388$), and relative to \gls{ffresda} it is $0.44$ (better
-on $13$ of $14$). The reduction exceeds the margin on eleven targets and is
-largest where the target is nearly a deterministic function of the inputs
-(ratio $0.03$ for the heating load, $0.14$ for Bike Sharing, $0.15$ for
-UJIIndoorLoc longitude, $0.22$ for Superconductivity, $0.31$ for Machine Tool
-Wear, $0.33$ for the cooling load, $0.35$ for Concrete and $0.36$ for Airfoil),
-and it shrinks on noise-dominated targets ($0.81$ for Appliances Energy and
-$0.92$ for Wine Quality). The only target on which the \gls{rglcore} is worse
-than \gls{ffbase} is Diabetes ($1.16$, within the margin); on no target is it
-worse beyond the margin. It closes about $92\,\%$ of the gap between \gls{ffbase}
-and \gls{adambase} on the logarithmic scale of the $\mathrm{MSE}$ ratio
-(Equation~\eqref{eq:exp-gap}). The step from \gls{ffbase} to the \gls{rglcore}
-replaces the objective, the encoding of the target, the normalization, the
-optimizer and the size of an update at once, so it tests Contribution~B as a
-package; the components are not ablated individually, and the experiments do
-not show which of them carries the gain (Section~\ref{sec:exp-discussion}).
+geometric mean of the $\mathrm{MSE}$ ratio is $0.35$ (mean \gls{nrmse} $0.568 \to
+0.388$), and $0.44$ relative to \gls{ffresda}. The reduction exceeds the margin on
+eleven targets, is largest where the target is nearly a deterministic function of
+the inputs (ratio $0.03$ for the heating load, $0.14$ for Bike Sharing, $0.15$ for
+UJIIndoorLoc longitude) and shrinks on noise-dominated targets ($0.81$ for
+Appliances Energy, $0.92$ for Wine Quality). It is worse only on Diabetes ($1.16$,
+within the margin), and closes about $92\,\%$ of the gap between \gls{ffbase} and
+\gls{adambase} on the logarithmic scale (Equation~\eqref{eq:exp-gap}). The step
+replaces the objective, the target encoding, the normalization, the optimizer and
+the update size at once and thus tests Contribution~B as a package; which
+component carries the gain is not shown (Section~\ref{sec:exp-discussion}).
 
 \begin{table}[htbp]
     \centering
@@ -151,25 +136,20 @@ not show which of them carries the gain (Section~\ref{sec:exp-discussion}).
 \end{table}
 
 \paragraph{Question 3: Do the two contributions complement each other?}
-Table~\ref{tab:exp-ablation} lists the errors of the four variants of the
-candidate-scoring family, and Table~\ref{tab:exp-ladder} their $\mathrm{MSE}$
-ratios to the \gls{rglcore}. Adding the measures of Contribution~A to the
-\gls{rglcore} does not lower its error. With the input skip connections alone
-(\gls{rglnores}), the $\mathrm{MSE}$ is unchanged in the geometric mean ($1.00$,
-median $0.97$; mean \gls{nrmse} $0.384$ against $0.388$); it is lower on $11$ of
-$14$ targets, but within the margin on all of them, and it is worse beyond the
-margin on Machine Tool Wear ($1.23$) and UJIIndoorLoc longitude ($1.34$). With
-the residual cascade targets alone (\gls{rglnoskip}), the $\mathrm{MSE}$ is
-$19\,\%$ higher ($1.19$, median $1.03$), lower on only $4$ of $14$ targets, and
-worse beyond the margin on Machine Tool Wear ($2.70$), UJIIndoorLoc longitude
-($2.65$) and UJIIndoorLoc latitude ($2.09$), the three targets of the datasets
-with $151$ and $520$ inputs; on no target is it better beyond the margin. With
-both (\gls{rgl}), the $\mathrm{MSE}$ is $21\,\%$ higher ($1.21$, median $1.05$,
-lower on $5$ of $14$), worse beyond the margin on the same three targets
-($2.50$, $2.27$ and $2.65$) and better beyond the margin only on Airfoil
-($0.79$). On the remaining targets, every variant lies within the margin of the
-\gls{rglcore}. The residual cascade is thus the measure that costs accuracy inside
-the candidate scoring, and the skip connections neither help nor hurt on
+Table~\ref{tab:exp-ablation} lists the errors of the four variants and
+Table~\ref{tab:exp-ladder} their $\mathrm{MSE}$ ratios to the \gls{rglcore}. Adding
+the measures of Contribution~A does not lower its error. The input skip
+connections alone (\gls{rglnores}) leave the $\mathrm{MSE}$ unchanged ($1.00$,
+mean \gls{nrmse} $0.384$ against $0.388$): lower on $11$ of $14$ targets, but within
+the margin on all of them, and worse beyond it on Machine Tool Wear ($1.23$) and
+UJIIndoorLoc longitude ($1.34$). The residual cascade targets alone
+(\gls{rglnoskip}) raise it by $19\,\%$ (lower on $4$ of $14$) and the combination
+(\gls{rgl}) by $21\,\%$ (lower on $5$ of $14$); both are worse beyond the margin by
+factors of $2$ to $3$ on exactly Machine Tool Wear and the two UJIIndoorLoc
+targets, the datasets with $151$ and $520$ inputs, and better beyond the margin
+only on Airfoil ($0.79$, \gls{rgl}). On the other targets, every variant lies within
+the margin of the \gls{rglcore}. Inside the candidate scoring, the residual
+cascade thus costs accuracy and the skip connections neither help nor hurt on
 average.
 
 \begin{table}[htbp]
@@ -252,46 +232,34 @@ pair \gls{ffbase} $\to$ \gls{ffresda}, not on the candidate-scoring family.
 \gls{adambase} receives a global error signal in every layer and, like the
 candidate-scoring methods, is trained with mini-batches of $32$. Its mean
 \gls{nrmse} is $0.386$ against $0.388$ for the \gls{rglcore} and $0.417$ for the
-\gls{rgl}. The $\mathrm{MSE}$ of
-the \gls{rglcore} is $1.10$ times that of \gls{adambase} in the geometric mean
-($1.06$ in the median; about $5\,\%$ more \gls{rmse}), that of the \gls{rgl}
-$1.33$ times ($1.13$ in the median); for the \gls{nmae}, the factors are $1.00$
-and $1.04$. The \gls{rglcore} has a lower $\mathrm{MSE}$ than \gls{adambase} on
-$5$ of $14$ targets (a lower \gls{nmae} on $8$), beyond the margin on the heating
-load ($0.59$) and on Wine Quality ($0.72$); it is worse beyond the margin on
-Airfoil ($2.4$ times), Machine Tool Wear and UJIIndoorLoc longitude ($1.5$
-times each) and the cooling load ($1.5$ times), and within the margin on the
-remaining eight targets. The \gls{rgl} is worse on the smooth targets by more:
-$3.8$ times on Machine Tool Wear, $3.4$ times on UJIIndoorLoc longitude, $2.5$
-times on its latitude, $1.9$ times on Airfoil, $1.4$ times on the cooling load
-and $1.2$ times on Bike Sharing. With mini-batches of $32$, no seed of
-\gls{adambase} fails on a single target:
-its \gls{nrmse} lies between $0.13$ and $0.14$ over the five seeds on Machine Tool
-Wear and between $0.24$ and $0.38$ on UJIIndoorLoc latitude; the largest spread
-remains on Diabetes ($0.64$ to $1.01$). Neither candidate-scoring network
-reaches backpropagation on average, but the \gls{rglcore} comes within $10\,\%$
-of its $\mathrm{MSE}$ and closes about $92\,\%$ of the gap between \gls{ffbase}
-and \gls{adambase} ($3.16$ for \gls{ffbase}, $1.10$ for the \gls{rglcore}; the
-\gls{rgl}: $75\,\%$, \gls{ffresda}: about $20\,\%$,
-Table~\ref{tab:exp-ladder}). No
-history of the test error over the epochs was recorded, so it is not known
-whether \gls{adambase} or the candidate-scoring networks overfit in the last
-epochs.
+\gls{rgl}. The $\mathrm{MSE}$ of the \gls{rglcore} is $1.10$ times that of
+\gls{adambase} in the geometric mean ($1.06$ in the median; \gls{nmae}: $1.00$), that
+of the \gls{rgl} $1.33$ times ($1.13$; $1.04$). The \gls{rglcore} is lower on $5$ of
+$14$ targets (\gls{nmae}: $8$), beyond the margin on the heating load ($0.59$) and
+Wine Quality ($0.72$), and worse beyond it on Airfoil ($2.4$ times), Machine Tool
+Wear, UJIIndoorLoc longitude and the cooling load ($1.5$ times each). The \gls{rgl}
+is worse on the smooth targets by more ($3.8$ times on Machine Tool Wear, $3.4$ on
+UJIIndoorLoc longitude, $2.5$ on its latitude). With mini-batches, no seed of
+\gls{adambase} fails on a single target; the largest spread remains on Diabetes
+($0.64$ to $1.01$). Neither candidate-scoring network reaches backpropagation on
+average, but the \gls{rglcore} comes within $10\,\%$ of its $\mathrm{MSE}$ and
+closes about $92\,\%$ of the gap between \gls{ffbase} and \gls{adambase}
+(\gls{rgl}: $75\,\%$, \gls{ffresda}: about $20\,\%$, Table~\ref{tab:exp-ladder}).
 
 \paragraph{Overall ranking.}
-Within the \gls{ff} family, the candidate-scoring methods are clearly ahead of
-the scalar-error methods in error: in the mean \gls{nrmse}, \gls{rglnores}
-($0.384$) and \gls{rglcore} ($0.388$) are level, followed by \gls{rglnoskip}
-($0.415$) and the \gls{rgl} ($0.417$), then \gls{ffresda} ($0.516$) and
-\gls{ffbase} ($0.568$). The exceptions to this ordering are Diabetes, where the
-two scalar-error methods ($0.746$) are better than all four candidate-scoring
-methods ($0.798$ to $0.859$), and, for the \gls{rgl} only, UJIIndoorLoc latitude
-($0.470$ against $0.350$ for \gls{ffbase}). Of the four questions, the first two are answered
-positively for each contribution on its own baseline, with a much larger effect
-for Contribution~B, and the third negatively. \gls{adambase} is level with
-the \gls{rglcore} in the mean \gls{nrmse} and ahead of it by about $10\,\%$ in the
-$\mathrm{MSE}$, because it is better on the smooth targets and worse on the
-noisy ones.
+Within the \gls{ff} family, the candidate-scoring methods are clearly ahead of the
+scalar-error methods in the mean \gls{nrmse}: \gls{rglnores} ($0.384$) and
+\gls{rglcore} ($0.388$) are level, followed by \gls{rglnoskip} ($0.415$) and the
+\gls{rgl} ($0.417$), then \gls{ffresda} ($0.516$) and \gls{ffbase} ($0.568$). Exceptions
+are Diabetes, where the two scalar-error methods ($0.746$) beat all four
+candidate-scoring methods ($0.798$ to $0.859$), and, for the \gls{rgl} only,
+UJIIndoorLoc latitude ($0.470$ against $0.350$ for \gls{ffbase}). The first two
+questions are thus answered positively for each contribution on its own baseline,
+with a much larger effect for Contribution~B, and the third negatively.
+\gls{adambase} is level with the \gls{rglcore} in the mean \gls{nrmse} and ahead of
+it by about $10\,\%$ in the $\mathrm{MSE}$, because it is better on the smooth
+targets and worse on the noisy ones. No history of the test error over the
+epochs was recorded (Section~\ref{sec:exp-discussion}).
 
 \subsection{Lazy Depth and Dimensional Collapse}
 \label{sec:exp-depth}
@@ -370,11 +338,11 @@ still decrease from layer 1 to layer 2 on several targets (e.g., heating load, A
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.64\textwidth]{img/layer_error/overlay/overlay_ff_rct.pdf}\\[1mm]
-    \includegraphics[width=0.64\textwidth]{img/layer_error/overlay/overlay_ff_rgl.pdf}
+    \includegraphics[width=0.49\textwidth]{img/layer_error/overlay/overlay_ff_rct.pdf}\hfill
+    \includegraphics[width=0.49\textwidth]{img/layer_error/overlay/overlay_ff_rgl.pdf}
     \caption{Error over the layers for all targets, relative to the error of the
-        training mean (a value of $1$), logarithmic scale. Top: \acrshort{ffresda},
-        bottom: \acrshort{rgl} (cascade of depth $k$). Solid:
+        training mean (a value of $1$), logarithmic scale. Left: \acrshort{ffresda},
+        right: \acrshort{rgl} (cascade of depth $k$). Solid:
         training data (\acrshort{rgl}: fit set), dashed: test data.}
     \label{fig:exp-overlay}
 \end{figure}

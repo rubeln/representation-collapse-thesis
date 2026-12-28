@@ -1,31 +1,28 @@
 \chapter{Introduction}
 \label{chap:introduction}
 This chapter motivates the thesis, states the problem, summarizes the
-contributions, delimits the claims, and collects notation and the background on
-the \gls{ff} algorithm.
+contributions, delimits the claims, and collects notation and background.
 
 \section{Motivation}
 \label{sec:motivation}
 
 Backpropagation is the standard procedure for training neural
-networks~\parencite{LeCun2015}. It propagates the error signal of a single
-global loss backwards through the network, which requires storing the
-activities of the forward pass, differentiable operations along the whole path,
-and has no known counterpart in the biological brain~\parencite{hinton2022forward}.
-This has motivated learning procedures without a backward pass. A network whose
-layers are trained from a local objective and from the output of their
-predecessor, so that no error signal crosses a layer boundary, is called a
-\emph{forward-only network} in this thesis; examples are the Forward-Forward
-algorithm of Hinton~\parencite{hinton2022forward} and further forward-only
-learning rules~\parencite{Caillon2025}. The \gls{ff} algorithm replaces the
-forward and backward pass by two forward passes, one with real data (high
-goodness) and one with negative data (low goodness)
-(Section~\ref{sec:notation-background}). It was demonstrated for image
-classification, where negative data arise by pairing an input with a wrong
-label.
+networks~\parencite{LeCun2015}. It propagates the error signal of a single global
+loss backwards through the network, which requires storing the activities of the
+forward pass and differentiable operations along the whole path, and has no known
+counterpart in the biological brain~\parencite{hinton2022forward}. This has
+motivated learning procedures without a backward pass. A network whose layers are
+trained from a local objective and from the output of their predecessor, so that no
+error signal crosses a layer boundary, is called a \emph{forward-only network} in
+this thesis; examples are the Forward-Forward algorithm of
+Hinton~\parencite{hinton2022forward} and further forward-only learning
+rules~\parencite{Caillon2025}. \gls{ff} replaces the forward and backward pass by two
+forward passes, one with real data (high goodness) and one with negative data (low
+goodness) (Section~\ref{sec:notation-background}), and was demonstrated for image
+classification, where negative data arise by pairing an input with a wrong label.
 
-Much of applied machine learning, however, is regression, i.e., the prediction
-of a continuous quantity from tabular measurements. Apart from the recent
+Much of applied machine learning, however, is regression, i.e., the prediction of
+a continuous quantity from tabular measurements. Apart from the recent
 \gls{ffr}~\parencite{Liu2026}, \gls{ff} has hardly been applied to real-world
 regression data, so whether forward-only training is competitive there, and what
 limits it, is an open question.
@@ -52,23 +49,20 @@ improve with further depth, whereas additional layers typically reduce the
 error of a network trained with backpropagation. In the experiments of
 Chapter~\ref{chap:experiments}, the deeper layers of the \gls{ff} baseline
 remove none of the error of the first layer in the median over
-$14$ targets (ratio $0.88$; about $4\,\%$ for the enhanced baseline \gls{ffresda}) (Section~\ref{sec:exp-depth}). This thesis calls this symptom
+$14$ targets (Section~\ref{sec:exp-depth}). This thesis calls this symptom
 \emph{lazy depth}: the layers are trained and cost parameters and computation,
 but they are \enquote{lazy} in that they add little to what the first layers
 have already provided.
 
-The proposed mechanism behind lazy depth is \emph{dimensional collapse}, i.e.,
-the concentration of the representations of a layer on a few directions of its
-space, while the others carry hardly any variation. Dimensional collapse is
-known from contrastive self-supervised learning, where it occurs although
+The proposed mechanism behind lazy depth is \emph{dimensional collapse}, i.e., the
+concentration of the representations of a layer on a few directions of its space.
+It is known from contrastive self-supervised learning, where it occurs although
 negative data prevent a complete collapse~\parencite{Jing2022}. In a forward-only
-network, every layer is optimized greedily for its own objective and therefore
-amplifies the few directions that suffice for it. The following layers receive
-nothing but its output and cannot recover a direction that was lost, so that
-the skew is passed on and grows with depth
-(Section~\ref{sec:relevance-ff}). This chain of arguments is plausible, and the
-experiments of this thesis are consistent with it, but it is not proven
-(Section~\ref{sec:exp-discussion}).
+network, every layer is optimized greedily for its own objective and amplifies the
+few directions that suffice for it; the following layers receive nothing but its
+output and cannot recover a lost direction, so the skew grows with depth
+(Section~\ref{sec:relevance-ff}). This chain of arguments is plausible and
+consistent with the experiments, but not proven (Section~\ref{sec:exp-discussion}).
 
 The weakness matters because it limits what a forward-only network gains from
 its depth, and because its cause is the greedy, local structure that defines
@@ -134,25 +128,18 @@ understood and evaluated without the other.
 
 \paragraph{Main findings.}
 Contribution~A alone lowers the mean squared error of the \gls{ff} baseline by
-about $21\,\%$ (geometric mean over $14$ targets, better on $12$).
-Contribution~B alone lowers it by about $65\,\%$ (better on $13$) and closes
-about $92\,\%$ of the gap between \gls{ffbase} and backpropagation on a
-logarithmic scale, whereas Contribution~A closes about $20\,\%$. The two do not
-complement each other: adding the residual targets and the skip connections to
-the \gls{rglcore} raises its mean squared error by about $21\,\%$ (better on only
-$5$ of $14$ targets), mainly on the datasets with many inputs and nearly
-deterministic targets, and the skip connections alone leave it unchanged. Within
-the candidate-scoring architecture the two remedies are therefore substitutes,
-and the accuracy of the \gls{rgl} is not explained by the principles of
-Contribution~A. The \gls{rglcore} has $1.10$ times the mean squared error of
-backpropagation (the combined \gls{rgl} $1.33$ times); it needs about $3.2$ times
-the training operations of backpropagation ($4.3$ for the \gls{rgl}), and its
-inference is about $25$ times more expensive than that of \gls{ffbase}. The
-effective rank of the layers of the \gls{rgl} hardly decreases with depth (layer
-3 at $94\,\%$ of layer 1, against $56\,\%$ for \gls{ffresda} and $28\,\%$ for
-\gls{ffbase}), but the absolute rank stays low, and no such analysis exists for
-the \gls{rglcore}. Neither variant is better than the \gls{ffr} on the shared
-datasets (published numbers, different protocol).
+about $21\,\%$ (geometric mean over $14$ targets, better on $12$), Contribution~B
+alone by about $65\,\%$ (better on $13$), closing about $92\,\%$ of the gap to
+backpropagation on a logarithmic scale against $20\,\%$ for Contribution~A. The
+two do not complement each other: adding the residual targets and skip connections
+to the \gls{rglcore} raises its error by about $21\,\%$, mainly on datasets with
+many inputs and nearly deterministic targets, so they act as substitutes and do not
+explain the accuracy of the \gls{rgl}. The \gls{rglcore} has $1.10$ times the mean
+squared error of backpropagation (\gls{rgl}: $1.33$) at about $3.2$ times its
+training operations and an inference about $25$ times more expensive than that of
+\gls{ffbase}. The effective rank of the \gls{rgl} hardly decreases with depth (layer
+3 at $94\,\%$ of layer 1) but stays low, and neither variant is better than the
+\gls{ffr} on the shared datasets (published numbers, different protocol).
 
 \section{Scope and Delimitation}
 \label{sec:scope}
@@ -166,35 +153,29 @@ limitations is in Section~\ref{sec:exp-discussion}.
           layers, and only \gls{ff} networks among forward-only networks.
     \item \emph{No solution of dimensional collapse.} The absolute effective
           rank stays low, and lazy depth is reduced, not eliminated.
-    \item \emph{No causal claim beyond Contribution~A.} The causal evidence for
-          the two structural measures rests on the comparison of \gls{ffbase}
-          and \gls{ffresda}. Inside the candidate-scoring architecture, the
-          error and the collapse are reduced, but causality is not shown for the
-          spectral rank.
-    \item \emph{Components of Contribution~B not ablated individually.} The
-          comparison of \gls{ffbase} with the \gls{rglcore} changes the
-          objective, the population code, the layer normalization, the optimizer
-          and the size of the update at once; the gain cannot be attributed to
-          one of them. The output rule also differs between the variants with and
-          without residual targets, and there is no layer-wise or spectral
-          analysis of the \gls{rglcore}.
-    \item \emph{No claim of superiority} over backpropagation, the \gls{ffr}, or
-          other ways of applying the measures.
-    \item \emph{Not covered.} Biological plausibility, dedicated hardware and
-          wall-clock time.
+    \item \emph{Causality.} The causal evidence for the structural measures rests
+          on \gls{ffbase} against \gls{ffresda}; for the spectral rank, causality
+          is not shown.
+    \item \emph{Contribution~B not decomposed.} Its components (objective,
+          population code, layer normalization, optimizer, update size) change
+          together against \gls{ffbase}, and the output rule differs between the
+          variants with and without residual targets; the \gls{rglcore} has no
+          layer-wise or spectral analysis.
+    \item \emph{No superiority claim and no coverage.} No claim is made over
+          backpropagation, the \gls{ffr} or other applications of the measures;
+          biological plausibility, dedicated hardware and wall-clock time are not
+          covered.
 \end{itemize}
 
 \section{Structure of the Thesis}
 \label{sec:structure}
 
 Section~\ref{sec:notation-background} introduces notation and the \gls{ff}
-algorithm, Chapter~\ref{chap:limitations} analyzes why \gls{ff} is difficult to
-apply to regression and presents Contribution~A, Chapter~\ref{chap:rgl}
-presents Contribution~B, the \gls{rglcore}, Chapter~\ref{chap:experiments}
-evaluates both alone and in combination (the \gls{rgl}), and
-Chapter~\ref{chap:conclusion} concludes. The appendices define mathematical
-helper functions (Appendix~\ref{AnhangA}) and give additional effective-rank
-results (Appendix~\ref{app:effective-rank}).
+algorithm, Chapter~\ref{chap:limitations} analyzes lazy depth and presents
+Contribution~A, Chapter~\ref{chap:rgl} presents Contribution~B, and
+Chapter~\ref{chap:experiments} evaluates both alone and combined. Chapter~\ref{chap:conclusion}
+concludes. The appendices give the mathematical helpers (Appendix~\ref{AnhangA}) and
+additional effective-rank results (Appendix~\ref{app:effective-rank}).
 
 \section{Notation and Background}
 \label{sec:notation-background}
@@ -205,47 +186,20 @@ results (Appendix~\ref{app:effective-rank}).
 Symbols are listed in the List of Symbols, and helper functions and operators
 are defined in Appendix~\ref{AnhangA}.
 
-\paragraph{Scalars, vectors and matrices.}
-Scalars are written in regular type (e.g., $a$), vectors in bold lowercase
-letters (e.g., $\mathbf{a}$), and matrices in bold uppercase letters (e.g.,
-$\mathbf{A}$). Vectors are column vectors. The $j$-th component of a vector is
-written $a_j$, and the entry in row $j$ and column $k$ of a matrix is written
-$A_{jk}$. The set of real numbers is $\mathbb{R}$, and $\mathbb{R}^{n}$ and
-$\mathbb{R}^{m \times n}$ denote real vectors and matrices of the given
-dimensions.
-
-\paragraph{Indices.}
-The index $l \in \{1, \ldots, L\}$ denotes the layer of a network and is
-written as a superscript in parentheses (e.g., $\mathbf{W}^{(l)}$). The indices
-$j$ and $k$ denote units or components of a vector, and the index $k$
-additionally denotes a layer in sums over layers, whereas the index $i$ denotes
-a sample. Quantities of a specific sample $i$ carry the sample index as a
-subscript (e.g., $\mathbf{x}_i$ or $\mathbf{h}^{(l)}_i$). If a quantity carries
-several subscripts, the sample index comes first (e.g., $p^{(l)}_{i,m}$). Since
-the layer index occupies the superscript, a power of an indexed quantity is
-written with parentheses (e.g., $(a^{(l)}_j)^2$). The
-symbol $t$ without a layer index denotes the continuous training time. The data
-of a mini-batch or of a dataset are collected in matrices whose rows correspond
-to samples and whose columns correspond to units.
-
-\paragraph{Layer context.}
-The superscript $(l)$ marks a variable in the context of layer $l$ and is left
-out in the List of Symbols (where $\mathbf{W}$ stands for $\mathbf{W}^{(l)}$),
-except for a specific other layer (e.g., $\hat{y}^{(k)}$) or to distinguish
-similar symbols (e.g., $d^{(l)}$ and $d$).
-
-\paragraph{Weight matrices.}
-The weight matrix $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)} \times d^{(l)}}$ of
-layer $l$ maps an input vector of dimension $d^{(l)}$ to $n^{(l)}$ units by
-left multiplication, such that every row belongs to one unit (e.g.,
-$\mathbf{W}^{(l)} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$ for the input
-$\mathbf{u}^{(l)}$ and the bias $\mathbf{b}^{(l)}$). If a layer receives
-further input components, the matrix has additional columns
-(Section~\ref{sec:rgl-goodness}).
-
-\paragraph{Standardized and predicted quantities.}
-Unless stated otherwise, the symbols $\mathbf{x}$ and $y$ refer to the
-standardized input and target. A hat denotes a prediction (e.g., $\hat{y}$).
+\paragraph{Notation.}
+Scalars are written in regular type ($a$), vectors as bold lowercase column vectors
+($\mathbf{a}$, components $a_j$), and matrices in bold uppercase ($\mathbf{A}$,
+entries $A_{jk}$). The index $l \in \{1, \ldots, L\}$ denotes a layer and is a
+superscript in parentheses ($\mathbf{W}^{(l)}$); it is left out in the List of
+Symbols except for a specific other layer or to distinguish similar symbols. The
+index $i$ denotes a sample and comes first among subscripts ($p^{(l)}_{i,m}$), the
+indices $j$ and $k$ units or components, and a power of an indexed quantity is
+written with parentheses ($(a^{(l)}_j)^2$). The symbol $t$ without a layer index is
+the continuous training time. The weight matrix $\mathbf{W}^{(l)} \in
+\mathbb{R}^{n^{(l)} \times d^{(l)}}$ maps an input of dimension $d^{(l)}$ to
+$n^{(l)}$ units by left multiplication, one row per unit
+(Section~\ref{sec:rgl-goodness}). Unless stated otherwise, $\mathbf{x}$ and $y$ are
+the standardized input and target, and a hat denotes a prediction ($\hat{y}$).
 
 \subsection{The Forward-Forward Algorithm}
 
