@@ -4,229 +4,279 @@
 With the data prepared (Section~\ref{sec:rgl-data}) and the layer defined
 (Section~\ref{sec:rgl-layer}), the weights $\mathbf{W}^{(l)}$ of layer $l$ are
 determined by a local objective that is computed exclusively from the goodness
-values of this layer. The context that the layer below provides is a constant for it, and all layers are updated in the same loop
-(Section~\ref{sec:rgl-procedure}). The section presents
-the objective (Section~\ref{sec:rgl-loss}), its optimum
-(Section~\ref{sec:rgl-proper}), its gradient
-(Section~\ref{sec:rgl-gradient}) and the optimization over a fixed number of
-epochs (Section~\ref{sec:rgl-optimization}). The weights after the last epoch
-are the weights of the layer.
+values of this layer. The context that the layer below provides is a constant
+for it, and all layers are updated in the same loop
+(Section~\ref{sec:rgl-procedure}). The section presents the objective
+(Section~\ref{sec:rgl-loss}), its optimum (Section~\ref{sec:rgl-proper}), its
+gradient (Section~\ref{sec:rgl-gradient}) and the optimization over a fixed
+number of epochs (Section~\ref{sec:rgl-optimization}). The weights after the
+last epoch are the weights of the layer.
 
 \subsection{Contrastive Objective}
 \label{sec:rgl-loss}
+
 The objective is evaluated in every training step. For a mini-batch, the layer
-computes the goodness $\mathcal{G}^{(l)}_m(\mathbf{x}) =
-    \mathcal{G}^{(l)}(\mathbf{x}, v^{(l)}_m)$ of every grid candidate for every
-sample. What is required of them is a ranking: for the same input, the positive
-candidate has to obtain a higher goodness than all others, whereas the absolute
-level is irrelevant. To express this as a single differentiable loss over all
-negatives at once, the goodness values of one input are converted into a distribution over the grid
-by the softmax function (Appendix~\ref{app:elementary})~\parencite{Bridle1990}, which turns arbitrary scores into
-probabilities and is the standard choice for scoring a set of candidates. Its
-inverse temperature $\chi > 0$ is the \emph{sharpness}~\parencite{Ackley1985},
+computes the goodness
+$\mathcal{G}^{(l)}_m(\mathbf{x}) = \mathcal{G}^{(l)}(\mathbf{x}, v^{(l)}_m)$ of
+every grid candidate for every sample. What is required of them is a ranking:
+for the same input, the positive candidate has to obtain a higher goodness than
+all others, whereas the absolute level is irrelevant. To express this as a
+single differentiable loss over all negatives at once, the goodness values of
+one input are converted into a distribution over the grid by the softmax
+function (Appendix~\ref{app:elementary})~\parencite{Bridle1990}, which turns
+arbitrary scores into probabilities and is the standard choice for scoring a set
+of candidates. Its inverse temperature $\chi > 0$ is the
+\emph{sharpness}~\parencite{Ackley1985},
 \begin{equation}
-    \label{eq:rgl-softmax}
-    p^{(l)}_m(\mathbf{x}) = \frac{\exp\bigl(\chi\, \mathcal{G}^{(l)}_m(\mathbf{x})\bigr)}{\sum_{m'=1}^{M} \exp\bigl(\chi\, \mathcal{G}^{(l)}_{m'}(\mathbf{x})\bigr)}.
+  \label{eq:rgl-softmax}
+  p^{(l)}_m(\mathbf{x}) = \frac{\exp\bigl( \chi\, \mathcal{G}^{(l)}_m(\mathbf{x}) \bigr)}{\sum_{m'=1}^{M} \exp\bigl( \chi\, \mathcal{G}^{(l)}_{m'}(\mathbf{x}) \bigr)}.
 \end{equation}
-The distribution $\mathbf{p}^{(l)}(\mathbf{x})$ is the layer's belief about which candidate
-fits the input. To make this belief agree with the positive datum, the loss of a sample $i$ is
-the cross-entropy (Appendix~\ref{app:statistics})~\parencite{Cover2005} between the
-one-hot distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}_i)$ of the positive datum
+The distribution $\mathbf{p}^{(l)}(\mathbf{x})$ is the layer's belief about
+which candidate fits the input. To make this belief agree with the positive
+datum, the loss of a sample $i$ is the cross-entropy
+(Appendix~\ref{app:statistics})~\parencite{Cover2005} between the one-hot
+distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}_i)$ of the positive datum
 (Equation~\eqref{eq:rgl-onehot}) and this distribution,
 \begin{equation}
-    \label{eq:rgl-loss}
-    \ell^{(l)}_i = - \sum_{m=1}^{M} \varpi^{(l)}_m\bigl(t^{(l)}_i\bigr)\, \log p^{(l)}_m\bigl(\mathbf{x}_i\bigr)
-    = - \log p^{(l)}_{\iota^{(l)}(t^{(l)}_i)}\bigl(\mathbf{x}_i\bigr),
+  \label{eq:rgl-loss}
+  \ell^{(l)}_i
+  = - \sum_{m=1}^{M} \varpi^{(l)}_m\bigl( t^{(l)}_i \bigr)\, \log p^{(l)}_m\bigl( \mathbf{x}_i \bigr)
+  = - \log p^{(l)}_{\iota^{(l)}(t^{(l)}_i)}\bigl( \mathbf{x}_i \bigr),
 \end{equation}
 and the loss $\mathcal{L}^{(l)} = \frac{1}{B} \sum_{i=1}^{B} \ell^{(l)}_i$ of a
-mini-batch of $B$ samples is the mean over its samples. The loss is
-small if the positive candidate receives a much higher goodness than
-all other candidates of the same input. For a sample $i$, the abbreviations
+mini-batch of $B$ samples is the mean over its samples. The loss is small if the
+positive candidate receives a much higher goodness than all other candidates of
+the same input. For a sample $i$, the abbreviations
 $\mathcal{G}^{(l)}_{i,m} = \mathcal{G}^{(l)}_m(\mathbf{x}_i)$,
 $p^{(l)}_{i,m} = p^{(l)}_m(\mathbf{x}_i)$ and
 $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{img/rgl/fig_rgl_softmax_onehot.pdf}
-    \caption{One-hot target and layer distribution for one sample of layer 1
-        that is not part of the fit set of this illustration. Setting: $M = 41$,
-        $\chi = 4$, $E = 100$ epochs, $\eta = 3\cdot10^{-3}$ (constant),
-        $B = 32$; a single layer is trained on the Diabetes Progression dataset,
-        with $10\,\%$ of the data held out so that the sample is unseen. The grid
-        values are standardized target values. (a) One-hot target $\boldsymbol{\varpi}^{(l)}$
-        with the target $t^{(l)}$. (b)--(d) Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after
-        initialization, after epoch 1, and after training, with the readout
-        $\sum_m p^{(l)}_m v^{(l)}_m$.}
-    \label{fig:rgl-softmax-onehot}
+  \centering
+  \includegraphics[width=\textwidth]{img/rgl/fig_rgl_softmax_onehot.pdf}
+  \caption{
+    One-hot target and layer distribution for one sample of layer 1 that is not
+    part of the fit set of this illustration. Setting: $M = 41$, $\chi = 4$,
+    $E = 100$ epochs, $\eta = 3 \cdot 10^{-3}$ (constant), $B = 32$; a single
+    layer is trained on the Diabetes Progression dataset, with $10\,\%$ of the
+    data held out so that the sample is unseen. The grid values are standardized
+    target values. (a) One-hot target $\boldsymbol{\varpi}^{(l)}$ with the
+    target $t^{(l)}$. (b)--(d) Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after
+    initialization, after epoch 1, and after training, with the readout
+    $\sum_m p^{(l)}_m v^{(l)}_m$.
+  }
+  \label{fig:rgl-softmax-onehot}
 \end{figure}
 
-Figure~\ref{fig:rgl-softmax-onehot} shows that the distribution $\mathbf{p}^{(l)}$,
-nearly flat after initialization and the first epoch, concentrates on a narrow
-region of the grid after training (Diabetes Progression~\parencite{Efron2004}); its
-readout is the local prediction of the layer (Section~\ref{sec:rgl-readout}).
+Figure~\ref{fig:rgl-softmax-onehot} shows that the distribution
+$\mathbf{p}^{(l)}$, nearly flat after initialization and the first epoch,
+concentrates on a narrow region of the grid after training (Diabetes
+Progression~\parencite{Efron2004}); its readout is the local prediction of the
+layer (Section~\ref{sec:rgl-readout}).
 
 \begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.60\textwidth}
     \centering
-    \begin{minipage}[t]{0.60\textwidth}
-        \centering
-        \begin{tikzpicture}
-            \begin{axis}[
-                    name=ff, width=0.56\linewidth, height=4.4cm,
-                    title={\footnotesize (a) \acrshort{ff}, threshold $\theta$},
-                    xlabel={goodness $\mathcal{G}$}, ylabel={loss},
-                    domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
-                    xtick={1}, xticklabels={$\theta$},
-                    legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
-                    grid=major, grid style={gray!25},
-                ]
-                \addplot[thick, blue] {ln(1+exp(1-x))};
-                \addlegendentry{positive}
-                \addplot[thick, red, dashed] {ln(1+exp(x-1))};
-                \addlegendentry{negative}
-            \end{axis}
-            \begin{axis}[
-                    at={(ff.east)}, anchor=west, xshift=0.9cm,
-                    width=0.56\linewidth, height=4.4cm,
-                    title={\footnotesize (b) Symmetric loss},
-                    xlabel={$\mathcal{G}^{-} - \mathcal{G}^{+}$},
-                    domain=-4:4, samples=100, smooth, ymin=0, ymax=5,
-                    legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
-                    grid=major, grid style={gray!25},
-                ]
-                \addplot[thick, blue] {ln(1+exp(x))};
-                \addlegendentry{$\chi = 1$}
-                \addplot[thick, orange!80!black, dashed] {ln(1+exp(2*x))};
-                \addlegendentry{$\chi = 2$}
-            \end{axis}
-        \end{tikzpicture}
-    \end{minipage}
-    \hfill
-    \begin{minipage}[t]{0.37\textwidth}
-        \centering
-        \begin{tikzpicture}
-            \begin{axis}[
-                    width=\linewidth, height=4.4cm,
-                    title={\footnotesize (c) Sharpness $\chi$},
-                    ybar, bar width=2pt, enlargelimits=0.04,
-                    xlabel={candidate $m$}, ylabel={$p^{(l)}_m$},
-                    xmin=0.5, xmax=15.5, ymin=0, xtick distance=4,
-                    legend style={font=\tiny, legend columns=2, at={(0.5,-0.4)}, anchor=north},
-                    grid=major, grid style={gray!25},
-                ]
-                \addplot[fill=blue!30, draw=none] coordinates {(1,0.0550) (2,0.0582) (3,0.0631) (4,0.0696) (5,0.0767) (6,0.0825) (7,0.0847) (8,0.0825) (9,0.0767) (10,0.0696) (11,0.0631) (12,0.0582) (13,0.0550) (14,0.0531) (15,0.0521)};
-                \addlegendentry{$\chi=0.5$}
-                \addplot[fill=blue!55, draw=none] coordinates {(1,0.0262) (2,0.0330) (3,0.0455) (4,0.0673) (5,0.0993) (6,0.1327) (7,0.1479) (8,0.1327) (9,0.0993) (10,0.0673) (11,0.0455) (12,0.0330) (13,0.0262) (14,0.0228) (15,0.0212)};
-                \addlegendentry{$\chi=2$}
-                \addplot[fill=blue!80!black, draw=none] coordinates {(1,0.0004) (2,0.0009) (3,0.0032) (4,0.0153) (5,0.0721) (6,0.2305) (7,0.3551) (8,0.2305) (9,0.0721) (10,0.0153) (11,0.0032) (12,0.0009) (13,0.0004) (14,0.0002) (15,0.0001)};
-                \addlegendentry{$\chi=8$}
-                \addplot[fill=black, draw=none] coordinates {(1,0.0000) (2,0.0000) (3,0.0000) (4,0.0000) (5,0.0013) (6,0.1306) (7,0.7363) (8,0.1306) (9,0.0013) (10,0.0000) (11,0.0000) (12,0.0000) (13,0.0000) (14,0.0000) (15,0.0000)};
-                \addlegendentry{$\chi=32$}
-            \end{axis}
-        \end{tikzpicture}
-    \end{minipage}
-    \caption{(a, b) Loss of a pair with a single negative candidate;
-        $\mathcal{G}^{+}$ and $\mathcal{G}^{-}$ denote the goodness of the positive
-        and the negative datum. (a) The \acrshort{ff} loss evaluates both
-        separately against the threshold $\theta$ and thus depends on the absolute
-        level of the goodness. (b) The symmetric loss depends only on
-        $\mathcal{G}^{-} - \mathcal{G}^{+}$; the sharpness $\chi$ steepens it.
-        (c) Distribution $\mathbf{p}^{(l)}$ for the same goodness values (a bump
-        around $m=7$, $\mathcal{G}^{(l)}_m = \exp(-(m-7)^2/18)$) and different
-        sharpness $\chi$.}
-    \label{fig:rgl-loss-comparison}
+    \begin{tikzpicture}
+      \begin{axis}[
+          name=ff,
+          width=0.56\linewidth,
+          height=4.4cm,
+          title={\footnotesize (a) \acrshort{ff}, threshold $\theta$},
+          xlabel={goodness $\mathcal{G}$},
+          ylabel={loss},
+          domain=-4:4,
+          samples=100,
+          smooth,
+          ymin=0,
+          ymax=5,
+          xtick={1},
+          xticklabels={$\theta$},
+          legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
+          grid=major,
+          grid style={gray!25},
+        ]
+        \addplot[thick, blue] {ln(1+exp(1-x))};
+        \addlegendentry{positive} \addplot[thick, red, dashed] {ln(1+exp(x-1))};
+        \addlegendentry{negative}
+      \end{axis}
+      \begin{axis}[
+          at={(ff.east)},
+          anchor=west,
+          xshift=0.9cm,
+          width=0.56\linewidth,
+          height=4.4cm,
+          title={\footnotesize (b) Symmetric loss},
+          xlabel={$\mathcal{G}^{-} - \mathcal{G}^{+}$},
+          domain=-4:4,
+          samples=100,
+          smooth,
+          ymin=0,
+          ymax=5,
+          legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
+          grid=major,
+          grid style={gray!25},
+        ]
+        \addplot[thick, blue] {ln(1+exp(x))};
+        \addlegendentry{$\chi = 1$}
+          \addplot[thick, orange!80!black, dashed] {ln(1+exp(2*x))};
+        \addlegendentry{$\chi = 2$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.37\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+          width=\linewidth,
+          height=4.4cm,
+          title={\footnotesize (c) Sharpness $\chi$},
+          ybar,
+          bar width=2pt,
+          enlargelimits=0.04,
+          xlabel={candidate $m$},
+          ylabel={$p^{(l)}_m$},
+          xmin=0.5,
+          xmax=15.5,
+          ymin=0,
+          xtick distance=4,
+          legend style={font=\tiny, legend columns=2, at={(0.5,-0.4)},
+            anchor=north},
+          grid=major,
+          grid style={gray!25},
+        ]
+        \addplot[fill=blue!30, draw=none] coordinates
+          {(1,0.0550) (2,0.0582) (3,0.0631) (4,0.0696) (5,0.0767) (6,0.0825)
+            (7,0.0847) (8,0.0825) (9,0.0767) (10,0.0696) (11,0.0631) (12,0.0582)
+            (13,0.0550) (14,0.0531) (15,0.0521)};
+        \addlegendentry{$\chi = 0.5$} \addplot[fill=blue!55, draw=none]
+          coordinates
+          {(1,0.0262) (2,0.0330) (3,0.0455) (4,0.0673) (5,0.0993) (6,0.1327)
+            (7,0.1479) (8,0.1327) (9,0.0993) (10,0.0673) (11,0.0455) (12,0.0330)
+            (13,0.0262) (14,0.0228) (15,0.0212)};
+        \addlegendentry{$\chi = 2$} \addplot[fill=blue!80!black, draw=none]
+          coordinates
+          {(1,0.0004) (2,0.0009) (3,0.0032) (4,0.0153) (5,0.0721) (6,0.2305)
+            (7,0.3551) (8,0.2305) (9,0.0721) (10,0.0153) (11,0.0032) (12,0.0009)
+            (13,0.0004) (14,0.0002) (15,0.0001)};
+        \addlegendentry{$\chi = 8$} \addplot[fill=black, draw=none] coordinates
+          {(1,0.0000) (2,0.0000) (3,0.0000) (4,0.0000) (5,0.0013) (6,0.1306)
+            (7,0.7363) (8,0.1306) (9,0.0013) (10,0.0000) (11,0.0000) (12,0.0000)
+            (13,0.0000) (14,0.0000) (15,0.0000)};
+        \addlegendentry{$\chi = 32$}
+      \end{axis}
+    \end{tikzpicture}
+  \end{minipage}
+  \caption{
+    (a, b) Loss of a pair with a single negative candidate; $\mathcal{G}^{+}$
+    and $\mathcal{G}^{-}$ denote the goodness of the positive and the negative
+    datum. (a) The \acrshort{ff} loss evaluates both separately against the
+    threshold $\theta$ and thus depends on the absolute level of the goodness.
+    (b) The symmetric loss depends only on $\mathcal{G}^{-} - \mathcal{G}^{+}$;
+    the sharpness $\chi$ steepens it. (c) Distribution $\mathbf{p}^{(l)}$ for
+    the same goodness values (a bump around $m = 7$,
+    $\mathcal{G}^{(l)}_m = \exp(-(m - 7)^2/18)$) and different sharpness $\chi$.
+  }
+  \label{fig:rgl-loss-comparison}
 \end{figure}
 
 \paragraph{Relation to the loss of \acrshort{ff}.}
-The loss takes the place of the threshold-based loss of the original \gls{ff}, and
-Figure~\ref{fig:rgl-loss-comparison}\,(a, b) contrasts the two forms. With $\iota =
-    \iota^{(l)}(t^{(l)}_i)$ the index of the positive candidate, the loss can be
-written as
+
+The loss takes the place of the threshold-based loss of the original \gls{ff},
+and Figure~\ref{fig:rgl-loss-comparison}\,(a, b) contrasts the two forms. With
+$\iota = \iota^{(l)}(t^{(l)}_i)$ the index of the positive candidate, the loss
+can be written as
 \begin{equation}
-    \label{eq:rgl-loss-pairwise}
-    \ell^{(l)}_i = \log\Bigl(1 + \sum_{m \neq \iota} \exp\bigl(\chi\,(\mathcal{G}^{(l)}_{i,m} - \mathcal{G}^{(l)}_{i,\iota})\bigr)\Bigr).
+  \label{eq:rgl-loss-pairwise}
+  \ell^{(l)}_i = \log\Bigl( 1 + \sum_{m \neq \iota} \exp\bigl( \chi\,(\mathcal{G}^{(l)}_{i,m} - \mathcal{G}^{(l)}_{i,\iota}) \bigr) \Bigr).
 \end{equation}
 For a single negative candidate, Equation~\eqref{eq:rgl-loss-pairwise} equals
-$\operatorname{softplus}\bigl(\chi(\mathcal{G}^{-} - \mathcal{G}^{+})\bigr)$
+$\operatorname{softplus}\bigl( \chi(\mathcal{G}^{-} - \mathcal{G}^{+}) \bigr)$
 (Appendix~\ref{app:elementary}), which is the pairwise logistic
 loss~\parencite{Burges2005} and the \emph{symmetric} form of the \gls{ff} loss.
-Equation~\eqref{eq:rgl-loss} generalizes it to $M-1$ negatives. In contrast to
-the loss of the original \gls{ff} (Equation~\eqref{eq:ff-loss})~\parencite{hinton2022forward},
-which compares each goodness with a threshold $\theta$, the softmax is
-invariant to an addition of the same constant to all goodness values of an
-input~\parencite{Bridle1990}. The loss therefore depends only on the
-differences between the candidates of the same input, and no threshold has to
-be chosen. These are the differences that the readout evaluates at inference
-(Section~\ref{sec:rgl-readout}).
+Equation~\eqref{eq:rgl-loss} generalizes it to $M - 1$ negatives. In contrast to
+the loss of the original \gls{ff}
+(Equation~\eqref{eq:ff-loss})~\parencite{hinton2022forward}, which compares each
+goodness with a threshold $\theta$, the softmax is invariant to an addition of
+the same constant to all goodness values of an input~\parencite{Bridle1990}. The
+loss therefore depends only on the differences between the candidates of the
+same input, and no threshold has to be chosen. These are the differences that
+the readout evaluates at inference (Section~\ref{sec:rgl-readout}).
 
 \paragraph{Delimitation from related formulations.}
+
 The \gls{rglcore} keeps the defining properties of \gls{ff}: squared-activity
 goodness, contrast between positive and negative data of the same input, and
 local training~\parencite{hinton2022forward}. It evaluates the goodness of $M$
-candidates per input instead of two data in two forward passes (inexpensive owing
-to the factorization of Section~\ref{sec:rgl-readout}), has no threshold, and uses
-all other grid candidates as negatives. Each layer can be read as a locally
-trained energy-based model with the negative goodness as
-energy~\parencite{Gustafsson2020} or as a local cross-entropy classifier over the
-grid cells~\parencite{Nokland2019}, except that the candidate is an input of the
-layer and no auxiliary output weights exist. Whether it is still \gls{ff} depends
-on the definition; this thesis understands \gls{ff} as goodness, positive--negative
-contrast and local learning.
+candidates per input instead of two data in two forward passes (inexpensive
+owing to the factorization of Section~\ref{sec:rgl-readout}), has no threshold,
+and uses all other grid candidates as negatives. Each layer can be read as a
+locally trained energy-based model with the negative goodness as
+energy~\parencite{Gustafsson2020} or as a local cross-entropy classifier over
+the grid cells~\parencite{Nokland2019}, except that the candidate is an input of
+the layer and no auxiliary output weights exist. Whether it is still \gls{ff}
+depends on the definition; this thesis understands \gls{ff} as goodness,
+positive--negative contrast and local learning.
 
 \paragraph{Role of the sharpness.}
+
 The goodness has no fixed scale, whereas the softmax is sensitive to it. The
-sharpness $\chi$ scales the goodness values and controls how strongly differences
-between candidates are rewarded; a larger $\chi$ concentrates $\mathbf{p}^{(l)}$
-around the candidate with the highest goodness~\parencite{Ackley1985}
-(Figure~\ref{fig:rgl-loss-comparison}\,(c)), and for $\chi \to \infty$ the readout of
-Section~\ref{sec:rgl-readout} converges to the selection of this candidate.
+sharpness $\chi$ scales the goodness values and controls how strongly
+differences between candidates are rewarded; a larger $\chi$ concentrates
+$\mathbf{p}^{(l)}$ around the candidate with the highest
+goodness~\parencite{Ackley1985} (Figure~\ref{fig:rgl-loss-comparison}\,(c)), and
+for $\chi \to \infty$ the readout of Section~\ref{sec:rgl-readout} converges to
+the selection of this candidate.
 
 \subsection{Population Optimum of the Objective}
 \label{sec:rgl-proper}
 
 This subsection justifies the objective by showing, for the population version
 of the loss, that its minimizer is the quantity the prediction needs. For an
-input $\mathbf{x}$, let $\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) =
-    \mathbb{E}\bigl[\boldsymbol{\varpi}^{(l)}(t^{(l)}) \mid \mathbf{x}\bigr]$ be
-the expected one-hot distribution of the positive datum, i.e.,
-$\bar{\varpi}^{(l)}_m(\mathbf{x})$ is the probability that candidate $m$ is
-the one nearest to the target. Since the cross-entropy is linear in the target
+input $\mathbf{x}$, let
+$\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) = \mathbb{E}\bigl[ \boldsymbol{\varpi}^{(l)}(t^{(l)}) \mid \mathbf{x} \bigr]$
+be the expected one-hot distribution of the positive datum, i.e.,
+$\bar{\varpi}^{(l)}_m(\mathbf{x})$ is the probability that candidate $m$ is the
+one nearest to the target. Since the cross-entropy is linear in the target
 distribution, the expected loss given $\mathbf{x}$ is
 \begin{equation}
-    \label{eq:rgl-proper}
-    \mathbb{E}\bigl[\ell^{(l)} \mid \mathbf{x}\bigr] = - \sum_{m=1}^{M} \bar{\varpi}^{(l)}_m(\mathbf{x}) \log p^{(l)}_m(\mathbf{x})
-    = \mathcal{H}\bigl(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x})\bigr) + D_{\mathrm{KL}}\bigl(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\big\|\, \mathbf{p}^{(l)}(\mathbf{x})\bigr),
+  \label{eq:rgl-proper}
+  \mathbb{E}\bigl[ \ell^{(l)} \mid \mathbf{x} \bigr]
+  = - \sum_{m=1}^{M} \bar{\varpi}^{(l)}_m(\mathbf{x}) \log p^{(l)}_m(\mathbf{x})
+  = \mathcal{H}\bigl( \bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \bigr)
+    + D_{\mathrm{KL}}\bigl( \bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\big\|\, \mathbf{p}^{(l)}(\mathbf{x}) \bigr),
 \end{equation}
 where $\mathcal{H}$ and $D_{\mathrm{KL}}$ are the entropy and the
-Kullback-Leibler divergence (Appendix~\ref{app:statistics}). By the properties of these
-quantities~\parencite{Cover2005,Gneiting2007}, the cross-entropy is a
-\emph{proper scoring rule}, and the population loss is
-minimized if $\mathbf{p}^{(l)}(\mathbf{x}) =
-    \bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x})$. The mean of this distribution is
-the conditional expectation of the grid value of the positive candidate,
+Kullback-Leibler divergence (Appendix~\ref{app:statistics}). By the properties
+of these quantities~\parencite{Cover2005, Gneiting2007}, the cross-entropy is a
+\emph{proper scoring rule}, and the population loss is minimized if
+$\mathbf{p}^{(l)}(\mathbf{x}) = \bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x})$.
+The mean of this distribution is the conditional expectation of the grid value
+of the positive candidate,
 $\sum_m \bar{\varpi}^{(l)}_m(\mathbf{x})\, v^{(l)}_m = \mathbb{E}[v^{(l)}_{\iota^{(l)}(t^{(l)})} \mid
-        \mathbf{x}]$. By Equation~\eqref{eq:rgl-discretization-error}, it deviates
-from the conditional expectation of the restricted target by at most half of
-the grid spacing, $\bigl\lvert \mathbb{E}[v^{(l)}_{\iota^{(l)}(t^{(l)})} \mid \mathbf{x}] -
-    \mathbb{E}[\tilde{t}^{(l)} \mid \mathbf{x}] \bigr\rvert \le \Delta^{(l)}/2$.
+\mathbf{x}]$. By Equation~\eqref{eq:rgl-discretization-error}, it deviates
+from the conditional expectation of the restricted target by at most half of the
+grid spacing,
+$\bigl\lvert \mathbb{E}[v^{(l)}_{\iota^{(l)}(t^{(l)})} \mid \mathbf{x}] - \mathbb{E}[\tilde{t}^{(l)} \mid \mathbf{x}] \bigr\rvert \le \Delta^{(l)}/2$.
 
 This has two consequences. First, the conditional expectation is the minimizer
-of the mean squared error~\parencite{Hastie2009}, which motivates the readout
-by the mean (Section~\ref{sec:rgl-readout}). The readout reproduces the
-conditional expectation of the target up to the deviation of at most
-$\Delta^{(l)}/2$, which is the price of the one-hot positive datum
-(Section~\ref{sec:rgl-negatives}). Second, the shortcut that was identified for
-\gls{ff} with sampled negatives is not optimal: a layer that ignores $\mathbf{x}$
-incurs the non-negative penalty $\mathbb{E}_{\mathbf{x}}\,
-    D_{\mathrm{KL}}(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\|\,
-    \mathbf{p}^{(l)})$, which vanishes only if the distribution of the positive
-candidate does not depend on $\mathbf{x}$. These statements hold for the
-population minimizer of a model with sufficient capacity, not necessarily for a
-finite width, a finite fit set, or a finite number of updates. They also refer
-to a given context: the context of a deeper layer changes
-while the layers below it learn (Section~\ref{sec:rgl-procedure}), so that the
-minimizer moves, and the statement describes the optimum for the state of the
-layers below at one instant, not the convergence of the simultaneous training.
+of the mean squared error~\parencite{Hastie2009}, which motivates the readout by
+the mean (Section~\ref{sec:rgl-readout}). The readout reproduces the conditional
+expectation of the target up to the deviation of at most $\Delta^{(l)}/2$, which
+is the price of the one-hot positive datum (Section~\ref{sec:rgl-negatives}).
+Second, the shortcut that was identified for \gls{ff} with sampled negatives is
+not optimal: a layer that ignores $\mathbf{x}$ incurs the non-negative penalty
+$\mathbb{E}_{\mathbf{x}}\, D_{\mathrm{KL}}(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\|\, \mathbf{p}^{(l)})$,
+which vanishes only if the distribution of the positive candidate does not
+depend on $\mathbf{x}$. These statements hold for the population minimizer of a
+model with sufficient capacity, not necessarily for a finite width, a finite fit
+set, or a finite number of updates. They also refer to a given context: the
+context of a deeper layer changes while the layers below it learn
+(Section~\ref{sec:rgl-procedure}), so that the minimizer moves, and the
+statement describes the optimum for the state of the layers below at one
+instant, not the convergence of the simultaneous training.
 
 \subsection{Local Gradient Computation}
 \label{sec:rgl-gradient}
@@ -235,77 +285,83 @@ Since \gls{ff} propagates no error signal backwards, the gradient of the loss
 $\mathcal{L}^{(l)}$ of a mini-batch of $B$ samples must follow from quantities
 of the layer alone. The goodness depends only on the activity of this layer, and
 the context $\mathbf{u}^{(l)}$ and the codes
-$\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ are constants. The derivative of the goodness of a candidate with respect to its pre-activation
-is, using Equation~\eqref{eq:rgl-goodness},
+$\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ are constants. The derivative of the
+goodness of a candidate with respect to its pre-activation is, using
+Equation~\eqref{eq:rgl-goodness},
 \begin{equation}
-    \label{eq:rgl-dG}
-    \frac{\partial \mathcal{G}^{(l)}_{i,m}}{\partial \mathbf{z}^{(l)}_{i,m}} = \frac{2}{n^{(l)}}\, \mathbf{a}^{(l)}_{i,m},
+  \label{eq:rgl-dG}
+  \frac{\partial \mathcal{G}^{(l)}_{i,m}}{\partial \mathbf{z}^{(l)}_{i,m}} = \frac{2}{n^{(l)}}\, \mathbf{a}^{(l)}_{i,m},
 \end{equation}
-where $\mathbf{z}^{(l)}_{i,m}$ and $\mathbf{a}^{(l)}_{i,m}$ are the pre-activation and the
-activity of sample $i$ for the candidate $v^{(l)}_m$, and the rectification needs no separate
-treatment, because $a^{(l)}_{i,m,j}$ is zero for all inactive units $j$. The derivative of
-the loss with respect to the goodness of a candidate is, with the softmax and the
-cross-entropy and since the entries of $\boldsymbol{\varpi}^{(l)}$ sum to one~\parencite{Bridle1990},
+where $\mathbf{z}^{(l)}_{i,m}$ and $\mathbf{a}^{(l)}_{i,m}$ are the
+pre-activation and the activity of sample $i$ for the candidate $v^{(l)}_m$, and
+the rectification needs no separate treatment, because $a^{(l)}_{i,m,j}$ is zero
+for all inactive units $j$. The derivative of the loss with respect to the
+goodness of a candidate is, with the softmax and the cross-entropy and since the
+entries of $\boldsymbol{\varpi}^{(l)}$ sum to one~\parencite{Bridle1990},
 \begin{equation}
-    \label{eq:rgl-dL}
-    \frac{\partial \ell^{(l)}_i}{\partial \mathcal{G}^{(l)}_{i,m}} = \chi \bigl(p^{(l)}_{i,m} - \varpi^{(l)}_{i,m}\bigr).
+  \label{eq:rgl-dL}
+  \frac{\partial \ell^{(l)}_i}{\partial \mathcal{G}^{(l)}_{i,m}} = \chi \bigl( p^{(l)}_{i,m} - \varpi^{(l)}_{i,m} \bigr).
 \end{equation}
-For the positive candidate, this derivative is $\chi (p^{(l)}_{i,\iota} - 1) \le
-    0$, so that its goodness is raised, and for every negative candidate, it is
-$\chi\, p^{(l)}_{i,m} \ge 0$, so that its goodness is lowered in proportion to
-the probability that the layer assigns to it. Let
+For the positive candidate, this derivative is
+$\chi (p^{(l)}_{i,\iota} - 1) \le 0$, so that its goodness is raised, and for
+every negative candidate, it is $\chi\, p^{(l)}_{i,m} \ge 0$, so that its
+goodness is lowered in proportion to the probability that the layer assigns to
+it. Let
 \begin{equation}
-    \label{eq:rgl-g}
-    \boldsymbol{\delta}^{(l)}_{i,m} = \chi\bigl(p^{(l)}_{i,m} - \varpi^{(l)}_{i,m}\bigr)\, \frac{2}{n^{(l)}}\, \mathbf{a}^{(l)}_{i,m}
+  \label{eq:rgl-g}
+  \boldsymbol{\delta}^{(l)}_{i,m} = \chi\bigl( p^{(l)}_{i,m} - \varpi^{(l)}_{i,m} \bigr)\, \frac{2}{n^{(l)}}\, \mathbf{a}^{(l)}_{i,m}
 \end{equation}
-denote the gradient of the loss of sample $i$ with respect to the pre-activation of candidate $m$.
-The gradients of the weights are then
+denote the gradient of the loss of sample $i$ with respect to the pre-activation
+of candidate $m$. The gradients of the weights are then
 \begin{equation}
-    \label{eq:rgl-grad-w}
-    \begin{aligned}
-        \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}_{\mathrm{ctx}}}  & = \frac{1}{B} \sum_{i=1}^{B} \Bigl(\sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m}\Bigr) \bigl(\mathbf{u}^{(l)}_i\bigr)^{\top}, \\
-        \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}_{\mathrm{cand}}} & = \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m}\, \boldsymbol{\varphi}^{(l)}(v^{(l)}_m)^{\top}.
-    \end{aligned}
+  \label{eq:rgl-grad-w}
+  \begin{aligned}
+    \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}_{\mathrm{ctx}}}  & = \frac{1}{B} \sum_{i=1}^{B} \Bigl( \sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m} \Bigr) \bigl( \mathbf{u}^{(l)}_i \bigr)^{\top}, \\
+    \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}_{\mathrm{cand}}} & = \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m}\, \boldsymbol{\varphi}^{(l)}(v^{(l)}_m)^{\top}.
+  \end{aligned}
 \end{equation}
-These expressions contain only the input of the layer, its own activity and
-its own goodness. The context $\mathbf{u}^{(l)}$
-is produced by the layer below with its current weights, and the
-layer treats it as a constant (stop-gradient), as it does the grid and the target. No derivative is propagated into
-earlier layers, and no quantity of later layers is required. The update is
-therefore local in the sense of \gls{ff}~\parencite{hinton2022forward}. A training step evaluates all $M$ candidates for every sample; the candidate-free
-term is computed once per sample, which keeps the cost of a step linear in $M$.
+These expressions contain only the input of the layer, its own activity and its
+own goodness. The context $\mathbf{u}^{(l)}$ is produced by the layer below with
+its current weights, and the layer treats it as a constant (stop-gradient), as
+it does the grid and the target. No derivative is propagated into earlier
+layers, and no quantity of later layers is required. The update is therefore
+local in the sense of \gls{ff}~\parencite{hinton2022forward}. A training step
+evaluates all $M$ candidates for every sample; the candidate-free term is
+computed once per sample, which keeps the cost of a step linear in $M$.
 
-Equation~\eqref{eq:rgl-dL} gives the following signal: the positive candidate receives a large negative gradient and every negative
-candidate a small positive one proportional to its probability.
+Equation~\eqref{eq:rgl-dL} gives the following signal: the positive candidate
+receives a large negative gradient and every negative candidate a small positive
+one proportional to its probability.
 
 \subsection{Optimization}
 \label{sec:rgl-optimization}
 
 The gradient is applied in a loop that updates all layers together for $E$
 epochs. The weights are initialized from a normal distribution with variance
-$2 / (d^{(l)} + K)$~\parencite{He2015}, which was derived for \gls{relu} units and
-keeps the scale of the activities from growing or vanishing at the beginning. In
-every epoch, the fit set is shuffled and processed in mini-batches of size
-$B$~\parencite{Bottou2018}, which is needed because a step evaluates all $M$ candidates
-of every sample; an incomplete final batch is dropped, so that an epoch has
-$\lfloor n_{\mathrm{fit}} / B \rfloor$ steps (Appendix~\ref{app:elementary}). In every
-step, the layers are visited in the order $l = 1,\ldots,L$: layer $l$ evaluates
-the goodness of the grid, the loss and the gradient, forms from the same forward
-pass the context of layer $l+1$ (Section~\ref{sec:rgl-hand-over}), and is then
-updated, so that the context of layer $l+1$ stems from the weights of layer $l$
-before its update. The parameters are updated with Adam~\parencite{Kingma2015},
-which scales the step of every parameter by estimates of the moments of its
-gradient and thereby requires little tuning for the data-dependent scale of the
-goodness; its moments are maintained separately for every layer. Mini-batch Adam
-is the optimization component of Contribution~B. The learning rate $\eta$ is
-constant, and neither regularization of the weights nor gradient clipping is
-applied.
+$2 / (d^{(l)} + K)$~\parencite{He2015}, which was derived for \gls{relu} units
+and keeps the scale of the activities from growing or vanishing at the
+beginning. In every epoch, the fit set is shuffled and processed in mini-batches
+of size $B$~\parencite{Bottou2018}, which is needed because a step evaluates all
+$M$ candidates of every sample; an incomplete final batch is dropped, so that an
+epoch has $\lfloor n_{\mathrm{fit}} / B \rfloor$ steps
+(Appendix~\ref{app:elementary}). In every step, the layers are visited in the
+order $l = 1,\ldots,L$: layer $l$ evaluates the goodness of the grid, the loss
+and the gradient, forms from the same forward pass the context of layer $l + 1$
+(Section~\ref{sec:rgl-hand-over}), and is then updated, so that the context of
+layer $l + 1$ stems from the weights of layer $l$ before its update. The
+parameters are updated with Adam~\parencite{Kingma2015}, which scales the step
+of every parameter by estimates of the moments of its gradient and thereby
+requires little tuning for the data-dependent scale of the goodness; its moments
+are maintained separately for every layer. Mini-batch Adam is the optimization
+component of Contribution~B. The learning rate $\eta$ is constant, and neither
+regularization of the weights nor gradient clipping is applied.
 
 \paragraph{Fixed number of epochs.}
-The training is deliberately simple. The number of epochs $E$ is fixed in advance
-and the same for every layer, the weights after the last epoch are kept, and no
-layer is frozen before that (Section~\ref{sec:rgl-procedure}). Only the fit set
-enters the training, and nothing is selected on held-out data, so that no
-validation set is held out. The \gls{rglcore} thereby consists of the population
-code, the contrastive scoring, the layer normalization and mini-batch Adam, and
-relies on no further training enhancements.
+
+The training is deliberately simple. The number of epochs $E$ is fixed in
+advance and the same for every layer, the weights after the last epoch are kept,
+and no layer is frozen before that (Section~\ref{sec:rgl-procedure}). Only the
+fit set enters the training, and nothing is selected on held-out data, so that
+no validation set is held out. The \gls{rglcore} thereby consists of the
+population code, the contrastive scoring, the layer normalization and mini-batch
+Adam, and relies on no further training enhancements.

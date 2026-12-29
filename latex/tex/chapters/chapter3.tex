@@ -1,4 +1,6 @@
-\chapter[Candidate-Grid Contrastive Scoring]{Candidate-Grid Contrastive Scoring with Population Coding: The RGL-Core}
+\chapter[Candidate-Grid Contrastive Scoring]{
+  Candidate-Grid Contrastive Scoring with Population Coding: The RGL-Core
+}
 \label{chap:rgl}
 
 \usetikzlibrary{arrows.meta, positioning, calc}
@@ -20,102 +22,114 @@ candidates.
 
 Hinton's original \gls{ff} classifies a sample by appending every possible label
 and selecting the label with the highest goodness~\cite{hinton2022forward}. The
-\gls{rglcore} transfers this to the continuum: a layer receives the input (or the
-representation of its predecessor) together with a \emph{candidate value} $v$ and
-assesses whether $v$ is a plausible target, so that for a fixed input the goodness
-is a function of the candidate, the \emph{goodness landscape}. Training shapes it
-so that the target obtains a higher goodness than the other candidates of the
-same input; these serve as negative data, so nothing is sampled. At inference, the
-prediction is the goodness-weighted mean of the candidates~\parencite{Rothe2016} and
-thus not restricted to the grid. The grid is inspired by the binning of Liu et
-al.~\parencite{Liu2026}. The \gls{rglcore} rests on three components:
+\gls{rglcore} transfers this to the continuum: a layer receives the input (or
+the representation of its predecessor) together with a \emph{candidate value}
+$v$ and assesses whether $v$ is a plausible target, so that for a fixed input
+the goodness is a function of the candidate, the \emph{goodness landscape}.
+Training shapes it so that the target obtains a higher goodness than the other
+candidates of the same input; these serve as negative data, so nothing is
+sampled. At inference, the prediction is the goodness-weighted mean of the
+candidates~\parencite{Rothe2016} and thus not restricted to the grid. The grid
+is inspired by the binning of Liu et al.~\parencite{Liu2026}. The \gls{rglcore}
+rests on three components:
 \begin{enumerate}
-    \item \emph{Gaussian population coding} with $K = 16$ components: the candidate
-          is encoded by the joint activity of $K$ Gaussian
-          detectors~\parencite{Pouget2000}, giving a smooth geometry of target values
-          (Section~\ref{sec:rgl-bump}).
-    \item \emph{Candidate-grid contrastive scoring:} the goodness of a grid of
-          candidates is trained with the softmax
-          cross-entropy~\parencite{Bridle1990}, a proper scoring rule
-          (Sections~\ref{sec:rgl-negatives} and~\ref{sec:rgl-loss}).
-    \item \emph{Representation stabilization and optimization:} layer
-          normalization of the representation handed to the successor
-          (Section~\ref{sec:rgl-hand-over}) and mini-batch Adam
-          (Section~\ref{sec:rgl-optimization}).
+  \item \emph{Gaussian population coding} with $K = 16$ components: the
+        candidate is encoded by the joint activity of $K$ Gaussian
+        detectors~\parencite{Pouget2000}, giving a smooth geometry of target
+        values (Section~\ref{sec:rgl-bump}).
+  \item \emph{Candidate-grid contrastive scoring:} the goodness of a grid of
+        candidates is trained with the softmax
+        cross-entropy~\parencite{Bridle1990}, a proper scoring rule
+        (Sections~\ref{sec:rgl-negatives} and~\ref{sec:rgl-loss}).
+  \item \emph{Representation stabilization and optimization:} layer
+        normalization of the representation handed to the successor
+        (Section~\ref{sec:rgl-hand-over}) and mini-batch Adam
+        (Section~\ref{sec:rgl-optimization}).
 \end{enumerate}
 The chapter presents the \gls{rglcore} on its own: every layer is trained on the
 target $y$ itself and sees only the representation of its predecessor; the
 measures of Contribution~A are not part of it. All layers are trained at the
 same time for a fixed number of epochs and none is frozen
-(Sections~\ref{sec:rgl-procedure} and~\ref{sec:rgl-inference}). Section~\ref{sec:rgl-bridge}
-states how Chapter~\ref{chap:experiments} tests the combination with
-Contribution~A.
+(Sections~\ref{sec:rgl-procedure} and~\ref{sec:rgl-inference}).
+Section~\ref{sec:rgl-bridge} states how Chapter~\ref{chap:experiments} tests the
+combination with Contribution~A.
 
 \begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[
-            >=Stealth,
-            box/.style={draw, rounded corners, minimum width=2.6cm, minimum height=1.5cm,
-                    align=center, font=\small},
-            tnode/.style={font=\small, align=center},
-            lab/.style={font=\scriptsize, align=center}
-        ]
-        % layers
-        \node[box] (L1) at (0,0)    {Layer 1\\[-1pt] $\mathcal{G}^{(1)}(\mathbf{x}, v)$};
-        \node[box] (L2) at (5.2,0)  {Layer 2\\[-1pt] $\mathcal{G}^{(2)}(\mathbf{h}^{(1)}, v)$};
-        \node[box] (L3) at (10.4,0) {Layer $L$\\[-1pt] $\mathcal{G}^{(L)}(\mathbf{h}^{(L-1)}, v)$};
+  \centering
+  \begin{tikzpicture}[
+      >=Stealth,
+      box/.style={draw, rounded corners, minimum width=2.6cm, minimum
+        height=1.5cm, align=center, font=\small},
+      tnode/.style={font=\small, align=center},
+      lab/.style={font=\scriptsize, align=center}
+    ]
+    % layers
+    \node[box] (L1) at (0,0)
+      {Layer 1\\[-1pt] $\mathcal{G}^{(1)}(\mathbf{x}, v)$};
+    \node[box] (L2) at (5.2,0)
+      {Layer 2\\[-1pt] $\mathcal{G}^{(2)}(\mathbf{h}^{(1)}, v)$};
+    \node[box] (L3) at (10.4,0)
+      {Layer $L$\\[-1pt] $\mathcal{G}^{(L)}(\mathbf{h}^{(L-1)}, v)$};
 
-        % input and hand-over of the representation
-        \node[tnode] (X) at (-2.4,0) {$\mathbf{x}$};
-        \draw[->] (X) -- (L1.west);
-        \draw[->] (L1.east) -- node[lab, above] {$\mathbf{h}^{(1)}$} (L2.west);
-        \draw[->] (L2.east) -- node[lab, above] {$\mathbf{h}^{(2)}$} node[lab, below] {$\cdots$} (L3.west);
+    % input and hand-over of the representation
+    \node[tnode] (X) at (-2.4,0) {$\mathbf{x}$};
+    \draw[->] (X) -- (L1.west);
+    \draw[->] (L1.east) -- node[lab, above] {$\mathbf{h}^{(1)}$} (L2.west);
+    \draw[->] (L2.east) -- node[lab, above] {$\mathbf{h}^{(2)}$} node[lab,
+      below] {$\cdots$} (L3.west);
 
-        % common target
-        \node[tnode] (T) at (5.2,3.0) {target $y$ (training only), the same for every layer};
-        \draw[->] ([xshift=-2.4cm]T.south) -- (L1.north);
-        \draw[->] (T.south) -- (L2.north);
-        \draw[->] ([xshift=2.4cm]T.south) -- (L3.north);
+    % common target
+    \node[tnode] (T) at (5.2,3.0)
+      {target $y$ (training only), the same for every layer};
+    \draw[->] ([xshift=-2.4cm]T.south) -- (L1.north);
+    \draw[->] (T.south) -- (L2.north);
+    \draw[->] ([xshift=2.4cm]T.south) -- (L3.north);
 
-        % layer predictions and mean
-        \node[tnode] (Y) at (5.2,-2.9) {$\hat{y} = \frac{1}{L}\sum_{l=1}^{L} r^{(l)}$};
-        \draw[->] ([xshift=-0.5cm]L1.south) -- node[lab, left, pos=0.4] {$r^{(1)}$} (Y.north west);
-        \draw[->] (L2.south) -- node[lab, left, pos=0.4] {$r^{(2)}$} (Y.north);
-        \draw[->] ([xshift=0.5cm]L3.south) -- node[lab, right, pos=0.4] {$r^{(L)}$} (Y.north east);
-    \end{tikzpicture}
-    \caption{Structure of the \gls{rglcore}. Every layer scores pairs of an
-        input and a candidate value $v$ by its goodness $\mathcal{G}^{(l)}$,
-        where the input is $\mathbf{x}$ for layer 1 and the representation
-        $\mathbf{h}^{(l-1)}$ of the predecessor for the layers above. Every
-        layer is trained on the same target $y$, and its local prediction
-        $r^{(l)}$ is read out from its goodness landscape. The representation
-        $\mathbf{h}^{(l)}$ passed to the next layer does not depend on a
-        candidate. All layers are updated in the same training step, and the
-        representations are formed in this step from the current weights of
-        the layers below and are constants for the layer that receives them.
-        The network output is the mean of the local predictions. The dots stand
-        for omitted layers. The number of units $n^{(l)}$ can be chosen freely
-        for every layer.}
-    \label{fig:rgl-overview}
+    % layer predictions and mean
+    \node[tnode] (Y) at (5.2,-2.9)
+      {$\hat{y} = \frac{1}{L}\sum_{l=1}^{L} r^{(l)}$};
+    \draw[->] ([xshift=-0.5cm]L1.south) -- node[lab, left, pos=0.4] {$r^{(1)}$}
+      (Y.north west);
+    \draw[->] (L2.south) -- node[lab, left, pos=0.4] {$r^{(2)}$} (Y.north);
+    \draw[->] ([xshift=0.5cm]L3.south) -- node[lab, right, pos=0.4] {$r^{(L)}$}
+      (Y.north east);
+  \end{tikzpicture}
+  \caption{
+    Structure of the \gls{rglcore}. Every layer scores pairs of an input and a
+    candidate value $v$ by its goodness $\mathcal{G}^{(l)}$, where the input is
+    $\mathbf{x}$ for layer 1 and the representation $\mathbf{h}^{(l-1)}$ of the
+    predecessor for the layers above. Every layer is trained on the same target
+    $y$, and its local prediction $r^{(l)}$ is read out from its goodness
+    landscape. The representation $\mathbf{h}^{(l)}$ passed to the next layer
+    does not depend on a candidate. All layers are updated in the same training
+    step, and the representations are formed in this step from the current
+    weights of the layers below and are constants for the layer that receives
+    them. The network output is the mean of the local predictions. The dots
+    stand for omitted layers. The number of units $n^{(l)}$ can be chosen freely
+    for every layer.
+  }
+  \label{fig:rgl-overview}
 \end{figure}
 
 \paragraph{Overview.}
+
 The network consists of $L$ layers trained simultaneously in one loop, none
 frozen at any time (Figure~\ref{fig:rgl-overview}). Since no error signal is
 passed backwards, the update of a layer needs only the representation that the
 layer below delivers in the same forward pass, which the layer treats as a
-constant; in contrast to greedy layer-wise training~\parencite{NIPS2006}, it is not
-stationary, because the layers below keep learning. Every layer is trained on
-the same target $y$, its local prediction $r^{(l)}$ is the goodness-weighted mean
-of the candidates, and the network output is the mean of the local predictions.
-The widths $n^{(l)}$ are free hyperparameters. The notation keeps a layer index
-on the target, range and grid, although these are identical for all layers of the
-\gls{rglcore}; the same equations describe the combined method of
+constant; in contrast to greedy layer-wise training~\parencite{NIPS2006}, it is
+not stationary, because the layers below keep learning. Every layer is trained
+on the same target $y$, its local prediction $r^{(l)}$ is the goodness-weighted
+mean of the candidates, and the network output is the mean of the local
+predictions. The widths $n^{(l)}$ are free hyperparameters. The notation keeps a
+layer index on the target, range and grid, although these are identical for all
+layers of the \gls{rglcore}; the same equations describe the combined method of
 Chapter~\ref{chap:experiments}, in which they differ from layer to layer. The
 sections follow the order in which the components are needed: data, candidates
 and contrast (Section~\ref{sec:rgl-data}), the structure of a layer
-(Section~\ref{sec:rgl-layer}), local training (Section~\ref{sec:rgl-training}), and
-readout, aggregation, procedure and inference (Section~\ref{sec:rgl-cascade}).
+(Section~\ref{sec:rgl-layer}), local training (Section~\ref{sec:rgl-training}),
+and readout, aggregation, procedure and inference
+(Section~\ref{sec:rgl-cascade}).
 
 \input{chapters/chapter3_1}
 

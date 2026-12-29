@@ -20,6 +20,7 @@ Machine Tool Wear and UJIIndoorLoc are also part of the evaluation of the
 \gls{ffr} (Section~\ref{sec:exp-ffr}).
 
 \paragraph{UJIIndoorLoc.}
+
 UJIIndoorLoc follows the protocol of its authors: the training file trains and
 the validation file ($1111$ samples from other sessions) is the fixed test set,
 so seeds change only the initialization and sample order. The value $100$
@@ -30,31 +31,33 @@ ratio of the range to the standard deviation of the training target
 (Section~\ref{sec:exp-protocol}). The other eleven datasets are split randomly.
 
 \begin{table}[htbp]
-    \centering
-    \caption{Datasets, with the number of samples and the number of input
-        features. $\dagger$: training file; the $1111$ samples of the
-        validation file of the data set form the test set.}
-    \label{tab:exp-datasets}
-    \footnotesize
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{@{}llrrl@{}}
-        \toprule
-        Dataset & Target(s) & Samples & Features & Source \\
-        \midrule
-        California Housing  & median house value           & \num{20640} & 8   & \textcite{Pace1997}     \\
-        Diabetes            & disease progression          & \num{442}   & 10  & \textcite{Efron2004}    \\
-        Energy Efficiency   & heating load, cooling load   & \num{768}   & 8   & \textcite{Tsanas2012}   \\
-        Superconductivity   & critical temperature         & \num{21263} & 81  & \textcite{Hamidieh2018} \\
-        Concrete            & compressive strength         & \num{1030}  & 8   & \textcite{Yeh1998}      \\
-        Airfoil             & sound pressure level         & \num{1503}  & 5   & \textcite{Brooks1989}   \\
-        Wine Quality        & quality score (red wine)     & \num{1599}  & 11  & \textcite{Cortez2009}   \\
-        Bike Sharing        & hourly rental count          & \num{17379} & 12  & \textcite{Fanaee2014}   \\
-        Auto MPG            & fuel consumption             & \num{392}   & 7   & \textcite{Quinlan1993}  \\
-        Appliances Energy   & appliances energy use        & \num{19735} & 27  & \textcite{Candanedo2017} \\
-        Machine Tool Wear   & flank wear $V_b$             & \num{2054}  & 151 & \textcite{DeBarrena2023} \\
-        UJIIndoorLoc        & longitude, latitude          & \num{19937}$^{\dagger}$ & 520 & \textcite{TorresSospedra2014} \\
-        \bottomrule
-    \end{tabular}
+  \centering
+  \caption{
+    Datasets, with the number of samples and the number of input features.
+    $\dagger$: training file; the $1111$ samples of the validation file of the
+    data set form the test set.
+  }
+  \label{tab:exp-datasets}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llrrl@{}}
+    \toprule
+    Dataset            & Target(s)                  &                 Samples & Features & Source                        \\
+    \midrule
+    California Housing & median house value         &             \num{20640} &        8 & \textcite{Pace1997}           \\
+    Diabetes           & disease progression        &               \num{442} &       10 & \textcite{Efron2004}          \\
+    Energy Efficiency  & heating load, cooling load &               \num{768} &        8 & \textcite{Tsanas2012}         \\
+    Superconductivity  & critical temperature       &             \num{21263} &       81 & \textcite{Hamidieh2018}       \\
+    Concrete           & compressive strength       &              \num{1030} &        8 & \textcite{Yeh1998}            \\
+    Airfoil            & sound pressure level       &              \num{1503} &        5 & \textcite{Brooks1989}         \\
+    Wine Quality       & quality score (red wine)   &              \num{1599} &       11 & \textcite{Cortez2009}         \\
+    Bike Sharing       & hourly rental count        &             \num{17379} &       12 & \textcite{Fanaee2014}         \\
+    Auto MPG           & fuel consumption           &               \num{392} &        7 & \textcite{Quinlan1993}        \\
+    Appliances Energy  & appliances energy use      &             \num{19735} &       27 & \textcite{Candanedo2017}      \\
+    Machine Tool Wear  & flank wear $V_b$           &              \num{2054} &      151 & \textcite{DeBarrena2023}      \\
+    UJIIndoorLoc       & longitude, latitude        & \num{19937}$^{\dagger}$ &      520 & \textcite{TorresSospedra2014} \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 \subsection{Compared Methods}
@@ -66,14 +69,14 @@ contributions. The first is the reference with a global error signal,
 without a gradient across layer boundaries) in two families that differ in the
 local objective. The \emph{scalar-error} family uses the goodness update scaled
 by a scalar error (Section~\ref{sec:ffbase}): \gls{ffbase} is the baseline, and
-\gls{ffresda} adds the two measures of Contribution~A. The \emph{candidate-scoring}
-family uses the contrastive objective of Chapter~\ref{chap:rgl}: its core, the
-\gls{rglcore}, is Contribution~B, and the three further members add the measures
-of Contribution~A to it, \gls{rglnores} the input skip connections,
-\gls{rglnoskip} the residual cascade targets, and the \gls{rgl} both. The names
-\gls{rglnores} and \gls{rglnoskip} stem from their reading as ablations of the
-\gls{rgl}, from which they were designed; Table~\ref{tab:exp-methods} lists them
-by what they contain.
+\gls{ffresda} adds the two measures of Contribution~A. The
+\emph{candidate-scoring} family uses the contrastive objective of
+Chapter~\ref{chap:rgl}: its core, the \gls{rglcore}, is Contribution~B, and the
+three further members add the measures of Contribution~A to it, \gls{rglnores}
+the input skip connections, \gls{rglnoskip} the residual cascade targets, and
+the \gls{rgl} both. The names \gls{rglnores} and \gls{rglnoskip} stem from their
+reading as ablations of the \gls{rgl}, from which they were designed;
+Table~\ref{tab:exp-methods} lists them by what they contain.
 
 No \gls{ff} implementation for scalar regression is available to compare
 against: Hinton's \gls{ff} is a classification algorithm
@@ -84,28 +87,30 @@ implementation and the simplest \gls{ff} variant for regression
 accompanying this thesis.
 
 \begin{table}[htbp]
-    \centering
-    \caption{Compared methods. RCT: residual cascade targets, Skip: input skip
-        connections (the two measures of Contribution~A). The hyperparameters
-        of \acrshort{ffbase} and \acrshort{ffresda} are shared, and those of the
-        four candidate-scoring methods are shared.}
-    \label{tab:exp-methods}
-    \footnotesize
-    \begin{tabular}{@{}p{2.1cm}lccp{6.6cm}@{}}
-        \toprule
-        Family & Method & RCT & Skip & Description \\
-        \midrule
-        Backpropagation & \acrshort{adambase} & -- & -- & MLP with a linear output neuron, mini-batches of $32$, Adam ($10^{-3}$), $200$ epochs \\
-        \midrule
-        \acrshort{ff}, scalar error & \acrshort{ffbase} & no & no & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8\cdot10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8\cdot10^{-3}$); one sample per update, $200$ epochs \\
-                     & \acrshort{ffresda} & yes & yes & Contribution~A: as \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs \\
-        \midrule
-        \acrshort{ff}, candidate scoring & \acrshort{rglcore} & no & no & Contribution~B (Chapter~\ref{chap:rgl}): $M=41$ candidates, $K=16$ components of the population code, $\chi=4$, layer normalization, Adam ($3\cdot10^{-3}$, constant), mini-batches of $32$, $E=200$ epochs; every layer is trained on $y$, the output is the mean of the layer readouts; all layers are trained simultaneously on the entire training portion, no selection on held-out data \\
-                     & \acrshort{rglnores} & no & yes & \acrshort{rglcore} with the input $\mathbf{x}$ concatenated to the context of the layers $l>1$; output: mean \\
-                     & \acrshort{rglnoskip} & yes & no & \acrshort{rglcore} with residual cascade targets; context of the layers $l>1$ is only the representation of the preceding layer; output: sum \\
-                     & \acrshort{rgl} & yes & yes & Contribution~A and~B combined (Section~\ref{sec:exp-rgl}); output: sum \\
-        \bottomrule
-    \end{tabular}
+  \centering
+  \caption{
+    Compared methods. RCT: residual cascade targets, Skip: input skip
+    connections (the two measures of Contribution~A). The hyperparameters of
+    \acrshort{ffbase} and \acrshort{ffresda} are shared, and those of the four
+    candidate-scoring methods are shared.
+  }
+  \label{tab:exp-methods}
+  \footnotesize
+  \begin{tabular}{@{}p{2.1cm}lccp{6.6cm}@{}}
+    \toprule
+    Family                           & Method               & RCT & Skip & Description                                                                                                                                                                                                                                                                                                                                                                                             \\
+    \midrule
+    Backpropagation                  & \acrshort{adambase}  & --  &  --  & MLP with a linear output neuron, mini-batches of $32$, Adam ($10^{-3}$), $200$ epochs                                                                                                                                                                                                                                                                                                                   \\
+    \midrule
+    \acrshort{ff}, scalar error      & \acrshort{ffbase}    & no  &  no  & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8 \cdot 10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8 \cdot 10^{-3}$); one sample per update, $200$ epochs                                                                                                                                   \\
+                                     & \acrshort{ffresda}   & yes & yes  & Contribution~A: as \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs                                                                                                                                                                                                                              \\
+    \midrule
+    \acrshort{ff}, candidate scoring & \acrshort{rglcore}   & no  &  no  & Contribution~B (Chapter~\ref{chap:rgl}): $M = 41$ candidates, $K = 16$ components of the population code, $\chi = 4$, layer normalization, Adam ($3 \cdot 10^{-3}$, constant), mini-batches of $32$, $E = 200$ epochs; every layer is trained on $y$, the output is the mean of the layer readouts; all layers are trained simultaneously on the entire training portion, no selection on held-out data \\
+                                     & \acrshort{rglnores}  & no  & yes  & \acrshort{rglcore} with the input $\mathbf{x}$ concatenated to the context of the layers $l > 1$; output: mean                                                                                                                                                                                                                                                                                          \\
+                                     & \acrshort{rglnoskip} & yes &  no  & \acrshort{rglcore} with residual cascade targets; context of the layers $l > 1$ is only the representation of the preceding layer; output: sum                                                                                                                                                                                                                                                          \\
+                                     & \acrshort{rgl}       & yes & yes  & Contribution~A and~B combined (Section~\ref{sec:exp-rgl}); output: sum                                                                                                                                                                                                                                                                                                                                  \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 \subsection{The Combined RGL and the Single-Component Variants}
@@ -121,12 +126,12 @@ Section~\ref{sec:residual-cascade-targets}. The scalar head of
 Equation~\eqref{eq:sol-head} is replaced by the readout of
 Equation~\eqref{eq:rgl-local-prediction}, so that
 \begin{equation}
-    \label{eq:exp-rgl-residual}
-    t^{(1)} = y, \qquad t^{(l+1)} = t^{(l)} - r^{(l)}(\mathbf{x}) ,
+  \label{eq:exp-rgl-residual}
+  t^{(1)} = y, \qquad t^{(l+1)} = t^{(l)} - r^{(l)}(\mathbf{x}) ,
 \end{equation}
 evaluated for every sample of the mini-batch with the weights that the layers
 $1,\ldots,l$ have in this training step, and treated as a constant. The layers
-are not frozen, so the residual target of layer $l+1$ is a function of the
+are not frozen, so the residual target of layer $l + 1$ is a function of the
 current weights of the layers below and changes while they learn. The range and
 the grid of every layer are therefore fitted to its residual before the first
 update, where the layers below are still untrained, and re-fitted at the
@@ -134,21 +139,20 @@ beginning of every epoch from a forward pass of the fit set with the current
 weights (no weights are changed by it); the learned weights stay valid because
 the code of a grid candidate depends only on its relative position in the range
 (Section~\ref{sec:rgl-bump}). The residual is generally narrower for a deeper
-layer, so that its grid is finer, and it is mapped to the grid with the
-one-hot assignment of Section~\ref{sec:rgl-negatives}. Second, the context of
-the layers $l>1$ is the concatenation of
-Equation~\eqref{eq:sol-context} with the representation of
-Equation~\eqref{eq:rgl-hand-over}, so that the input reaches every layer
-directly. Third, the layer predictions are summed,
+layer, so that its grid is finer, and it is mapped to the grid with the one-hot
+assignment of Section~\ref{sec:rgl-negatives}. Second, the context of the layers
+$l > 1$ is the concatenation of Equation~\eqref{eq:sol-context} with the
+representation of Equation~\eqref{eq:rgl-hand-over}, so that the input reaches
+every layer directly. Third, the layer predictions are summed,
 \begin{equation}
-    \label{eq:exp-rgl-sum}
-    \hat{y}(\mathbf{x}) = \sum_{l=1}^{L} r^{(l)}(\mathbf{x}),
+  \label{eq:exp-rgl-sum}
+  \hat{y}(\mathbf{x}) = \sum_{l=1}^{L} r^{(l)}(\mathbf{x}),
 \end{equation}
 and by telescoping (Equation~\eqref{eq:sol-global-error}), the error of the
 network truncated after layer $k$ equals the negative remaining residual,
 $\hat{y}^{(k)} - y = -t^{(k+1)}$, for the weights at hand. In a training step,
 layer $l$ evaluates its loss and gradient, forms from the same forward pass the
-residual target and the context of layer $l+1$ from its weights before the
+residual target and the context of layer $l + 1$ from its weights before the
 update, and is then updated, so that no gradient crosses a layer boundary.
 
 The argument of Section~\ref{sec:residual-cascade-targets} that a residual
@@ -157,107 +161,112 @@ read-out trained to its squared-error optimum. The readout of the \gls{rgl} is
 the mean of the candidates under a softmax over goodness values, and its layers
 are trained with a cross-entropy for a fixed number of epochs, so that
 Equations~\eqref{eq:sol-orthogonality} and~\eqref{eq:sol-head-converged} do not
-follow for it; that residual targets reduce the collapse in the candidate-scoring
-architecture is a motivation, not a consequence, and the experiments decide it.
-Residual targets are the only way of passing information between layers that
-was implemented in the candidate-scoring family; this is a design decision, not
-the result of a search. Passing activations or predictions of the previous
-layer as additional input is left open.
+follow for it; that residual targets reduce the collapse in the
+candidate-scoring architecture is a motivation, not a consequence, and the
+experiments decide it. Residual targets are the only way of passing information
+between layers that was implemented in the candidate-scoring family; this is a
+design decision, not the result of a search. Passing activations or predictions
+of the previous layer as additional input is left open.
 
 \paragraph{Single-component variants.}
+
 \gls{rglnores} omits the residual targets and keeps the input skip connections:
 every layer is trained on the target $y$ with its own grid, which is the same
-for all layers, and since all layers then predict $y$, summing their
-predictions would count $y$ $L$ times, so the output is the mean of the layer
-readouts (Equation~\eqref{eq:rgl-prediction}). \gls{rglnoskip} keeps the
-residual targets and omits the input from the context of every layer but the
-first. The \gls{rglcore} omits both. All four use the same training code,
-widths, hyperparameters, seeds and splits. The two variants without residual
-targets (\gls{rglcore} and \gls{rglnores}) share the mean as output rule, and
-the two with residual targets (\gls{rglnoskip} and \gls{rgl}) the sum, so that
-within the design the effect of the residual targets cannot be separated from
-the change of the output rule.
+for all layers, and since all layers then predict $y$, summing their predictions
+would count $y$ $L$ times, so the output is the mean of the layer readouts
+(Equation~\eqref{eq:rgl-prediction}). \gls{rglnoskip} keeps the residual targets
+and omits the input from the context of every layer but the first. The
+\gls{rglcore} omits both. All four use the same training code, widths,
+hyperparameters, seeds and splits. The two variants without residual targets
+(\gls{rglcore} and \gls{rglnores}) share the mean as output rule, and the two
+with residual targets (\gls{rglnoskip} and \gls{rgl}) the sum, so that within
+the design the effect of the residual targets cannot be separated from the
+change of the output rule.
 
 \paragraph{Enhancements of Adam.}
-The two measures of Section~\ref{sec:solution}, together with further
-techniques (normalization, a regularizer against collapse, a learning-rate
-schedule and weight decay), were also applied to the
-backpropagation network. They did not improve \gls{adambase} consistently and
-are not part of the comparison. This is plausible: the measures give every
-layer a task that remains relevant in the absence of a global error signal,
-whereas in backpropagation the global gradient already carries the error
-information of all subsequent layers to every layer.
+
+The two measures of Section~\ref{sec:solution}, together with further techniques
+(normalization, a regularizer against collapse, a learning-rate schedule and
+weight decay), were also applied to the backpropagation network. They did not
+improve \gls{adambase} consistently and are not part of the comparison. This is
+plausible: the measures give every layer a task that remains relevant in the
+absence of a global error signal, whereas in backpropagation the global gradient
+already carries the error information of all subsequent layers to every layer.
 
 \subsection{Protocol and Metrics}
 \label{sec:exp-protocol}
 
 \paragraph{Splits and training.}
+
 For every target, the methods are trained and evaluated with five seeds ($42$ to
 $46$); the only exception is \gls{ffbase} on the two UJIIndoorLoc targets, for
-which three seeds ($42$ to $44$) are available. Every seed draws its own random split with $20\,\%$ of the samples as test
-set (UJIIndoorLoc: Section~\ref{sec:exp-datasets}), and every network is
-retrained from scratch on it, so that the variation over the seeds contains the
-variation caused by the split, the initialization and the order of the samples.
-All methods train on the entire training portion and hold out no validation
-split, so that all of them are fitted on the same number of samples
-(Section~\ref{sec:rgl-preprocessing}). \gls{adambase} and the four
-candidate-scoring methods use the
-same mini-batch size of $32$, so that their difference is not a difference of
-batch size; \gls{ffbase} and \gls{ffresda} update after every sample and keep
-their own local update rule instead of Adam. The hyperparameters were fixed
-during the development of each method and not tuned per dataset.
+which three seeds ($42$ to $44$) are available. Every seed draws its own random
+split with $20\,\%$ of the samples as test set (UJIIndoorLoc:
+Section~\ref{sec:exp-datasets}), and every network is retrained from scratch on
+it, so that the variation over the seeds contains the variation caused by the
+split, the initialization and the order of the samples. All methods train on the
+entire training portion and hold out no validation split, so that all of them
+are fitted on the same number of samples (Section~\ref{sec:rgl-preprocessing}).
+\gls{adambase} and the four candidate-scoring methods use the same mini-batch
+size of $32$, so that their difference is not a difference of batch size;
+\gls{ffbase} and \gls{ffresda} update after every sample and keep their own
+local update rule instead of Adam. The hyperparameters were fixed during the
+development of each method and not tuned per dataset.
 
 \paragraph{Prediction error.}
+
 The prediction on the test portion is transformed back to the unit of the target
 with the mean and standard deviation $\tau_y$ of the training portion. With the
 errors $e_i = \hat{y}_i - y_i$ of the $n_{\mathrm{test}}$ test samples,
 $\mathrm{RMSE} = \sqrt{n_{\mathrm{test}}^{-1} \sum_i e_i^2}$ and
-$\mathrm{MAE} = n_{\mathrm{test}}^{-1} \sum_i |e_i|$, and the normalized versions
-are $\mathrm{nRMSE} = \mathrm{RMSE}/\tau_y$ and $\mathrm{nMAE} = \mathrm{MAE}/\tau_y$.
-The \gls{nrmse} is the \gls{rmse} on the standardized scale, its square is the
-\gls{mse} of the standardized target (Appendix~\ref{app:statistics}), and
-predicting the training mean gives about $1$. For aggregates over the seeds, the
-mean error is divided by the $\tau_y$ of the first seed, which differs between
-splits by about $1\,\%$ (Section~\ref{sec:exp-ffr-comparability}).
+$\mathrm{MAE} = n_{\mathrm{test}}^{-1} \sum_i |e_i|$, and the normalized
+versions are $\mathrm{nRMSE} = \mathrm{RMSE}/\tau_y$ and
+$\mathrm{nMAE} = \mathrm{MAE}/\tau_y$. The \gls{nrmse} is the \gls{rmse} on the
+standardized scale, its square is the \gls{mse} of the standardized target
+(Appendix~\ref{app:statistics}), and predicting the training mean gives about
+$1$. For aggregates over the seeds, the mean error is divided by the $\tau_y$ of
+the first seed, which differs between splits by about $1\,\%$
+(Section~\ref{sec:exp-ffr-comparability}).
 
 \paragraph{Aggregation.}
-Per target, \gls{nrmse} and \gls{nmae} are the mean over the seeds. Across
-the $T = 14$ targets, they are averaged arithmetically, whereas the ratio of the
+
+Per target, \gls{nrmse} and \gls{nmae} are the mean over the seeds. Across the
+$T = 14$ targets, they are averaged arithmetically, whereas the ratio of the
 \gls{mse} of a method $B$ to that of a method $A$ is averaged geometrically,
 \begin{equation}
-    \label{eq:exp-ratio}
-    \rho_{A \to B} = \Bigl( \prod_{q=1}^{T}
-    \frac{\mathrm{MSE}_B^{(q)}}{\mathrm{MSE}_A^{(q)}} \Bigr)^{1/T} ,
+  \label{eq:exp-ratio}
+  \rho_{A \to B} = \Bigl( \prod_{q=1}^{T} \frac{\mathrm{MSE}_B^{(q)}}{\mathrm{MSE}_A^{(q)}} \Bigr)^{1/T} ,
 \end{equation}
 where $q$ indexes the targets. A ratio below $1$ is an improvement of $B$ over
-$A$. The share of the gap between \gls{ffbase} and the backpropagation
-reference \gls{adambase} that a method $B$ closes is measured on the logarithmic
-scale of the ratios,
+$A$. The share of the gap between \gls{ffbase} and the backpropagation reference
+\gls{adambase} that a method $B$ closes is measured on the logarithmic scale of
+the ratios,
 \begin{equation}
-    \label{eq:exp-gap}
-    \gamma_B = \frac{\ln \rho_{\mathrm{Adam} \to \mathrm{Base}} - \ln \rho_{\mathrm{Adam} \to B}}{\ln \rho_{\mathrm{Adam} \to \mathrm{Base}}} ,
+  \label{eq:exp-gap}
+  \gamma_B = \frac{\ln \rho_{\mathrm{Adam} \to \mathrm{Base}} - \ln \rho_{\mathrm{Adam} \to B}}{\ln \rho_{\mathrm{Adam} \to \mathrm{Base}}} ,
 \end{equation}
 which is $0$ for \gls{ffbase} and $1$ for \gls{adambase}. The multi-seed
-estimate of the variation is coarse: the median over
-the targets of twice the relative standard deviation of the \gls{rmse} over the
-seeds is between $10$ and $18\,\%$ for the seven methods (\gls{ffresda} $10\,\%$,
-\gls{rglcore} and \gls{rglnores} $12\,\%$, \gls{ffbase} $14\,\%$,
-\gls{adambase} $14\,\%$, \gls{rglnoskip} $18\,\%$, \gls{rgl} $18\,\%$). Differences of the
-\gls{mse} of two methods on a single target below $20\,\%$ are therefore not
-interpreted (the \emph{margin} of this chapter): a ratio between $0.8$ and $1.2$
-lies within the margin. It is applied to all methods, of which only the means
-over the seeds enter this chapter.
+estimate of the variation is coarse: the median over the targets of twice the
+relative standard deviation of the \gls{rmse} over the seeds is between $10$ and
+$18\,\%$ for the seven methods (\gls{ffresda} $10\,\%$, \gls{rglcore} and
+\gls{rglnores} $12\,\%$, \gls{ffbase} $14\,\%$, \gls{adambase} $14\,\%$,
+\gls{rglnoskip} $18\,\%$, \gls{rgl} $18\,\%$). Differences of the \gls{mse} of
+two methods on a single target below $20\,\%$ are therefore not interpreted (the
+\emph{margin} of this chapter): a ratio between $0.8$ and $1.2$ lies within the
+margin. It is applied to all methods, of which only the means over the seeds
+enter this chapter.
 
 \paragraph{Layer-wise analyses.}
+
 To measure the contribution of a layer, the error is evaluated after every
 layer. For the cascades \gls{ffresda} and \gls{rgl}, it is the error
 $\mathrm{MSE}^{(k)}$ of the truncated cascade $\hat{y}^{(k)}$
-(Section~\ref{sec:exp-rgl}); for \gls{ffbase} and \gls{adambase}, which have
-no prediction at hidden layers, it is the error of a ridge regression (linear
+(Section~\ref{sec:exp-rgl}); for \gls{ffbase} and \gls{adambase}, which have no
+prediction at hidden layers, it is the error of a ridge regression (linear
 probe) on the activations of layer $k$. The ratio
 \begin{equation}
-    \label{eq:exp-layer-ratio}
-    \frac{\mathrm{MSE}^{(1)}}{\mathrm{MSE}^{(L)}}
+  \label{eq:exp-layer-ratio}
+  \frac{\mathrm{MSE}^{(1)}}{\mathrm{MSE}^{(L)}}
 \end{equation}
 states how much the deeper layers add to the first. A value close to $1$ is the
 signature of lazy depth, a value above $1$ means that the deeper layers improve
@@ -265,16 +274,17 @@ the prediction, and a value below $1$ that they are worse than the first layer.
 Probe and truncated cascade are not the same quantity, so the ratios of the
 methods with and without a cascade must be compared with care. Dimensional
 collapse is quantified by the effective rank of the covariance spectrum of the
-representation that a layer hands to its successor (Appendix~\ref{app:matrices}),
-i.e., after L2 normalization for \gls{ffbase} and \gls{ffresda}, after layer
-normalization for the \gls{rgl}, and after the \gls{relu} for \gls{adambase}.
-The error ratios are averaged per target over the available seeds, and the
-effective rank is the median over the datasets of the mean over the seeds; only
-the spectra of the \gls{rgl} are from the first seed ($42$). The \gls{rglcore},
-\gls{rglnores} and \gls{rglnoskip} are not analyzed layer-wise, so Contribution~B
-alone has no analysis of lazy depth and collapse.
+representation that a layer hands to its successor
+(Appendix~\ref{app:matrices}), i.e., after L2 normalization for \gls{ffbase} and
+\gls{ffresda}, after layer normalization for the \gls{rgl}, and after the
+\gls{relu} for \gls{adambase}. The error ratios are averaged per target over the
+available seeds, and the effective rank is the median over the datasets of the
+mean over the seeds; only the spectra of the \gls{rgl} are from the first seed
+($42$). The \gls{rglcore}, \gls{rglnores} and \gls{rglnoskip} are not analyzed
+layer-wise, so Contribution~B alone has no analysis of lazy depth and collapse.
 
 \paragraph{Cost and budget.}
+
 Cost is measured in three budgets and the memory. The \emph{training operations}
 are the \glspl{flop} of the parameter updates, counted by running one update on
 instrumented NumPy arrays and multiplying with the number of updates; for the
@@ -282,14 +292,13 @@ instrumented NumPy arrays and multiplying with the number of updates; for the
 every epoch, and for all methods they exclude the evaluation passes that some
 implementations run during training. The number of \emph{updates} is the number
 of optimizer steps of a run: one per sample for \gls{ffbase} and \gls{ffresda},
-one per mini-batch for \gls{adambase} and the candidate-scoring methods, where one step updates
-all layers. The \emph{inference operations} are the \glspl{flop} of the
-prediction of one sample. In addition, the size of the model state and the peak
-heap of one update are reported. The \glspl{flop} do not depend on the seed and
-were recorded for the first seed. For the three variants of the
-candidate-scoring family, only the total
-including the evaluation of the test set is recorded; the evaluation share of
-the \gls{rgl} is below $0.4\,\%$ of its training operations, and the totals are
-used for them. The budget-aware comparison relates the median \gls{nrmse} over
-the targets to these budgets (Section~\ref{sec:exp-cost}). Wall-clock time is
-not reported.
+one per mini-batch for \gls{adambase} and the candidate-scoring methods, where
+one step updates all layers. The \emph{inference operations} are the
+\glspl{flop} of the prediction of one sample. In addition, the size of the model
+state and the peak heap of one update are reported. The \glspl{flop} do not
+depend on the seed and were recorded for the first seed. For the three variants
+of the candidate-scoring family, only the total including the evaluation of the
+test set is recorded; the evaluation share of the \gls{rgl} is below $0.4\,\%$
+of its training operations, and the totals are used for them. The budget-aware
+comparison relates the median \gls{nrmse} over the targets to these budgets
+(Section~\ref{sec:exp-cost}). Wall-clock time is not reported.

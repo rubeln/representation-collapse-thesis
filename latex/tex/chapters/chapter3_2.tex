@@ -3,12 +3,12 @@
 
 A layer $l \in \{1,\ldots,L\}$ with $n^{(l)}$ units answers one question: how
 well does a candidate value $v$ fit the input? Its input consists of the
-\emph{context}, which carries the information about the sample, and an encoding of
-the candidate. The section follows one pair $(\mathbf{x}, v)$ through a layer:
-the candidate is encoded (Section~\ref{sec:rgl-bump}), combined with the context
-(Section~\ref{sec:rgl-context}), turned into a goodness
-(Section~\ref{sec:rgl-goodness}), and the layer hands a representation over to its
-successor (Section~\ref{sec:rgl-hand-over}).
+\emph{context}, which carries the information about the sample, and an encoding
+of the candidate. The section follows one pair $(\mathbf{x}, v)$ through a
+layer: the candidate is encoded (Section~\ref{sec:rgl-bump}), combined with the
+context (Section~\ref{sec:rgl-context}), turned into a goodness
+(Section~\ref{sec:rgl-goodness}), and the layer hands a representation over to
+its successor (Section~\ref{sec:rgl-hand-over}).
 
 \subsection{Population Coding of the Candidate Value}
 \label{sec:rgl-bump}
@@ -18,21 +18,21 @@ a one-hot vector~\parencite{hinton2022forward}. A scalar candidate could
 analogously be appended as a single additional input component, which has two
 disadvantages.
 
-The first disadvantage is that a single channel is outweighed by the $d$
-feature channels, so that the candidate has little influence on the activity of
-the units~\parencite{hinton2022forward}. The second disadvantage, which is more
+The first disadvantage is that a single channel is outweighed by the $d$ feature
+channels, so that the candidate has little influence on the activity of the
+units~\parencite{hinton2022forward}. The second disadvantage, which is more
 fundamental, is that a linear candidate channel makes it impossible for the
 goodness to have its peak at the true value. If the candidate $v$ enters the
 pre-activation of unit $j$ linearly, i.e., $z_j(v) = f_j + \varrho_j v$ with
 constants $f_j$ and $\varrho_j$, the goodness
 \begin{equation}
-    \label{eq:rgl-convex}
-    \mathcal{G}(v) = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \operatorname{ReLU}\bigl(f_j + \varrho_j v\bigr)^2
+  \label{eq:rgl-convex}
+  \mathcal{G}(v) = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \operatorname{ReLU}\bigl( f_j + \varrho_j v \bigr)^2
 \end{equation}
-is a convex function of $v$~\parencite{Boyd2004}: $z \mapsto
-\operatorname{ReLU}(z)^2$ is convex, and convexity is preserved by the affine
-substitution $v \mapsto f_j + \varrho_j v$ (for any sign of $\varrho_j$) and by
-a sum with the non-negative coefficients $1/n^{(l)}$
+is a convex function of $v$~\parencite{Boyd2004}:
+$z \mapsto \operatorname{ReLU}(z)^2$ is convex, and convexity is preserved by
+the affine substitution $v \mapsto f_j + \varrho_j v$ (for any sign of
+$\varrho_j$) and by a sum with the non-negative coefficients $1/n^{(l)}$
 (Appendix~\ref{app:convex}). A convex function on an interval does not exceed
 the larger of its two boundary values, so the goodness of a true value in the
 interior of the candidate range can never be strictly larger than that of both
@@ -41,67 +41,71 @@ goodness over the candidates cannot identify an interior target. This holds
 independently of the weights and cannot be repaired by training.
 
 \begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[x=11cm, y=2.2cm]
-        \draw[->] (-0.04,0) -- (1.06,0) node[right, font=\small] {$v$};
-        \foreach \k in {0,...,15} {
-                \pgfmathsetmacro{\m}{\k/15}
-                \draw[gray!70, thin, domain=0:1, samples=80, smooth]
-                plot (\x, {exp(-0.5*((\x-\m)/0.05)^2)});
-            }
-        % grid candidates
-        \foreach \j in {0,...,40} {
-                \draw (\j/40,0.025) -- (\j/40,-0.025);
-            }
-        \node[font=\small, below] at (0,-0.08) {$v^{(l)}_{\min}$};
-        \node[font=\small, below] at (1,-0.08) {$v^{(l)}_{\max}$};
-        % a single candidate and its code
-        \pgfmathsetmacro{\cc}{0.46}
-        \draw[dashed] (\cc,0) -- (\cc,1.12);
-        \node[font=\scriptsize, above] at (\cc,1.12) {candidate $v$};
-        \foreach \k in {0,...,15} {
-                \pgfmathsetmacro{\m}{\k/15}
-                \pgfmathsetmacro{\v}{exp(-0.5*((\cc-\m)/0.05)^2)}
-                \fill (\m,\v) circle (1.8pt);
-            }
-    \end{tikzpicture}
-    \caption{Population code of a candidate value for $K = 16$. Each curve is
-        the response $\varphi^{(l)}_s(v)$ of one component over the candidate range
-        $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ of the layer. The dots mark the code vector
-        $\boldsymbol{\varphi}^{(l)}(v)$ of one candidate, and the short marks on the
-        axis are the $M = 41$ candidates of the grid.}
-    \label{fig:rgl-bumps}
+  \centering
+  \begin{tikzpicture}[x=11cm,y=2.2cm]
+    \draw[->] (-0.04,0) -- (1.06,0) node[right, font=\small] {$v$};
+    \foreach \k in {0,...,15}
+      {
+        \pgfmathsetmacro{\m}{\k/15}
+        \draw[gray!70, thin, domain=0:1, samples=80, smooth] plot (\x,
+        {exp(-0.5*((\x-\m)/0.05)^2)});
+      }
+      % grid candidates
+      \foreach \j in {0,...,40} { \draw (\j/40,0.025) -- (\j/40,-0.025); }
+      \node[font=\small, below] at (0,-0.08) {$v^{(l)}_{\min}$};
+    \node[font=\small, below] at (1,-0.08) {$v^{(l)}_{\max}$};
+    % a single candidate and its code
+    \pgfmathsetmacro{\cc}{0.46} \draw[dashed] (\cc,0) -- (\cc,1.12);
+    \node[font=\scriptsize, above] at (\cc,1.12) {candidate $v$};
+    \foreach \k in {0,...,15}
+    {
+      \pgfmathsetmacro{\m}{\k/15}
+      \pgfmathsetmacro{\v}{exp(-0.5*((\cc-\m)/0.05)^2)} \fill (\m,\v) circle
+      (1.8pt);
+    }
+  \end{tikzpicture}
+  \caption{
+    Population code of a candidate value for $K = 16$. Each curve is the
+    response $\varphi^{(l)}_s(v)$ of one component over the candidate range
+    $[v^{(l)}_{\min}, v^{(l)}_{\max}]$ of the layer. The dots mark the code
+    vector $\boldsymbol{\varphi}^{(l)}(v)$ of one candidate, and the short marks
+    on the axis are the $M = 41$ candidates of the grid.
+  }
+  \label{fig:rgl-bumps}
 \end{figure}
 
 Both disadvantages are removed by a \emph{population code}, which represents one
 number by the joint activity of many components, each tuned to a different
-value, like a thermometer or place-cell encoding~\parencite{Pouget2000,OKeefe1971}.
-The components are $K$ fixed input features defined by a formula, not learned:
-each is a Gaussian detector for values near its center~\parencite{Moody1989}, with
-centers distributed uniformly over the candidate range of the layer
-(Equation~\eqref{eq:rgl-range}, Figure~\ref{fig:rgl-bumps}),
+value, like a thermometer or place-cell encoding~\parencite{Pouget2000,
+OKeefe1971}. The components are $K$ fixed input features defined by a formula,
+not learned: each is a Gaussian detector for values near its
+center~\parencite{Moody1989}, with centers distributed uniformly over the
+candidate range of the layer (Equation~\eqref{eq:rgl-range},
+Figure~\ref{fig:rgl-bumps}),
 \begin{equation}
-    \label{eq:rgl-bump}
-    \varphi^{(l)}_s(v) = \exp\!\left(-\frac{1}{2}
-    \left(\frac{v - \zeta^{(l)}_s}{\omega^{(l)}}\right)^{\!2}\right),
-    \qquad
-    \zeta^{(l)}_s = v^{(l)}_{\min} + (s-1)\,\frac{v^{(l)}_{\max} - v^{(l)}_{\min}}{K-1},
+  \label{eq:rgl-bump}
+  \varphi^{(l)}_s(v) = \exp\!\left( -\frac{1}{2} \left( \frac{v - \zeta^{(l)}_s}{\omega^{(l)}} \right)^{\!2} \right), \qquad \zeta^{(l)}_s
+                     = v^{(l)}_{\min}
+                       + (s - 1)\,\frac{v^{(l)}_{\max} - v^{(l)}_{\min}}{K - 1},
 \end{equation}
-for $s = 1,\ldots,K$. The width $\omega^{(l)} = \tfrac{3}{4}\,(\zeta^{(l)}_2 - \zeta^{(l)}_1)$ is a fixed fraction of
-the distance between neighboring centers~\parencite{Moody1989}, so that neighboring
-bumps overlap and every candidate is encoded by several active components. The code
-of a candidate is $\boldsymbol{\varphi}^{(l)}(v) = (\varphi^{(l)}_1(v), \ldots,
-    \varphi^{(l)}_K(v))^{\top} \in \mathbb{R}^{K}$, with $K$ independent of the number
-$M$ of grid points. Because centers and grid candidates are spread evenly over the
-same range and $\omega^{(l)}$ is proportional to the spacing of the centers,
-$v^{(l)}_{\min}$ and $v^{(l)}_{\max}$ cancel in Equation~\eqref{eq:rgl-bump}: the $M$
-codes are the same for every range and are computed once before the training. For
-$K = 5$ on $[0,1]$, a candidate $v = 0.5$ yields $(0.03, 0.41, 1.00, 0.41, 0.03)$.
-These numbers are appended to the context and multiplied with the learned weights
+for $s = 1,\ldots,K$. The width
+$\omega^{(l)} = \tfrac{3}{4}\,(\zeta^{(l)}_2 - \zeta^{(l)}_1)$ is a fixed
+fraction of the distance between neighboring centers~\parencite{Moody1989}, so
+that neighboring bumps overlap and every candidate is encoded by several active
+components. The code of a candidate is
+$\boldsymbol{\varphi}^{(l)}(v) = (\varphi^{(l)}_1(v), \ldots, \varphi^{(l)}_K(v))^{\top} \in \mathbb{R}^{K}$,
+with $K$ independent of the number $M$ of grid points. Because centers and grid
+candidates are spread evenly over the same range and $\omega^{(l)}$ is
+proportional to the spacing of the centers, $v^{(l)}_{\min}$ and
+$v^{(l)}_{\max}$ cancel in Equation~\eqref{eq:rgl-bump}: the $M$ codes are the
+same for every range and are computed once before the training. For $K = 5$ on
+$[0,1]$, a candidate $v = 0.5$ yields $(0.03, 0.41, 1.00, 0.41, 0.03)$. These
+numbers are appended to the context and multiplied with the learned weights
 $\mathbf{W}^{(l)}_{\mathrm{cand}}$ (Section~\ref{sec:rgl-goodness}) at the place
-where \gls{ff} places the one-hot label. The bumps encode only the candidate, not
-the sample: for California Housing~\parencite{Pace1997}, the $d = 8$ features form
-the context $\mathbf{x}$ and the candidate $v$ is a hypothetical house value.
+where \gls{ff} places the one-hot label. The bumps encode only the candidate,
+not the sample: for California Housing~\parencite{Pace1997}, the $d = 8$
+features form the context $\mathbf{x}$ and the candidate $v$ is a hypothetical
+house value.
 
 The code makes the dependence of the pre-activation on the candidate nonlinear:
 the candidate contribution to a unit is a weighted sum of Gaussians with an
@@ -114,14 +118,15 @@ values~\parencite{Moody1989}.
 
 \subsection{Context}
 \label{sec:rgl-context}
-The \emph{context} $\mathbf{u}^{(l)} \in \mathbb{R}^{d^{(l)}}$ of layer $l$ contains
-the information about the sample that is independent of the candidate: the input
-for the first layer and the representation $\mathbf{h}^{(l-1)}$ of the preceding
-layer (Equation~\eqref{eq:rgl-hand-over}) for the others,
+
+The \emph{context} $\mathbf{u}^{(l)} \in \mathbb{R}^{d^{(l)}}$ of layer $l$
+contains the information about the sample that is independent of the candidate:
+the input for the first layer and the representation $\mathbf{h}^{(l-1)}$ of the
+preceding layer (Equation~\eqref{eq:rgl-hand-over}) for the others,
 \begin{equation}
-    \label{eq:rgl-context}
-    \mathbf{u}^{(1)} = \mathbf{x}, \qquad
-    \mathbf{u}^{(l)} = \mathbf{h}^{(l-1)} \quad (l > 1),
+  \label{eq:rgl-context}
+  \mathbf{u}^{(1)} = \mathbf{x}, \qquad \mathbf{u}^{(l)}
+                   = \mathbf{h}^{(l-1)} \quad (l > 1),
 \end{equation}
 so that $d^{(1)} = d$ and $d^{(l)} = n^{(l-1)}$. It is produced in the same
 training step from the current weights of the layer below. A direct connection
@@ -130,82 +135,90 @@ of the input to every layer, as in Contribution~A, is not part of the
 
 \subsection{Pre-Activation and Goodness}
 \label{sec:rgl-goodness}
+
 Given the context and the code of the candidate, the layer has to produce one
 number that states how well the pair fits. This number is the goodness, the
 quantity that \gls{ff} contrasts between positive and negative data. Hinton's
-goodness, the squared activity of a layer, was kept for the \gls{rglcore} because it is
-computed from the activity of the layer alone and thereby permits purely local
-training~\parencite{hinton2022forward}. The activity is produced by a single
-layer of \gls{relu} units that receives the context and the code of the candidate side
-by side. Its weights are divided into one block for each of them, because the
-context is the same for all candidates of a sample and the code of a candidate
-is the same for all samples. This division is exploited when the grid is
-evaluated efficiently (Section~\ref{sec:rgl-readout}). Formally, the weight
-matrix of layer $l$ is $\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)}
-        \times (d^{(l)} + K)}$ and is composed of two blocks, $\mathbf{W}^{(l)} =
-    [\,\mathbf{W}^{(l)}_{\mathrm{ctx}} \;\; \mathbf{W}^{(l)}_{\mathrm{cand}}\,]$.
+goodness, the squared activity of a layer, was kept for the \gls{rglcore}
+because it is computed from the activity of the layer alone and thereby permits
+purely local training~\parencite{hinton2022forward}. The activity is produced by
+a single layer of \gls{relu} units that receives the context and the code of the
+candidate side by side. Its weights are divided into one block for each of them,
+because the context is the same for all candidates of a sample and the code of a
+candidate is the same for all samples. This division is exploited when the grid
+is evaluated efficiently (Section~\ref{sec:rgl-readout}). Formally, the weight
+matrix of layer $l$ is
+$\mathbf{W}^{(l)} \in \mathbb{R}^{n^{(l)} \times (d^{(l)}+K)}$ and is composed
+of two blocks,
+$\mathbf{W}^{(l)} = [\,\mathbf{W}^{(l)}_{\mathrm{ctx}} \;\; \mathbf{W}^{(l)}_{\mathrm{cand}}\,]$.
 Here, $d^{(l)}$ is the dimension of the context $\mathbf{u}^{(l)}$
 (Equation~\eqref{eq:rgl-context}) and $K$ is the number of components of the
 population code (Equation~\eqref{eq:rgl-bump}). The \emph{context block}
 $\mathbf{W}^{(l)}_{\mathrm{ctx}} \in \mathbb{R}^{n^{(l)} \times d^{(l)}}$ acts
 on the context, and the \emph{candidate block}
-$\mathbf{W}^{(l)}_{\mathrm{cand}} \in \mathbb{R}^{n^{(l)} \times K}$ acts on
-the code of the candidate. The units have no bias, so that the weights are the
-only parameters of the layer, and the pre-activation for the pair
-$(\mathbf{x}, v)$ is
+$\mathbf{W}^{(l)}_{\mathrm{cand}} \in \mathbb{R}^{n^{(l)} \times K}$ acts on the
+code of the candidate. The units have no bias, so that the weights are the only
+parameters of the layer, and the pre-activation for the pair $(\mathbf{x}, v)$
+is
 \begin{equation}
-    \label{eq:rgl-preactivation}
-    \mathbf{z}^{(l)}(\mathbf{x}, v) = \mathbf{W}^{(l)} \bigl[\,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\,\bigr]
-    = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v) .
+  \label{eq:rgl-preactivation}
+  \mathbf{z}^{(l)}(\mathbf{x}, v)
+  = \mathbf{W}^{(l)} \bigl[ \,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\, \bigr]
+  = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}
+    + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v) .
 \end{equation}
-The activity of the layer is $\mathbf{a}^{(l)}(\mathbf{x}, v) =
-    \operatorname{ReLU}(\mathbf{z}^{(l)}(\mathbf{x}, v))$~\parencite{LeCun2015}, and the \emph{goodness}
-(Equation~\eqref{eq:rgl-goodness}) is the mean of the squared activities~\parencite{hinton2022forward},
+The activity of the layer is
+$\mathbf{a}^{(l)}(\mathbf{x}, v) = \operatorname{ReLU}(\mathbf{z}^{(l)}(\mathbf{x}, v))$~\parencite{LeCun2015},
+and the \emph{goodness} (Equation~\eqref{eq:rgl-goodness}) is the mean of the
+squared activities~\parencite{hinton2022forward},
 \begin{equation}
-    \label{eq:rgl-goodness}
-    \mathcal{G}^{(l)}(\mathbf{x}, v) = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \bigl(a^{(l)}_j(\mathbf{x}, v)\bigr)^2
-    = \frac{1}{n^{(l)}} \bigl\lVert \mathbf{a}^{(l)}(\mathbf{x}, v) \bigr\rVert_2^2 .
+  \label{eq:rgl-goodness}
+  \mathcal{G}^{(l)}(\mathbf{x}, v)
+  = \frac{1}{n^{(l)}} \sum_{j=1}^{n^{(l)}} \bigl( a^{(l)}_j(\mathbf{x}, v) \bigr)^2
+  = \frac{1}{n^{(l)}} \bigl\lVert \mathbf{a}^{(l)}(\mathbf{x}, v) \bigr\rVert_2^2 .
 \end{equation}
 In contrast to the sum of squares used in the original \gls{ff}
-(Equation~\eqref{eq:ff-probability})~\parencite{hinton2022forward}, the goodness is averaged over the units,
-so that its scale does not depend on the width of the layer~\parencite{LeCun1998}. This does not alter
-the principle, because the factor $1/n^{(l)}$ is a rescaling that is compensated by
-the sharpness $\chi$ of the objective (Section~\ref{sec:rgl-loss}).
+(Equation~\eqref{eq:ff-probability})~\parencite{hinton2022forward}, the goodness
+is averaged over the units, so that its scale does not depend on the width of
+the layer~\parencite{LeCun1998}. This does not alter the principle, because the
+factor $1/n^{(l)}$ is a rescaling that is compensated by the sharpness $\chi$ of
+the objective (Section~\ref{sec:rgl-loss}).
 
-For a fixed input $\mathbf{x}$, the map $v \mapsto
-    \mathcal{G}^{(l)}(\mathbf{x}, v)$ is the \emph{goodness landscape} of layer $l$
-for this input. Its shape is controlled by two parts of
+For a fixed input $\mathbf{x}$, the map
+$v \mapsto \mathcal{G}^{(l)}(\mathbf{x}, v)$ is the \emph{goodness landscape} of
+layer $l$ for this input. Its shape is controlled by two parts of
 Equation~\eqref{eq:rgl-preactivation}. The context term
 $\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ depends on the sample, but
 not on the candidate, and selects which units are active. The candidate term
 $\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$ depends on the
 candidate, but not on the sample, and shifts the activity of every unit as a
 function of $v$. The landscape is the superposition of both effects, and the
-\gls{relu} is where they interact: a unit is strongly active only if the context and
-the candidate term together push its pre-activation above zero. The bumps alone
-therefore do not determine the goodness. If, for example, a unit has large
+\gls{relu} is where they interact: a unit is strongly active only if the context
+and the candidate term together push its pre-activation above zero. The bumps
+alone therefore do not determine the goodness. If, for example, a unit has large
 weights on the bumps around a value $v^{*}$ and the context of a sample puts it
-close to its threshold, only candidates near $v^{*}$ activate it. Other units
-do the same for other values, and the goodness is high at those candidates for
-which many units that are active in the context are also tuned to the
-candidate. This is how the landscape obtains its peak at the true value. The
-training objective of Section~\ref{sec:rgl-training} aims at a landscape in
-which the true target obtains a higher goodness than the other
-candidates of the same input.
+close to its threshold, only candidates near $v^{*}$ activate it. Other units do
+the same for other values, and the goodness is high at those candidates for
+which many units that are active in the context are also tuned to the candidate.
+This is how the landscape obtains its peak at the true value. The training
+objective of Section~\ref{sec:rgl-training} aims at a landscape in which the
+true target obtains a higher goodness than the other candidates of the same
+input.
 
 \subsection{Hand-Over of the Representation}
 \label{sec:rgl-hand-over}
-Layer $l+1$ receives a representation of layer $l$ in its context, in every
+
+Layer $l + 1$ receives a representation of layer $l$ in its context, in every
 training step and at inference; no layer is frozen
-(Section~\ref{sec:rgl-procedure}). It must not depend on a candidate, because the
-correct candidate is unknown when it has to be computed. It is therefore formed
-from the \emph{candidate-free pre-activation} $\mathbf{z}^{(l)}_{\mathrm{ctx}} =
-\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$, which is
-Equation~\eqref{eq:rgl-preactivation} with the code of the candidate set to zero,
-rectified and normalized,
+(Section~\ref{sec:rgl-procedure}). It must not depend on a candidate, because
+the correct candidate is unknown when it has to be computed. It is therefore
+formed from the \emph{candidate-free pre-activation}
+$\mathbf{z}^{(l)}_{\mathrm{ctx}} = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$,
+which is Equation~\eqref{eq:rgl-preactivation} with the code of the candidate
+set to zero, rectified and normalized,
 \begin{equation}
-    \label{eq:rgl-hand-over}
-    \mathbf{h}^{(l)} = \operatorname{LN}\bigl(\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})\bigr),
+  \label{eq:rgl-hand-over}
+  \mathbf{h}^{(l)} = \operatorname{LN}\bigl( \operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}}) \bigr),
 \end{equation}
 where $\operatorname{LN}$ is layer normalization without learnable parameters
 (Appendix~\ref{app:elementary})~\parencite{Ba2016}. As in
@@ -213,21 +226,23 @@ Section~\ref{sec:ff-layer-norm}, the normalization removes the magnitude of the
 activity, so that the next layer cannot read the goodness of its predecessor but
 has to form its own. It also keeps the scale of the next context independent of
 the weights of layer $l$, which change during training; since no gradient
-connects the layers, this is what keeps the activities of consecutive layers well
-conditioned, and it is the third component of Contribution~B. In contrast to
-Equation~\eqref{eq:layer-norm}, the mean is subtracted in addition, yielding
-components of zero mean and unit variance. Layer $l+1$ treats $\mathbf{h}^{(l)}$
-as a constant (stop-gradient), so no error flows back into layer $l$, but
-$\mathbf{h}^{(l)}$ changes from step to step with the update of layer $l$.
+connects the layers, this is what keeps the activities of consecutive layers
+well conditioned, and it is the third component of Contribution~B. In contrast
+to Equation~\eqref{eq:layer-norm}, the mean is subtracted in addition, yielding
+components of zero mean and unit variance. Layer $l + 1$ treats
+$\mathbf{h}^{(l)}$ as a constant (stop-gradient), so no error flows back into
+layer $l$, but $\mathbf{h}^{(l)}$ changes from step to step with the update of
+layer $l$.
 
 \paragraph{Choice of the candidate-free representation.}
-The code of the candidate is never zero during training: its components sum to an
-almost constant value inside the range (about $1.9$), which acts like a bias that
-is learned in the candidate block only and is missing in $\mathbf{h}^{(l)}$, so
-$\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ is an activity the layer was
-never trained on. It was chosen because it needs neither a candidate nor the
-target, costs a single matrix product and is identical in training and
-inference. Alternatives (the mean of the rectified activities over the grid, the
-same mean weighted by $\mathbf{p}^{(l)}$, or the evaluation at $r^{(l)}$) need
-further evaluations and are not compared, so it remains open whether the choice
-matters.
+
+The code of the candidate is never zero during training: its components sum to
+an almost constant value inside the range (about $1.9$), which acts like a bias
+that is learned in the candidate block only and is missing in
+$\mathbf{h}^{(l)}$, so $\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ is
+an activity the layer was never trained on. It was chosen because it needs
+neither a candidate nor the target, costs a single matrix product and is
+identical in training and inference. Alternatives (the mean of the rectified
+activities over the grid, the same mean weighted by $\mathbf{p}^{(l)}$, or the
+evaluation at $r^{(l)}$) need further evaluations and are not compared, so it
+remains open whether the choice matters.

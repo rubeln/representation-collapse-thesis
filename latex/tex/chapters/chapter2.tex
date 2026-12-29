@@ -3,9 +3,9 @@
 
 This chapter introduces the problem that the thesis addresses and presents the
 first of two remedies. The problem is \emph{lazy depth}: when a network for
-regression is trained layer by layer from local objectives, as in the
-\gls{ff} algorithm, the layers added to it hardly improve the prediction, and
-the representations of the deeper layers concentrate on few directions. The two
+regression is trained layer by layer from local objectives, as in the \gls{ff}
+algorithm, the layers added to it hardly improve the prediction, and the
+representations of the deeper layers concentrate on few directions. The two
 remedies attack it at different points. \emph{Contribution~A}, the subject of
 this chapter, is a structural and target-level remedy: it changes \emph{what}
 each layer predicts (the part of the target that the preceding layers have not
@@ -20,12 +20,13 @@ separately and in combination in Chapter~\ref{chap:experiments}.
 Section~\ref{sec:problem} identifies two problems, namely the construction of
 negative data for a continuous target and the learning dynamics of greedy,
 layer-wise training, introduces the scalar-error baseline \gls{ffbase}, and
-explains why lazy depth is a consequence of the local structure. Section~\ref{sec:alternatives}
-derives requirements for a remedy and identifies the boosting principle as the
-most suitable direction. Section~\ref{sec:solution} presents the two measures of
-Contribution~A and the method \gls{ffresda} that results from them. The chapter
-is self-contained in the sense that Contribution~A needs neither the candidate
-scoring nor any other component of Chapter~\ref{chap:rgl}.
+explains why lazy depth is a consequence of the local structure.
+Section~\ref{sec:alternatives} derives requirements for a remedy and identifies
+the boosting principle as the most suitable direction.
+Section~\ref{sec:solution} presents the two measures of Contribution~A and the
+method \gls{ffresda} that results from them. The chapter is self-contained in
+the sense that Contribution~A needs neither the candidate scoring nor any other
+component of Chapter~\ref{chap:rgl}.
 
 \input{chapters/chapter2_1}
 
