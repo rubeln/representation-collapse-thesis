@@ -72,8 +72,10 @@ coordinates and do not state the treatment of the value $100$, whereas this
 thesis trains one network per coordinate on the training file and tests on the
 validation file. On the two randomly split datasets, the split of the \gls{ffr}
 is not comparable, and its hyperparameters were set per dataset, those of the
-\gls{rgl} were fixed during development. Both use Adam with a constant learning
-rate without weight decay or clipping; width and budget differ.
+\gls{rgl} were fixed during development. Both use Adam without weight decay,
+the \gls{ffr} with a constant learning rate, whereas the \gls{rgl} decays its
+learning rate by a cosine schedule and clips the gradient norm; width and budget
+differ.
 
 \paragraph{Statistical reliability.}
 

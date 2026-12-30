@@ -103,7 +103,7 @@ methods are implemented in the code base accompanying this thesis.
     \acrshort{ffbase}    & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8 \cdot 10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8 \cdot 10^{-3}$); one sample per update, $200$ epochs                                                                                                                       \\
     \acrshort{ffresda}   & C1: as \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs                                                                                                                                                                                                                              \\
     \midrule
-    \acrshort{rglcore}   & C2 (Chapter~\ref{chap:rgl}): $M = 41$ candidates, $K = 16$ components of the population code, $\chi = 4$, layer normalization, Adam ($3 \cdot 10^{-3}$, constant), mini-batches of $32$, $E = 200$ epochs; every layer is trained on $y$, the output is the mean of the layer readouts; all layers are trained simultaneously on the entire training portion, no selection on held-out data \\
+    \acrshort{rglcore}   & C2 (Chapter~\ref{chap:rgl}): $M = 41$ candidates, $K = 16$ components of the population code, $\chi = 4$, soft target ($\kappa = 3/4$), layer normalization, Adam ($3 \cdot 10^{-3}$ with cosine decay to $10^{-4}$, gradient norm clipped to $5$), mini-batches of $32$, $E = 200$ epochs; every layer is trained on $y$, the output is the mean of the layer readouts; all layers are trained simultaneously on the entire training portion, no selection on held-out data \\
     \acrshort{rglnores}  & \acrshort{rglcore} with the input $\mathbf{x}$ concatenated to the context of the layers $l > 1$; output: mean                                                                                                                                                                                                                                                                              \\
     \acrshort{rglnoskip} & \acrshort{rglcore} with residual cascade targets; context of the layers $l > 1$ is only the representation of the preceding layer; output: sum                                                                                                                                                                                                                                              \\
     \acrshort{rgl}       & C1 and C2 combined, i.e., \acrshort{rglcore} with residual cascade targets and input skip connections (Section~\ref{sec:exp-rgl}); output: sum                                                                                                                                                                                                                                              \\
@@ -137,8 +137,8 @@ beginning of every epoch from a forward pass of the fit set with the current
 weights (no weights are changed by it); the learned weights stay valid because
 the code of a grid candidate depends only on its relative position in the range
 (Section~\ref{sec:rgl-bump}). The residual is generally narrower for a deeper
-layer, so that its grid is finer, and it is mapped to the grid with the one-hot
-assignment of Section~\ref{sec:rgl-negatives}. Second, the context of the layers
+layer, so that its grid is finer, and it is mapped to the grid with the soft
+target assignment of Section~\ref{sec:rgl-negatives}. Second, the context of the layers
 $l > 1$ is the concatenation of Equation~\eqref{eq:sol-context} with the
 representation of Equation~\eqref{eq:rgl-hand-over}, so that the input reaches
 every layer directly. Third, the layer predictions are summed,

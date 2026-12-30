@@ -206,8 +206,10 @@ For $a \le b$, the function
 \end{equation}
 restricts $z$ to the interval $[a, b]$.
 
-\paragraph{Floor.}
-The floor $\lfloor z \rfloor$ is the largest integer that does not exceed $z$.
+\paragraph{Floor and ceiling.}
+The floor $\lfloor z \rfloor$ is the largest integer that does not exceed $z$,
+and the ceiling $\lceil z \rceil$ is the smallest integer that is not smaller
+than $z$.
 
 \paragraph{Softmax.}
 The softmax maps a vector $\mathbf{z} \in \mathbb{R}^{M}$ to a probability
@@ -300,7 +302,12 @@ components $j$ and $k$.
 $\mathcal{N}(\mu, \varsigma^2)$ denotes the normal (Gaussian) distribution with
 mean $\mu$ and variance $\varsigma^2$. The notation
 $w \sim \mathcal{N}(\mu, \varsigma^2)$ states that $w$ is drawn from this
-distribution.
+distribution. The function
+$\Phi(z) = \mathbb{P}[w \le z]$ for $w \sim \mathcal{N}(0, 1)$ is the cumulative
+distribution function of the standard normal distribution, so that
+$\Phi\bigl((b - \mu)/\varsigma\bigr) - \Phi\bigl((a - \mu)/\varsigma\bigr)$ is
+the probability that a variable with distribution
+$\mathcal{N}(\mu, \varsigma^2)$ lies in the interval $[a, b]$.
 
 \paragraph{Mean squared error.}
 For predictions $\hat{y}_i$ and targets $y_i$ of a dataset

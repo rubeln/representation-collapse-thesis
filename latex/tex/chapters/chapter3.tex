@@ -1,6 +1,5 @@
 \chapter{Candidate-Grid Contrastive Scoring with Population Coding}
 \label{chap:rgl}
-
 \usetikzlibrary{arrows.meta, positioning, calc}
 This chapter presents C2, an \emph{objective-level} remedy for the
 problem of Chapter~\ref{chap:limitations}. C1 left the local
@@ -24,9 +23,9 @@ and selecting the label with the highest goodness~\cite{hinton2022forward}. The
 the representation of its predecessor) together with a \emph{candidate value}
 $v$ and assesses whether $v$ is a plausible target, so that for a fixed input
 the goodness is a function of the candidate, the \emph{goodness landscape}.
-Training shapes it so that the target obtains a higher goodness than the other
-candidates of the same input; these serve as negative data, so nothing is
-sampled. At inference, the prediction is the goodness-weighted mean of the
+Training shapes it so that the candidates around the target obtain a higher
+goodness than the other candidates of the same input; these serve as negative
+data, so nothing is sampled. At inference, the prediction is the goodness-weighted mean of the
 candidates~\parencite{Rothe2016} and thus not restricted to the grid. The grid
 is inspired by the binning of Liu et al.~\parencite{Liu2026}. The \gls{gl}
 rests on three components:
@@ -37,11 +36,13 @@ rests on three components:
         values (Section~\ref{sec:rgl-bump}).
   \item \emph{Candidate-grid contrastive scoring:} the goodness of a grid of
         candidates is trained with the softmax
-        cross-entropy~\parencite{Bridle1990}, a proper scoring rule
+        cross-entropy~\parencite{Bridle1990}, a proper scoring rule, against a
+        target distribution that is a Gaussian smoothed around the true value
         (Sections~\ref{sec:rgl-negatives} and~\ref{sec:rgl-loss}).
   \item \emph{Representation stabilization and optimization:} layer
         normalization of the representation handed to the successor
-        (Section~\ref{sec:rgl-hand-over}) and mini-batch Adam
+        (Section~\ref{sec:rgl-hand-over}) and mini-batch Adam with a cosine
+        decay of the learning rate and gradient clipping
         (Section~\ref{sec:rgl-optimization}).
 \end{enumerate}
 The chapter presents the \gls{gl} on its own: every layer is trained on the
@@ -99,7 +100,8 @@ combination with C1.
     predecessor for the layers above. Every layer is trained on the same target
     $y$, and its local prediction $r^{(l)}$ is read out from its goodness
     landscape. The representation $\mathbf{h}^{(l)}$ passed to the next layer
-    does not depend on a candidate. All layers are updated in the same training
+    does not depend on the true target; it averages the activity of the layer
+    over all candidates. All layers are updated in the same training
     step, and the representations are formed in this step from the current
     weights of the layers below and are constants for the layer that receives
     them. The network output is the mean of the local predictions. The dots

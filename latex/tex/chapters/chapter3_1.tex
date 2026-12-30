@@ -10,8 +10,8 @@ standardized (Section~\ref{sec:rgl-preprocessing}), the continuous target range
 is discretized into a grid of candidate values (Section~\ref{sec:rgl-range}),
 and every sample is paired with all candidates, divided into positive and
 negative data (Section~\ref{sec:rgl-negatives}). Since every layer of the
-\gls{gl} is trained on the same target $y$, the last two steps are the same
-for all layers.
+\gls{gl} is trained on the same target $y$, the last two steps are the same for
+all layers.
 
 \subsection{Data Preparation}
 \label{sec:rgl-preprocessing}
@@ -56,39 +56,45 @@ In the \gls{gl}, the label of \gls{ff} classification is replaced by a
 the question ``if the answer were $v$, does this look right for this input?''.
 At inference, the goodness is evaluated for all candidates to obtain the
 landscape from which the prediction is read (Section~\ref{sec:rgl-readout});
-during training, the true target is the positive datum, and the other candidates
-are the negative data of the same input (Section~\ref{sec:rgl-negatives}). Since
-the incorrect values are a continuum, a finite \emph{candidate grid} stands in
-for them~\parencite{Torgo1997}. It is adapted to the target $t^{(l)}$ that the
-layer has to model, which in the \gls{gl} is the standardized target
-itself, $t^{(l)} = y$ for every layer, so that range and grid are the same for
-all layers and fitted once to the fit set before the first update. The layer
-index is kept in the notation for the reason given in the chapter overview.
+during training, the candidates around the true target are the positive data,
+and the other candidates are the negative data of the same input
+(Section~\ref{sec:rgl-negatives}). Since the incorrect values are a continuum, a
+finite \emph{candidate grid} stands in for them~\parencite{Torgo1997}. It is
+adapted to the target $t^{(l)}$ that the layer has to model, which in the
+\gls{gl} is the standardized target itself, $t^{(l)} = y$ for every layer, so
+that range and grid are the same for all layers and fitted once to the fit set
+before the first update. The layer index is kept in the notation for the reason
+given in the chapter overview.
 
 The range is spanned by the $\alpha$-quantiles
 $\operatorname{Q}_{\alpha}(\cdot)$ (Appendix~\ref{app:statistics}) of the
 targets $\{t^{(l)}_i\}_{i \in \mathcal{D}_{\mathrm{fit}}}$ of the fit set, with
-$\alpha_0 = 0.001$ and $1 - \alpha_0$,
+$\alpha_0$ and $1 - \alpha_0$,
 \begin{equation}
   \label{eq:rgl-range}
   v^{(l)}_{\min} = \operatorname{Q}_{\alpha_0}(t^{(l)}), \qquad v^{(l)}_{\max}
-                 = \operatorname{Q}_{1-\alpha_0}(t^{(l)}).
+                 = \operatorname{Q}_{1-\alpha_0}(t^{(l)}), \qquad \alpha_0
+                 = \max\bigl( 10^{-3},\, 2 / n_{\mathrm{fit}} \bigr).
 \end{equation}
 Quantiles instead of the extreme values make the range robust against single
-outliers~\parencite{Huber2009}, but only for a large fit set: for
-$n_{\mathrm{fit}} \lesssim 1/\alpha_0 = 1000$ the quantile lies between the two
-most extreme targets on each side, so that a single outlier substantially
-determines the range (for Diabetes Progression, $n_{\mathrm{fit}} = 354$,
-$\operatorname{Q}_{\alpha_0}$ lies $35\,\%$ of the way from the smallest to the
-second smallest value), and $\alpha_0$ is not adapted to $n_{\mathrm{fit}}$. The
-targets of about $0.1\,\%$ of the samples on each side lie beyond the range and
-are assigned to its boundary (Section~\ref{sec:rgl-negatives}). Unlike a
-symmetric window, the range follows the distribution of the target, so a skewed
-target is not truncated on its long side.
+outliers~\parencite{Huber2009}. With a fixed level of $10^{-3}$, this would hold
+only for a fit set of more than $1000$ samples; below that, the quantile lies
+between the two most extreme targets on each side, so that a single outlier
+substantially determines the range. The level is therefore raised to
+$2 / n_{\mathrm{fit}}$ for small fit sets, which places the lower bound between
+the second and the third smallest target (and the upper bound analogously), so
+that a single outlier on each side does not stretch the range (for Diabetes
+Progression, $n_{\mathrm{fit}} = 354$ and $\alpha_0 = 0.0056$). The targets of
+about $\alpha_0 \cdot n_{\mathrm{fit}}$ samples on each side, i.e., at least two
+for $n_{\mathrm{fit}} \le 2000$ and $0.1\,\%$ of the samples otherwise, lie
+beyond the range and are assigned to its boundary
+(Section~\ref{sec:rgl-negatives}). Unlike a symmetric window, the range follows
+the distribution of the target, so a skewed target is not truncated on its long
+side.
 
 Within this range, the grid consists of $M$ equidistant
-candidates~\parencite{Torgo1997}, which keeps the assignment of the positive
-candidate in Section~\ref{sec:rgl-negatives} simple, since every cell has the
+candidates~\parencite{Torgo1997}, which keeps the assignment of the target
+distribution in Section~\ref{sec:rgl-negatives} simple, since every cell has the
 same width,
 \begin{equation}
   \label{eq:rgl-grid}
@@ -108,12 +114,13 @@ inference.
 In \gls{ff}, a layer is trained to separate positive from negative
 data~\parencite{hinton2022forward}; here, a data point is a pair
 $(\mathbf{x}, v)$ of an input and a candidate value. The pair of a sample $i$
-with the grid candidate nearest to its target is the \emph{positive} datum, and
-the \emph{negative} data of the same input are the remaining candidates of the
-grid, i.e., all values $v^{(l)}_m$ except the positive one. No negative values
-are drawn at random, and no distance or margin has to be
-chosen~\parencite{Hadsell2006}. The negative data comprise values close to and
-far from the target, and each contributes to the objective
+with the grid candidate nearest to its target carries the largest positive
+share, and the other candidates of the grid are the \emph{negative} data of the
+same input; since the shares are spread by a Gaussian around the target (see
+below), the immediate neighbors of the nearest candidate are positive to a
+lesser degree. No negative values are drawn at random, and no distance or margin
+has to be chosen~\parencite{Hadsell2006}. The negative data comprise values
+close to and far from the target, and each contributes to the objective
 (Section~\ref{sec:rgl-loss}).
 
 \begin{figure}[H]
@@ -129,67 +136,89 @@ far from the target, and each contributes to the objective
         xmin=-0.6,
         xmax=6.6,
         ymin=0,
-        ymax=1.05,
+        ymax=0.62,
         xtick={0,1,2,3,4,5,6},
         legend style={font=\scriptsize, legend columns=3, at={(0.5,1.05)},
           anchor=south},
         grid=major,
         grid style={gray!25},
       ]
-      \addplot[ybar, area legend, bar width=9pt, fill=blue!55, draw=none]
-        coordinates {(2,1)};
-      \addlegendentry{positive candidate}
-        \addplot[only marks, mark=*, mark size=2pt, gray] coordinates
-        {(0,0) (1,0) (3,0) (4,0) (5,0) (6,0)};
-      \addlegendentry{negative candidates} \addlegendimage{black, thick, dashed}
+      \addplot[ybar, bar shift=0pt, area legend, bar width=9pt, fill=blue!55,
+          draw=none]
+        coordinates {(2,0.4621)};
+      \addlegendentry{nearest candidate}
+        \addplot[ybar, bar shift=0pt, area legend, bar width=9pt, fill=blue!20,
+          draw=none]
+        coordinates
+        {(0,0.0081) (1,0.1349) (3,0.3401) (4,0.0531) (5,0.0017) (6,0.0000)};
+      \addlegendentry{other candidates} \addlegendimage{black, thick, dashed}
         \addlegendentry{target $\tilde{t}^{(l)} = 2.3$}
-        \draw[black, thick, dashed] (axis cs:2.3,0) -- (axis cs:2.3,1.05);
-      \draw[<->] (axis cs:2,0.55) -- (axis cs:2.3,0.55);
-      \node[font=\scriptsize, anchor=west] at (axis cs:2.4,0.55)
-        {$\leq \Delta^{(l)}/2$};
-      \draw[<->] (axis cs:3,0.93) -- node[above, font=\scriptsize]
-        {$\Delta^{(l)}$} (axis cs:4,0.93);
+        \draw[black, thick, dashed] (axis cs:2.3,0) -- (axis cs:2.3,0.62);
+      \draw[<->] (axis cs:3,0.55) -- node[above, font=\scriptsize]
+        {$\Delta^{(l)}$} (axis cs:4,0.55);
     \end{axis}
   \end{tikzpicture}
   \caption{
-    One-hot assignment of the positive datum ($M = 7$, $\Delta^{(l)} = 1$). The
-    grid candidate that is nearest to the target is the positive datum, and all
-    other grid candidates are the negative data of the same input. The positive
-    candidate deviates from the target by at most $\Delta^{(l)}/2$.
+    Soft assignment of the target ($M = 7$, $\Delta^{(l)} = 1$, $\kappa = 3/4$).
+    The target is spread over the grid by a Gaussian that is integrated over the
+    cell of every candidate. The nearest candidate carries the largest share,
+    its neighbors smaller ones, and the remaining candidates are practically
+    negative data of the same input.
   }
   \label{fig:rgl-positive-negative}
 \end{figure}
 
-\paragraph{Positive datum.}
+\paragraph{Target distribution.}
 
-The target $t^{(l)}_i = y_i$ generally does not coincide with a grid point. The
-assignment of the positive datum therefore consists of three steps. First, the
-target is \emph{clipped} to the range of the layer
+The target $t^{(l)}_i = y_i$ is a single value and generally does not coincide
+with a grid point, whereas the contrast needs a distribution over the grid. The
+assignment therefore consists of three steps. First, the target is
+\emph{clipped} to the range of the layer
 (Appendix~\ref{app:elementary})~\parencite{Dixon1960}, which yields the
 restricted target
 $\tilde{t}^{(l)} = \operatorname{clip}(t^{(l)}, v^{(l)}_{\min}, v^{(l)}_{\max})$.
 Second, the restricted target is \emph{rounded} to the nearest grid point. Since
-the grid is equidistant, the index $\iota^{(l)}(t^{(l)})$ of this grid point
-follows from the distance of the target to $v^{(l)}_{\min}$ in units of
-$\Delta^{(l)}$, so that no search over the grid is required. Third, the result
-is \emph{encoded} as a one-hot distribution
-$\boldsymbol{\varpi}^{(l)}(t^{(l)}) \in \mathbb{R}^{M}$ over the grid,
+the grid is equidistant, the index $\iota^{(l)}(t^{(l)})$ of this \emph{nearest
+candidate} follows from the distance of the target to $v^{(l)}_{\min}$ in units
+of $\Delta^{(l)}$, so that no search over the grid is required. Third, the
+restricted target is \emph{encoded} as a soft ordinal distribution
+$\boldsymbol{\varpi}^{(l)}(t^{(l)}) \in \mathbb{R}^{M}$ over the grid, a
+Gaussian density centered on $\tilde{t}^{(l)}$ with the standard deviation
+$\kappa \Delta^{(l)}$ that is integrated over the cell
+$[v^{(l)}_m - \Delta^{(l)}/2,\, v^{(l)}_m + \Delta^{(l)}/2]$ of every candidate
+and normalized~\parencite{Imani2018, Farebrother2024},
 \begin{equation}
-  \label{eq:rgl-onehot}
-  \varpi^{(l)}_m(t^{(l)}) = \mathbb{1}\bigl[ m = \iota^{(l)}(t^{(l)}) \bigr],
+  \label{eq:rgl-target}
+  \begin{aligned}
+    \nu^{(l)}_m(t^{(l)})    & = \Phi\Bigl( \frac{v^{(l)}_m + \Delta^{(l)}/2 - \tilde{t}^{(l)}}{\kappa \Delta^{(l)}} \Bigr) - \Phi\Bigl( \frac{v^{(l)}_m - \Delta^{(l)}/2 - \tilde{t}^{(l)}}{\kappa \Delta^{(l)}} \Bigr), \\
+    \varpi^{(l)}_m(t^{(l)}) & = \frac{\nu^{(l)}_m(t^{(l)})}{\sum_{m'=1}^{M} \nu^{(l)}_{m'}(t^{(l)})}, \qquad \kappa = \tfrac{3}{4},
+  \end{aligned}
 \end{equation}
-where $\mathbb{1}$ is the indicator function (Appendix~\ref{app:elementary}).
-Its entries are non-negative and sum to one, and the objective of
-Section~\ref{sec:rgl-loss} is written in terms of it. Because of the rounding,
-the positive candidate deviates from the restricted target by at most half of
-the grid spacing,
+where $\Phi$ is the cumulative distribution function of the standard normal
+distribution (Appendix~\ref{app:statistics}) and $\nu^{(l)}_m$ is the mass of
+the Gaussian in the cell of candidate $m$. Its entries are non-negative and sum
+to one, and the objective of Section~\ref{sec:rgl-loss} is written in terms of
+it. Since the width is a fixed multiple of the grid spacing, the shape of the
+distribution relative to the grid is the same for every layer and range. If the
+restricted target lies on a grid point, the nearest candidate receives a share
+of $0.50$, each of its two neighbors $0.23$, and the next two candidates $0.02$
+each; the shares of all farther candidates are below $10^{-3}$. The nearest
+candidate is thus the main positive datum, a few neighbors are positive to a
+lesser degree, and all other candidates are negative data.
+
+The mean of the distribution deviates slightly from the restricted target,
+because the Gaussian is truncated at the outermost cells before the
+normalization. Evaluated numerically for $\kappa = 3/4$,
 \begin{equation}
   \label{eq:rgl-discretization-error}
-  \bigl\lvert v^{(l)}_{\iota^{(l)}(t^{(l)})} - \tilde{t}^{(l)} \bigr\rvert \le \frac{\Delta^{(l)}}{2},
+  \Bigl\lvert \sum_{m=1}^{M} \varpi^{(l)}_m(t^{(l)})\, v^{(l)}_m - \tilde{t}^{(l)} \Bigr\rvert \le 0.37\,\Delta^{(l)},
 \end{equation}
-and a target outside of the range is assigned to the nearest boundary
+where the maximum is attained for a target at the boundary of the range, whose
+mean moves inward, whereas the deviation is below $10^{-5}\,\Delta^{(l)}$ for a
+target at least three cells away from the boundary. A target outside of the
+range is assigned to the nearest boundary before the encoding
 (Figure~\ref{fig:rgl-positive-negative}). This deviation is the price of the
-simple contrast; it does not restrict the prediction to the grid, because the
+discretization; it does not restrict the prediction to the grid, because the
 prediction of a layer is the mean of the candidates
 (Section~\ref{sec:rgl-readout}).
 
@@ -197,14 +226,18 @@ prediction of a layer is the mean of the candidates
 
 Section~\ref{sec:classification-regression-problem} named three drawbacks of
 casting regression as classification with bins~\parencite{Torgo1997}. The grid
-of the \gls{gl} mitigates the first two: the prediction is a mean over the
-grid rather than a selected bin and can take any value within the range
-(Section~\ref{sec:rgl-readout}), and neighboring candidates receive similar
-codes (Section~\ref{sec:rgl-bump}) and thus similar goodness values, although
-the loss does not penalize a wrong candidate more strongly the farther it is, so
-the ordinal structure is encouraged by the smoothness of the code and not
-enforced. HL-Gauss, which replaces the one-hot target by a Gaussian integrated
-over the grid cells, is an alternative that is not part of the
-\gls{gl}~\parencite{Imani2018, Farebrother2024}. The third drawback
-remains: a layer cannot predict beyond its range
-$[v^{(l)}_{\min}, v^{(l)}_{\max}]$, which is, however, determined by the data.
+of the \gls{gl} mitigates the first two: the prediction is a mean over the grid
+rather than a selected bin and can take any value within the range
+(Section~\ref{sec:rgl-readout}), and the ordinal structure is encoded twice:
+neighboring candidates receive similar codes (Section~\ref{sec:rgl-bump}) and
+thus similar goodness values, and the soft target of
+Equation~\eqref{eq:rgl-target} lets the loss penalize a distribution that places
+its mass on a candidate near the target less than one that places it far away,
+which a one-hot target does not. The ordinal structure is nevertheless
+encouraged by the target and the code and not enforced. The soft target is a
+fixed component of the \gls{gl} and not an afterthought; it is not ablated
+against a one-hot target or other target discretization methods in this thesis
+as no other method is proven to be superior. So its contribution to the accuracy
+of the \gls{gl} is not isolated. The third drawback remains: a layer cannot
+predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, which is, however,
+determined by the data.

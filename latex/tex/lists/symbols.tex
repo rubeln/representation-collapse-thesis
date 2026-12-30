@@ -18,7 +18,7 @@
 
 \newglossaryentry{symb:p0}{name=\ensuremath{\alpha_0},
 	sort={a03},
-	description={Quantile level of the candidate range},
+	description={Quantile level of the candidate range, $\alpha_0 = \max(10^{-3}, 2/n_{\mathrm{fit}})$},
 	unit={},
 	type=symbolslist}
 
@@ -43,6 +43,12 @@
 \newglossaryentry{symb:argminmax}{name=\ensuremath{\operatorname*{arg\,min}, \operatorname*{arg\,max}},
 	sort={a07},
 	description={Argument of the minimum and of the maximum of a function on a finite set (Appendix A.4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:aexp}{name=\ensuremath{\langle \mathbf{a} \rangle},
+	sort={a08},
+	description={Expected activity of layer $l$ over its candidate grid, $\langle \mathbf{a} \rangle(\mathbf{x}) = \sum_m p_m(\mathbf{x})\, \mathbf{a}(\mathbf{x}, v_m)$, from which the representation handed to the next layer is formed (Chapter 3)},
 	unit={},
 	type=symbolslist}
 
@@ -202,7 +208,7 @@
 
 \newglossaryentry{symb:eta}{name=\ensuremath{\eta},
 	sort={e08},
-	description={Learning rate (constant during the training of a layer); $\eta_{\mathrm{out}}$ is the learning rate of an output neuron or local head},
+	description={Learning rate; in Chapter 3, the peak value of the cosine schedule $\eta_e = \eta_{\min} + \tfrac{1}{2}(\eta - \eta_{\min})(1 + \cos(\pi (e-1)/E))$ of epoch $e$ with $\eta_{\min} = 10^{-4}$; $\eta_{\mathrm{out}}$ is the learning rate of an output neuron or local head},
 	unit={},
 	type=symbolslist}
 
@@ -278,7 +284,7 @@
 
 \newglossaryentry{symb:iota}{name=\ensuremath{\iota},
 	sort={i04},
-	description={Index of the positive candidate, i.e., the grid candidate nearest to the target of the layer, $\iota^{(l)}(t^{(l)})$},
+	description={Index of the nearest candidate, i.e., the grid candidate nearest to the target of the layer, $\iota^{(l)}(t^{(l)})$; it carries the largest share of the target distribution},
 	unit={},
 	type=symbolslist}
 
@@ -299,6 +305,12 @@
 \newglossaryentry{symb:K}{name=\ensuremath{K},
 	sort={k03},
 	description={Number of components of the population code},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:kappa}{name=\ensuremath{\kappa},
+	sort={k02},
+	description={Width of the Gaussian soft target in units of the grid spacing, $\kappa = 3/4$},
 	unit={},
 	type=symbolslist}
 
@@ -469,15 +481,21 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:Phi}{name=\ensuremath{\Phi},
+	sort={p05},
+	description={Cumulative distribution function of the standard normal distribution (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
 \newglossaryentry{symb:varpi}{name=\ensuremath{\boldsymbol{\varpi}},
 	sort={p06},
-	description={One-hot distribution over the grid that encodes the positive candidate of the target of a layer, $\boldsymbol{\varpi} \in \mathbb{R}^{M}$, entries $\varpi_m$; $\varpi_{i,m} = \varpi_m(t^{(l)}_i)$ for sample $i$},
+	description={Soft target distribution over the grid (Gaussian around the target, integrated over the grid cells) of the target of a layer, $\boldsymbol{\varpi} \in \mathbb{R}^{M}$, entries $\varpi_m$; $\varpi_{i,m} = \varpi_m(t^{(l)}_i)$ for sample $i$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:varpibar}{name=\ensuremath{\bar{\boldsymbol{\varpi}}},
 	sort={p07},
-	description={Expected one-hot distribution of the positive candidate given the input},
+	description={Expected target distribution over the grid given the input},
 	unit={},
 	type=symbolslist}
 

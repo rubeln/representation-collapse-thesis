@@ -157,15 +157,20 @@ population code (Equation~\eqref{eq:rgl-bump}). The \emph{context block}
 $\mathbf{W}^{(l)}_{\mathrm{ctx}} \in \mathbb{R}^{n^{(l)} \times d^{(l)}}$ acts
 on the context, and the \emph{candidate block}
 $\mathbf{W}^{(l)}_{\mathrm{cand}} \in \mathbb{R}^{n^{(l)} \times K}$ acts on the
-code of the candidate. The units have no bias, so that the weights are the only
-parameters of the layer, and the pre-activation for the pair $(\mathbf{x}, v)$
-is
+code of the candidate. In addition, every unit has a bias, the \emph{bias
+vector} $\mathbf{b}^{(l)} \in \mathbb{R}^{n^{(l)}}$, which is initialized with
+zero. It lets the layer shift the activity of a unit independently of the
+candidate block: the components of the code sum to an almost constant value
+inside the range (about $1.9$), so that without a bias, the candidate block
+would have to supply the offset of the unit and thus couple it to the
+candidate. The pre-activation for the pair $(\mathbf{x}, v)$ is
 \begin{equation}
   \label{eq:rgl-preactivation}
   \mathbf{z}^{(l)}(\mathbf{x}, v)
-  = \mathbf{W}^{(l)} \bigl[ \,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\, \bigr]
+  = \mathbf{W}^{(l)} \bigl[ \,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\, \bigr] + \mathbf{b}^{(l)}
   = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}
-    + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v) .
+    + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)
+    + \mathbf{b}^{(l)} .
 \end{equation}
 The activity of the layer is
 $\mathbf{a}^{(l)}(\mathbf{x}, v) = \operatorname{ReLU}(\mathbf{z}^{(l)}(\mathbf{x}, v))$~\parencite{LeCun2015},
@@ -188,8 +193,8 @@ For a fixed input $\mathbf{x}$, the map
 $v \mapsto \mathcal{G}^{(l)}(\mathbf{x}, v)$ is the \emph{goodness landscape} of
 layer $l$ for this input. Its shape is controlled by two parts of
 Equation~\eqref{eq:rgl-preactivation}. The context term
-$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$ depends on the sample, but
-not on the candidate, and selects which units are active. The candidate term
+$\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$ depends on
+the sample, but not on the candidate, and selects which units are active. The candidate term
 $\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$ depends on the
 candidate, but not on the sample, and shifts the activity of every unit as a
 function of $v$. The landscape is the superposition of both effects, and the
@@ -210,15 +215,20 @@ input.
 
 Layer $l + 1$ receives a representation of layer $l$ in its context, in every
 training step and at inference; no layer is frozen
-(Section~\ref{sec:rgl-procedure}). It must not depend on a candidate, because
-the correct candidate is unknown when it has to be computed. It is therefore
-formed from the \emph{candidate-free pre-activation}
-$\mathbf{z}^{(l)}_{\mathrm{ctx}} = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}$,
-which is Equation~\eqref{eq:rgl-preactivation} with the code of the candidate
-set to zero, rectified and normalized,
+(Section~\ref{sec:rgl-procedure}). It must not depend on the true target,
+because the target is unknown at inference. The layer therefore hands over its
+activity averaged over all candidates of the grid, each weighted by the
+probability that the layer itself assigns to it
+(Equation~\eqref{eq:rgl-softmax}),
+\begin{equation}
+  \label{eq:rgl-expected-activity}
+  \langle \mathbf{a} \rangle^{(l)}(\mathbf{x})
+  = \sum_{m=1}^{M} p^{(l)}_m(\mathbf{x})\, \mathbf{a}^{(l)}\bigl( \mathbf{x}, v^{(l)}_m \bigr),
+\end{equation}
+and normalizes it,
 \begin{equation}
   \label{eq:rgl-hand-over}
-  \mathbf{h}^{(l)} = \operatorname{LN}\bigl( \operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}}) \bigr),
+  \mathbf{h}^{(l)} = \operatorname{LN}\bigl( \langle \mathbf{a} \rangle^{(l)}(\mathbf{x}) \bigr),
 \end{equation}
 where $\operatorname{LN}$ is layer normalization without learnable parameters
 (Appendix~\ref{app:elementary})~\parencite{Ba2016}. As in
@@ -230,19 +240,24 @@ connects the layers, this is what keeps the activities of consecutive layers
 well conditioned, and it is the third component of C2. In contrast
 to Equation~\eqref{eq:layer-norm}, the mean is subtracted in addition, yielding
 components of zero mean and unit variance. Layer $l + 1$ treats
-$\mathbf{h}^{(l)}$ as a constant (stop-gradient), so no error flows back into
-layer $l$, but $\mathbf{h}^{(l)}$ changes from step to step with the update of
-layer $l$.
+$\mathbf{h}^{(l)}$ as a constant (stop-gradient), also with respect to the
+weights $\mathbf{p}^{(l)}$, so no error flows back into layer $l$, but
+$\mathbf{h}^{(l)}$ changes from step to step with the update of layer $l$.
 
-\paragraph{Choice of the candidate-free representation.}
+\paragraph{Choice of the hand-over representation.}
 
-The code of the candidate is never zero during training: its components sum to
-an almost constant value inside the range (about $1.9$), which acts like a bias
-that is learned in the candidate block only and is missing in
-$\mathbf{h}^{(l)}$, so $\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ is
-an activity the layer was never trained on. It was chosen because it needs
-neither a candidate nor the target, costs a single matrix product and is
-identical in training and inference. Alternatives (the mean of the rectified
-activities over the grid, the same mean weighted by $\mathbf{p}^{(l)}$, or the
-evaluation at $r^{(l)}$) need further evaluations and are not compared, so it
-remains open whether the choice matters.
+A cheaper alternative would be the candidate-free activity
+$\operatorname{ReLU}(\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{b}^{(l)})$,
+i.e., Equation~\eqref{eq:rgl-preactivation} with the code of the candidate set
+to zero. The code of the candidate is, however, never zero during training: its
+components sum to an almost constant value inside the range (about $1.9$), so
+the candidate-free activity is one the layer was never trained on. Every term of
+Equation~\eqref{eq:rgl-expected-activity}, in contrast, is an activity for a
+real candidate, and the weighting by $\mathbf{p}^{(l)}$ concentrates the average
+on the candidates that the layer considers plausible, without using the target.
+The activities of all candidates are computed for the goodness anyway, so that
+a training step needs only the weighted sum, and at inference, the weighted sum
+adds a pass over the $M$ candidates to the evaluation of the grid
+(Section~\ref{sec:rgl-readout}). The alternatives (the unweighted mean over the
+grid or the evaluation at the readout $r^{(l)}$) are not compared, so it remains
+open whether the choice matters.
