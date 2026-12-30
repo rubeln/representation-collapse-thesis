@@ -6,7 +6,71 @@
 %
 %
 % Kurze (maximal halbseitige) Beschreibung, worum es in der Arbeit geht auf Deutsch
-\newcommand{\hsmaabstractde}{Forward-only-Lernverfahren wie der Forward-Forward-Algorithmus (FF) trainieren neuronale Netze ohne Backpropagation, indem jede Schicht anhand eines lokalen Ziels aktualisiert wird. Diese Arbeit zeigt eine wesentliche Schwäche dieses Trainings auf und stellt zwei Gegenmaßnahmen vor, die dasselbe Problem an unterschiedlichen Stellen angehen. Da jede Schicht gierig für ihr eigenes Ziel optimiert wird und nur die Ausgabe ihrer Vorgängerschicht erhält, konzentrieren sich die Repräsentationen auf wenige Richtungen ihres Raums (dimensionaler Kollaps), und zusätzliche Schichten tragen kaum zur Vorhersage bei (Lazy Depth). Die Arbeit begründet durch die Übertragung von Ergebnissen aus dem kontrastiven selbstüberwachten Lernen, dass dieses Verhalten eine Folge des gierigen, lokalen Trainings ist, und weist es für die Regression auf zwölf tabellarischen Datensätzen mit vierzehn Zielgrößen nach. Sie erhebt nicht den Anspruch, das Problem zu lösen. Beitrag A verändert die Struktur der Ziele und Eingaben: residuale Kaskadenziele, mit denen jede Schicht lernt, was ihre Vorgängerschichten nicht erklärt haben, und Eingabe-Skip-Verbindungen (FF-RCT). Beitrag B verändert das Ziel jeder Schicht: Kandidatenwerte der Zielgröße werden auf einem Gitter anhand ihrer Goodness kontrastiv bewertet, mit Populationskodierung (RGL-Core). Beide werden einzeln und kombiniert (RGL) mit einem mit Backpropagation trainierten Netz und den veröffentlichten Ergebnissen der FFR von Liu et al. verglichen. Beitrag A senkt den mittleren quadratischen Testfehler der FF-Basislinie um etwa 21\,\% (12 von 14 Zielgrößen besser), Beitrag B um etwa 65\,\% (13 von 14) und schließt damit etwa 92\,\% der Lücke zu Backpropagation. Die Maßnahmen ergänzen sich nicht: Innerhalb der Kandidatenbewertung erhöhen die residualen Ziele und Skip-Verbindungen den Fehler des RGL-Core um etwa 21\,\%, die Maßnahmen wirken dort als Substitute. Der RGL-Core hat den 1,10-fachen Fehler des Backpropagation-Netzes bei etwa 25-fach höherem Inferenzaufwand gegenüber der FF-Basislinie. Der effektive Rang der Schichten des kombinierten RGL nimmt mit der Tiefe kaum noch ab (Schicht 3 bei 94\,\% von Schicht 1), bleibt aber niedrig; ob der Gewinn durch den verringerten Kollaps verursacht wird, ist nicht gezeigt, und für den RGL-Core liegt keine Rang-Analyse vor.}
+\newcommand{\hsmaabstractde}{Forward-only-Lernverfahren wie der
+  Forward-Forward-Algorithmus trainieren neuronale Netze ohne Backpropagation,
+  indem jede Schicht anhand eines lokalen Ziels aktualisiert wird. Diese Arbeit
+  zeigt eine wesentliche Schwäche dieses Trainings auf und stellt zwei
+  Gegenmaßnahmen vor, die dasselbe Problem an unterschiedlichen Stellen angehen.
+  Da jede Schicht gierig für ihr eigenes Ziel optimiert wird und nur die Ausgabe
+  ihrer Vorgängerschicht erhält, konzentrieren sich die Repräsentationen auf
+  wenige Richtungen ihres Raums (dimensionaler Kollaps), und zusätzliche
+  Schichten tragen kaum zur Vorhersage bei (Lazy Depth). Die Arbeit begründet
+  durch die Übertragung von Ergebnissen aus dem kontrastiven selbstüberwachten
+  Lernen, dass dieses Verhalten eine Folge des gierigen, lokalen Trainings ist,
+  und weist es für die Regression auf zwölf tabellarischen Datensätzen mit
+  vierzehn Zielgrößen nach. Sie erhebt nicht den Anspruch, das Problem zu lösen.
+  Beitrag 1 verändert die Struktur der
+  Ziele und Eingaben: Residual-Cascade-Targets, mit denen jede Schicht lernt, was
+  ihre Vorgängerschichten nicht erklärt haben, und Input-Skip-Connections.
+  Beitrag 2 verändert das Ziel jeder Schicht: Kandidatenwerte der Zielgröße
+  werden auf einem Gitter anhand ihrer Goodness kontrastiv bewertet, mit
+  Population-Coding. Das ist die Residual Goodness Landscape (RGL) in ihrer
+  Grundform, also ohne Residual-Cascade-Targets und Input-Skip-Connections. Beide
+  Beiträge werden einzeln und kombiniert mit einem mit
+  Backpropagation trainierten Netz und den veröffentlichten Ergebnissen der
+  Forward-Forward Learning für Regression von Liu et al. verglichen. Beitrag 1 senkt den
+  mittleren quadratischen Testfehler der Forward-Forward-Basislinie um etwa
+  21\,\% (12 von 14 Zielgrößen besser), Beitrag 2 um etwa 65\,\% (13 von 14) und
+  schließt damit etwa 92\,\% der Lücke zu Backpropagation. Die Maßnahmen
+  ergänzen sich nicht: Innerhalb der Kandidatenbewertung erhöhen die residualen
+  Ziele und Skip-Connections den Fehler der RGL in ihrer Grundform um etwa
+  21\,\%, die Maßnahmen wirken dort als Substitute. Die RGL in ihrer Grundform
+  hat den 1,10-fachen Fehler des Backpropagation-Netzes bei etwa 25-fach höherem
+  Inferenzaufwand gegenüber der Forward-Forward-Basislinie. Der effektive Rang
+  der Schichten der vollständigen RGL nimmt mit der Tiefe kaum noch ab (Schicht
+  3 bei 94\,\% von Schicht 1), bleibt aber niedrig; ob der Gewinn durch den
+  verringerten Kollaps verursacht wird, ist nicht gezeigt, und für die RGL in
+  ihrer Grundform liegt keine Rang-Analyse vor.}
 
 % Kurze (maximal halbseitige) Beschreibung, worum es in der Arbeit geht auf Englisch
-\newcommand{\hsmaabstracten}{Forward-only learning procedures such as the Forward-Forward (FF) algorithm train neural networks without backpropagation by updating every layer from a local objective. This thesis points out a significant weakness of this training and presents two remedies that attack the same problem at different points. Because every layer is optimized greedily for its own objective and receives only the output of its predecessor, its representations concentrate on few directions of their space (dimensional collapse), and additional layers contribute hardly anything to the prediction (lazy depth). By transferring results from contrastive self-supervised learning, the thesis argues that this behavior is a consequence of greedy, local training, and it documents it for regression on twelve tabular datasets with fourteen targets. It does not claim to solve the problem. Contribution A changes the structure of targets and inputs: residual cascade targets, which let every layer learn what its predecessors have not explained, and input skip connections (FF-RCT). Contribution B changes the objective of every layer: candidate target values on a grid are scored contrastively by their goodness, with population coding (RGL-Core). Both are compared alone and combined (RGL) with a network trained with backpropagation and with the published results of the FFR of Liu et al. Contribution A lowers the test mean squared error of the FF baseline by about 21\,\% (better on 12 of 14 targets), Contribution B by about 65\,\% (13 of 14), closing about 92\,\% of the gap to backpropagation. The two do not complement each other: inside the candidate scoring, residual targets and skip connections raise the error of the RGL-Core by about 21\,\%, so the remedies act as substitutes. The RGL-Core has 1.10 times the error of the backpropagated network, at an inference cost about 25 times that of the FF baseline. The effective rank of the layers of the combined RGL hardly decreases with depth any more (layer 3 at 94\,\% of layer 1) but remains low; whether the gain is caused by the reduced collapse is not established, and no rank analysis exists for the RGL-Core.}
+\newcommand{\hsmaabstracten}{Forward-only learning procedures such as the
+  Forward-Forward algorithm train neural networks without backpropagation by
+  updating every layer from a local objective. This thesis points out a
+  significant weakness of this training and presents two remedies that attack
+  the same problem at different points. Because every layer is optimized
+  greedily for its own objective and receives only the output of its
+  predecessor, its representations concentrate on few directions of their space
+  (dimensional collapse), and additional layers contribute hardly anything to
+  the prediction (lazy depth). By transferring results from contrastive
+  self-supervised learning, the thesis argues that this behavior is a
+  consequence of greedy, local training, and it documents it for regression on
+  twelve tabular datasets with fourteen targets. It does not claim to solve the
+  problem. Contribution 1 changes the structure of targets and inputs:
+  residual cascade targets, which let every layer learn what its predecessors
+  have not explained, and input skip connections. Contribution 2 changes the
+  objective of every layer: candidate target values on a grid are scored
+  contrastively by their goodness, with population coding. This is the residual
+  goodness landscape. Both contributions are compared alone and
+  combined with a network trained with backpropagation and with the
+  published results of the Forward-Forward regression of Liu et al. Contribution
+  1 lowers the test mean squared error of the Forward-Forward baseline by about
+  21\,\% (better on 12 of 14 targets), Contribution 2 by about 65\,\% (13 of
+  14), closing about 92\,\% of the gap to backpropagation. The two do not
+  complement each other: inside the candidate scoring, residual targets and skip
+  connections raise the error of the basic RGL by about 21\,\%, so the remedies
+  act as substitutes. The basic RGL has 1.10 times the error of the
+  backpropagated network, at an inference cost about 25 times that of the
+  Forward-Forward baseline. The effective rank of the layers of the full RGL
+  hardly decreases with depth any more (layer 3 at 94\,\% of layer 1) but
+  remains low; whether the gain is caused by the reduced collapse is not
+  established, and no rank analysis exists for the basic RGL.}

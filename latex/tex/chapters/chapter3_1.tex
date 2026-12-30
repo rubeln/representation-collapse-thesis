@@ -10,7 +10,7 @@ standardized (Section~\ref{sec:rgl-preprocessing}), the continuous target range
 is discretized into a grid of candidate values (Section~\ref{sec:rgl-range}),
 and every sample is paired with all candidates, divided into positive and
 negative data (Section~\ref{sec:rgl-negatives}). Since every layer of the
-\gls{rglcore} is trained on the same target $y$, the last two steps are the same
+\gls{gl} is trained on the same target $y$, the last two steps are the same
 for all layers.
 
 \subsection{Data Preparation}
@@ -51,7 +51,7 @@ common if only few samples are affected~\parencite[Section~9.6]{Hastie2009}.
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
 
-In the \gls{rglcore}, the label of \gls{ff} classification is replaced by a
+In the \gls{gl}, the label of \gls{ff} classification is replaced by a
 \emph{candidate value} $v$, a hypothetical target value, and the layer answers
 the question ``if the answer were $v$, does this look right for this input?''.
 At inference, the goodness is evaluated for all candidates to obtain the
@@ -60,7 +60,7 @@ during training, the true target is the positive datum, and the other candidates
 are the negative data of the same input (Section~\ref{sec:rgl-negatives}). Since
 the incorrect values are a continuum, a finite \emph{candidate grid} stands in
 for them~\parencite{Torgo1997}. It is adapted to the target $t^{(l)}$ that the
-layer has to model, which in the \gls{rglcore} is the standardized target
+layer has to model, which in the \gls{gl} is the standardized target
 itself, $t^{(l)} = y$ for every layer, so that range and grid are the same for
 all layers and fitted once to the fit set before the first update. The layer
 index is kept in the notation for the reason given in the chapter overview.
@@ -197,7 +197,7 @@ prediction of a layer is the mean of the candidates
 
 Section~\ref{sec:classification-regression-problem} named three drawbacks of
 casting regression as classification with bins~\parencite{Torgo1997}. The grid
-of the \gls{rglcore} mitigates the first two: the prediction is a mean over the
+of the \gls{gl} mitigates the first two: the prediction is a mean over the
 grid rather than a selected bin and can take any value within the range
 (Section~\ref{sec:rgl-readout}), and neighboring candidates receive similar
 codes (Section~\ref{sec:rgl-bump}) and thus similar goodness values, although
@@ -205,6 +205,6 @@ the loss does not penalize a wrong candidate more strongly the farther it is, so
 the ordinal structure is encouraged by the smoothness of the code and not
 enforced. HL-Gauss, which replaces the one-hot target by a Gaussian integrated
 over the grid cells, is an alternative that is not part of the
-\gls{rglcore}~\parencite{Imani2018, Farebrother2024}. The third drawback
+\gls{gl}~\parencite{Imani2018, Farebrother2024}. The third drawback
 remains: a layer cannot predict beyond its range
 $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, which is, however, determined by the data.

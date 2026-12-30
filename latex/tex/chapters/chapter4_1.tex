@@ -69,46 +69,44 @@ contributions. The first is the reference with a global error signal,
 without a gradient across layer boundaries) in two families that differ in the
 local objective. The \emph{scalar-error} family uses the goodness update scaled
 by a scalar error (Section~\ref{sec:ffbase}): \gls{ffbase} is the baseline, and
-\gls{ffresda} adds the two measures of Contribution~A. The
-\emph{candidate-scoring} family uses the contrastive objective of
-Chapter~\ref{chap:rgl}: its core, the \gls{rglcore}, is Contribution~B, and the
-three further members add the measures of Contribution~A to it, \gls{rglnores}
-the input skip connections, \gls{rglnoskip} the residual cascade targets, and
-the \gls{rgl} both. The names \gls{rglnores} and \gls{rglnoskip} stem from their
-reading as ablations of the \gls{rgl}, from which they were designed;
-Table~\ref{tab:exp-methods} lists them by what they contain.
+\gls{ffresda} adds the two measures of C1. The \emph{candidate-scoring} family
+uses the contrastive objective of Chapter~\ref{chap:rgl}: its core, the
+\gls{rglcore}, is C2, and the three further members add the measures of C1 to
+it, \gls{rglnores} the input skip connections, \gls{rglnoskip} the residual
+cascade targets, and the \gls{rgl} both. The names \gls{rglnores} and
+\gls{rglnoskip} stem from their reading as ablations of the \gls{rgl}, from
+which they were designed; Table~\ref{tab:exp-methods} lists them in these three
+groups with their configuration.
 
 No \gls{ff} implementation for scalar regression is available to compare
 against: Hinton's \gls{ff} is a classification algorithm
-(Section~\ref{sec:notation-background}) and the code of the \gls{ffr} is not
-public (Section~\ref{sec:exp-ffr}). \gls{ffbase} is therefore a custom
-implementation and the simplest \gls{ff} variant for regression
-(Section~\ref{sec:ffbase}). All methods are implemented in the code base
-accompanying this thesis.
+(Section~\ref{sec:ff-algorithm}) and the code of the \gls{ffr} is not public
+(Section~\ref{sec:exp-ffr}). \gls{ffbase} is therefore a custom implementation
+and the simplest \gls{ff} variant for regression (Section~\ref{sec:ffbase}). All
+methods are implemented in the code base accompanying this thesis.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{
-    Compared methods. RCT: residual cascade targets, Skip: input skip
-    connections (the two measures of Contribution~A). The hyperparameters of
-    \acrshort{ffbase} and \acrshort{ffresda} are shared, and those of the four
-    candidate-scoring methods are shared.
+    Compared methods. The hyperparameters of \acrshort{ffbase} and
+    \acrshort{ffresda} are shared, and those of the four candidate-scoring
+    methods are shared.
   }
   \label{tab:exp-methods}
   \footnotesize
-  \begin{tabular}{@{}p{2.1cm}lccp{6.6cm}@{}}
+  \begin{tabular}{@{}lp{0.8\textwidth}@{}}
     \toprule
-    Family                           & Method               & RCT & Skip & Description                                                                                                                                                                                                                                                                                                                                                                                             \\
+    Method               & Description                                                                                                                                                                                                                                                                                                                                                                                 \\
     \midrule
-    Backpropagation                  & \acrshort{adambase}  & --  &  --  & MLP with a linear output neuron, mini-batches of $32$, Adam ($10^{-3}$), $200$ epochs                                                                                                                                                                                                                                                                                                                   \\
+    \acrshort{adambase}  & MLP with a linear output neuron, mini-batches of $32$, Adam ($10^{-3}$), $200$ epochs                                                                                                                                                                                                                                                                                                       \\
     \midrule
-    \acrshort{ff}, scalar error      & \acrshort{ffbase}    & no  &  no  & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8 \cdot 10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8 \cdot 10^{-3}$); one sample per update, $200$ epochs                                                                                                                                   \\
-                                     & \acrshort{ffresda}   & yes & yes  & Contribution~A: as \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs                                                                                                                                                                                                                              \\
+    \acrshort{ffbase}    & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8 \cdot 10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8 \cdot 10^{-3}$); one sample per update, $200$ epochs                                                                                                                       \\
+    \acrshort{ffresda}   & C1: as \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs                                                                                                                                                                                                                              \\
     \midrule
-    \acrshort{ff}, candidate scoring & \acrshort{rglcore}   & no  &  no  & Contribution~B (Chapter~\ref{chap:rgl}): $M = 41$ candidates, $K = 16$ components of the population code, $\chi = 4$, layer normalization, Adam ($3 \cdot 10^{-3}$, constant), mini-batches of $32$, $E = 200$ epochs; every layer is trained on $y$, the output is the mean of the layer readouts; all layers are trained simultaneously on the entire training portion, no selection on held-out data \\
-                                     & \acrshort{rglnores}  & no  & yes  & \acrshort{rglcore} with the input $\mathbf{x}$ concatenated to the context of the layers $l > 1$; output: mean                                                                                                                                                                                                                                                                                          \\
-                                     & \acrshort{rglnoskip} & yes &  no  & \acrshort{rglcore} with residual cascade targets; context of the layers $l > 1$ is only the representation of the preceding layer; output: sum                                                                                                                                                                                                                                                          \\
-                                     & \acrshort{rgl}       & yes & yes  & Contribution~A and~B combined (Section~\ref{sec:exp-rgl}); output: sum                                                                                                                                                                                                                                                                                                                                  \\
+    \acrshort{rglcore}   & C2 (Chapter~\ref{chap:rgl}): $M = 41$ candidates, $K = 16$ components of the population code, $\chi = 4$, layer normalization, Adam ($3 \cdot 10^{-3}$, constant), mini-batches of $32$, $E = 200$ epochs; every layer is trained on $y$, the output is the mean of the layer readouts; all layers are trained simultaneously on the entire training portion, no selection on held-out data \\
+    \acrshort{rglnores}  & \acrshort{rglcore} with the input $\mathbf{x}$ concatenated to the context of the layers $l > 1$; output: mean                                                                                                                                                                                                                                                                              \\
+    \acrshort{rglnoskip} & \acrshort{rglcore} with residual cascade targets; context of the layers $l > 1$ is only the representation of the preceding layer; output: sum                                                                                                                                                                                                                                              \\
+    \acrshort{rgl}       & C1 and C2 combined, i.e., \acrshort{rglcore} with residual cascade targets and input skip connections (Section~\ref{sec:exp-rgl}); output: sum                                                                                                                                                                                                                                              \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -281,7 +279,7 @@ representation that a layer hands to its successor
 available seeds, and the effective rank is the median over the datasets of the
 mean over the seeds; only the spectra of the \gls{rgl} are from the first seed
 ($42$). The \gls{rglcore}, \gls{rglnores} and \gls{rglnoskip} are not analyzed
-layer-wise, so Contribution~B alone has no analysis of lazy depth and collapse.
+layer-wise, so C2 alone has no analysis of lazy depth and collapse.
 
 \paragraph{Cost and budget.}
 

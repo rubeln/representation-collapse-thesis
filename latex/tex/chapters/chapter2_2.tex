@@ -30,10 +30,7 @@ components, so local training is preserved (first requirement). Because every
 component is fitted to a remaining error, it stays relevant as long as an error
 remains, which counteracts the missing incentive behind lazy depth (second
 requirement), and the residuals of a continuous target are continuous (third
-requirement). GrowNet~\parencite{Badirli2020} uses shallow networks as weak
-learners in gradient boosting, but updates all learners jointly by
-backpropagation in a corrective step and thus violates the first requirement;
-AdaNet~\parencite{Cortes2017} adaptively grows a network by adding subnetworks.
+requirement). AdaNet~\parencite{Cortes2017} adaptively grows a network by adding subnetworks.
 Boosting does not prevent the loss of information about the input along the
 layers, which is why Section~\ref{sec:solution} complements it by a second
 measure.
@@ -55,7 +52,7 @@ Energy-based models for regression score pairs of input and candidate target
 value and avoid the discretization~\parencite{Gustafsson2020}. They are trained
 end to end on a single global loss and do not address the layer-wise dynamics
 behind lazy depth. Scoring candidate values is, however, the starting point of
-Contribution~B (Chapter~\ref{chap:rgl}), which transfers it to locally trained
+C2 (Chapter~\ref{chap:rgl}), which transfers it to locally trained
 layers.
 
 Cascade-Correlation~\parencite{Fahlman1990} grows a network one hidden unit at a

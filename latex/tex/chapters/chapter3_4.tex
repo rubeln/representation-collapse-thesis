@@ -44,7 +44,7 @@ element-wise passes over the units.
 \subsection{Aggregation of the Layers}
 \label{sec:rgl-aggregation}
 
-In the \gls{rglcore}, every layer is trained on the same target $y$ and is thus
+In the \gls{gl}, every layer is trained on the same target $y$ and is thus
 a complete regressor of $y$ that differs from the others only in what it sees;
 there is no decomposition of the target. Since all $L$ local predictions
 estimate the same quantity, summing them would count $y$ $L$ times, and the
@@ -60,20 +60,20 @@ mean of the first $k$ layers,
 $\hat{y}^{(k)} = \frac{1}{k}\sum_{l=1}^{k} r^{(l)}$, is the depth profile of the
 network and can be computed afterwards on held-out data. There is no guarantee
 that additional layers help on unseen data~\parencite{Hastie2009}, and the
-\gls{rglcore} contains no mechanism that decides on this.
+\gls{gl} contains no mechanism that decides on this.
 
 \paragraph{Why a complete regressor per layer.}
 
-The \gls{rglcore} is a remedy at the level of the objective. In \gls{ffbase}, a
+The \gls{gl} is a remedy at the level of the objective. In \gls{ffbase}, a
 layer can satisfy its objective without a task that depends on the target: the
 single scalar error moves the goodness of every layer in the same direction
-(Section~\ref{sec:greedy-representation-learning}). In the \gls{rglcore}, each
+(Section~\ref{sec:greedy-representation-learning}). In the \gls{gl}, each
 layer solves a richer task: the cross-entropy over the candidates is a proper
 scoring rule, and a layer that ignores its context incurs a penalty
 (Section~\ref{sec:rgl-proper}), so that it is pushed to represent the
 distribution of the target given its input and not only one direction. That this
 prevents the collapse or makes deeper layers more useful is a plausible reading
-of the objective but not a result of this chapter: the \gls{rglcore} assigns a
+of the objective but not a result of this chapter: the \gls{gl} assigns a
 deeper layer no task different from that of the first, and the normalization of
 Equation~\eqref{eq:rgl-hand-over} does not restore a lost direction
 (Section~\ref{sec:relevance-ff}). Chapter~\ref{chap:experiments} measures its
@@ -89,30 +89,59 @@ boundary. Figure~\ref{fig:rgl-algorithm} summarizes the training.
 
 \begin{figure}[htbp]
   \centering
-  \fbox{
-    \begin{minipage}{0.96\textwidth}
-      \small
-      \textbf{Input:} fit set $\mathcal{D}_{\mathrm{fit}}$, widths $n^{(l)}$,
-      $M$, $K$, $\chi$, $B$, $E$, $\eta$.\\
-      1.\ Standardize the data (Section~\ref{sec:rgl-preprocessing}); fit range
-      and grid to $y$ (Equations~\eqref{eq:rgl-range}, \eqref{eq:rgl-grid});
-      encode the grid (Section~\ref{sec:rgl-bump}); initialize all $L$ layers.\\
-      2.\ \textbf{for} each of the $E$ epochs: shuffle
-      $\mathcal{D}_{\mathrm{fit}}$;\\
-      3.\ \quad \textbf{for} each mini-batch: set
-      $\mathbf{u}^{(1)} = \mathbf{x}$;\\
-      4.\ \quad\quad \textbf{for} $l = 1,\ldots,L$:\\
-      5.\ \quad\quad\quad evaluate goodness on the grid, $\mathbf{p}^{(l)}$, the
-      loss (Equation~\eqref{eq:rgl-loss}) with the positive candidate nearest to
-      $y$, and the gradient (Equation~\eqref{eq:rgl-grad-w});\\
-      6.\ \quad\quad\quad if $l < L$: form $\mathbf{u}^{(l+1)}$ from the same
-      forward pass (Equations~\eqref{eq:rgl-hand-over},
-      \eqref{eq:rgl-context});\\
-      7.\ \quad\quad\quad update $\mathbf{W}^{(l)}$ with Adam.\\
-      8.\ The weights after the last epoch are the network; no epoch, layer or
-      depth is selected.
-    \end{minipage}}
-  \caption{Training algorithm of the \gls{rglcore}.}
+  \begin{minipage}{\textwidth}
+    \hrule
+    \medskip
+    \noindent\textbf{Input:} fit set $\mathcal{D}_{\mathrm{fit}}$, layer widths
+    $n^{(l)}$ for $l = 1,\ldots,L$, grid size $M$, number of bumps $K$,
+    sharpness $\chi$, batch size $B$, number of epochs $E$, learning rate
+    $\eta$.\\[0.3em]
+    \noindent\textbf{Output:} the weights $\mathbf{W}^{(1)},\ldots,\mathbf{W}^{(L)}$.
+    \medskip
+    \hrule
+    \medskip
+    \begin{enumerate}[label=\arabic*., leftmargin=*, itemsep=0.8ex, topsep=0.4ex]
+      \item \textbf{Preparation.} Standardize inputs and target on the fit set
+        (Section~\ref{sec:rgl-preprocessing}). Fit the candidate range and the
+        grid of $M$ candidate values to $y$
+        (Equations~\eqref{eq:rgl-range}, \eqref{eq:rgl-grid}) and encode the
+        grid with the population code (Section~\ref{sec:rgl-bump}). Initialize
+        all $L$ layers; none of them is ever frozen.
+      \item \textbf{For each epoch} $e = 1,\ldots,E$:
+        \begin{enumerate}[label*=\arabic*., leftmargin=*, itemsep=0.8ex, topsep=0.6ex]
+          \item Shuffle $\mathcal{D}_{\mathrm{fit}}$ and split it into
+            mini-batches of $B$ samples; an incomplete last batch is dropped.
+          \item \textbf{For each mini-batch}, the input $\mathbf{x}$ serves as
+            the context $\mathbf{u}^{(1)}$ of the first layer. Then, for
+            $l = 1,\ldots,L$ in this order:
+            \begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=0.6ex, topsep=0.6ex]
+              \item \emph{Score the candidates.} Compute the goodness of layer
+                $l$ for every one of the $M$ candidate values and turn it into
+                the distribution $\mathbf{p}^{(l)}$ over the grid with a softmax
+                of sharpness $\chi$.
+              \item \emph{Contrast.} Take the candidate nearest to the true
+                target $y$ as positive and all other candidates as negative.
+                Evaluate the loss (Equation~\eqref{eq:rgl-loss}) and its
+                gradient with respect to $\mathbf{W}^{(l)}$
+                (Equation~\eqref{eq:rgl-grad-w}). The context $\mathbf{u}^{(l)}$
+                is treated as a constant, so the gradient stays inside the layer.
+              \item \emph{Hand over.} If $l < L$, form the context
+                $\mathbf{u}^{(l+1)}$ of the next layer from the forward pass of
+                step~(i) (Equations~\eqref{eq:rgl-hand-over},
+                \eqref{eq:rgl-context}).
+              \item \emph{Update.} Change $\mathbf{W}^{(l)}$ with one Adam step
+                of rate $\eta$.
+            \end{enumerate}
+        \end{enumerate}
+      \item \textbf{Result.} The weights after the last epoch are the network.
+        No epoch, layer or depth is selected, and no validation data is used.
+    \end{enumerate}
+    \medskip
+    \hrule
+  \end{minipage}
+  \caption{Training algorithm of the \gls{gl}. All layers are updated in the
+    same loop for every mini-batch; the only thing a layer receives from the
+    layers below is its context, which is a constant for its own update.}
   \label{fig:rgl-algorithm}
 \end{figure}
 
@@ -140,17 +169,17 @@ Section~\ref{sec:exp-cost}.
 \subsection{Bridge to the Evaluation}
 \label{sec:rgl-bridge}
 
-The \gls{rglcore} consists of the Gaussian population code with $K = 16$
+The \gls{gl} consists of the Gaussian population code with $K = 16$
 components, the grid of $M = 41$ candidates with the softmax cross-entropy as
 the objective of every layer, layer normalization of the handed-over
 representation, and mini-batch Adam; every layer is trained on $y$ and the layer
-predictions are averaged. It contains neither measure of Contribution~A. Unlike
+predictions are averaged. It contains neither measure of C1. Unlike
 in \gls{ffbase}, every layer is trained with a proper scoring rule over
 candidate values, and unlike in \gls{ffresda}, every layer solves the complete
 regression problem.
 
-In Chapter~\ref{chap:experiments}, we evaluate the \gls{rglcore} on its own and
-test whether combining it with Contribution~A's residual cascade targets and
+In Chapter~\ref{chap:experiments}, we evaluate the \gls{gl} on its own and
+test whether combining it with C1's residual cascade targets and
 input skip connections, which yields the combined \gls{rgl}, provides
 complementary gains. The layer-indexed notation of this chapter is chosen so
 that the combination changes only the target of a layer, the context, which

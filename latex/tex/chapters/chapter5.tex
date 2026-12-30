@@ -9,14 +9,14 @@ greedily for its own objective, so additional layers contribute hardly anything
 (lazy depth) and the representations concentrate on few directions (dimensional
 collapse). It argued that this follows from the greedy, local structure and not
 from \gls{ff} as such, and proposed two distinct remedies for this one problem:
-Contribution~A changes the structure of the targets and inputs (\gls{ffresda}),
-Contribution~B changes the objective of every layer (\gls{rglcore}), and the
+C1 changes the structure of the targets and inputs (\gls{ffresda}),
+C2 changes the objective of every layer (\gls{rglcore}), and the
 \gls{rgl} combines both.
 
 The experiments on twelve tabular datasets with fourteen targets answer four
-questions. First, Contribution~A works on its own, moderately: \gls{ffresda} has
+questions. First, C1 works on its own, moderately: \gls{ffresda} has
 an $\mathrm{MSE}$ ratio of $0.79$ to \gls{ffbase} and is better on $12$ of $14$
-targets. Second, Contribution~B works on its own, to a much larger degree: the
+targets. Second, C2 works on its own, to a much larger degree: the
 \gls{rglcore} has a ratio of $0.35$ to \gls{ffbase} ($0.44$ to \gls{ffresda}),
 is better on $13$ of $14$ targets and closes $92\,\%$ of the gap to
 backpropagation on the logarithmic scale; it changes several components at once,
@@ -59,12 +59,12 @@ that the \gls{rglcore} or the \gls{rgl} outperforms backpropagation or the
 \label{sec:conclusion-outlook}
 
 \begin{itemize}
-  \item \emph{Components of Contribution~B:} an ablation of the population code,
+  \item \emph{Components of C2:} an ablation of the population code,
         the contrastive objective over the candidate grid, the layer
         normalization and the optimizer, which the present comparison does not
         separate.
   \item \emph{Spectra of the \gls{rglcore}:} a layer-wise and spectral analysis
-        to test whether Contribution~B itself reduces lazy depth and collapse.
+        to test whether C2 itself reduces lazy depth and collapse.
   \item \emph{Residual cascade in other regimes:} whether the residual targets
         pay off in deeper networks or on smaller data, where candidate scoring
         may need them, instead of lowering the accuracy as here.

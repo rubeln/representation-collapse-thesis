@@ -6,7 +6,7 @@ This chapter is part of a bachelors thesis. The thesis is about the forward-forw
 
 ## Repository and Thesis Structure
 
-Bachelor thesis (TH Mannheim template), title: *Preventing Representation Collapse in Deep Forward-Only Architectures*. All LaTeX sources are in `latex/tex/`; `thesis.tex` inputs `docinfo`, `preambel`, `abstract`, `lists/{abbreviations,glossary,symbols}`, `chapters/chapter1..5` and `appendices/appendix-{a,b}`. Plots/data in `latex/tex/img/`; `literature.bib` is the bibliography (biber).
+Bachelor thesis (TH Mannheim template), title: *Preventing Representation Collapse in Forward-Only Architectures*. All LaTeX sources are in `latex/tex/`; `thesis.tex` inputs `docinfo`, `preambel`, `abstract`, `lists/{abbreviations,glossary,symbols}`, `chapters/chapter1..5` and `appendices/appendix-{a,b}`. Plots/data in `latex/tex/img/`; `literature.bib` is the bibliography (biber).
 
 | File | Content |
 | --- | --- |

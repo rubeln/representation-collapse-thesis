@@ -6,32 +6,33 @@
 % RMSE / tau_y with tau_y of the seed-42 split, img/summary/sigma_train.csv); update counts and FLOPs of the training
 % without diagnostic evaluation: img/summary/summary.csv (seed 42, the five methods without the variants); layer-wise and
 % spectral analyses: img/layer_error/*.csv, img/spectrum/*.csv, img/depth_collapse/*.csv (not available for
-% RGL-Core, RGL-NoRes and RGL-NoSkip). The tables of Section 4.2 (results, ablation, ladder, cost) were generated from
+% RGL-Core, RGL-NoRes and RGL-NoSkip). The tables of Section 4.2 (results, ablation, cost) and of Appendix B (step
+% ratios "ladder", median effective ranks) were generated from
 % these files with a script (no training); the ablation numbers are those of the re-run of 2026-12-27/28.
 \chapter{Experimental Evaluation}
 \label{chap:experiments}
 
 This chapter evaluates the two remedies of Chapters~\ref{chap:limitations}
-and~\ref{chap:rgl}, separately and in combination. Contribution~A is represented
-by \gls{ffresda}, which adds exactly the residual cascade targets and the input
-skip connections to the scalar-error baseline \gls{ffbase}. Contribution~B is
-represented by the \gls{rglcore}. The \gls{rgl} combines both, and
-\gls{rglnores} and \gls{rglnoskip} add only one measure of Contribution~A to the
-\gls{rglcore}, which completes a $2 \times 2$ design
+and~\ref{chap:rgl}, separately and in combination. C1 is represented by
+\gls{ffresda}, which adds exactly the residual cascade targets and the input
+skip connections to the scalar-error baseline \gls{ffbase}. C2 is represented by
+the \gls{gl}. The \gls{rgl} combines both, and \gls{rglnores} and
+\gls{rglnoskip} add only one measure of C1 to \gls{gl} which will be now called
+\glsentryshort{rglcore}, which completes a $2 \times 2$ design
 (Table~\ref{tab:exp-methods}). \gls{adambase}, a network of the same shape
-trained with backpropagation, is the reference with a global error signal. Four
-questions are addressed.
+trained with backpropagation and Adam optimizer, is the reference with a global
+error signal. Four questions are addressed.
 \begin{enumerate}
-  \item \emph{Does Contribution~A work alone?} Does the step from \gls{ffbase}
-        to \gls{ffresda}, which changes nothing else, lower the error
+  \item \emph{Does C1 work alone?} Does the step from \gls{ffbase} to
+        \gls{ffresda}, which changes nothing else, lower the error
         (Section~\ref{sec:exp-performance})?
-  \item \emph{Does Contribution~B work alone?} Does the step from \gls{ffbase}
-        to the \gls{rglcore} lower the error? It replaces the local objective
-        together with the population code, layer normalization, optimizer and
-        update size, so it tests the package, not a single component.
+  \item \emph{Does C2 work alone?} Does the step from \gls{ffbase} to the
+        \gls{rglcore} lower the error? It replaces the local objective together
+        with the population code, layer normalization, optimizer and update
+        size, so it tests the package, not a single component.
   \item \emph{Do the two contributions complement each other?} Does adding the
-        measures of Contribution~A to the \gls{rglcore} lower its error
-        (\gls{rglnores}, \gls{rglnoskip}, \gls{rgl})?
+        measures of C1 to the \gls{rglcore} lower its error (\gls{rglnores},
+        \gls{rglnoskip}, \gls{rgl})?
   \item \emph{How do both remedies compare with \gls{adambase}} in accuracy,
         effective rank, lazy depth, and computation and memory budget
         (Sections~\ref{sec:exp-performance}, \ref{sec:exp-depth}

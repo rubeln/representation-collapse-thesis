@@ -3,11 +3,11 @@
 
 \paragraph{Synthesis.}
 
-Contribution~A works on its own, moderately: adding the residual cascade targets
+C1 works on its own, moderately: adding the residual cascade targets
 and the input skip connections to \gls{ffbase} lowers the $\mathrm{MSE}$ by a
 fifth ($0.79$, $12$ of $14$ targets), closes about $20\,\%$ of the gap to
 \gls{adambase}, and is the only clean causal comparison in the thesis; the
-statements about its mechanism are anchored on it. Contribution~B works on its
+statements about its mechanism are anchored on it. C2 works on its
 own, to a much larger degree: the \gls{rglcore} has $0.35$ times the
 $\mathrm{MSE}$ of \gls{ffbase} (lower on $13$ of $14$ targets), closes $92\,\%$
 of the gap, and has $1.10$ times the $\mathrm{MSE}$ of \gls{adambase} with a
@@ -18,7 +18,7 @@ connections are neutral inside the candidate scoring ($1.00$), and the residual
 targets cost accuracy ($1.19$ and $1.21$ for \gls{rglnoskip} and the \gls{rgl}),
 by factors of $2$ to $3$ on Machine Tool Wear and UJIIndoorLoc. This is a
 negative result for the combination: the \gls{rgl} is not better than the
-\gls{rglcore}, and the principles of Contribution~A do not explain its accuracy.
+\gls{rglcore}, and the principles of C1 do not explain its accuracy.
 The ablation compares complete output rules (mean without, sum with residual
 targets, Section~\ref{sec:exp-rgl}), so it does not isolate the residual targets
 alone.
@@ -26,10 +26,10 @@ alone.
 \paragraph{Lazy depth and dimensional collapse.}
 
 The evidence (Section~\ref{sec:exp-depth}) is positive but partial. For
-Contribution~A, the effective rank of layer 3 relative to layer 1 rises from
+C1, the effective rank of layer 3 relative to layer 1 rises from
 $0.28$ for \gls{ffbase} to $0.56$ for \gls{ffresda} while the error falls, but
 the error ratio of the first layer stays at about $1$ ($0.88$ and $1.04$ in the
-median), so Contribution~A lowers the collapse in rank and error without a
+median), so C1 lowers the collapse in rank and error without a
 visible change in the use of depth. The \gls{rgl} has a flat rank ($0.94$) and a
 higher use of the deeper layers (geometric mean $1.24$), concentrated on the
 smooth targets; lazy depth remains on noise-dominated targets, and the absolute
@@ -51,7 +51,7 @@ about $3.2$ and the \gls{rgl} $4.3$ times the training operations of
 \gls{adambase}; combining the contributions costs the \gls{rglcore} $1.41$ times
 its training operations and $4\,\%$ more inference for no gain in accuracy. The
 inference of the candidate scoring costs about $25$ times that of \gls{ffbase},
-the primary practical cost of Contribution~B. Possible advantages of
+the primary practical cost of C2. Possible advantages of
 forward-only training, such as updates without a backward pass, are not seen in
 operation counts or memory on these networks. Against the \gls{ffr}
 (Section~\ref{sec:exp-ffr}), neither the \gls{rglcore} nor the \gls{rgl} is
@@ -88,8 +88,8 @@ with candidate scoring.
         systematically. The step from \gls{ffbase} to the \gls{rglcore} changes
         the objective, the population code, the layer normalization, the
         optimizer and the update size at once, and the components of
-        Contribution~B are not ablated individually. The $2 \times 2$ design
-        ablates Contribution~A, but the output rule differs with and without
+        C2 are not ablated individually. The $2 \times 2$ design
+        ablates C1, but the output rule differs with and without
         residual targets (mean instead of sum), so the effect of the residual
         targets is confounded with the aggregation.
   \item \emph{Asymmetric rules and budgets:} \gls{ffbase} and \gls{ffresda}

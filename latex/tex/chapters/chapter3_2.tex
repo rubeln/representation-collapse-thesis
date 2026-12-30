@@ -130,8 +130,8 @@ preceding layer (Equation~\eqref{eq:rgl-hand-over}) for the others,
 \end{equation}
 so that $d^{(1)} = d$ and $d^{(l)} = n^{(l-1)}$. It is produced in the same
 training step from the current weights of the layer below. A direct connection
-of the input to every layer, as in Contribution~A, is not part of the
-\gls{rglcore} and is examined in Chapter~\ref{chap:experiments}.
+of the input to every layer, as in C1, is not part of the
+\gls{gl} and is examined in Chapter~\ref{chap:experiments}.
 
 \subsection{Pre-Activation and Goodness}
 \label{sec:rgl-goodness}
@@ -139,7 +139,7 @@ of the input to every layer, as in Contribution~A, is not part of the
 Given the context and the code of the candidate, the layer has to produce one
 number that states how well the pair fits. This number is the goodness, the
 quantity that \gls{ff} contrasts between positive and negative data. Hinton's
-goodness, the squared activity of a layer, was kept for the \gls{rglcore}
+goodness, the squared activity of a layer, was kept for the \gls{gl}
 because it is computed from the activity of the layer alone and thereby permits
 purely local training~\parencite{hinton2022forward}. The activity is produced by
 a single layer of \gls{relu} units that receives the context and the code of the
@@ -222,12 +222,12 @@ set to zero, rectified and normalized,
 \end{equation}
 where $\operatorname{LN}$ is layer normalization without learnable parameters
 (Appendix~\ref{app:elementary})~\parencite{Ba2016}. As in
-Section~\ref{sec:ff-layer-norm}, the normalization removes the magnitude of the
+Section~\ref{sec:ff-algorithm}, the normalization removes the magnitude of the
 activity, so that the next layer cannot read the goodness of its predecessor but
 has to form its own. It also keeps the scale of the next context independent of
 the weights of layer $l$, which change during training; since no gradient
 connects the layers, this is what keeps the activities of consecutive layers
-well conditioned, and it is the third component of Contribution~B. In contrast
+well conditioned, and it is the third component of C2. In contrast
 to Equation~\eqref{eq:layer-norm}, the mean is subtracted in addition, yielding
 components of zero mean and unit variance. Layer $l + 1$ treats
 $\mathbf{h}^{(l)}$ as a constant (stop-gradient), so no error flows back into

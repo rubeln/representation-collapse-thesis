@@ -1,4 +1,4 @@
-# Comprehensive Review of Preventing Representation Collapse in Deep Forward-Only Architectures
+# Comprehensive Review of Preventing Representation Collapse in Forward-Only Architectures
 
 ## Complete Errata
 

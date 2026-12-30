@@ -2,13 +2,155 @@
 \label{AnhangB}
 
 This appendix collects plots and tables that support the analysis in the main
-text. They are not needed to follow the argument itself. The values are
-those of the networks of the first seed. Ratios are formed per dataset, and the
-medians over the datasets are given; they therefore differ from the ratios of
-the median ranks of Table~\ref{tab:exp-spectrum}.
+text. They are not needed to follow the argument itself. Unless a caption
+states otherwise, the values are those of the networks of the first seed.
+Ratios of the effective rank are formed per dataset, and the medians over the
+datasets are given; they therefore differ from the ratios of the median ranks of
+Table~\ref{tab:exp-spectrum}.
+
+\section{MSE Ratios of the Individual Steps}
+\label{app:mse-ratios}
+
+Table~\ref{tab:exp-ladder} collects the steps between two methods of
+Chapter~\ref{chap:experiments}. For each step, it gives the ratio of the test
+$\mathrm{MSE}$ of the second to that of the first method, formed per target from
+the seed means, as geometric mean and median over the $14$ targets, together
+with the number of targets on which the second method has the lower
+$\mathrm{MSE}$. For the steps from \gls{adambase}, the last column gives the
+share $\gamma$ of the gap between \gls{ffbase} and \gls{adambase} that the
+second method closes (Equation~\eqref{eq:exp-gap}). A ratio below one is an
+improvement of the second method. The main text
+(Section~\ref{sec:exp-performance}) uses only the ratios that it discusses.
+
+\begin{table}[htbp]
+  \centering
+  \caption{
+    Effect of the individual steps on the test $\mathrm{MSE}$: ratio of the
+    $\mathrm{MSE}$ of the second to that of the first method as geometric mean
+    and median over the $14$ targets, number of targets with a lower
+    $\mathrm{MSE}$ of the second method, and, for the reference steps, the share
+    $\gamma$ of the gap between \acrshort{ffbase} and \acrshort{adambase} that
+    the second method closes (Equation~\eqref{eq:exp-gap}). A ratio below $1$ is
+    an improvement of the second method. \acrshort{rglnores} adds the input skip
+    connections, \acrshort{rglnoskip} the residual cascade targets and
+    \acrshort{rgl} both to \acrshort{rglcore}; in the block ``Removal from
+    RGL'', a ratio below $1$ means that removing the measure lowers the error.
+  }
+  \label{tab:exp-ladder}
+  \footnotesize
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    Question         & Step                       & Geo.\ mean & Median & Lower & $\gamma$ \\
+    \midrule
+    C1   & FF-Base $\to$ FF-RCT       &    0.79    &  0.80  & 12/14 &          \\
+    C2   & FF-Base $\to$ RGL-Core     &    0.35    &  0.35  & 13/14 &          \\
+                     & FF-RCT $\to$ RGL-Core      &    0.44    &  0.51  & 13/14 &          \\
+    \midrule
+    Adding C1 to C2    & RGL-Core $\to$ RGL-NoRes   &    1.00    &  0.97  & 11/14 &          \\ % + skip
+                     & RGL-Core $\to$ RGL-NoSkip  &    1.19    &  1.03  & 4/14  &          \\ % + residual
+                     & RGL-Core $\to$ RGL         &    1.21    &  1.05  & 5/14  &          \\ % + both
+                     & FF-RCT $\to$ RGL           &    0.53    &  0.66  & 11/14 &          \\
+                     & FF-Base $\to$ RGL          &    0.42    &  0.39  & 11/14 &          \\
+    \midrule
+    Removal from RGL & RGL $\to$ RGL-NoRes        &    0.82    &  0.91  & 11/14 &          \\
+                     & RGL $\to$ RGL-NoSkip       &    0.98    &  0.99  & 8/14  &          \\
+                     & RGL $\to$ RGL-Core         &    0.82    &  0.95  & 9/14  &          \\
+    \midrule
+    Reference        & Adam-Base $\to$ FF-Base    &    3.16    &  3.85  & 2/14  & $0\,\%$  \\
+                     & Adam-Base $\to$ FF-RCT     &    2.50    &  2.85  & 2/14  & $20\,\%$ \\
+                     & Adam-Base $\to$ RGL-Core   &    1.10    &  1.06  & 5/14  & $92\,\%$ \\
+                     & Adam-Base $\to$ RGL-NoRes  &    1.10    &  1.00  & 7/14  & $92\,\%$ \\
+                     & Adam-Base $\to$ RGL-NoSkip &    1.31    &  1.08  & 5/14  & $77\,\%$ \\
+                     & Adam-Base $\to$ RGL        &    1.33    &  1.13  & 4/14  & $75\,\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The first block contains the steps from the baseline. C1 lowers the
+$\mathrm{MSE}$ of \gls{ffbase} to $0.79$ of its value (lower on $12$ of $14$
+targets), and C2 to $0.35$ ($13$ of $14$); relative to \gls{ffresda}, the
+\gls{rglcore} reaches $0.44$. The second block adds the measures of C1 to the
+\gls{rglcore}. The input skip connections leave the geometric mean unchanged
+($1.00$; lower on $11$ of $14$ targets), whereas the residual cascade targets
+($1.19$) and both measures ($1.21$) raise it. For these two steps, the
+geometric mean lies clearly above the median ($1.03$ and $1.05$) and the
+$\mathrm{MSE}$ is lower on only $4$ and $5$ targets: the increase is
+concentrated on a few targets, Machine Tool Wear and the two UJIIndoorLoc
+targets (Section~\ref{sec:exp-performance}). The two rows from \gls{ffresda}
+and \gls{ffbase} to the \gls{rgl} show that the combination is nevertheless far
+better than either scalar-error method ($0.53$ and $0.42$).
+
+The block ``Removal from RGL'' reads the same steps in the opposite direction;
+a ratio below one means that removing the measure lowers the error. This is the
+case for all three removals. Without the residual cascade targets
+(\gls{rglnores}) and without both measures (\gls{rglcore}), the geometric mean of
+the $\mathrm{MSE}$ is $0.82$ of that of the \gls{rgl}, and without the skip
+connections (\gls{rglnoskip}), it is $0.98$ of it. No removal raises the
+error in the geometric mean; the median ratios ($0.91$, $0.99$, $0.95$) are
+closer to one, and the number of targets with a lower $\mathrm{MSE}$ ($11$, $8$
+and $9$ of $14$) shows that the gain is not uniform.
+
+The last block places the methods relative to \gls{adambase}. The
+$\mathrm{MSE}$ of \gls{ffbase} is $3.16$ times that of \gls{adambase} and that of
+\gls{ffresda} $2.50$ times. The four candidate-scoring methods come within a
+factor of $1.1$ to $1.3$ ($1.10$ for the \gls{rglcore} and \gls{rglnores},
+$1.31$ for \gls{rglnoskip}, $1.33$ for the \gls{rgl}) and close $92\,\%$,
+$92\,\%$, $77\,\%$ and $75\,\%$ of the gap between \gls{ffbase} and
+\gls{adambase}. None of them is better than \gls{adambase} on more than $7$ of the
+$14$ targets.
 
 \section{Effective Rank after Training}
 \label{app:effective-rank}
+
+Table~\ref{tab:exp-spectrum} gives the median over the $14$ datasets of the
+effective rank of each hidden layer after training and at the seeded
+initialization, and the ratio of layer 3 to layer 1; the trained values are those
+of Figure~\ref{fig:exp-depth-collapse}\,(a). The effective rank of a dataset is
+the mean over the available seeds, for the \gls{rgl} the value of the first seed.
+
+\begin{table}[htbp]
+  \centering
+  \caption{
+    Median effective rank of the hidden layers $L_1$ to $L_3$ (widths $64$,
+    $32$, $16$) over the $14$ datasets, after training and at the seeded
+    initialization (untrained), and the ratio of layer 3 to layer 1. Mean over
+    the available seeds per dataset, for the \acrshort{rgl} the first seed.
+  }
+  \label{tab:exp-spectrum}
+  \footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Method              & $L_1$ & $L_2$ & $L_3$ & $L_3/L_1$ \\
+    \midrule
+    \multicolumn{5}{@{}l}{Trained}                          \\
+    \acrshort{adambase} & 12.07 & 8.76  & 5.31  &   0.44 \\
+    \acrshort{ffbase}   & 7.97  & 3.52  & 2.23  &   0.28 \\
+    \acrshort{ffresda}  & 11.73 & 8.95  & 6.55  &   0.56 \\
+    \acrshort{rgl}      & 10.10 & 12.31 & 9.46  &   0.94 \\
+    \midrule
+    \multicolumn{5}{@{}l}{Untrained (same initialization)}  \\
+    \acrshort{adambase} & 12.66 & 10.37 & 6.23  &   0.49 \\
+    \acrshort{ffbase}   & 13.26 & 10.18 & 5.28  &   0.40 \\
+    \acrshort{ffresda}  & 13.46 & 10.41 & 6.82  &   0.51 \\
+    \acrshort{rgl}      & 14.58 & 15.01 & 9.91  &   0.68 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Training lowers the effective rank of layer 1 for all four methods, e.g., from
+$14.6$ to $10.1$ for the \gls{rgl}. In the deeper layers, the methods differ. The
+effective rank of \gls{ffbase} falls with depth after training clearly more than
+at initialization ($L_3/L_1 = 0.28$ against $0.40$), and that of
+\gls{adambase} somewhat more ($0.44$ against $0.49$), whereas the ratio of
+\gls{ffresda} is level with its initial value ($0.56$ against $0.51$). The
+\gls{rgl} is the only method whose layers 2 and 3 keep an effective rank near
+that of layer 1 ($12.3$ and $9.5$ against $10.1$; $L_3/L_1 = 0.94$ against
+$0.68$ at initialization). The values are medians of the effective rank, not the
+medians of per-dataset ratios of Table~\ref{tab:spectrum-collapse}, and are
+therefore not equal to the medians given there. The spectra of the
+\gls{rglcore} and of the two single-component variants were not computed and
+are therefore not part of the table.
 
 Table~\ref{tab:spectrum-collapse} compares the effective rank of each hidden
 layer after training with its value at initialization for $14$ datasets and the four methods. Values

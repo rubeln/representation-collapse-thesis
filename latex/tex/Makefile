@@ -4,9 +4,9 @@ BIBTEX = biber
 MAKEINDEX = makeindex
 MAKEGLOSSARY = makeglossaries
 
-INCLUDES = chapters/abkuerzungen.tex chapters/glossar.tex chapters/symbole.tex abstrakt.tex docinfo.tex preambel.tex titlepage.sty literatur.bib img/*.pdf hma.cls
+INCLUDES = chapters/lists/abbreviations.tex chapters/lists/glossary.tex chapters/lists/symbols.tex abstract.tex docinfo.tex preambel.tex titlepage.sty literature.bib img/*.pdf hma.cls
 
-CHAPTERS = chapters/chapter*.tex chapters/anhang*.tex
+CHAPTERS = chapters/chapter*.tex chapters/appendices/appendix*.tex
 
 TEMP_FILES = *.slg *.sls *.glg *.gls *.acr *.alg  *.bbl *.lol *.fdb_latexmk *.log *.synctex.gz *.fls *.idx *.lof *.lol *.lot *.toc *.acn *.glo *.run.xml *.slo *.syg *.bcf *.mw *.out *.aux *.glsdefs thesis.ist *.bbl *.blg *.ilg *.ind *.loc *.soc *.syi thesis.pdf thesis.run.xml thesis.synctex.gz
 

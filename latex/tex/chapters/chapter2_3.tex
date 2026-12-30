@@ -1,10 +1,10 @@
-\section{Counteracting Lazy Depth in Local Training (Contribution A)}
+\section{Counteracting Lazy Depth in Local Training}
 \label{sec:solution}
 
 Section~\ref{sec:problem} traced lazy depth to two causes: every layer optimizes
 only its own objective and has no incentive to provide information useful only
 to subsequent layers, and information that a layer discards cannot be recovered
-by them. This section presents the two measures of Contribution~A that follow
+by them. This section presents the two measures of C1 that follow
 from the boosting direction of Section~\ref{sec:alternatives}. \emph{Residual
 cascade targets} transfer the boosting principle to the layers and keep every
 layer relevant without a global error signal, and \emph{input skip connections}
@@ -255,16 +255,16 @@ updated simultaneously from one forward sweep, and nothing is frozen:
 on the last layer, one global error for all layers, and the input reaching the
 first layer only. The pair \gls{ffbase} $\to$ \gls{ffresda} therefore differs in
 exactly the two measures of this section, which makes it the cleanest test of
-Contribution~A (Chapter~\ref{chap:experiments}).
+C1 (Chapter~\ref{chap:experiments}).
 
-\paragraph{Position of Contribution~A.}
+\paragraph{Position of C1.}
 
-Contribution~A is a complete, minimal mechanism: it needs no negative data, no
+C1 is a complete, minimal mechanism: it needs no negative data, no
 candidate values and no change of the objective, and leaves the goodness update
 of \gls{ffbase} untouched. Its limits are visible from its construction: the
 skip connections leave the collapse within a layer untouched, the residual
 targets presuppose that every layer can learn a useful part of the residual, and
 the objective of every layer is still a weak update by a scalar error.
-Contribution~B addresses the last point from the other side
+C2 addresses the last point from the other side
 (Chapter~\ref{chap:rgl}); Chapter~\ref{chap:experiments} tests the two remedies
 separately and in combination.

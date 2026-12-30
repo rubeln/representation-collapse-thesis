@@ -1,69 +1,61 @@
 [
   {
-    "title": "Keine ungelesenen Markierungen",
+    "title": "No unresolved markers",
     "rule": "\\\\newcommand\\{\\\\.*marker.*\\}"
   },
   {
-    "title": "Titel geändert",
+    "title": "Title changed",
     "rule": "(Einsatz eines Flux-Kompensators für Zeitreisen mit einer maximalen Höchstgeschwindigkeit von WARP~7)|(Application of a flux compensator for timetravel with a maximum velocity of warp~7)",
     "excludes": ["*"],
     "includes": ["docinfo.tex"]
   },
   {
-    "title": "Name geändert",
+    "title": "Name changed",
     "rule": "(hsmaautorvname..Maxxx)|(hsmaautornname..Mustermannn)",
     "excludes": ["*"],
     "includes": ["docinfo.tex"]
   },
   {
-    "title": "Abgabedatum geändert",
+    "title": "Submission date changed",
     "rule": "hsmaabgabedatum..2025-08-08",
     "excludes": ["*"],
     "includes": ["docinfo.tex"]
   },
   {
-    "title": "Firma geändert",
+    "title": "Company changed",
     "rule": "hsmafirma..Paukenschlag GmbH, Mannheim",
     "excludes": ["*"],
     "includes": ["docinfo.tex"]
   },
   {
-    "title": "Betreuer geändert",
+    "title": "Supervisor changed",
     "rule": "hsmabetreuer..Prof. Peter Mustermannn, Technische Hochschule Mannheim",
     "excludes": ["*"],
     "includes": ["docinfo.tex"]
   },
   {
-    "title": "Zweitkorrektor geändert",
+    "title": "Second examiner changed",
     "rule": "hsmazweitkorrektor..Erika Mustermannn, Paukenschlag GmbH",
     "excludes": ["*"],
     "includes": ["docinfo.tex"]
   },
   {
-    "title": "Verbiete das Wort 'Abschlussarbeit'",
+    "title": "Forbid the word 'Abschlussarbeit'",
     "rule": "Abschlussarbeit"
   },
   {
-    "title": "Verbiete mehr wie ein Leerzeichen im Text",
+    "title": "Forbid more than one space in the text",
     "rule": "[[:alnum:]_\\.,][\t ]{2,}[[:alnum:]_\\.,]+"
   },
   {
-    "title": "Kein Punkt vor dem Zitieren",
-    "rule": "\\. *\\\\autocite\\{.*\\}"
+    "title": "No period before a citation",
+    "rule": "\\. *\\\\(auto|paren)?cite *(\\[|\\{)"
   },
   {
-    "title": "Kein Komma vor 'sowie'",
-    "rule": ", *sowie"
-  },
-  {
-    "title": "Immer Komma vor 'sondern'",
-    "rule": "[^,] sondern"
-  },
-  {
-    "title": "Ein Kapitel hat immer ein Chapter",
+    "title": "Every chapter file contains a \\chapter",
     "rule": "\\\\chapter\\{.+\\}",
     "excludes": ["*"],
-    "includes": ["chapter*.tex"],
+    "includes": ["chapter[0-9].tex", "chapter[0-9][0-9].tex", "appendix-*.tex"],
     "mustContain": true
   }
 ]

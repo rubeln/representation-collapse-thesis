@@ -1,20 +1,18 @@
-\chapter[Candidate-Grid Contrastive Scoring]{
-  Candidate-Grid Contrastive Scoring with Population Coding: The RGL-Core
-}
+\chapter{Candidate-Grid Contrastive Scoring with Population Coding}
 \label{chap:rgl}
 
 \usetikzlibrary{arrows.meta, positioning, calc}
-This chapter presents Contribution~B, an \emph{objective-level} remedy for the
-problem of Chapter~\ref{chap:limitations}. Contribution~A left the local
+This chapter presents C2, an \emph{objective-level} remedy for the
+problem of Chapter~\ref{chap:limitations}. C1 left the local
 objective untouched; the objective of \gls{ffbase}, however, is weak, since a
 layer is told only by how much and in which direction a single scalar error
 should move its goodness (Equation~\eqref{eq:ffbase-update}), and the original
 \gls{ff} contrast of positive against negative data carries little information
-about a continuous target. Contribution~B replaces the local objective: every
+about a continuous target. C2 replaces the local objective: every
 layer is trained to rank the true target value above a grid of competing
 candidate values of the same input with a proper scoring rule, and thereby
 becomes a standalone probabilistic regressor of the target. The resulting
-method, the \gls{rglcore}, retains the defining properties of \gls{ff}, namely a
+method, the \gls{gl}, retains the defining properties of \gls{ff}, namely a
 goodness function, a contrast between positive and negative data and strictly
 local updates~\parencite{hinton2022forward}, and solves the first problem of
 Chapter~\ref{chap:limitations} by constructing the negative data from the
@@ -22,7 +20,7 @@ candidates.
 
 Hinton's original \gls{ff} classifies a sample by appending every possible label
 and selecting the label with the highest goodness~\cite{hinton2022forward}. The
-\gls{rglcore} transfers this to the continuum: a layer receives the input (or
+\gls{gl} transfers this to the continuum: a layer receives the input (or
 the representation of its predecessor) together with a \emph{candidate value}
 $v$ and assesses whether $v$ is a plausible target, so that for a fixed input
 the goodness is a function of the candidate, the \emph{goodness landscape}.
@@ -30,7 +28,7 @@ Training shapes it so that the target obtains a higher goodness than the other
 candidates of the same input; these serve as negative data, so nothing is
 sampled. At inference, the prediction is the goodness-weighted mean of the
 candidates~\parencite{Rothe2016} and thus not restricted to the grid. The grid
-is inspired by the binning of Liu et al.~\parencite{Liu2026}. The \gls{rglcore}
+is inspired by the binning of Liu et al.~\parencite{Liu2026}. The \gls{gl}
 rests on three components:
 \begin{enumerate}
   \item \emph{Gaussian population coding} with $K = 16$ components: the
@@ -46,13 +44,13 @@ rests on three components:
         (Section~\ref{sec:rgl-hand-over}) and mini-batch Adam
         (Section~\ref{sec:rgl-optimization}).
 \end{enumerate}
-The chapter presents the \gls{rglcore} on its own: every layer is trained on the
+The chapter presents the \gls{gl} on its own: every layer is trained on the
 target $y$ itself and sees only the representation of its predecessor; the
-measures of Contribution~A are not part of it. All layers are trained at the
+measures of C1 are not part of it. All layers are trained at the
 same time for a fixed number of epochs and none is frozen
 (Sections~\ref{sec:rgl-procedure} and~\ref{sec:rgl-inference}).
 Section~\ref{sec:rgl-bridge} states how Chapter~\ref{chap:experiments} tests the
-combination with Contribution~A.
+combination with C1.
 
 \begin{figure}[H]
   \centering
@@ -95,7 +93,7 @@ combination with Contribution~A.
       (Y.north east);
   \end{tikzpicture}
   \caption{
-    Structure of the \gls{rglcore}. Every layer scores pairs of an input and a
+    Structure of the \gls{gl}. Every layer scores pairs of an input and a
     candidate value $v$ by its goodness $\mathcal{G}^{(l)}$, where the input is
     $\mathbf{x}$ for layer 1 and the representation $\mathbf{h}^{(l-1)}$ of the
     predecessor for the layers above. Every layer is trained on the same target
@@ -123,7 +121,7 @@ on the same target $y$, its local prediction $r^{(l)}$ is the goodness-weighted
 mean of the candidates, and the network output is the mean of the local
 predictions. The widths $n^{(l)}$ are free hyperparameters. The notation keeps a
 layer index on the target, range and grid, although these are identical for all
-layers of the \gls{rglcore}; the same equations describe the combined method of
+layers of the \gls{gl}; the same equations describe the combined method of
 Chapter~\ref{chap:experiments}, in which they differ from layer to layer. The
 sections follow the order in which the components are needed: data, candidates
 and contrast (Section~\ref{sec:rgl-data}), the structure of a layer

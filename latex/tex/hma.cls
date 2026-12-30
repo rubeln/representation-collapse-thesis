@@ -177,6 +177,9 @@
 \RequirePackage{calc}								% Berechnung von Positionen
 \RequirePackage{setspace}							% Abstände korrigieren
 \RequirePackage{graphicx}
+% floatpag redefines \@xfloat and must be loaded BEFORE float; otherwise it
+% overwrites the [H] hook of float ("Unknown float option `H'").
+\RequirePackage{floatpag}
 \RequirePackage{float}									% [H]: Gleitobjekte an der Stelle im Quelltext platzieren							% Bilder einbinden
 \RequirePackage{rotating}							% Seiten drehen
 \RequirePackage[inline]{enumitem}					% eigene Aufzählungen verwenden
@@ -205,7 +208,7 @@
 
 \RequirePackage{tikz}
 \RequirePackage{pgfplots}
-\pgfplotsset{compat=1.16}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{intersections,decorations.text}
 
 

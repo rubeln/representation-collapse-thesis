@@ -93,7 +93,7 @@ layer (Section~\ref{sec:rgl-readout}).
           ymax=5,
           xtick={1},
           xticklabels={$\theta$},
-          legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
+          legend style={font=\tiny, at={(0.5,-0.5)}, anchor=north},
           grid=major,
           grid style={gray!25},
         ]
@@ -114,7 +114,7 @@ layer (Section~\ref{sec:rgl-readout}).
           smooth,
           ymin=0,
           ymax=5,
-          legend style={font=\tiny, at={(0.5,-0.4)}, anchor=north},
+          legend style={font=\tiny, at={(0.5,-0.5)}, anchor=north},
           grid=major,
           grid style={gray!25},
         ]
@@ -142,7 +142,7 @@ layer (Section~\ref{sec:rgl-readout}).
           xmax=15.5,
           ymin=0,
           xtick distance=4,
-          legend style={font=\tiny, legend columns=2, at={(0.5,-0.4)},
+          legend style={font=\tiny, legend columns=2, at={(0.5,-0.5)},
             anchor=north},
           grid=major,
           grid style={gray!25},
@@ -207,7 +207,7 @@ the readout evaluates at inference (Section~\ref{sec:rgl-readout}).
 
 \paragraph{Delimitation from related formulations.}
 
-The \gls{rglcore} keeps the defining properties of \gls{ff}: squared-activity
+The \gls{gl} keeps the defining properties of \gls{ff}: squared-activity
 goodness, contrast between positive and negative data of the same input, and
 local training~\parencite{hinton2022forward}. It evaluates the goodness of $M$
 candidates per input instead of two data in two forward passes (inexpensive
@@ -353,7 +353,7 @@ parameters are updated with Adam~\parencite{Kingma2015}, which scales the step
 of every parameter by estimates of the moments of its gradient and thereby
 requires little tuning for the data-dependent scale of the goodness; its moments
 are maintained separately for every layer. Mini-batch Adam is the optimization
-component of Contribution~B. The learning rate $\eta$ is constant, and neither
+component of C2. The learning rate $\eta$ is constant, and neither
 regularization of the weights nor gradient clipping is applied.
 
 \paragraph{Fixed number of epochs.}
@@ -362,6 +362,6 @@ The training is deliberately simple. The number of epochs $E$ is fixed in
 advance and the same for every layer, the weights after the last epoch are kept,
 and no layer is frozen before that (Section~\ref{sec:rgl-procedure}). Only the
 fit set enters the training, and nothing is selected on held-out data, so that
-no validation set is held out. The \gls{rglcore} thereby consists of the
+no validation set is held out. The \gls{gl} thereby consists of the
 population code, the contrastive scoring, the layer normalization and mini-batch
 Adam, and relies on no further training enhancements.
