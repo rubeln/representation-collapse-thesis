@@ -6,8 +6,7 @@ bad data, purely local updates, no backprop) adapted to regression, with
 input skip connections into every layer and a residual cascade.
 
 This is the reduced version of ``../ff_residual_goodness_landscape_opt``: no
-bias, no two-hot targets, no learning-rate schedule, no weight decay, no
-gradient clipping and no padding of the candidate range.
+weight decay and no padding of the candidate range.
 
 What each layer does
 --------------------
@@ -16,16 +15,18 @@ raw inputs) and a *candidate value* ``c`` for the residual it is responsible
 for, and answers one question: "does ``c`` fit this input?"::
 
     u   = [ context , phi(c) ]            phi: Gaussian population code
-    h   = relu(u W)
+    h   = relu(u W + b)                   b: learnable bias (decouples the offset of phi from W_cand)
     G   = mean(h^2)                       goodness
 
     context_0     = x
-    context_{l>0} = [ layer_norm(relu(context_{l-1} W_ctx)) , x ]     skip connection
+    context_{l>0} = [ layer_norm(sg(abar_{l-1})) , x ]     skip connection
+    abar          = sum_m p_m relu(z(x, c_m))              expected activation over the candidate grid
 
 Candidates
 ----------
 Every layer has its own grid of ``n_grid`` evenly spaced candidate values
-spanning the [0.1 %, 99.9 %] quantile range of the residual it is trained on.
+spanning the [alpha_0, 1 - alpha_0] quantile range of the residual it is trained on
+(``alpha_0 = max(0.001, 2 / n_fit)``, so a single outlier cannot stretch the grid of a small fit set).
 A candidate is fed to the layer as ``n_bumps`` Gaussian activations whose
 centres are spread evenly over the same range (population coding).  The code
 of a grid value depends only on its *relative* position in the range (grid and
@@ -35,17 +36,18 @@ once on the unit interval and stays valid when the range is re-fitted.
 
 Contrastive objective
 ---------------------
-The positive is the grid value nearest to the true residual ``r``; the other
-``n_grid - 1`` grid values are negatives for the same input.  Their goodness
-values are contrasted through a softmax with a cross-entropy loss::
+The target is an HL-Gauss soft ordinal distribution ``varpi`` over the grid: a Gaussian of width
+``0.75 * step`` around the (clipped) true residual ``r``, integrated over the bin of every grid value and
+normalised.  The goodness values of the candidates are contrasted through a softmax with a cross-entropy loss::
 
     p_k = softmax_k(beta * G(x, c_k))
-    L   = - log p_{k*(r)}
+    L   = - sum_k varpi_k log p_k
 
-``dL/dG_k = beta (p_k - [k = k*])`` and ``dG/dW = u^T (2h / width)`` are local
+``dL/dG_k = beta (p_k - varpi_k)`` and ``dG/dW = u^T (2h / width)`` are local
 to the layer: its context and its target are treated as constants (stop-
 gradient), so no error is propagated across a layer boundary.  Weights are
-updated with Adam on mini-batches.
+updated with Adam on mini-batches (all of them, including the incomplete last one) with a cosine learning-rate
+decay over the epochs and per-layer global-norm gradient clipping.
 
 Simultaneous local training (no frozen layers)
 ----------------------------------------------
@@ -61,7 +63,8 @@ current residual at the start of every epoch (``refresh_ranges``).
 Readout and cascade
 -------------------
 The layer's prediction is the goodness-weighted mean over the grid,
-``sum_k p_k c_k``.  Layer 0 is trained on ``y``; layer ``l`` is trained on what
+``sum_k p_k c_k``; the representation handed to the next layer is the same weighted mean of the activations,
+``abar = sum_k p_k relu(z(x, c_k))`` (in-distribution: every term was seen in training).  Layer 0 is trained on ``y``; layer ``l`` is trained on what
 the layers before it currently leave unexplained, ``r_{l+1} = r_l - readout_l``,
 computed online from the same forward pass as the layer's update.  Inference
 uses all layers.
@@ -94,9 +97,13 @@ local goodness classifier:
 from __future__ import annotations
 
 import numpy as np
+from scipy.special import ndtr
 
 EPS = 1e-8
-RANGE_QUANTILE = 0.001  # candidate range = [q, 1 - q] quantiles of the residual
+RANGE_QUANTILE = 0.001  # lower bound of alpha_0; the candidate range is the [alpha_0, 1 - alpha_0] quantile range
+TARGET_WIDTH = 0.75  # HL-Gauss width of the soft target, in grid steps
+LR_MIN = 1e-4  # end of the cosine learning-rate decay
+GRAD_CLIP = 5.0  # per-layer global gradient norm
 
 # name of every model variant -> (residual cascade targets, input skip connections)
 VARIANTS = {
@@ -129,6 +136,11 @@ def layer_norm(a: np.ndarray) -> np.ndarray:
 def softmax(logits: np.ndarray) -> np.ndarray:
     e = np.exp(logits - logits.max(axis=1, keepdims=True))
     return e / e.sum(axis=1, keepdims=True)
+
+
+def cosine_lr(epoch: int, epochs: int, lr_max: float, lr_min: float = LR_MIN) -> float:
+    """Cosine decay from ``lr_max`` (0-based ``epoch`` 0) towards ``lr_min`` over ``epochs`` epochs."""
+    return lr_min + 0.5 * (lr_max - lr_min) * (1.0 + float(np.cos(np.pi * epoch / epochs)))
 
 
 class _Adam:
@@ -170,20 +182,45 @@ class _FFLayer:
         self.ctx_dim = int(ctx_dim)
         fan_in = self.ctx_dim + n_bumps
         self.W = rng.standard_normal((fan_in, width)) * np.sqrt(2.0 / fan_in)
+        self.b = np.zeros(width)
         self.opt = _Adam(self.W.shape)
+        self.opt_b = _Adam(self.b.shape)
+
+    def update(self, grad_W: np.ndarray, grad_b: np.ndarray, lr: float) -> None:
+        """Adam step after clipping the layer's gradient (weights and bias together) to ``GRAD_CLIP`` global norm."""
+        norm = float(np.sqrt((grad_W**2).sum() + (grad_b**2).sum()))
+        if norm > GRAD_CLIP:
+            grad_W, grad_b = grad_W * (GRAD_CLIP / norm), grad_b * (GRAD_CLIP / norm)
+        self.W += self.opt.delta(grad_W, lr)
+        self.b += self.opt_b.delta(grad_b, lr)
 
     def set_range(self, target: np.ndarray) -> None:
-        """(Re-)fit the candidate grid to the [q, 1 - q] quantile range of ``target``."""
-        lo, hi = np.quantile(target, [RANGE_QUANTILE, 1.0 - RANGE_QUANTILE])
-        if hi - lo < 1e-9:  # constant target: keep a non-degenerate grid
-            lo, hi = lo - 1e-6, hi + 1e-6
+        """(Re-)fit the candidate grid to the [alpha_0, 1 - alpha_0] quantile range of ``target`` with
+        ``alpha_0 = max(0.001, 2 / n_fit)``: ``n_grid`` values spaced exactly ``step = (hi - lo) / (n_grid - 1)`` apart."""
+        alpha_0 = max(RANGE_QUANTILE, 2.0 / len(target))
+        lo, hi = np.quantile(target, [alpha_0, 1.0 - alpha_0])
+        if not (np.isfinite(lo) and np.isfinite(hi)):  # NaN / Inf would silently corrupt every target below
+            raise FloatingPointError("non-finite target / residual while fitting the candidate range")
+        if hi <= lo:  # constant target: keep a non-degenerate grid
+            hi = lo + 1e-6
         self.grid = np.linspace(lo, hi, self.n_grid)
 
-    def nearest(self, r: np.ndarray) -> np.ndarray:
-        """Index of the grid value nearest to each ``r`` (the positive candidate)."""
-        step = self.grid[1] - self.grid[0]
-        k = np.rint((np.asarray(r, dtype=np.float64) - self.grid[0]) / step)
-        return np.clip(k, 0, len(self.grid) - 1).astype(int)
+    @property
+    def step(self) -> float:
+        """Grid spacing Delta = (v_max - v_min) / (n_grid - 1) (derived, so old checkpoints work too)."""
+        return float(self.grid[-1] - self.grid[0]) / (self.n_grid - 1)
+
+    def soft_targets(self, r: np.ndarray) -> np.ndarray:
+        """HL-Gauss target distribution over the grid for every value of ``r``, shape (len(r), n_grid): a Gaussian of
+        width ``TARGET_WIDTH * step`` centred on ``clip(r, v_min, v_max)``, integrated over the bin of every grid
+        value (edges at ``v_m +- step / 2``) and normalised to sum to 1."""
+        r = np.clip(np.asarray(r, dtype=np.float64), self.grid[0], self.grid[-1])
+        if np.isnan(r).any():
+            raise FloatingPointError("non-finite residual target (training diverged?)")
+        step = self.step
+        edges = self.grid[0] - 0.5 * step + step * np.arange(self.n_grid + 1)
+        mass = np.diff(ndtr((edges[None, :] - r[:, None]) / (TARGET_WIDTH * step)), axis=1)
+        return mass / mass.sum(axis=1, keepdims=True)
 
 
 class ResidualGoodnessFF:
@@ -206,6 +243,12 @@ class ResidualGoodnessFF:
     ):
         if noresidual_readout not in NORESIDUAL_READOUTS:
             raise ValueError(f"noresidual_readout must be one of {NORESIDUAL_READOUTS}")
+        if n_grid < 2:  # the grid spacing (hi - lo) / (n_grid - 1) needs at least two candidates
+            raise ValueError(f"n_grid must be >= 2, got {n_grid}")
+        if n_bumps < 2:  # the bump width is proportional to the centre spacing, which needs two centres
+            raise ValueError(f"n_bumps must be >= 2, got {n_bumps}")
+        if sharpness <= 0:
+            raise ValueError(f"sharpness must be > 0, got {sharpness}")
         self.in_size = int(in_size)
         self.hidden = tuple(hidden)
         self.n_bumps = int(n_bumps)
@@ -267,12 +310,13 @@ class ResidualGoodnessFF:
 
     @staticmethod
     def _z_ctx(layer: _FFLayer, ctx: np.ndarray) -> np.ndarray:
-        """Pre-activation without any candidate value (the candidate slot is zero)."""
-        return ctx @ layer.W[: layer.ctx_dim]
+        """Candidate-independent part of the pre-activation, ``W_ctx u + b`` (the candidate adds ``W_cand phi(v)``)."""
+        return ctx @ layer.W[: layer.ctx_dim] + layer.b
 
-    def next_context(self, z_ctx: np.ndarray, X: np.ndarray) -> np.ndarray:
-        """Representation handed to the next layer: candidate-free, plus the skip connection (unless ``skip=False``)."""
-        h = layer_norm(np.maximum(0.0, z_ctx))
+    def next_context(self, abar: np.ndarray, X: np.ndarray) -> np.ndarray:
+        """Representation handed to the next layer: ``LN(sg(abar))`` with ``abar`` the probability-weighted expected
+        activation over the candidate grid, plus the skip connection (unless ``skip=False``)."""
+        h = layer_norm(abar)
         return np.concatenate((h, X), axis=1) if self.skip else h
 
     def next_target(self, target: np.ndarray, p: np.ndarray, layer: _FFLayer) -> np.ndarray:
@@ -282,9 +326,10 @@ class ResidualGoodnessFF:
 
     # ── local training of the layers ────────────────────────────────────────
 
-    def _forward_step(self, layer: _FFLayer, ctx_b: np.ndarray, k_b: np.ndarray):
-        """Contrastive goodness loss of one batch over all candidates, its local gradient, the layer's
-        distribution over its grid and its candidate-free pre-activation (all from the same forward pass)."""
+    def _forward_step(self, layer: _FFLayer, ctx_b: np.ndarray, varpi: np.ndarray):
+        """Contrastive goodness loss of one batch over all candidates against the soft targets ``varpi``, its local
+        gradients, the layer's distribution over its grid and its expected activation over the grid (all from the
+        same forward pass)."""
         m, width = len(ctx_b), layer.W.shape[1]
         beta = self.sharpness
         z_ctx = self._z_ctx(layer, ctx_b)
@@ -292,21 +337,28 @@ class ResidualGoodnessFF:
         h = np.maximum(0.0, z_ctx[:, None, :] + z_lab[None, :, :])
         goodness = (h * h).mean(axis=2)  # (m, K)
 
-        p = softmax(beta * goodness)
-        rows = np.arange(m)
-        loss = float(-np.log(p[rows, k_b] + EPS).sum())
+        # softmax and its cross-entropy from one shifted-logit pass.  p is identical to ``softmax(beta * goodness)``;
+        # the loss is the exact log-softmax  sum_i (log sum_k e^{s_ik} - sum_k varpi_ik s_ik)  (s = logits - row max,
+        # varpi rows sum to 1), which stays finite for any logit gap, unlike -log(p + EPS)
+        shifted = beta * goodness
+        shifted = shifted - shifted.max(axis=1, keepdims=True)
+        e = np.exp(shifted)
+        z = e.sum(axis=1, keepdims=True)
+        p = e / z
+        loss = float(np.log(z).sum() - (varpi * shifted).sum())
 
         # dL/dG * dG/dh ; h is already 0 where the unit is off, so no relu mask
-        dG = p.copy()
-        dG[rows, k_b] -= 1.0
+        dG = p - varpi
         g_z = (beta * dG / m)[:, :, None] * (2.0 / width) * h  # (m, K, width)
         grad_W = np.concatenate((ctx_b.T @ g_z.sum(axis=1), layer.grid_phi.T @ g_z.sum(axis=0)))
-        return loss, grad_W, p, z_ctx
+        grad_b = g_z.sum(axis=(0, 1))
+        abar = np.einsum("mk,mkw->mw", p, h)  # expected activation over the grid, handed on (stop-gradient)
+        return loss, grad_W, grad_b, p, abar
 
-    def _local_step(self, layer: _FFLayer, ctx_b: np.ndarray, k_b: np.ndarray):
-        """Loss of one batch and its local gradient (nothing flows to other layers)."""
-        loss, grad_W, _, _ = self._forward_step(layer, ctx_b, k_b)
-        return loss, grad_W
+    def _local_step(self, layer: _FFLayer, ctx_b: np.ndarray, varpi: np.ndarray):
+        """Loss of one batch and its local gradients w.r.t. ``W`` and ``b`` (nothing flows to other layers)."""
+        loss, grad_W, grad_b, _, _ = self._forward_step(layer, ctx_b, varpi)
+        return loss, grad_W, grad_b
 
     def train_batch(self, X_b: np.ndarray, y_b: np.ndarray, lr: float) -> list:
         """One simultaneous update of all layers on a mini-batch; returns each layer's summed loss.
@@ -317,11 +369,13 @@ class ResidualGoodnessFF:
         """
         ctx, target, losses = X_b, y_b, []
         for level, layer in enumerate(self.layers):
-            loss, grad_W, p, z_ctx = self._forward_step(layer, ctx, layer.nearest(target))
+            loss, grad_W, grad_b, p, abar = self._forward_step(
+                layer, ctx, layer.soft_targets(target)
+            )
             if level + 1 < len(self.layers):
                 next_target = self.next_target(target, p, layer)
-                next_ctx = self.next_context(z_ctx, X_b)
-            layer.W += layer.opt.delta(grad_W, lr)
+                next_ctx = self.next_context(abar, X_b)
+            layer.update(grad_W, grad_b, lr)
             losses.append(loss)
             if level + 1 < len(self.layers):
                 ctx, target = next_ctx, next_target
@@ -331,16 +385,16 @@ class ResidualGoodnessFF:
         self, X: np.ndarray, y: np.ndarray, lr: float, batch: int, rng: np.random.Generator
     ) -> np.ndarray:
         """One epoch of simultaneous training: refresh the candidate ranges, then one pass of mini-batches
-        over the shuffled data.  Returns the mean loss per sample of every layer."""
+        over the shuffled data (the incomplete last batch included).  Returns the mean loss per sample of every
+        layer."""
         self.refresh_ranges(X, y)
         n = len(y)
-        batch = min(batch, n)
         perm = rng.permutation(n)
         total = np.zeros(len(self.layers))
-        for start in range(0, n - batch + 1, batch):  # an incomplete last batch is dropped
+        for start in range(0, n, batch):
             idx = perm[start : start + batch]
             total += self.train_batch(X[idx], y[idx], lr)
-        return total / (n // batch * batch)
+        return total / n
 
     # ── readout: goodness-weighted mean over candidates ─────────────────────
 
@@ -358,16 +412,28 @@ class ResidualGoodnessFF:
         """The layer's distribution over its candidate grid, shape (n, n_grid)."""
         return softmax(self.sharpness * self.goodness_grid(level, z_ctx))
 
+    def expected_activation(self, level: int, z_ctx: np.ndarray, p: np.ndarray) -> np.ndarray:
+        """``sum_m p_m relu(z(x, v_m))``: the layer's activation averaged over its candidate grid, shape (n, width)."""
+        layer = self.layers[level]
+        z_lab = layer.grid_phi @ layer.W[layer.ctx_dim :]
+        abar = np.zeros_like(z_ctx)
+        for k in range(len(layer.grid)):
+            abar += p[:, k : k + 1] * np.maximum(0.0, z_ctx + z_lab[k])
+        return abar
+
     def readout(self, level: int, z_ctx: np.ndarray) -> np.ndarray:
         return self.candidate_probs(level, z_ctx) @ self.layers[level].grid
 
     def advance(self, level: int, ctx: np.ndarray, residual: np.ndarray, X: np.ndarray):
         """Next layer's target and context: subtract layer ``level``'s readout from the residual (unchanged target
-        ``y`` when ``residual=False``, so its readout is not even needed) and build the next layer's context."""
-        z_ctx = self._z_ctx(self.layers[level], ctx)
-        if self.residual:
-            residual = residual - self.readout(level, z_ctx)
-        return residual, self.next_context(z_ctx, X)
+        ``y`` when ``residual=False``) and build the next layer's context from its expected activation."""
+        layer = self.layers[level]
+        z_ctx = self._z_ctx(layer, ctx)
+        p = self.candidate_probs(level, z_ctx)
+        return (
+            self.next_target(residual, p, layer),
+            self.next_context(self.expected_activation(level, z_ctx, p), X),
+        )
 
     # ── inference ───────────────────────────────────────────────────────────
 
@@ -377,9 +443,10 @@ class ResidualGoodnessFF:
         out, ctx = [], X
         for level in range(depth):
             z_ctx = self._z_ctx(self.layers[level], ctx)
-            out.append(self.readout(level, z_ctx))
+            p = self.candidate_probs(level, z_ctx)
+            out.append(p @ self.layers[level].grid)
             if level + 1 < depth:
-                ctx = self.next_context(z_ctx, X)
+                ctx = self.next_context(self.expected_activation(level, z_ctx, p), X)
         return out
 
     def cumulative_predictions(self, per_layer: list) -> np.ndarray:

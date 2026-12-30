@@ -58,7 +58,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from generate_data import DATA_DIR, DATASETS, SEED, seed_list, seed_suffix
-from model import NORESIDUAL_READOUTS, VARIANTS, ResidualGoodnessFF, variant_mode
+from model import (
+    LR_MIN,
+    NORESIDUAL_READOUTS,
+    VARIANTS,
+    ResidualGoodnessFF,
+    cosine_lr,
+    variant_mode,
+)
 from perf_tracker import PerfRun, count_flops, peak_bytes
 
 HIDDEN = (64, 32, 16)
@@ -135,11 +142,13 @@ def train_one(data, tag: str, cfg, seed: int = SEED) -> dict:
     )
     n, b = len(X_fit), min(cfg.batch, len(X_fit))
     k = min(32, n)
-    steps_per_epoch = n // b  # incomplete last batch of an epoch is dropped
+    steps_per_epoch = -(-n // b)  # ceil: the incomplete last batch is processed too
+    last_b = n - (steps_per_epoch - 1) * b  # its size (== b when n is a multiple of b)
     steps = steps_per_epoch * cfg.epochs
 
     step = lambda mdl, xb, yb: mdl.train_batch(xb, yb, cfg.lr)  # noqa: E731  (all layers, one mini-batch)
     step_flops = count_flops(step, model, X_fit[:b], y_fit[:b])
+    last_flops = count_flops(step, model, X_fit[:last_b], y_fit[:last_b]) if last_b != b else step_flops
     # per epoch the candidate ranges are re-fitted: one forward pass of the fit set through the cascade
     # (the quantile fit itself is not counted, like sorting elsewhere)
     refresh_flops = (
@@ -150,8 +159,10 @@ def train_one(data, tag: str, cfg, seed: int = SEED) -> dict:
 
     log_every = max(1, cfg.epochs // 4)
     for ep in range(1, cfg.epochs + 1):
-        loss = model.train_epoch(X_fit, y_fit, cfg.lr, cfg.batch, rng)
-        perf.add("train", step_flops, steps_per_epoch)
+        lr = cosine_lr(ep - 1, cfg.epochs, cfg.lr, LR_MIN)
+        loss = model.train_epoch(X_fit, y_fit, lr, cfg.batch, rng)
+        perf.add("train", step_flops, steps_per_epoch - 1)
+        perf.add("train", last_flops, 1)
         perf.add("refresh", refresh_flops, n)
         perf.end_epoch(ep)
         if ep == 1 or ep % log_every == 0 or ep == cfg.epochs:
@@ -287,8 +298,8 @@ def main(cfg) -> None:
     print("  Forward-Forward regression - residual goodness landscape")
     print(f"  hidden={cfg.hidden}  bumps={cfg.n_bumps}  grid={cfg.n_grid}")
     print(
-        f"  epochs={cfg.epochs} (all layers simultaneously)  batch={cfg.batch}  lr={cfg.lr} (Adam, constant)  "
-        f"sharpness={cfg.sharpness}"
+        f"  epochs={cfg.epochs} (all layers simultaneously)  batch={cfg.batch}  "
+        f"lr={cfg.lr}->{LR_MIN} (Adam, cosine decay)  sharpness={cfg.sharpness}"
     )
     residual, skip = VARIANTS[cfg.variant]
     print(
@@ -339,7 +350,7 @@ def parse_args():
         "its own split; needs generate_data.py --seeds N (default: 1)",
     )
     ap.add_argument("--batch", type=int, default=BATCH)
-    ap.add_argument("--lr", type=float, default=LR)
+    ap.add_argument("--lr", type=float, default=LR, help="peak learning rate of the cosine decay (down to 1e-4)")
     ap.add_argument(
         "--n-bumps",
         type=int,
