@@ -11,7 +11,7 @@ about a continuous target. C2 replaces the local objective: every
 layer is trained to rank the true target value above a grid of competing
 candidate values of the same input with a proper scoring rule, and thereby
 becomes a standalone probabilistic regressor of the target. The resulting
-method, the \gls{gl}, retains the defining properties of \gls{ff}, namely a
+method, \gls{gl}, retains the defining properties of \gls{ff}, namely a
 goodness function, a contrast between positive and negative data and strictly
 local updates~\parencite{hinton2022forward}, and solves the first problem of
 Chapter~\ref{chap:limitations} by constructing the negative data from the
@@ -27,7 +27,7 @@ Training shapes it so that the candidates around the target obtain a higher
 goodness than the other candidates of the same input; these serve as negative
 data, so nothing is sampled. At inference, the prediction is the goodness-weighted mean of the
 candidates~\parencite{Rothe2016} and thus not restricted to the grid. The grid
-is inspired by the binning of Liu et al.~\parencite{Liu2026}. The \gls{gl}
+is inspired by the binning of Liu et al.~\parencite{Liu2026}. \Gls{gl}
 rests on three components:
 \begin{enumerate}
   \item \emph{Gaussian population coding} with $K = 16$ components: the
@@ -45,7 +45,7 @@ rests on three components:
         decay of the learning rate and gradient clipping
         (Section~\ref{sec:rgl-optimization}).
 \end{enumerate}
-The chapter presents the \gls{gl} on its own: every layer is trained on the
+The chapter presents \gls{gl} on its own: every layer is trained on the
 target $y$ itself and sees only the representation of its predecessor; the
 measures of C1 are not part of it. All layers are trained at the
 same time for a fixed number of epochs and none is frozen
@@ -84,17 +84,16 @@ combination with C1.
     \draw[->] (T.south) -- (L2.north);
     \draw[->] ([xshift=2.4cm]T.south) -- (L3.north);
 
-    % layer predictions and mean
-    \node[tnode] (Y) at (5.2,-2.9)
-      {$\hat{y} = \frac{1}{L}\sum_{l=1}^{L} r^{(l)}$};
-    \draw[->] ([xshift=-0.5cm]L1.south) -- node[lab, left, pos=0.4] {$r^{(1)}$}
-      (Y.north west);
-    \draw[->] (L2.south) -- node[lab, left, pos=0.4] {$r^{(2)}$} (Y.north);
-    \draw[->] ([xshift=0.5cm]L3.south) -- node[lab, right, pos=0.4] {$r^{(L)}$}
-      (Y.north east);
+    % network output: readout of the last layer
+    \node[tnode] (Y) at (10.4,-2.9) {$\hat{y} = r^{(L)}$};
+    \draw[->] (L3.south) -- node[lab, right, pos=0.4] {$r^{(L)}$} (Y.north);
+    \node[tnode, text=gray] (R) at (5.2,-2.9)
+      {local predictions $r^{(1)}, r^{(2)}$ (not part of the output)};
+    \draw[->, gray] (L1.south) -- node[lab, left, pos=0.4] {$r^{(1)}$} (R.north west);
+    \draw[->, gray] (L2.south) -- node[lab, left, pos=0.4] {$r^{(2)}$} (R.north);
   \end{tikzpicture}
   \caption{
-    Structure of the \gls{gl}. Every layer scores pairs of an input and a
+    Structure of \gls{gl}. Every layer scores pairs of an input and a
     candidate value $v$ by its goodness $\mathcal{G}^{(l)}$, where the input is
     $\mathbf{x}$ for layer 1 and the representation $\mathbf{h}^{(l-1)}$ of the
     predecessor for the layers above. Every layer is trained on the same target
@@ -104,9 +103,9 @@ combination with C1.
     over all candidates. All layers are updated in the same training
     step, and the representations are formed in this step from the current
     weights of the layers below and are constants for the layer that receives
-    them. The network output is the mean of the local predictions. The dots
-    stand for omitted layers. The number of units $n^{(l)}$ can be chosen freely
-    for every layer.
+    them. The network output is the local prediction of the last layer. The
+    dots stand for omitted layers. The number of units $n^{(l)}$ can be chosen
+    freely for every layer.
   }
   \label{fig:rgl-overview}
 \end{figure}
@@ -120,15 +119,15 @@ layer below delivers in the same forward pass, which the layer treats as a
 constant; in contrast to greedy layer-wise training~\parencite{NIPS2006}, it is
 not stationary, because the layers below keep learning. Every layer is trained
 on the same target $y$, its local prediction $r^{(l)}$ is the goodness-weighted
-mean of the candidates, and the network output is the mean of the local
-predictions. The widths $n^{(l)}$ are free hyperparameters. The notation keeps a
+mean of the candidates, and the network output is the local prediction of the
+last layer. The widths $n^{(l)}$ are free hyperparameters. The notation keeps a
 layer index on the target, range and grid, although these are identical for all
-layers of the \gls{gl}; the same equations describe the combined method of
+layers of \gls{gl}; the same equations describe the combined method of
 Chapter~\ref{chap:experiments}, in which they differ from layer to layer. The
 sections follow the order in which the components are needed: data, candidates
 and contrast (Section~\ref{sec:rgl-data}), the structure of a layer
 (Section~\ref{sec:rgl-layer}), local training (Section~\ref{sec:rgl-training}),
-and readout, aggregation, procedure and inference
+and readout, output, procedure and inference
 (Section~\ref{sec:rgl-cascade}).
 
 \input{chapters/chapter3_1}

@@ -37,7 +37,6 @@ measure.
 
 \subsection{Alternative Training Approaches Without Backpropagation}
 \label{sec:alternatives-backprop}
-% TODO: mention the source Caillon2025 and its findings in this section
 \Gls{dfa} sends the output error to every hidden layer via fixed random feedback
 connections~\parencite{NIPS2016_DFA}, and \gls{tp} gives every layer a target
 computed backwards from the output~\parencite{Lee2015_TP}. Both start from a
@@ -47,6 +46,19 @@ have; adopting them would replace \gls{ff} by a different algorithm. Lorberbom
 et al.~\parencite{Lorberbom2023} stay within \gls{ff} and let its layers
 collaborate instead of training them in isolation; this addresses the coupling
 of the layers through the objective, not the targets and inputs of the layers.
+Caillon et al.~\parencite{Caillon2025} address the depth problem of forward-only
+learning itself: they analyze why PEPITA and other forward-only frameworks fail
+to scale beyond a handful of hidden layers, derive a forward-only algorithm that
+is equivalent to backpropagation under linear and orthogonal assumptions, and
+relax the linearity in FOTON (Forward-Only Training of Orthogonal Networks),
+which trains networks of any depth without a backward pass and outperforms
+PEPITA. This confirms the premise of this thesis that depth is the weak point of
+forward-only training. FOTON acts on the orthogonality of the weights, not on
+the targets, inputs or objective of the layers, and is not a goodness-based
+\gls{ff} method; its remedy is therefore a different one from C1 and C2 and not
+an alternative that they would have to be compared with in the experiments of
+this thesis, but a candidate for a combination with them
+(Section~\ref{sec:conclusion-outlook}).
 
 Energy-based models for regression score pairs of input and candidate target
 value and avoid the discretization~\parencite{Gustafsson2020}. They are trained

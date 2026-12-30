@@ -1,9 +1,9 @@
-\section{Readout, Aggregation and Inference}
+\section{Readout, Output and Inference}
 \label{sec:rgl-cascade}
 
 Contrastive training yields a goodness landscape but not yet a prediction. This
 section reads out the prediction of a layer (Section~\ref{sec:rgl-readout}),
-aggregates the layers (Section~\ref{sec:rgl-aggregation}), summarizes the
+defines the output of the network (Section~\ref{sec:rgl-aggregation}), summarizes the
 training (Section~\ref{sec:rgl-procedure}) and inference
 (Section~\ref{sec:rgl-inference}), and ends with the bridge to the evaluation
 (Section~\ref{sec:rgl-bridge}).
@@ -44,39 +44,42 @@ element-wise passes over the units. The expected activity of the hand-over
 (Equation~\eqref{eq:rgl-expected-activity}) is a weighted sum of the activities
 of these passes.
 
-\subsection{Aggregation of the Layers}
+\subsection{Output of the Network}
 \label{sec:rgl-aggregation}
 
-In the \gls{gl}, every layer is trained on the same target $y$ and is thus
+In \gls{gl}, every layer is trained on the same target $y$ and is thus
 a complete regressor of $y$ that differs from the others only in what it sees;
 there is no decomposition of the target. Since all $L$ local predictions
-estimate the same quantity, summing them would count $y$ $L$ times, and the
-output is their mean,
+estimate the same quantity, summing them would count $y$ $L$ times. The output
+is the local prediction of the last layer, which has processed the
+representation of all layers below it,
 \begin{equation}
   \label{eq:rgl-prediction}
-  \hat{y}(\mathbf{x}) = \frac{1}{L} \sum_{l=1}^{L} r^{(l)}(\mathbf{x}).
+  \hat{y}(\mathbf{x}) = r^{(L)}(\mathbf{x}).
 \end{equation}
-The network is thus an ensemble of $L$ depth-wise predictors that share their
-lower layers, and the mean of predictors with not perfectly correlated errors
-has a lower variance than the single ones~\parencite{Hastie2009}. The truncated
-mean of the first $k$ layers,
-$\hat{y}^{(k)} = \frac{1}{k}\sum_{l=1}^{k} r^{(l)}$, is the depth profile of the
-network and can be computed afterwards on held-out data. There is no guarantee
-that additional layers help on unseen data~\parencite{Hastie2009}, and the
-\gls{gl} contains no mechanism that decides on this.
+The local predictions of the layers below are not part of the output, but
+can be computed and compared on held-out data: the error of $r^{(k)}$ for
+$k = 1,\ldots,L$ is the depth profile of the network. There is no guarantee that
+additional layers help on unseen data~\parencite{Hastie2009}, and \gls{gl}
+contains no mechanism that decides on this. The mean of the local predictions,
+$\frac{1}{L}\sum_{l=1}^{L} r^{(l)}$, which would make the network an ensemble of
+depth-wise predictors that share their lower layers, is a possible alternative
+output rule~\parencite{Hastie2009}; it is supported by the implementation but
+not used in the experiments, so that the output of \gls{gl} is a single
+readout and not an average.
 
 \paragraph{Why a complete regressor per layer.}
 
-The \gls{gl} is a remedy at the level of the objective. In \gls{ffbase}, a
+\Gls{gl} is a remedy at the level of the objective. In \gls{ffbase}, a
 layer can satisfy its objective without a task that depends on the target: the
 single scalar error moves the goodness of every layer in the same direction
-(Section~\ref{sec:greedy-representation-learning}). In the \gls{gl}, each
+(Section~\ref{sec:greedy-representation-learning}). In \gls{gl}, each
 layer solves a richer task: the cross-entropy over the candidates is a proper
 scoring rule, and a layer that ignores its context incurs a penalty
 (Section~\ref{sec:rgl-proper}), so that it is pushed to represent the
 distribution of the target given its input and not only one direction. That this
 prevents the collapse or makes deeper layers more useful is a plausible reading
-of the objective but not a result of this chapter: the \gls{gl} assigns a
+of the objective but not a result of this chapter: \gls{gl} assigns a
 deeper layer no task different from that of the first, and the normalization of
 Equation~\eqref{eq:rgl-hand-over} does not restore a lost direction
 (Section~\ref{sec:relevance-ff}). Chapter~\ref{chap:experiments} measures its
@@ -149,7 +152,7 @@ boundary. Figure~\ref{fig:rgl-algorithm} summarizes the training.
     \medskip
     \hrule
   \end{minipage}
-  \caption{Training algorithm of the \gls{gl}. All layers are updated in the
+  \caption{Training algorithm of \gls{gl}. All layers are updated in the
     same loop for every mini-batch; the only thing a layer receives from the
     layers below is its context, which is a constant for its own update.}
   \label{fig:rgl-algorithm}
@@ -170,8 +173,8 @@ sweep computes in each layer the context pre-activation, evaluates the goodness
 on the grid, and reads out $r^{(l)}(\mathbf{x})$ by
 Equation~\eqref{eq:rgl-local-prediction}; the context of the next layer is
 formed from the same activities and the same distribution
-(Equation~\eqref{eq:rgl-expected-activity}). The prediction is the mean of
-Equation~\eqref{eq:rgl-prediction}, transformed back to the original scale
+(Equation~\eqref{eq:rgl-expected-activity}). The prediction is the readout of
+the last layer (Equation~\eqref{eq:rgl-prediction}), transformed back to the original scale
 (Section~\ref{sec:rgl-preprocessing}). The true target is not used at inference.
 The price is the inference cost: the goodness of every layer is evaluated for
 all $M$ candidates, which is compared with the other methods in
@@ -180,20 +183,23 @@ Section~\ref{sec:exp-cost}.
 \subsection{Bridge to the Evaluation}
 \label{sec:rgl-bridge}
 
-The \gls{gl} consists of the Gaussian population code with $K = 16$
+\Gls{gl} consists of the Gaussian population code with $K = 16$
 components, the grid of $M = 41$ candidates with the softmax cross-entropy
 against a Gaussian soft target as the objective of every layer, layer
 normalization of the handed-over representation, and mini-batch Adam with a
 cosine learning-rate decay and gradient clipping; every layer is trained on $y$
-and the layer predictions are averaged. It contains neither measure of C1. Unlike
-in \gls{ffbase}, every layer is trained with a proper scoring rule over
-candidate values, and unlike in \gls{ffresda}, every layer solves the complete
-regression problem.
+and the output is the readout of the last layer. It contains neither measure of
+C1. Unlike in \gls{ffbase}, every layer is trained with a proper scoring rule
+over candidate values, and unlike in \gls{ffresda}, every layer solves the
+complete regression problem.
 
-In Chapter~\ref{chap:experiments}, we evaluate the \gls{gl} on its own and
-test whether combining it with C1's residual cascade targets and
-input skip connections, which yields the combined \gls{rgl}, provides
-complementary gains. The layer-indexed notation of this chapter is chosen so
+\Gls{gl} stands on its own as the objective-level hypothesis of C2: that
+replacing the scalar-error rule by this bundled package yields a much stronger
+local regressor. It is evaluated as a package and not component by component.
+Chapter~\ref{chap:experiments} combines it with C1's residual cascade targets
+and input skip connections, which yields the combined \gls{rgl}, specifically to
+test whether the two hypotheses are complementary or redundant, not to improve
+a stepping stone. The layer-indexed notation of this chapter is chosen so
 that the combination changes only the target of a layer, the context, which
-receives the input in addition, and the aggregation, which becomes a sum
-(Section~\ref{sec:exp-rgl}).
+receives the input in addition, and the output rule, which becomes the sum of
+the local predictions (Section~\ref{sec:exp-rgl}).

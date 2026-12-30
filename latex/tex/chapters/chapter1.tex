@@ -105,7 +105,7 @@ understood and evaluated without the other.
         \emph{residual cascade targets}, which transfer the boosting principle
         to the layers of a network, and \emph{input skip connections}, which
         keep information about the input available at every depth. They are
-        applied to the scalar-error baseline and yield the \gls{ffresda}
+        applied to the scalar-error baseline and yield \gls{ffresda}
         (Sections~\ref{sec:alternatives} and~\ref{sec:solution}).
   \item \emph{Contribution~2 (C2): candidate-grid contrastive scoring with
         population coding.} It develops a goodness landscape implementation, an
@@ -123,29 +123,32 @@ understood and evaluated without the other.
         serves as the strongest baseline. The comparison uses twelve tabular
         datasets with fourteen targets and five seeds. It answers four
         questions: whether C1 works alone, whether C2 works alone, whether the
-        two complement each other, and how both compare with backpropagation in
+        two complement each other (a hypothesis that the $2 \times 2$ design can
+        refute), and how both compare with backpropagation in
         error, effective rank, lazy depth and cost, including a budget-aware
         comparison of error with training operations, updates, inference and
         memory. The backpropagation reference uses the same mini-batch size as
         the candidate-scoring variants. The thesis also compares both with the
-        published results of the \gls{ffr} (Chapter~\ref{chap:experiments}).
+        published results of \gls{ffr} (Chapter~\ref{chap:experiments}).
 \end{enumerate}
 
 \paragraph{Main findings.}
 
 C1 alone lowers the mean squared error of the \gls{ff} baseline by about
 $21\,\%$ (geometric mean over $14$ targets, better on $12$), C2 alone by about
-$65\,\%$ (better on $13$), closing about $92\,\%$ of the gap to backpropagation
-on a logarithmic scale against $20\,\%$ for C1. The two do not complement each
-other: adding the \gls{gl} raises its error by about $21\,\%$, mainly on
-datasets with many inputs and nearly deterministic targets, so they act as
-substitutes and do not explain the accuracy of the \gls{rgl}. \gls{gl} has
-$1.10$ times the mean squared error of backpropagation (\gls{rgl}: $1.33$) at
-about $3.2$ times its training operations and an inference about $25$ times more
-expensive than that of the \gls{ffbase}. The effective rank of the \gls{rgl}
-hardly decreases with depth (layer 3 at $94\,\%$ of layer 1) but stays low, and
-neither variant is better than the \gls{ffr} on the shared datasets (published
-numbers, different protocol).
+$70\,\%$ (better on $13$), closing more than the gap to backpropagation on a
+logarithmic scale ($105\,\%$ against $20\,\%$ for C1). The two do not
+complement each other: adding the measures of C1 to \gls{gl} changes its
+error by at most $9\,\%$ (combination: $-4\,\%$), within the margin of the
+evaluation, with improvements and deteriorations of more than the margin on
+different targets, so the remedies act as substitutes and the accuracy of the
+\gls{rgl} is not credited to C1. \gls{gl} has $0.95$ times the mean squared
+error of backpropagation (\gls{rgl}: $0.91$) at about $5.4$ times its training
+operations and an inference about $45$ times more expensive than that of the
+\gls{ffbase}. The effective rank of \gls{rgl} falls less with depth than
+that of the other methods (layer 3 at $84\,\%$ of layer 1) but stays low, and
+the candidate-scoring networks are not better than \gls{ffr} on the shared
+datasets except for Machine Tool Wear (published numbers, different protocol).
 
 \section{Scope and Delimitation}
 \label{sec:scope}
@@ -160,15 +163,17 @@ limitations is in Section~\ref{sec:exp-discussion}.
   \item \emph{No solution of dimensional collapse.} The absolute effective rank
         stays low, and lazy depth is reduced, not eliminated.
   \item \emph{Causality.} The causal evidence for the structural measures rests
-        on \gls{ffbase} against \gls{ffresda}; for the spectral rank, causality
-        is not shown.
-  \item \emph{C2 not decomposed.} Its components (objective, population code,
-        layer normalization, optimizer, update size) change together against
-        \gls{ffbase}, and the output rule differs between the variants with and
-        without residual targets; the \gls{gl} has no layer-wise or spectral
-        analysis.
+        on \gls{ffbase} against \gls{ffresda}, where exactly C1 is added; for
+        the spectral rank, causality is not shown.
+  \item \emph{C2 not decomposed.} C2 is evaluated as a bundled training package:
+        its components (objective, population code, layer normalization,
+        optimizer, update size) change together against \gls{ffbase} and are
+        not ablated individually, in contrast to C1, which is cleanly ablated on
+        \gls{ffbase}. The output rule differs between the variants with and
+        without residual targets, and spectra of \gls{gl} exist only as a
+        figure for one dataset.
   \item \emph{No superiority claim and no coverage.} No claim is made over
-        backpropagation, the \gls{ffr} or other applications of the measures;
+        backpropagation, \gls{ffr} or other applications of the measures;
         biological plausibility, dedicated hardware and wall-clock time are not
         covered.
 \end{itemize}
@@ -282,33 +287,48 @@ This is discussed further in Section~\ref{sec:relevance-ff}.
 
 \subsection{Forward-Only vs. Forward-Forward}
 
-% TODO: rewrite this subsection in scientific language
-The scientific field does not have a strict definition and taxonomy of \gls{ff}.
-According to the original formulation (not definition) in geoffrey Hintons
-paper, training methods using \gls{ff} contain a goodness function that
-maximizes goodness for "positive" values and minimizes them for "negative"
-values, it also is a forward-only network without backpropagation and there is
-contrastive learning involved which justifies the goodness function with
-positive and negative values. Positive values are considered real values and
-negative values as fake values in a classification setting but in terms of
-continuous scalar targets (Section~\ref{sec:classification-regression-problem}),
-most papers use different things for positive and negative values used for the
-contrastive learning part like vectors,
-tuples~\parencite{Trifecta2024}, % TODO: find better examples with sources
-distributions~\parencite{Liu2026} and etc.. Some variants use those alternate
-representations to compare them against each other in contrastive learning. The
-goodness function often also is just a label containing a "normal" fitness
-function instead of the contrastive goodness function. There are also plain
-forward-only networks that are also labeled \gls{ff}. However according to the
-original intention of geoffrey hinton, those definitions would strictly speaking
-fall under forward-only networks.
+The literature has neither a strict definition nor an agreed taxonomy of
+\gls{ff}. In the original formulation of Hinton~\parencite{hinton2022forward}, a
+\gls{ff} network has three properties: a \emph{goodness function} of a layer
+(the sum of squared activities), a \emph{contrast} between \enquote{positive}
+and \enquote{negative} data, for which the goodness is raised and lowered,
+respectively, and \emph{local, forward-only learning}, i.e., every layer is
+updated from its own objective and no error signal is propagated backwards. In
+classification, positive data are real pairs of input and label and negative
+data are pairs with a wrong label. For continuous scalar targets
+(Section~\ref{sec:classification-regression-problem}), no such natural pairs
+exist, and the papers differ in what they use as positive and negative data and
+in how they contrast them: a symmetric pairwise loss over positive and negative
+pairs~\parencite{LeeSong2023}, distributions over discretized target values with
+a contrast between the units of a layer~\parencite{Liu2026}, or simple
+techniques that keep the contrast but make deeper networks
+trainable~\parencite{Trifecta2024}. These variants keep the
+three properties and differ in the data, the loss and the training details. Other
+variants replace the contrast by a layer-wise regression objective, which
+Liu et al.~\parencite{Liu2026} use as the naive baseline FF-MSE, or drop the
+goodness function; they are forward-only and local, but, strictly speaking, no
+longer \gls{ff} in the sense of the original formulation.
 
-% TODO: flesh out the explanation
-This thesis however also describes forward-only training methods as \gls{FF}
-because of overlapping "local learning" subfields: \gls{ff},
-local-error/pred-coding variants, target propagation, and forward-only methods
-all share the same hardware pitch (no backward graph, lower activation memory,
-layer parallelism), so naming conventions blur unless a paper explicitly draws a
-hard taxonomic line. This thesis is therefore also using the same attitude
-towards this. This thesis is still mentioning compatibility with forward-only
-neural networks and strict \gls{ff} networks
+Related local learning approaches, such as direct feedback
+alignment~\parencite{NIPS2016_DFA}, target
+propagation~\parencite{Lee2015_TP}, PEPITA~\parencite{Dellaferrera2022} and
+FOTON~\parencite{Caillon2025}, are distinguished by the signal that a layer
+receives: the first two deliver a quantity defined at the output of the whole
+network to every layer, whereas the last two get by with forward passes
+(Section~\ref{sec:alternatives-backprop}). The approaches nevertheless share
+the motivation to avoid the backward graph, which lowers the memory for
+activations, allows layers to be processed in parallel and is relevant for
+dedicated hardware, so that the names are used with varying strictness unless a
+paper draws a taxonomic line.
+
+This thesis uses the term \gls{ff} for networks with a goodness function and
+local, forward-only updates, and calls the contrast between positive and
+negative data explicitly where it is meant. \gls{ffbase} has a goodness
+function and local updates, but its error-scaled update contains no contrast
+between positive and negative data (Section~\ref{sec:ffbase}); \gls{gl}
+adds the contrast over candidate values (Chapter~\ref{chap:rgl}). The
+analysis of greedy local training in Chapter~\ref{chap:limitations} depends on
+the local structure, not on the contrast, and thereby also applies to forward-only
+methods that are labeled \gls{ff} more broadly. Where a statement requires the
+strict definition, the text says so, and methods without a goodness function
+are called forward-only.

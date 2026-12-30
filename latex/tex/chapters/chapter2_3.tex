@@ -24,7 +24,6 @@ relevant, although they would otherwise lose it through lazy depth.
 
 \paragraph{Relation to boosting and to other variants.}
 
-% TODO: Liu et al explicitly mention the connection to dimensional collapse. 
 Fitting each component of an additive model to the residual of the preceding
 ones is the principle of boosting \parencite{Friedman2001, Buehlmann2007}
 (Section~\ref{sec:boosting-direction}). In contrast to boosting, the components
@@ -35,8 +34,15 @@ purpose; the most recent \gls{ff} approach to regression by Liu et
 al.~\parencite{Liu2026} is one: each layer is divided into bins that output a
 high goodness for a range of target values, and the subsequent layer repeats
 this for finer intervals, so that deeper layers refine the prediction and cannot
-become irrelevant. To the knowledge of the author, the connection to dimensional
-collapse is not drawn there.
+become irrelevant. Liu et al. also draw the connection to collapse: they term
+the failure of a naive per-layer squared-error baseline (FF-MSE) \emph{representation
+collapse under greedy regression}, in which the activations collapse to
+redundant features and the hidden layers regress the target in essentially the
+same way, and they confirm it with the per-layer training losses of this
+baseline~\parencite{Liu2026}. Their remedy acts on the objective of every layer
+(ordinal competitive goodness), not on the targets and inputs, and they do not
+relate the collapse to the spectrum of the representations, as it is done in
+this thesis with the effective rank.
 
 \paragraph{Definition of the residual targets.}
 
@@ -260,12 +266,14 @@ C1 (Chapter~\ref{chap:experiments}).
 
 \paragraph{Position of C1.}
 
-C1 is a complete, minimal mechanism: it needs no negative data, no
+C1 is a complete, minimal structural hypothesis and not a stepping stone to be
+upgraded into a later method: it needs no negative data, no
 candidate values and no change of the objective, and leaves the goodness update
 of \gls{ffbase} untouched. Its limits are visible from its construction: the
 skip connections leave the collapse within a layer untouched, the residual
 targets presuppose that every layer can learn a useful part of the residual, and
 the objective of every layer is still a weak update by a scalar error.
-C2 addresses the last point from the other side
-(Chapter~\ref{chap:rgl}); Chapter~\ref{chap:experiments} tests the two remedies
-separately and in combination.
+C2 attacks the same problem from the other side, at the objective of every
+layer (Chapter~\ref{chap:rgl}); the two are independent hypotheses.
+Chapter~\ref{chap:experiments} tests each on its own baseline and then their
+combination, as a test of whether the two are complementary.

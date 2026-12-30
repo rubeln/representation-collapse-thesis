@@ -98,9 +98,8 @@
 }
 
 
-% TODO: this has to be on its own page apart from "Declaration"
 % Hilfsmittelverzeichnis / Directory of assistive devices
-% Wird auf der Erklaerungsseite (\signaturepage) ausgegeben.
+% Wird auf einer eigenen Seite nach der Erklaerungsseite (\signaturepage) ausgegeben.
 \def\hilfsmittelverzeichnis{%
 	\ifen
 		\vspace{1cm}
@@ -160,10 +159,6 @@
 	%Name des Authors
 	\hsmaautor
 
-	% Hilfsmittelverzeichnis
-	\hilfsmittelverzeichnis
-
-
 	%%Lizenzvermerk oder Sperrvermerk
 	\ifen
 	\vspace*{\fill}
@@ -200,6 +195,11 @@
 			Diese Arbeit darf Dritten, mit Ausnahme der betreuenden Dozenten und befugten Mitglieder des Prüfungsausschusses, ohne ausdrückliche Zustimmung des Unternehmens und des Verfassers nicht zugänglich gemacht werden. Eine Vervielfältigung und Veröffentlichung der Arbeit ohne ausdrückliche Genehmigung -- auch in Auszügen -- ist nicht erlaubt.
 		\fi
 	\fi%
+
+	% Hilfsmittelverzeichnis on its own page, separate from the declaration
+	\clearpage
+	\thispagestyle{empty}
+	\hilfsmittelverzeichnis
 }
 
 

@@ -1,5 +1,8 @@
 method,n,median,geo_mean,n_above_1_5,n_below_1
 FF-Base,14,0.883,0.951,2,9
 FF-RCT,14,1.045,1.063,0,2
-FF-RGL,14,1.155,1.413,4,3
+RGL,14,1.155,1.413,4,3
+RGL-NoSkip,14,1.156,1.353,4,3
+RGL-NoResidual,14,1.156,1.242,3,4
+RGL-Core,14,1.157,1.352,5,3
 Adam-Base,14,2.158,2.214,8,2

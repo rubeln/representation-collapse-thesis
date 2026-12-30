@@ -1,8 +1,8 @@
 \chapter{Additional Plots and Tables}
 \label{AnhangB}
 
-This appendix collects plots and tables that support the analysis in the main
-text. They are not needed to follow the argument itself. Unless a caption
+This appendix collects plots, tables and protocol details that support the
+analysis in the main text. They are not needed to follow the argument itself. Unless a caption
 states otherwise, the values are those of the networks of the first seed.
 Ratios of the effective rank are formed per dataset, and the medians over the
 datasets are given; they therefore differ from the ratios of the median ranks of
@@ -43,78 +43,82 @@ improvement of the second method. The main text
     Question         & Step                       & Geo.\ mean & Median & Lower & $\gamma$ \\
     \midrule
     C1   & FF-Base $\to$ FF-RCT       &    0.79    &  0.80  & 12/14 &          \\
-    C2   & FF-Base $\to$ RGL-Core     &    0.35    &  0.35  & 13/14 &          \\
-                     & FF-RCT $\to$ RGL-Core      &    0.44    &  0.51  & 13/14 &          \\
+    C2   & FF-Base $\to$ RGL-Core     &    0.30    &  0.28  & 13/14 &          \\
+                     & FF-RCT $\to$ RGL-Core      &    0.38    &  0.35  & 11/14 &          \\
     \midrule
-    Adding C1 to C2    & RGL-Core $\to$ RGL-NoRes   &    1.00    &  0.97  & 11/14 &          \\ % + skip
-                     & RGL-Core $\to$ RGL-NoSkip  &    1.19    &  1.03  & 4/14  &          \\ % + residual
-                     & RGL-Core $\to$ RGL         &    1.21    &  1.05  & 5/14  &          \\ % + both
-                     & FF-RCT $\to$ RGL           &    0.53    &  0.66  & 11/14 &          \\
-                     & FF-Base $\to$ RGL          &    0.42    &  0.39  & 11/14 &          \\
+    Adding C1 to C2    & RGL-Core $\to$ RGL-NoRes   &    1.09    &  0.97  & 9/14  &          \\ % + skip
+                     & RGL-Core $\to$ RGL-NoSkip  &    1.00    &  0.97  & 10/14 &          \\ % + residual
+                     & RGL-Core $\to$ RGL         &    0.96    &  0.94  & 11/14 &          \\ % + both
+                     & FF-RCT $\to$ RGL           &    0.36    &  0.29  & 12/14 &          \\
+                     & FF-Base $\to$ RGL          &    0.29    &  0.26  & 13/14 &          \\
     \midrule
-    Removal from RGL & RGL $\to$ RGL-NoRes        &    0.82    &  0.91  & 11/14 &          \\
-                     & RGL $\to$ RGL-NoSkip       &    0.98    &  0.99  & 8/14  &          \\
-                     & RGL $\to$ RGL-Core         &    0.82    &  0.95  & 9/14  &          \\
+    Removal from RGL & RGL $\to$ RGL-NoRes        &    1.14    &  1.01  & 6/14  &          \\
+                     & RGL $\to$ RGL-NoSkip       &    1.04    &  1.02  & 3/14  &          \\
+                     & RGL $\to$ RGL-Core         &    1.05    &  1.07  & 3/14  &          \\
     \midrule
     Reference        & Adam-Base $\to$ FF-Base    &    3.16    &  3.85  & 2/14  & $0\,\%$  \\
                      & Adam-Base $\to$ FF-RCT     &    2.50    &  2.85  & 2/14  & $20\,\%$ \\
-                     & Adam-Base $\to$ RGL-Core   &    1.10    &  1.06  & 5/14  & $92\,\%$ \\
-                     & Adam-Base $\to$ RGL-NoRes  &    1.10    &  1.00  & 7/14  & $92\,\%$ \\
-                     & Adam-Base $\to$ RGL-NoSkip &    1.31    &  1.08  & 5/14  & $77\,\%$ \\
-                     & Adam-Base $\to$ RGL        &    1.33    &  1.13  & 4/14  & $75\,\%$ \\
+                     & Adam-Base $\to$ RGL-Core   &    0.95    &  0.98  & 9/14  & $105\,\%$ \\
+                     & Adam-Base $\to$ RGL-NoRes  &    1.03    &  0.95  & 9/14  & $97\,\%$ \\
+                     & Adam-Base $\to$ RGL-NoSkip &    0.95    &  0.95  & 10/14 & $105\,\%$ \\
+                     & Adam-Base $\to$ RGL        &    0.91    &  0.93  & 10/14 & $108\,\%$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 The first block contains the steps from the baseline. C1 lowers the
 $\mathrm{MSE}$ of \gls{ffbase} to $0.79$ of its value (lower on $12$ of $14$
-targets), and C2 to $0.35$ ($13$ of $14$); relative to \gls{ffresda}, the
-\gls{rglcore} reaches $0.44$. The second block adds the measures of C1 to the
-\gls{rglcore}. The input skip connections leave the geometric mean unchanged
-($1.00$; lower on $11$ of $14$ targets), whereas the residual cascade targets
-($1.19$) and both measures ($1.21$) raise it. For these two steps, the
-geometric mean lies clearly above the median ($1.03$ and $1.05$) and the
-$\mathrm{MSE}$ is lower on only $4$ and $5$ targets: the increase is
-concentrated on a few targets, Machine Tool Wear and the two UJIIndoorLoc
-targets (Section~\ref{sec:exp-performance}). The two rows from \gls{ffresda}
-and \gls{ffbase} to the \gls{rgl} show that the combination is nevertheless far
-better than either scalar-error method ($0.53$ and $0.42$).
+targets), and C2 to $0.30$ ($13$ of $14$); relative to \gls{ffresda}, the
+\gls{rglcore} reaches $0.38$. The second block adds the measures of C1 to the
+\gls{rglcore}. The input skip connections change the geometric mean by $1.09$
+(lower on $9$ of $14$ targets), the residual cascade targets leave it unchanged
+($1.00$; $10$ of $14$), and both measures lower it to $0.96$ ($11$ of $14$).
+All three are inside the margin of Section~\ref{sec:exp-protocol}, and the
+medians ($0.97$, $0.97$ and $0.94$) are close to the geometric means; the
+changes are concentrated on a few targets, in both directions
+(Section~\ref{sec:exp-performance}). The two rows from \gls{ffresda}
+and \gls{ffbase} to \gls{rgl} show that the combination is far
+better than either scalar-error method ($0.36$ and $0.29$), as \gls{rglcore}
+is ($0.38$ and $0.30$).
 
 The block ``Removal from RGL'' reads the same steps in the opposite direction;
-a ratio below one means that removing the measure lowers the error. This is the
-case for all three removals. Without the residual cascade targets
-(\gls{rglnores}) and without both measures (\gls{rglcore}), the geometric mean of
-the $\mathrm{MSE}$ is $0.82$ of that of the \gls{rgl}, and without the skip
-connections (\gls{rglnoskip}), it is $0.98$ of it. No removal raises the
-error in the geometric mean; the median ratios ($0.91$, $0.99$, $0.95$) are
-closer to one, and the number of targets with a lower $\mathrm{MSE}$ ($11$, $8$
-and $9$ of $14$) shows that the gain is not uniform.
+a ratio below one means that removing the measure lowers the error. This is not
+the case for any of the three removals: without the residual cascade targets
+(\gls{rglnores}), the geometric mean of the $\mathrm{MSE}$ is $1.14$ of that of
+\gls{rgl}, without the skip connections (\gls{rglnoskip}) $1.04$, and
+without both (\gls{rglcore}) $1.05$; the medians ($1.01$, $1.02$, $1.07$) are
+closer to one, and \gls{rgl} has the lower $\mathrm{MSE}$ on $8$, $11$ and
+$11$ of $14$ targets, respectively. The gain of the combination is thus small
+and not uniform.
 
 The last block places the methods relative to \gls{adambase}. The
 $\mathrm{MSE}$ of \gls{ffbase} is $3.16$ times that of \gls{adambase} and that of
-\gls{ffresda} $2.50$ times. The four candidate-scoring methods come within a
-factor of $1.1$ to $1.3$ ($1.10$ for the \gls{rglcore} and \gls{rglnores},
-$1.31$ for \gls{rglnoskip}, $1.33$ for the \gls{rgl}) and close $92\,\%$,
-$92\,\%$, $77\,\%$ and $75\,\%$ of the gap between \gls{ffbase} and
-\gls{adambase}. None of them is better than \gls{adambase} on more than $7$ of the
-$14$ targets.
+\gls{ffresda} $2.50$ times. The four candidate-scoring methods are at $0.91$ to
+$1.03$ times (\gls{rglcore} $0.95$, \gls{rglnores} $1.03$, \gls{rglnoskip}
+$0.95$, \gls{rgl} $0.91$) and close $97\,\%$ to $108\,\%$ of the gap between
+\gls{ffbase} and \gls{adambase}; a share above $100\,\%$ means that the method
+has a lower geometric mean than \gls{adambase}. None of them is better than
+\gls{adambase} on more than $10$ of the $14$ targets.
 
 \section{Effective Rank after Training}
 \label{app:effective-rank}
 
 Table~\ref{tab:exp-spectrum} gives the median over the $14$ datasets of the
-effective rank of each hidden layer after training and at the seeded
-initialization, and the ratio of layer 3 to layer 1; the trained values are those
-of Figure~\ref{fig:exp-depth-collapse}\,(a). The effective rank of a dataset is
-the mean over the available seeds, for the \gls{rgl} the value of the first seed.
+effective rank of each hidden layer after training, for \gls{adambase},
+\gls{ffbase} and \gls{ffresda} also at the seeded initialization, and the ratio
+of layer 3 to layer 1; the trained values are those of
+Figure~\ref{fig:exp-depth-collapse}\,(a). The effective rank of a dataset is
+the mean over the available seeds, for the four candidate-scoring variants the
+value of the first seed, for which no value at initialization is available.
 
 \begin{table}[htbp]
   \centering
   \caption{
     Median effective rank of the hidden layers $L_1$ to $L_3$ (widths $64$,
-    $32$, $16$) over the $14$ datasets, after training and at the seeded
-    initialization (untrained), and the ratio of layer 3 to layer 1. Mean over
-    the available seeds per dataset, for the \acrshort{rgl} the first seed.
+    $32$, $16$) over the $14$ datasets, after training and, where available, at
+    the seeded initialization (untrained), and the ratio of layer 3 to layer 1.
+    Mean over the available seeds per dataset, for the candidate-scoring
+    variants the first seed.
   }
   \label{tab:exp-spectrum}
   \footnotesize
@@ -127,45 +131,51 @@ the mean over the available seeds, for the \gls{rgl} the value of the first seed
     \acrshort{adambase} & 12.07 & 8.76  & 5.31  &   0.44 \\
     \acrshort{ffbase}   & 7.97  & 3.52  & 2.23  &   0.28 \\
     \acrshort{ffresda}  & 11.73 & 8.95  & 6.55  &   0.56 \\
-    \acrshort{rgl}      & 10.10 & 12.31 & 9.46  &   0.94 \\
+    \acrshort{rgl}      & 9.31  & 9.31  & 7.81  &   0.84 \\
+    \acrshort{rglcore}  & 9.31  & 8.95  & 6.51  &   0.70 \\
+    \acrshort{rglnores} & 9.31  & 9.86  & 7.09  &   0.76 \\
+    \acrshort{rglnoskip}& 9.31  & 7.94  & 7.04  &   0.76 \\
     \midrule
     \multicolumn{5}{@{}l}{Untrained (same initialization)}  \\
-    \acrshort{adambase} & 12.66 & 10.37 & 6.23  &   0.49 \\
-    \acrshort{ffbase}   & 13.26 & 10.18 & 5.28  &   0.40 \\
+    \acrshort{adambase} & 12.78 & 10.55 & 6.41  &   0.50 \\
+    \acrshort{ffbase}   & 13.44 & 10.34 & 5.16  &   0.38 \\
     \acrshort{ffresda}  & 13.46 & 10.41 & 6.82  &   0.51 \\
-    \acrshort{rgl}      & 14.58 & 15.01 & 9.91  &   0.68 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Training lowers the effective rank of layer 1 for all four methods, e.g., from
-$14.6$ to $10.1$ for the \gls{rgl}. In the deeper layers, the methods differ. The
-effective rank of \gls{ffbase} falls with depth after training clearly more than
-at initialization ($L_3/L_1 = 0.28$ against $0.40$), and that of
-\gls{adambase} somewhat more ($0.44$ against $0.49$), whereas the ratio of
-\gls{ffresda} is level with its initial value ($0.56$ against $0.51$). The
-\gls{rgl} is the only method whose layers 2 and 3 keep an effective rank near
-that of layer 1 ($12.3$ and $9.5$ against $10.1$; $L_3/L_1 = 0.94$ against
-$0.68$ at initialization). The values are medians of the effective rank, not the
-medians of per-dataset ratios of Table~\ref{tab:spectrum-collapse}, and are
-therefore not equal to the medians given there. The spectra of the
-\gls{rglcore} and of the two single-component variants were not computed and
-are therefore not part of the table.
+Training lowers the effective rank of layer 1 for the three methods with a value
+at initialization, e.g., from $13.4$ to $8.0$ for \gls{ffbase}. In the deeper
+layers, the methods differ. The effective rank of \gls{ffbase} falls with depth
+after training clearly more than at initialization ($L_3/L_1 = 0.28$ against
+$0.38$), and that of \gls{adambase} somewhat more ($0.44$ against $0.50$),
+whereas the ratio of \gls{ffresda} is level with its initial value ($0.56$
+against $0.51$). The candidate-scoring variants keep the effective rank of the
+deeper layers closest to that of layer 1, \gls{rgl} most ($9.3$ and $7.8$
+against $9.3$; $L_3/L_1 = 0.84$), followed by \gls{rglnores} and
+\gls{rglnoskip} ($0.76$) and \gls{rglcore} ($0.70$). Layer 1 has the same
+median rank in all four variants and a lower one than \gls{ffresda}, which
+contributes to the higher ratio. The values are medians of
+the effective rank, not the medians of per-dataset ratios of
+Table~\ref{tab:spectrum-collapse}, and are therefore not equal to the medians
+given there. Table~\ref{tab:spectrum-collapse} does not cover the
+candidate-scoring variants, since no value at initialization is available for
+them.
 
 Table~\ref{tab:spectrum-collapse} compares the effective rank of each hidden
-layer after training with its value at initialization for $14$ datasets and the four methods. Values
+layer after training with its value at initialization for $14$ datasets and the
+three methods for which the initial value is available. Values
 below one indicate a collapse of the effectively used directions.
 
-In the deeper layers, the collapse is confirmed for \gls{ffbase}. In $L_2$, the ratio is below one on $14$ of the $14$
-datasets (median $0.48$), and in $L_3$ on $13$ datasets (median $0.51$). In
-$L_1$, the reduction is weaker: the ratio is below one on $12$
-datasets (median $0.87$). This agrees with the expectation in
+In the deeper layers, the collapse is confirmed for \gls{ffbase}. In $L_2$, the ratio is below one on $13$ of the $14$
+datasets (median $0.44$), and in $L_3$ on $13$ datasets (median $0.49$). In
+$L_1$, the reduction is weaker: the ratio is below one on $11$
+datasets (median $0.93$). This agrees with the expectation in
 Section~\ref{sec:relevance-ff} that the collapse is weak in the first layer and
 grows with depth. For the network trained with backpropagation, the ratio is
-below one on $8$, $8$ and $11$ datasets (medians $0.95$, $0.68$ and $0.53$), for \gls{ffresda} on $10$, $12$ and $11$
-datasets (medians $0.92$, $0.79$ and $0.87$), and for the \gls{rgl} on $11$, $8$ and $5$ datasets (medians $0.76$, $0.87$ and $1.07$):
-the ratio of the \gls{rgl} does not fall with depth. Individual values fluctuate
-strongly, e.g., $0.03$ for \gls{adambase} on UJIIndoorLoc (longitude) in $L_1$ and $2.07$ on Wine Quality in $L_2$, so the medians describe the trend.
+below one on $7$, $8$ and $8$ datasets (medians $1.00$, $0.98$ and $0.86$), and for \gls{ffresda} on $8$, $12$ and $8$
+datasets (medians $0.95$, $0.80$ and $0.90$). Individual values fluctuate
+strongly, e.g., $0.06$ for \gls{ffbase} on UJIIndoorLoc (longitude) in $L_1$ and $2.36$ for \gls{adambase} on California Housing in $L_3$, so the medians describe the trend.
 
 \begin{table}[htbp]
     \centering
@@ -178,83 +188,164 @@ strongly, e.g., $0.03$ for \gls{adambase} on UJIIndoorLoc (longitude) in $L_1$ a
     \label{tab:spectrum-collapse}
     \footnotesize
     \setlength{\tabcolsep}{3pt}
-    \begin{tabular}{lcccccccccccc}
+    \begin{tabular}{lccccccccc}
         \toprule
-        & \multicolumn{3}{c}{Adam-Base} & \multicolumn{3}{c}{\acrshort{ffbase}} & \multicolumn{3}{c}{\acrshort{ffresda}} & \multicolumn{3}{c}{\acrshort{rgl}} \\
-        \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13}
-        Dataset & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ \\
+        & \multicolumn{3}{c}{Adam-Base} & \multicolumn{3}{c}{\acrshort{ffbase}} & \multicolumn{3}{c}{\acrshort{ffresda}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+        Dataset & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ & $L_1$ & $L_2$ & $L_3$ \\
         \midrule
-        California Housing          & 0.38 & 1.89 & 1.13 & 0.54 & 0.50 & 0.44 & 1.24 & 0.90 & 0.87 & 0.77 & 1.25 & 1.14 \\
-        Diabetes                    & 1.29 & 1.25 & 1.32 & 0.93 & 0.32 & 0.36 & 1.06 & 0.87 & 0.87 & 0.84 & 0.83 & 0.95 \\
-        Energy Efficiency (heating) & 0.92 & 0.39 & 0.42 & 0.92 & 0.33 & 0.37 & 0.63 & 0.37 & 0.90 & 0.66 & 0.86 & 1.39 \\
-        Energy Efficiency (cooling) & 1.11 & 0.75 & 0.60 & 1.08 & 0.60 & 0.92 & 0.93 & 0.68 & 1.17 & 0.77 & 0.87 & 1.36 \\
-        Superconductivity           & 0.52 & 0.20 & 0.22 & 0.16 & 0.23 & 0.26 & 0.46 & 0.24 & 0.34 & 1.11 & 1.29 & 0.80 \\
-        Concrete                    & 1.05 & 1.13 & 0.79 & 0.88 & 0.55 & 0.98 & 0.96 & 0.75 & 0.86 & 0.95 & 1.01 & 1.13 \\
-        Airfoil                     & 0.98 & 1.09 & 0.82 & 0.88 & 0.28 & 0.27 & 0.86 & 0.48 & 0.67 & 1.02 & 1.12 & 1.08 \\
-        Wine Quality                & 1.31 & 2.07 & 1.85 & 0.83 & 0.56 & 0.59 & 0.90 & 0.83 & 0.98 & 0.53 & 0.75 & 1.14 \\
-        Bike Sharing                & 0.64 & 0.28 & 0.47 & 0.86 & 0.95 & 0.99 & 1.12 & 1.20 & 1.25 & 0.55 & 0.57 & 0.61 \\
-        Auto MPG                    & 1.37 & 1.75 & 0.94 & 0.98 & 0.50 & 0.71 & 0.97 & 0.66 & 0.80 & 0.74 & 0.81 & 1.05 \\
-        Appliances Energy           & 1.55 & 0.62 & 0.40 & 1.63 & 0.88 & 1.17 & 1.74 & 1.17 & 1.18 & 1.11 & 1.37 & 1.16 \\
-        Machine Tool Wear           & 0.54 & 0.24 & 0.24 & 0.51 & 0.46 & 0.59 & 0.78 & 0.74 & 0.75 & 0.46 & 1.13 & 1.06 \\
-        UJIIndoorLoc (longitude)    & 0.03 & 0.08 & 0.13 & 0.06 & 0.13 & 0.32 & 0.91 & 0.83 & 0.92 & 0.62 & 0.53 & 0.71 \\
-        UJIIndoorLoc (latitude)     & 0.04 & 0.17 & 0.21 & 0.10 & 0.14 & 0.32 & 0.83 & 0.83 & 0.87 & 0.66 & 0.68 & 0.56 \\
+        California Housing          & 1.07 & 1.90 & 2.36 & 0.58 & 0.38 & 0.40 & 1.23 & 0.96 & 0.92 \\
+        Diabetes                    & 1.00 & 0.99 & 1.22 & 0.95 & 0.34 & 0.33 & 1.05 & 0.97 & 1.08 \\
+        Energy Efficiency (heating) & 0.95 & 0.83 & 0.77 & 0.93 & 0.39 & 0.32 & 0.67 & 0.41 & 0.74 \\
+        Energy Efficiency (cooling) & 0.99 & 0.91 & 0.79 & 1.04 & 0.67 & 0.72 & 0.99 & 0.74 & 1.03 \\
+        Superconductivity           & 0.73 & 0.97 & 0.78 & 0.15 & 0.18 & 0.24 & 0.48 & 0.22 & 0.39 \\
+        Concrete                    & 1.04 & 1.04 & 1.06 & 0.93 & 0.60 & 0.63 & 0.91 & 0.73 & 0.89 \\
+        Airfoil                     & 1.04 & 1.15 & 0.93 & 0.93 & 0.31 & 0.31 & 0.86 & 0.51 & 0.55 \\
+        Wine Quality                & 1.09 & 1.21 & 1.27 & 0.78 & 0.49 & 0.64 & 1.11 & 0.89 & 1.07 \\
+        Bike Sharing                & 0.89 & 0.52 & 0.68 & 0.95 & 0.87 & 0.90 & 1.20 & 1.26 & 1.28 \\
+        Auto MPG                    & 1.03 & 1.23 & 1.03 & 1.02 & 0.48 & 0.56 & 1.07 & 0.95 & 1.07 \\
+        Appliances Energy           & 1.49 & 1.49 & 1.05 & 1.65 & 1.07 & 1.16 & 1.72 & 1.25 & 1.13 \\
+        Machine Tool Wear           & 0.84 & 0.75 & 0.79 & 0.54 & 0.55 & 0.73 & 0.80 & 0.69 & 0.82 \\
+        UJIIndoorLoc (longitude)    & 0.33 & 0.25 & 0.28 & 0.06 & 0.14 & 0.42 & 0.90 & 0.82 & 0.86 \\
+        UJIIndoorLoc (latitude)     & 0.45 & 0.30 & 0.29 & 0.09 & 0.14 & 0.40 & 0.82 & 0.77 & 0.81 \\
         \midrule
-        Median                      & 0.95 & 0.68 & 0.53 & 0.87 & 0.48 & 0.51 & 0.92 & 0.79 & 0.87 & 0.76 & 0.87 & 1.07 \\
+        Median                      & 1.00 & 0.98 & 0.86 & 0.93 & 0.44 & 0.49 & 0.95 & 0.80 & 0.90 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-\section{Effective Rank before and after Normalization}
-\label{app:effective-rank-norm}
+The covariance spectra of Concrete, on which \gls{rgl} lowers the error
+clearly, are shown in Figures~\ref{fig:exp-spectrum}
+and~\ref{fig:exp-spectrum-variants}. They stem from single networks (see the
+captions). Section~\ref{sec:exp-depth} discusses them.
 
-Table~\ref{tab:spectrum-norm} compares the effective rank of the representation
-that a layer of the combined \gls{rgl} (Sections~\ref{sec:rgl-hand-over} and~\ref{sec:exp-rgl}) hands to its successor before and
-after the layer normalization of Equation~\eqref{eq:rgl-hand-over}, i.e., of
-$\operatorname{ReLU}(\mathbf{z}^{(l)}_{\mathrm{ctx}})$ and of
-$\mathbf{h}^{(l)}$. The effective rank is that of Appendix~\ref{app:erank}, as in
-Table~\ref{tab:spectrum-collapse}, and the representations are evaluated on the
-fit set of the networks of the first seed.
+\begin{figure}[p]
+  \thisfloatpagestyle{empty}
+  \centering
+  \includegraphics[width=\textwidth,height=0.22\textheight,keepaspectratio]{img/spectrum/ff_base_Concrete_Compressive_Strength.pdf}
 
-The normalization is not neutral with respect to the spectrum. It raises the
-effective rank on $10$ of $14$ datasets in $L_1$ and on $13$ in $L_2$ and
-$L_3$, with median changes of $0.9$, $1.3$ and $0.5$ and a maximum of $11.5$
-(UJIIndoorLoc latitude in $L_2$). The change is small compared with the widths of
-the layers ($64$, $32$ and $16$ units), so that the effective rank remains low after the
-normalization. Relative to the initialization, the median ratio of the effective
-rank after training to that at initialization is $0.76$, $0.87$ and $1.07$ after
-the normalization and $0.76$, $0.87$ and $1.03$ before it. As for the
-networks of Table~\ref{tab:spectrum-collapse}, the ratio of the \gls{rgl} is below one
-in $L_1$ on $11$ of $14$ datasets ($12$ before the normalization).
+  \includegraphics[width=\textwidth,height=0.22\textheight,keepaspectratio]{img/spectrum/ff_rct_Concrete_Compressive_Strength.pdf}
 
-% TODO: caption contradicts the text where this table is mentioned
-\begin{table}[htbp]
-    \centering
-    \caption{Effective rank of the representation that a layer of the \acrshort{rgl} hands to
-        the next layer, before \acrshort{relu} and after layer normalization, for the
-        hidden layers $L_1$--$L_3$ with $64$, $32$ and $16$ units after training.}
-    \label{tab:spectrum-norm}
-    \begin{tabular}{lcccccc}
-        \toprule
-        & \multicolumn{2}{c}{$L_1$} & \multicolumn{2}{c}{$L_2$} & \multicolumn{2}{c}{$L_3$} \\
-        \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
-        Dataset & \acrshort{relu} & LN & \acrshort{relu} & LN & \acrshort{relu} & LN \\
-        \midrule
-        California Housing          & 7.6 & 6.5 & 10.1 & 13.4 & 8.8 & 9.7 \\
-        Diabetes                    & 10.8 & 12.1 & 11.6 & 12.2 & 10.3 & 10.8 \\
-        Energy Efficiency (heating) & 6.0 & 5.8 & 7.0 & 8.4 & 8.0 & 8.8 \\
-        Energy Efficiency (cooling) & 6.8 & 6.7 & 7.5 & 8.5 & 8.3 & 8.6 \\
-        Superconductivity           & 13.9 & 18.0 & 16.2 & 19.8 & 8.1 & 8.4 \\
-        Concrete                    & 10.4 & 11.1 & 12.1 & 12.4 & 9.9 & 10.5 \\
-        Airfoil                     & 6.9 & 7.7 & 9.3 & 10.3 & 9.0 & 9.3 \\
-        Wine Quality                & 7.1 & 7.9 & 10.4 & 11.6 & 11.4 & 11.0 \\
-        Bike Sharing                & 6.9 & 9.6 & 7.5 & 10.0 & 5.2 & 6.3 \\
-        Auto MPG                    & 4.2 & 5.3 & 7.3 & 7.1 & 6.4 & 6.6 \\
-        Appliances Energy           & 17.7 & 19.6 & 18.1 & 20.9 & 9.7 & 11.8 \\
-        Machine Tool Wear           & 10.8 & 13.5 & 23.6 & 24.2 & 10.9 & 11.1 \\
-        UJIIndoorLoc (longitude)    & 24.5 & 27.2 & 9.6 & 13.2 & 5.2 & 9.7 \\
-        UJIIndoorLoc (latitude)     & 29.4 & 29.2 & 5.4 & 17.0 & 3.1 & 7.6 \\
-        \midrule
-        Median                      & 9.0 & 10.3 & 9.9 & 12.3 & 8.6 & 9.5 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
+  \includegraphics[width=\textwidth,height=0.22\textheight,keepaspectratio]{img/spectrum/ff_rgl_Concrete_Compressive_Strength.pdf}
+
+  \includegraphics[width=\textwidth,height=0.22\textheight,keepaspectratio]{img/spectrum/adam_basic_Concrete_Compressive_Strength.pdf}
+  \caption{
+    Normalized covariance spectrum (a) and cumulative explained variance (b) of
+    the three hidden layers on Concrete. From top to bottom:
+    \acrshort{ffbase}, \acrshort{ffresda}, \acrshort{rgl} and
+    \acrshort{adambase}. Networks of the first seed ($42$) for \acrshort{ffresda}
+    and \acrshort{rgl} and of the second available seed ($43$) for
+    \acrshort{ffbase} and \acrshort{adambase}. Dotted: the untrained network with
+    the same initialization (not drawn for the \acrshort{rgl}). The panel titles
+    of \acrshort{ffbase} and \acrshort{adambase} may show their former names
+    Forward-Once and Adam.
+  }
+  \label{fig:exp-spectrum}
+\end{figure}
+
+\begin{figure}[p]
+  \thisfloatpagestyle{empty}
+  \centering
+  \includegraphics[width=\textwidth,height=0.26\textheight,keepaspectratio]{img/spectrum/ff_rgl-core_Concrete_Compressive_Strength.pdf}
+
+  \includegraphics[width=\textwidth,height=0.26\textheight,keepaspectratio]{img/spectrum/ff_rgl-nores_Concrete_Compressive_Strength.pdf}
+
+  \includegraphics[width=\textwidth,height=0.26\textheight,keepaspectratio]{img/spectrum/ff_rgl-noskip_Concrete_Compressive_Strength.pdf}
+  \caption{
+    Normalized covariance spectrum (a) and cumulative explained variance (b) of
+    the three hidden layers on Concrete for the single-component variants. From
+    top to bottom: \acrshort{rglcore}, \acrshort{rglnores} and
+    \acrshort{rglnoskip}. The untrained network is not drawn. The panel titles
+    may show the names RGL-NoResidual and RGL-NoSkip.
+  }
+  \label{fig:exp-spectrum-variants}
+\end{figure}
+
+\section{Protocol Details for the FFR Comparison}
+\label{app:ffr-protocol}
+
+This section collects the dataset-specific observations behind
+Section~\ref{sec:exp-ffr-reasons}. The explanations are hypotheses; the
+published numbers do not allow separating them, and the thesis contains no
+experiment for any of them.
+
+\paragraph{Appliances Energy: nothing to explain.}
+
+The target is heavy-tailed: the $5\,\%$ of the samples with the largest
+deviation carry $71\,\%$ of the total squared deviation (own computation), so
+the \gls{rmse}, which weights large errors heavily~\parencite{Chai2014}, depends
+on which spikes fall into the test split, and the ranking depends on the error
+measure~\parencite{Chai2014}: \gls{ffr} has a lower \gls{rmse} than BP-UR
+($76.8$ against $78.5$) but a higher mean absolute error ($41.4$ against
+$37.4$), and the mean absolute errors of \gls{rglcore} ($38.5$\,Wh) and the
+\gls{rgl} ($39.5$\,Wh) are on par with that of \gls{ffr}. No network of either
+study approaches the gradient boosting of Candanedo et al. with time features
+($66.65$\,Wh, \gls{nrmse} $0.65$)~\parencite{Candanedo2017, Candanedo2017Code},
+in line with tree-based models being hard to beat on medium-sized tabular
+data~\parencite{Grinsztajn2022}; the networks here do not receive the date, and
+the time of the day alone lowers the \gls{nrmse} of the training mean by only
+$7$ to $8\,\%$ (own computation).
+
+\paragraph{Machine Tool Wear: a random split of dependent samples.}
+
+The data consist of $2054$ one-second segments of $13$ tools
+\parencite{DeBarrena2023, Liu2026}, with $88$ to $274$ segments per tool and a
+tool-specific course of the wear. A random split places neighboring segments of
+the same tool, with similar sensor statistics and nearly the same wear, into
+training and test set, so the test error mainly measures interpolation between
+near-duplicates and not generalization to unseen tools, a known kind of leakage
+for grouped data~\parencite{Roberts2017, Kapoor2023}. High fit capacity is
+rewarded and regularization penalized in this regime. Three observations are
+consistent with this reading. (i) \gls{adambase}, without regularization,
+reaches an \gls{nrmse} of $0.134$, close to \gls{ffr} ($0.118$) and BP-UR
+($0.107$); \gls{rglcore} ($0.097$) and \gls{rgl} ($0.106$) are as good
+or better, so the data are accessible to every network of this thesis that is
+not a scalar-error network (\gls{ffbase}: $0.297$, \gls{ffresda}: $0.220$).
+(ii) \gls{ffr} uses a network with $8$ times the weights of the three \gls{rgl}
+layers and about $25\,000$ updates per layer against about $10\,400$, and Liu et
+al. increase the epochs to $1000$ ``to compensate for its limited data
+size''~\parencite{Liu2026}, which is a larger budget than that of the networks
+of this thesis, with which \gls{rglcore} nevertheless reaches the same error
+level. (iii) The soft ordinal labels are the most important component of the
+\gls{ffr}: with one-hot labels, its \gls{rmse} rises from $13.5$ to
+$31.4$\,$\mu$m (Table~3 of the paper~\parencite{Liu2026}). \Gls{rglcore} and
+\gls{rgl} use the same kind of soft target (Section~\ref{sec:rgl-negatives}),
+which is consistent with their error of $11.1$ and $12.2$\,$\mu$m, but the soft
+target is not ablated in this thesis, so its contribution to the result of the
+\gls{rglcore} is not isolated. The residual cascade of \gls{rgl} does not
+reduce the error here (\gls{rglnoskip}: $12.4$\,$\mu$m, \gls{rgl}: $12.2$\,$\mu$m
+against $11.1$\,$\mu$m for \gls{rglcore}), which is within the margin. To
+decide between capacity, budget and regularization, \gls{rgl} would have to
+be trained with the budget and width of \gls{ffr}, and both evaluated with a
+split by tool.
+
+\paragraph{UJIIndoorLoc: lookup of known positions.}
+
+The $19\,937$ training samples stem from $933$ distinct positions, and in a
+random $80/20$ split of the training file, at least $99.9\,\%$ of the test
+samples share their position with a training sample (own computation; $95\,\%$
+for the training and validation file together, which is the data of the
+\gls{ffr}). Its task is thus largely the recognition of known places from a
+fingerprint in which $96.5\,\%$ of the $520$ entries are the value
+$100$~\parencite{TorresSospedra2014, Dua2019}. The fixed test set of this thesis
+is a different and harder task: only $36$ of its $1111$ samples coincide with a
+training position, the median distance to the nearest one is $0.9$\,m, and the
+file comes from other sessions \parencite{TorresSospedra2014}. The error here
+measures generalization to unseen positions and sessions, which alone can
+explain a higher error than that of \gls{ffr} without any difference between the
+methods; \gls{adambase} ($12.8$ times its $\mathrm{MSE}$), \gls{rglcore} ($12$)
+and \gls{rgl} ($12$) are alike and all far from it. The mapping
+from fingerprint to position is discontinuous (the longitudes of the three
+buildings have a standard deviation of $123$\,m on a range of $391$\,m), and a
+distribution over discretized values can represent it sharply, whereas a scalar
+trained with the squared error is pushed towards the conditional mean of the
+alternatives~\parencite[Sections~1.5.5 and~5.6]{Bishop2006}, one possible reason
+why classification-like formulations train better than direct
+regression~\parencite{Stewart2023, Imani2018, Rothe2016}; the near-equal errors
+of the squared-error network \gls{adambase} and the candidate-scoring networks
+on this test set do not show such an advantage. Further contributions
+are about $19\,\%$ more training samples for \gls{rgl}, a first layer with
+$256$ instead of $64$ units for $520$ sparse inputs, one network for both
+coordinates~\parencite{Caruana1997}, the unknown treatment of the value $100$,
+and the rounding and unknown unit of the published value
+(Section~\ref{sec:exp-ffr-comparability}).

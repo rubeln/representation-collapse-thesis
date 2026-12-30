@@ -51,7 +51,7 @@ common if only few samples are affected~\parencite[Section~9.6]{Hastie2009}.
 \subsection{Candidate Range and Grid}
 \label{sec:rgl-range}
 
-In the \gls{gl}, the label of \gls{ff} classification is replaced by a
+In \gls{gl}, the label of \gls{ff} classification is replaced by a
 \emph{candidate value} $v$, a hypothetical target value, and the layer answers
 the question ``if the answer were $v$, does this look right for this input?''.
 At inference, the goodness is evaluated for all candidates to obtain the
@@ -226,7 +226,7 @@ prediction of a layer is the mean of the candidates
 
 Section~\ref{sec:classification-regression-problem} named three drawbacks of
 casting regression as classification with bins~\parencite{Torgo1997}. The grid
-of the \gls{gl} mitigates the first two: the prediction is a mean over the grid
+of \gls{gl} mitigates the first two: the prediction is a mean over the grid
 rather than a selected bin and can take any value within the range
 (Section~\ref{sec:rgl-readout}), and the ordinal structure is encoded twice:
 neighboring candidates receive similar codes (Section~\ref{sec:rgl-bump}) and
@@ -235,9 +235,9 @@ Equation~\eqref{eq:rgl-target} lets the loss penalize a distribution that places
 its mass on a candidate near the target less than one that places it far away,
 which a one-hot target does not. The ordinal structure is nevertheless
 encouraged by the target and the code and not enforced. The soft target is a
-fixed component of the \gls{gl} and not an afterthought; it is not ablated
+fixed component of \gls{gl} and not an afterthought; it is not ablated
 against a one-hot target or other target discretization methods in this thesis
 as no other method is proven to be superior. So its contribution to the accuracy
-of the \gls{gl} is not isolated. The third drawback remains: a layer cannot
+of \gls{gl} is not isolated. The third drawback remains: a layer cannot
 predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, which is, however,
 determined by the data.

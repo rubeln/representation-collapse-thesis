@@ -175,10 +175,11 @@ first few layers, whereas with backpropagation additional layers typically
 reduce it further. Lazy depth is the symptom and dimensional collapse its
 mechanism: a layer whose input has lost most of its directions has little left
 to learn, and its own objective is already satisfied by few directions. This
-does not mean that dimensional collapse is always negative~\parencite{Huh2022}
-but is proven that the goodness can degrade or collapse without architectural
-fixes~\parencite{Caillon2025} which is also supported by the results shown in
-Chapter~\ref{chap:experiments}
+does not mean that dimensional collapse is always negative~\parencite{Huh2022},
+but forward-only frameworks were found to fail to scale to more than a handful
+of hidden layers without structural fixes~\parencite{Caillon2025}, which is also
+supported by the results shown in
+Chapter~\ref{chap:experiments}.
 
 \paragraph{Greedy layer-wise training.}
 
@@ -311,10 +312,9 @@ either. L2 normalization and layer normalization
 every sample separately and cannot increase the rank of the matrix of
 representations, so the rank inequality above is unaffected. They can, however,
 change the covariance spectrum, so whether they weaken the collapse is an
-empirical question. In the trained networks of the \gls{rgl}
-(Chapter~\ref{chap:experiments}), layer normalization raises the effective rank
-only slightly (by about one unit in the median) and leaves it far below the
-width of the first layer (Appendix~\ref{app:effective-rank-norm}).
+empirical question; the effective ranks reported in
+Chapter~\ref{chap:experiments} are measured after the normalization and
+therefore do not separate its effect from that of the training.
 
 Taken together, every layer quickly learns the few directions that suffice for
 its local objective, while the remaining directions, which would carry the finer

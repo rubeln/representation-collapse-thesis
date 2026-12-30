@@ -52,29 +52,32 @@ $\mathcal{G}^{(l)}_{i,m} = \mathcal{G}^{(l)}_m(\mathbf{x}_i)$,
 $p^{(l)}_{i,m} = p^{(l)}_m(\mathbf{x}_i)$ and
 $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 
-% TODO: figure was updated. Update caption and concerning text.
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{img/rgl/fig_softmax_target.pdf}
+  \includegraphics[width=\textwidth]{img/rgl/fig_rgl_softmax_target.pdf}
   \caption{
     Target distribution and layer distribution for one sample of layer 1 that is
     not part of the fit set of this illustration. Setting: $M = 41$,
-    $\chi = 4$, $E = 200$ epochs, $\eta = 3 \cdot 10^{-3}$ with cosine decay,
-    $B = 32$; a single layer is trained on the Diabetes Progression dataset,
-    with $10\,\%$ of the data held out so that the sample is unseen. The grid
-    values are standardized target values. (a) Soft target distribution
-    $\boldsymbol{\varpi}^{(l)}$ with the target $t^{(l)}$. (b)--(d) Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after
-    initialization, after epoch 1, and after training, with the readout
-    $\sum_m p^{(l)}_m v^{(l)}_m$.
+    $\chi = 4$, $E = 100$ epochs, $B = 32$; a single layer is trained on the
+    Diabetes Progression dataset, with $10\,\%$ of the data held out so that the
+    sample is unseen. The grid values are standardized target values. (a) Soft
+    target distribution $\boldsymbol{\varpi}^{(l)}$ (Equation~\eqref{eq:rgl-target})
+    for the target $t^{(l)}$, with its mean $\sum_m \varpi^{(l)}_m v^{(l)}_m$
+    (diamond) and, for comparison, the former one-hot target. (b)--(d)
+    Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after initialization, after
+    epoch 1, and after training, with the target distribution as outline and the
+    readout $\sum_m p^{(l)}_m v^{(l)}_m$ (triangle).
   }
-  \label{fig:rgl-softmax-onehot}
+  \label{fig:rgl-softmax-target}
 \end{figure}
 
-Figure~\ref{fig:rgl-softmax-onehot} shows that the distribution
+Figure~\ref{fig:rgl-softmax-target} shows that the distribution
 $\mathbf{p}^{(l)}$, nearly flat after initialization and the first epoch,
-concentrates on a narrow region of the grid after training (Diabetes
-Progression~\parencite{Efron2004}); its readout is the local prediction of the
-layer (Section~\ref{sec:rgl-readout}).
+moves its mass towards the region of the target after training (Diabetes
+Progression~\parencite{Efron2004}), but remains clearly broader than the target
+distribution, which is expected for an input that explains only part of the
+target; its readout is the local prediction of the layer
+(Section~\ref{sec:rgl-readout}).
 
 \begin{figure}[H]
   \centering
@@ -215,7 +218,7 @@ the readout evaluates at inference (Section~\ref{sec:rgl-readout}).
 
 \paragraph{Delimitation from related formulations.}
 
-The \gls{gl} keeps the defining properties of \gls{ff}: squared-activity
+\Gls{gl} keeps the defining properties of \gls{ff}: squared-activity
 goodness, contrast between positive and negative data of the same input, and
 local training~\parencite{hinton2022forward}. It evaluates the goodness of $M$
 candidates per input instead of two data in two forward passes (inexpensive
@@ -387,7 +390,7 @@ The training is deliberately simple. The number of epochs $E$ is fixed in
 advance and the same for every layer, the parameters after the last epoch are
 kept, and no layer is frozen before that (Section~\ref{sec:rgl-procedure}). Only
 the fit set enters the training, and nothing is selected on held-out data, so
-that no validation set is held out. The \gls{gl} thereby consists of the
+that no validation set is held out. \Gls{gl} thereby consists of the
 population code, the contrastive scoring against the soft target, the layer
 normalization and mini-batch Adam with the learning-rate schedule and the
 gradient clipping, and relies on no further training enhancements.

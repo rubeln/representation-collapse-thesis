@@ -24,23 +24,26 @@
   ihre Vorgängerschichten nicht erklärt haben, und Input-Skip-Connections.
   Beitrag 2 verändert das Ziel jeder Schicht: Kandidatenwerte der Zielgröße
   werden auf einem Gitter anhand ihrer Goodness kontrastiv bewertet, mit
-  Population-Coding. Das ist die Residual Goodness Landscape (RGL) in ihrer
-  Grundform, also ohne Residual-Cascade-Targets und Input-Skip-Connections. Beide
-  Beiträge werden einzeln und kombiniert mit einem mit
-  Backpropagation trainierten Netz und den veröffentlichten Ergebnissen der
-  Forward-Forward Learning für Regression von Liu et al. verglichen. Beitrag 1 senkt den
-  mittleren quadratischen Testfehler der Forward-Forward-Basislinie um etwa
-  21\,\% (12 von 14 Zielgrößen besser), Beitrag 2 um etwa 65\,\% (13 von 14) und
-  schließt damit etwa 92\,\% der Lücke zu Backpropagation. Die Maßnahmen
-  ergänzen sich nicht: Innerhalb der Kandidatenbewertung erhöhen die residualen
-  Ziele und Skip-Connections den Fehler der RGL in ihrer Grundform um etwa
-  21\,\%, die Maßnahmen wirken dort als Substitute. Die RGL in ihrer Grundform
-  hat den 1,10-fachen Fehler des Backpropagation-Netzes bei etwa 25-fach höherem
-  Inferenzaufwand gegenüber der Forward-Forward-Basislinie. Der effektive Rang
-  der Schichten der vollständigen RGL nimmt mit der Tiefe kaum noch ab (Schicht
-  3 bei 94\,\% von Schicht 1), bleibt aber niedrig; ob der Gewinn durch den
-  verringerten Kollaps verursacht wird, ist nicht gezeigt, und für die RGL in
-  ihrer Grundform liegt keine Rang-Analyse vor.}
+  Population-Coding. Das ist die Goodness Landscape, die als gebündeltes Paket
+  bewertet wird. Die beiden Beiträge sind unabhängige Hypothesen gegen dasselbe
+  Problem. Beide werden einzeln und kombiniert, wodurch geprüft wird, ob sie
+  sich ergänzen, mit einem mit Backpropagation trainierten Netz und den
+  veröffentlichten Ergebnissen der Forward-Forward Learning für Regression von
+  Liu et al. verglichen. Beitrag 1 senkt den mittleren quadratischen Testfehler
+  der Forward-Forward-Basislinie um etwa 21\,\% (12 von 14 Zielgrößen besser)
+  und ist der saubere kausale Test. Beitrag 2 senkt ihn um etwa 70\,\% (13 von
+  14) und erreicht den Fehler von Backpropagation (das 0,95-Fache von dessen
+  mittlerem quadratischem Fehler), bei einem etwa 45-fachen Inferenzaufwand
+  gegenüber der Basislinie. Die Experimente bestätigen die Komplementaritäts-
+  hypothese nicht: Die Maßnahmen von Beitrag 1 verändern den Fehler der Goodness
+  Landscape um höchstens 9\,\%, innerhalb der Toleranz der Auswertung, mit
+  Gewinnen und Verlusten auf unterschiedlichen Zielgrößen; sie wirken als
+  Substitute. Der effektive Rang der Schichten der kombinierten Methode nimmt
+  mit der Tiefe kaum noch ab (Schicht 3 bei 84\,\% von Schicht 1), bleibt aber
+  niedrig; der effektive Rang ist ein Diagnosewert der spektralen Streuung und
+  kein Maß für Lazy Depth, und ob der Gewinn durch den verringerten Kollaps
+  verursacht wird, ist nicht gezeigt. Der flache Rang ist bereits bei der
+  Goodness Landscape allein vorhanden (Schicht 3 bei 70\,\% von Schicht 1).}
 
 % Kurze (maximal halbseitige) Beschreibung, worum es in der Arbeit geht auf Englisch
 \newcommand{\hsmaabstracten}{Forward-only learning procedures such as the
@@ -59,18 +62,22 @@
   residual cascade targets, which let every layer learn what its predecessors
   have not explained, and input skip connections. Contribution 2 changes the
   objective of every layer: candidate target values on a grid are scored
-  contrastively by their goodness, with population coding. This is the residual
-  goodness landscape. Both contributions are compared alone and
-  combined with a network trained with backpropagation and with the
-  published results of the Forward-Forward regression of Liu et al. Contribution
-  1 lowers the test mean squared error of the Forward-Forward baseline by about
-  21\,\% (better on 12 of 14 targets), Contribution 2 by about 65\,\% (13 of
-  14), closing about 92\,\% of the gap to backpropagation. The two do not
-  complement each other: inside the candidate scoring, residual targets and skip
-  connections raise the error of the basic RGL by about 21\,\%, so the remedies
-  act as substitutes. The basic RGL has 1.10 times the error of the
-  backpropagated network, at an inference cost about 25 times that of the
-  Forward-Forward baseline. The effective rank of the layers of the full RGL
-  hardly decreases with depth any more (layer 3 at 94\,\% of layer 1) but
-  remains low; whether the gain is caused by the reduced collapse is not
-  established, and no rank analysis exists for the basic RGL.}
+  contrastively by their goodness, with population coding. This is the
+  goodness landscape, evaluated as a bundled package. The two contributions are
+  independent hypotheses against the same problem. Both are compared alone and
+  combined, which tests whether they complement each other, with a network
+  trained with backpropagation and with the published results of the
+  Forward-Forward regression of Liu et al. Contribution 1 lowers the test mean
+  squared error of the Forward-Forward baseline by about 21\,\% (better on 12 of
+  14 targets) and is the clean causal test. Contribution 2 lowers it by about
+  70\,\% (13 of 14) and reaches the error of backpropagation (0.95 times its
+  mean squared error), at an inference cost about 45 times that of the
+  baseline. The experiments do not confirm the hypothesis of complementarity:
+  adding the measures of Contribution 1 to the goodness landscape changes its
+  error by at most 9\,\%, within the margin of the evaluation, with gains and
+  losses on different targets, so the remedies act as substitutes. The
+  effective rank of the layers of the combined method hardly decreases with
+  depth any more (layer 3 at 84\,\% of layer 1) but remains low; effective rank
+  is a diagnostic of spectral spread, not of lazy depth, and whether the gain is
+  caused by the reduced collapse is not established. The flat rank is already
+  present in the goodness landscape alone (layer 3 at 70\,\% of layer 1).}
