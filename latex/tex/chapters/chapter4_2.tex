@@ -10,23 +10,22 @@ cost.
 
 Table~\ref{tab:exp-results} lists the \gls{nrmse} and \gls{nmae} of the five
 methods that carry the two contributions: \gls{adambase}, the scalar-error pair
-\gls{ffbase} and \gls{ffresda} (C1), and the candidate-scoring
-methods \gls{rglcore} (C2) and \gls{rgl} (combination); the
-single-component variants are in Table~\ref{tab:exp-ablation}. Diabetes, Wine
-Quality and Appliances Energy are dominated by variation that no method explains
-(\gls{nrmse} between $0.75$ and $0.95$), whereas on the smooth targets
-(Concrete, Airfoil, Bike Sharing, both Energy Efficiency targets, Machine Tool
-Wear, UJIIndoorLoc longitude) the best errors are below $0.33$ and the methods
-differ strongly. Both error measures
-rank the methods nearly identically, so the discussion refers to the
-\gls{nrmse} and to $\mathrm{MSE}$ ratios; full per-target values and stepwise
-ratios are reported in Tables~\ref{tab:exp-results} and~\ref{tab:exp-ablation}
-and in Table~\ref{tab:exp-ladder} in Appendix~\ref{app:mse-ratios}.
-The arithmetic mean over the $14$ targets of the
+\gls{ffbase} and \gls{ffresda} (C1), and the candidate-scoring methods
+\gls{rglcore} (C2) and \gls{rgl} (combination); the single-component variants
+are in Table~\ref{tab:exp-ablation}. Diabetes, Wine Quality and Appliances
+Energy are dominated by variation that no method explains (\gls{nrmse} between
+$0.75$ and $0.95$), whereas on the smooth targets (Concrete, Airfoil, Bike
+Sharing, both Energy Efficiency targets, Machine Tool Wear, UJIIndoorLoc
+longitude) the best errors are below $0.33$ and the methods differ strongly.
+Both error measures rank the methods nearly identically, so the discussion
+refers to the \gls{nrmse} and to $\mathrm{MSE}$ ratios; full per-target values
+and stepwise ratios are reported in Tables~\ref{tab:exp-results}
+and~\ref{tab:exp-ablation} and in Table~\ref{tab:exp-ladder} in
+Appendix~\ref{app:mse-ratios}. The arithmetic mean over the $14$ targets of the
 \gls{nrmse} (\gls{nmae}) is $0.386$ ($0.253$) for \gls{adambase}, $0.568$
 ($0.405$) for \gls{ffbase}, $0.516$ ($0.365$) for \gls{ffresda}, $0.380$
-($0.247$) for \gls{rglcore} and $0.365$ ($0.236$) for \gls{rgl}. Relative
-to \gls{ffbase}, the geometric mean over the targets of the $\mathrm{MSE}$ is
+($0.247$) for \gls{rglcore} and $0.365$ ($0.236$) for \gls{rgl}. Relative to
+\gls{ffbase}, the geometric mean over the targets of the $\mathrm{MSE}$ is
 $0.32$ for \gls{adambase}, $0.79$ for \gls{ffresda}, $0.30$ for \gls{rglcore}
 and $0.29$ for \gls{rgl}.
 
@@ -37,33 +36,32 @@ and $0.29$ for \gls{rgl}.
     (standardized target, depth $L = 3$, lower is better), mean over the seeds
     (five; three for \acrshort{ffbase} on UJIIndoorLoc). The best method of each
     target and error measure is printed in bold, the second best is underlined.
-    UJIIndoorLoc: fixed test set, errors
-    converted from the range of the coordinate to the standard deviation of the
-    training target.
+    UJIIndoorLoc: fixed test set, errors converted from the range of the
+    coordinate to the standard deviation of the training target.
   }
   \label{tab:exp-results}
   \footnotesize
   \setlength{\tabcolsep}{2.4pt}
   \begin{tabular}{@{}l cc cc cc cc cc@{}}
     \toprule
-                                          &     \multicolumn{2}{c}{Adam-Base}     &    \multicolumn{2}{c}{FF-Base}     &      \multicolumn{2}{c}{FF-RCT}       &     \multicolumn{2}{c}{RGL-Core}      &        \multicolumn{2}{c}{RGL}        \\
+                          &     \multicolumn{2}{c}{Adam-Base}     &    \multicolumn{2}{c}{FF-Base}     &      \multicolumn{2}{c}{FF-RCT}       &     \multicolumn{2}{c}{RGL-Core}      &        \multicolumn{2}{c}{RGL}        \\
     \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
-    Dataset                               &       nRMSE       &       nMAE        &     nRMSE      &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE \\
+    Dataset               &       nRMSE       &       nMAE        &     nRMSE      &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        \\
     \midrule
-    California Housing                    &             0.461 &             0.308 &             0.542 &             0.384 &             0.520 &             0.364 & \underline{0.455} & \underline{0.295} &    \textbf{0.450} &    \textbf{0.291} \\
-    Diabetes                              &             0.889 &             0.651 &    \textbf{0.746} & \underline{0.597} &    \textbf{0.746} &    \textbf{0.593} &             0.842 &             0.669 & \underline{0.798} &             0.647 \\
-    Energy Eff. (heating)                 &             0.084 &             0.063 &             0.364 &             0.272 &             0.253 &             0.180 &    \textbf{0.058} & \underline{0.042} & \underline{0.061} &    \textbf{0.041} \\
-    Energy Eff. (cooling)                 &    \textbf{0.162} & \underline{0.112} &             0.344 &             0.250 &             0.313 &             0.226 &             0.183 &             0.119 & \underline{0.170} &    \textbf{0.107} \\
-    Superconductivity                     & \underline{0.313} &             0.194 &             0.704 &             0.501 &             0.558 &             0.392 & \underline{0.313} & \underline{0.187} &    \textbf{0.300} &    \textbf{0.180} \\
-    Concrete                              &             0.322 & \underline{0.226} &             0.577 &             0.446 &             0.462 &             0.354 & \underline{0.309} &             0.229 &    \textbf{0.302} &    \textbf{0.201} \\
-    Airfoil                               &    \textbf{0.271} &    \textbf{0.192} &             0.711 &             0.558 &             0.614 &             0.465 &             0.363 &             0.263 & \underline{0.309} & \underline{0.222} \\
-    Wine Quality                          &             0.948 &             0.658 &             0.835 &             0.631 & \underline{0.804} &             0.604 &             0.830 & \underline{0.575} &    \textbf{0.801} &    \textbf{0.553} \\
-    Bike Sharing                          & \underline{0.236} &             0.153 &             0.690 &             0.484 &             0.643 &             0.449 & \underline{0.236} & \underline{0.149} &    \textbf{0.228} &    \textbf{0.141} \\
-    Auto MPG                              &    \textbf{0.339} &    \textbf{0.252} &             0.496 &             0.365 & \underline{0.342} & \underline{0.265} &             0.419 &             0.308 &             0.377 &             0.281 \\
-    Appliances Energy                     &             0.805 &             0.405 &             0.868 &             0.417 &             0.849 &             0.413 & \underline{0.796} &    \textbf{0.374} &    \textbf{0.791} & \underline{0.383} \\
-    Machine Tool Wear                     &             0.134 &             0.094 &             0.297 &             0.206 &             0.220 &             0.166 &    \textbf{0.097} &    \textbf{0.061} & \underline{0.106} & \underline{0.064} \\
-    UJIIndoorLoc (long.)                  &    \textbf{0.139} &             0.086 &             0.434 &             0.303 &             0.383 &             0.276 & \underline{0.143} &    \textbf{0.064} &             0.186 & \underline{0.074} \\
-    UJIIndoorLoc (lat.)                   &             0.299 &             0.148 &             0.350 &             0.254 &             0.518 &             0.360 & \underline{0.284} & \underline{0.119} &    \textbf{0.236} &    \textbf{0.113} \\
+    California Housing    &       0.461       &       0.308       &     0.542      &       0.384       &       0.520       &       0.364       & \underline{0.455} & \underline{0.295} &  \textbf{0.450}   &  \textbf{0.291}   \\
+    Diabetes              &       0.889       &       0.651       & \textbf{0.746} & \underline{0.597} &  \textbf{0.746}   &  \textbf{0.593}   &       0.842       &       0.669       & \underline{0.798} &       0.647       \\
+    Energy Eff. (heating) &       0.084       &       0.063       &     0.364      &       0.272       &       0.253       &       0.180       &  \textbf{0.058}   & \underline{0.042} & \underline{0.061} &  \textbf{0.041}   \\
+    Energy Eff. (cooling) &  \textbf{0.162}   & \underline{0.112} &     0.344      &       0.250       &       0.313       &       0.226       &       0.183       &       0.119       & \underline{0.170} &  \textbf{0.107}   \\
+    Superconductivity     & \underline{0.313} &       0.194       &     0.704      &       0.501       &       0.558       &       0.392       & \underline{0.313} & \underline{0.187} &  \textbf{0.300}   &  \textbf{0.180}   \\
+    Concrete              &       0.322       & \underline{0.226} &     0.577      &       0.446       &       0.462       &       0.354       & \underline{0.309} &       0.229       &  \textbf{0.302}   &  \textbf{0.201}   \\
+    Airfoil               &  \textbf{0.271}   &  \textbf{0.192}   &     0.711      &       0.558       &       0.614       &       0.465       &       0.363       &       0.263       & \underline{0.309} & \underline{0.222} \\
+    Wine Quality          &       0.948       &       0.658       &     0.835      &       0.631       & \underline{0.804} &       0.604       &       0.830       & \underline{0.575} &  \textbf{0.801}   &  \textbf{0.553}   \\
+    Bike Sharing          & \underline{0.236} &       0.153       &     0.690      &       0.484       &       0.643       &       0.449       & \underline{0.236} & \underline{0.149} &  \textbf{0.228}   &  \textbf{0.141}   \\
+    Auto MPG              &  \textbf{0.339}   &  \textbf{0.252}   &     0.496      &       0.365       & \underline{0.342} & \underline{0.265} &       0.419       &       0.308       &       0.377       &       0.281       \\
+    Appliances Energy     &       0.805       &       0.405       &     0.868      &       0.417       &       0.849       &       0.413       & \underline{0.796} &  \textbf{0.374}   &  \textbf{0.791}   & \underline{0.383} \\
+    Machine Tool Wear     &       0.134       &       0.094       &     0.297      &       0.206       &       0.220       &       0.166       &  \textbf{0.097}   &  \textbf{0.061}   & \underline{0.106} & \underline{0.064} \\
+    UJIIndoorLoc (long.)  &  \textbf{0.139}   &       0.086       &     0.434      &       0.303       &       0.383       &       0.276       & \underline{0.143} &  \textbf{0.064}   &       0.186       & \underline{0.074} \\
+    UJIIndoorLoc (lat.)   &       0.299       &       0.148       &     0.350      &       0.254       &       0.518       &       0.360       & \underline{0.284} & \underline{0.119} &  \textbf{0.236}   &  \textbf{0.113}   \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -73,50 +71,49 @@ and $0.29$ for \gls{rgl}.
 \gls{ffresda} has a lower mean \gls{nrmse} than \gls{ffbase} ($0.516$ against
 $0.568$), an $\mathrm{MSE}$ ratio of $0.79$ (about $21\,\%$ lower), and is
 better on $12$ of $14$ targets (unchanged on Diabetes), beyond the margin of
-Section~\ref{sec:exp-protocol} on seven of them. It is worse only on UJIIndoorLoc
-latitude (ratio $2.19$). It leaves most of the gap to \gls{adambase} open (about
-$20\,\%$ of it is closed, Table~\ref{tab:exp-ladder} in
-Appendix~\ref{app:mse-ratios}). This pair is the minimal test of C1: nothing
+Section~\ref{sec:exp-protocol} on seven of them. It is worse only on
+UJIIndoorLoc latitude (ratio $2.19$). It leaves most of the gap to
+\gls{adambase} open (about $20\,\%$ of it is closed, Table~\ref{tab:exp-ladder}
+in Appendix~\ref{app:mse-ratios}). This pair is the minimal test of C1: nothing
 else changes between the two methods, so all causal evidence for the two
 measures in this thesis rests on it. C1 works on the scalar-error baseline.
 
 \paragraph{Question 2: Does C2 work alone?}
 
-\Gls{rglcore} lowers the error of \gls{ffbase} on $13$ of $14$ targets,
-beyond the margin on eleven. The geometric mean of the $\mathrm{MSE}$ ratio is
-$0.30$ (mean \gls{nrmse} $0.568 \to 0.380$), and $0.38$ relative to
-\gls{ffresda}. The reduction is largest where the target is nearly a
-deterministic function of the inputs (ratio $0.03$ for the heating load) and
-shrinks on noise-dominated targets ($0.84$ for Appliances Energy, $0.99$ for
-Wine Quality). It is worse only on Diabetes ($1.27$, beyond the margin), and
-closes about $105\,\%$ of the gap between \gls{ffbase} and \gls{adambase} on the
-logarithmic scale (Equation~\eqref{eq:exp-gap}), i.e., it passes
-\gls{adambase} in the geometric mean. The step replaces the objective, the
-target encoding, the normalization, the optimizer and the update size at once
-and thus tests C2 as a package; which component carries the gain is not shown
+\Gls{rglcore} lowers the error of \gls{ffbase} on $13$ of $14$ targets, beyond
+the margin on eleven. The geometric mean of the $\mathrm{MSE}$ ratio is $0.30$
+(mean \gls{nrmse} $0.568 \to 0.380$), and $0.38$ relative to \gls{ffresda}. The
+reduction is largest where the target is nearly a deterministic function of the
+inputs (ratio $0.03$ for the heating load) and shrinks on noise-dominated
+targets ($0.84$ for Appliances Energy, $0.99$ for Wine Quality). It is worse
+only on Diabetes ($1.27$, beyond the margin), and closes about $105\,\%$ of the
+gap between \gls{ffbase} and \gls{adambase} on the logarithmic scale
+(Equation~\eqref{eq:exp-gap}), i.e., it passes \gls{adambase} in the geometric
+mean. The step replaces the objective, the target encoding, the population code,
+the normalization, the optimizer and the update size at once and is thus a
+bundled package comparison for C2; which component carries the gain is not shown
 (Section~\ref{sec:exp-discussion}).
 
 \paragraph{Question 3: Do the two contributions complement each other?}
 
-The question is posed as a hypothesis that the experiments can refute:
-if C1 and C2 were complementary, adding the measures of C1 to \gls{rglcore}
-would lower its error by more than the margin of
-Section~\ref{sec:exp-protocol}, and the combination more than either measure
-alone. Table~\ref{tab:exp-ablation} lists the errors of the four variants, and
-Table~\ref{tab:exp-ladder} in Appendix~\ref{app:mse-ratios} their
-$\mathrm{MSE}$ ratios to \gls{rglcore}: $1.09$ for the input skip
-connections alone (\gls{rglnores}), $1.00$ for the residual cascade targets
-alone (\gls{rglnoskip}) and $0.96$ for both (\gls{rgl}), all within the margin.
-\Gls{rgl} has the lowest mean error of all methods (\gls{nrmse} $0.365$,
-\gls{nmae} $0.236$). Beyond the margin, the variants differ from the
-\gls{rglcore} on five targets only, in both directions: worst on UJIIndoorLoc
-longitude ($4.0$ for \gls{rglnores}, $1.68$ for \gls{rglnoskip}, $1.70$ for
-\gls{rgl}), better on UJIIndoorLoc latitude ($0.68$ and $0.69$ for
-\gls{rglnoskip} and \gls{rgl}) and Airfoil ($0.72$, \gls{rgl}); the heating load
-and Machine Tool Wear are worse with ratios up to $1.27$. Seen from \gls{rgl},
-removing a measure raises the geometric mean of the $\mathrm{MSE}$ slightly
-(\gls{rglnores} $1.14$, \gls{rglnoskip} $1.04$, \gls{rglcore} $1.05$), again
-within the margin.
+The question is posed as a hypothesis that the experiments can refute: if C1 and
+C2 were complementary, adding the measures of C1 to \gls{rglcore} would lower
+its error by more than the margin of Section~\ref{sec:exp-protocol}, and the
+combination more than either measure alone. Table~\ref{tab:exp-ablation} lists
+the errors of the four variants, and Table~\ref{tab:exp-ladder} in
+Appendix~\ref{app:mse-ratios} their $\mathrm{MSE}$ ratios to \gls{rglcore}:
+$1.09$ for the input skip connections alone (\gls{rglnores}), $1.00$ for the
+residual cascade targets alone (\gls{rglnoskip}) and $0.96$ for both
+(\gls{rgl}), all within the margin. \Gls{rgl} has the lowest mean error of all
+methods (\gls{nrmse} $0.365$, \gls{nmae} $0.236$). Beyond the margin, the
+variants differ from the \gls{rglcore} on five targets only, in both directions:
+worst on UJIIndoorLoc longitude ($4.0$ for \gls{rglnores}, $1.68$ for
+\gls{rglnoskip}, $1.70$ for \gls{rgl}), better on UJIIndoorLoc latitude ($0.68$
+and $0.69$ for \gls{rglnoskip} and \gls{rgl}) and Airfoil ($0.72$, \gls{rgl});
+the heating load and Machine Tool Wear are worse with ratios up to $1.27$. Seen
+from \gls{rgl}, removing a measure raises the geometric mean of the
+$\mathrm{MSE}$ slightly (\gls{rglnores} $1.14$, \gls{rglnoskip} $1.04$,
+\gls{rglcore} $1.05$), again within the margin.
 
 \begin{table}[H]
   \centering
@@ -125,43 +122,43 @@ within the margin.
     \acrshort{rmse} and \acrshort{nmae} on the test split, mean over the seeds.
     \acrshort{rglnores} adds the input skip connections and \acrshort{rglnoskip}
     the residual cascade targets to \acrshort{rglcore}; \acrshort{rgl} adds
-    both. Without residual targets, the output is the readout of the last
-    layer, with them the sum of the layer readouts
-    (Section~\ref{sec:exp-rgl}). Bold: best of the four variants for the target
-    and error measure, underlined: second best.
+    both. Without residual targets, the output is the readout of the last layer,
+    with them the sum of the layer readouts (Section~\ref{sec:exp-rgl}). Bold:
+    best of the four variants for the target and error measure, underlined:
+    second best.
   }
   \label{tab:exp-ablation}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}l cc cc cc cc@{}}
     \toprule
-                                          &     \multicolumn{2}{c}{RGL-Core}      &     \multicolumn{2}{c}{RGL-NoRes}     &    \multicolumn{2}{c}{RGL-NoSkip}     &        \multicolumn{2}{c}{RGL}        \\
+                          &     \multicolumn{2}{c}{RGL-Core}      &     \multicolumn{2}{c}{RGL-NoRes}     &    \multicolumn{2}{c}{RGL-NoSkip}     &        \multicolumn{2}{c}{RGL}        \\
     \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
-    Dataset                               &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE \\
+    Dataset               &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        &       nRMSE       &       nMAE        \\
     \midrule
-    California Housing                    &             0.455 &             0.295 &             0.451 &             0.292 &    \textbf{0.446} &    \textbf{0.290} & \underline{0.450} & \underline{0.291} \\
-    Diabetes                              &             0.842 &             0.669 &    \textbf{0.774} &    \textbf{0.617} &             0.846 &             0.677 & \underline{0.798} & \underline{0.647} \\
-    Energy Eff. (heating)                 &    \textbf{0.058} &             0.042 &             0.065 &             0.045 &             0.062 &    \textbf{0.040} & \underline{0.061} & \underline{0.041} \\
-    Energy Eff. (cooling)                 & \underline{0.183} &             0.119 &             0.191 &             0.123 & \underline{0.183} & \underline{0.112} &    \textbf{0.170} &    \textbf{0.107} \\
-    Superconductivity                     &             0.313 &             0.187 &    \textbf{0.300} &    \textbf{0.180} & \underline{0.308} & \underline{0.186} &    \textbf{0.300} &    \textbf{0.180} \\
-    Concrete                              &             0.309 &             0.229 &    \textbf{0.301} &             0.218 &             0.303 & \underline{0.214} & \underline{0.302} &    \textbf{0.201} \\
-    Airfoil                               &             0.363 &             0.263 & \underline{0.332} & \underline{0.234} &             0.344 &             0.248 &    \textbf{0.309} &    \textbf{0.222} \\
-    Wine Quality                          &             0.830 &             0.575 &    \textbf{0.798} &    \textbf{0.548} &             0.802 &             0.571 & \underline{0.801} & \underline{0.553} \\
-    Bike Sharing                          &             0.236 &             0.149 & \underline{0.230} &             0.146 &             0.233 & \underline{0.143} &    \textbf{0.228} &    \textbf{0.141} \\
-    Auto MPG                              &             0.419 &             0.308 &             0.427 &             0.312 & \underline{0.381} & \underline{0.287} &    \textbf{0.377} &    \textbf{0.281} \\
-    Appliances Energy                     &             0.796 & \underline{0.374} &    \textbf{0.790} &    \textbf{0.363} &             0.795 &             0.388 & \underline{0.791} &             0.383 \\
-    Machine Tool Wear                     & \underline{0.097} & \underline{0.061} &    \textbf{0.093} &    \textbf{0.058} &             0.108 &             0.065 &             0.106 &             0.064 \\
-    UJIIndoorLoc (long.)                  &    \textbf{0.143} &    \textbf{0.064} &             0.286 &             0.090 & \underline{0.185} & \underline{0.074} &             0.186 & \underline{0.074} \\
-    UJIIndoorLoc (lat.)                   &             0.284 & \underline{0.119} &             0.306 &             0.126 &    \textbf{0.234} &    \textbf{0.113} & \underline{0.236} &    \textbf{0.113} \\
+    California Housing    &       0.455       &       0.295       &       0.451       &       0.292       &  \textbf{0.446}   &  \textbf{0.290}   & \underline{0.450} & \underline{0.291} \\
+    Diabetes              &       0.842       &       0.669       &  \textbf{0.774}   &  \textbf{0.617}   &       0.846       &       0.677       & \underline{0.798} & \underline{0.647} \\
+    Energy Eff. (heating) &  \textbf{0.058}   &       0.042       &       0.065       &       0.045       &       0.062       &  \textbf{0.040}   & \underline{0.061} & \underline{0.041} \\
+    Energy Eff. (cooling) & \underline{0.183} &       0.119       &       0.191       &       0.123       & \underline{0.183} & \underline{0.112} &  \textbf{0.170}   &  \textbf{0.107}   \\
+    Superconductivity     &       0.313       &       0.187       &  \textbf{0.300}   &  \textbf{0.180}   & \underline{0.308} & \underline{0.186} &  \textbf{0.300}   &  \textbf{0.180}   \\
+    Concrete              &       0.309       &       0.229       &  \textbf{0.301}   &       0.218       &       0.303       & \underline{0.214} & \underline{0.302} &  \textbf{0.201}   \\
+    Airfoil               &       0.363       &       0.263       & \underline{0.332} & \underline{0.234} &       0.344       &       0.248       &  \textbf{0.309}   &  \textbf{0.222}   \\
+    Wine Quality          &       0.830       &       0.575       &  \textbf{0.798}   &  \textbf{0.548}   &       0.802       &       0.571       & \underline{0.801} & \underline{0.553} \\
+    Bike Sharing          &       0.236       &       0.149       & \underline{0.230} &       0.146       &       0.233       & \underline{0.143} &  \textbf{0.228}   &  \textbf{0.141}   \\
+    Auto MPG              &       0.419       &       0.308       &       0.427       &       0.312       & \underline{0.381} & \underline{0.287} &  \textbf{0.377}   &  \textbf{0.281}   \\
+    Appliances Energy     &       0.796       & \underline{0.374} &  \textbf{0.790}   &  \textbf{0.363}   &       0.795       &       0.388       & \underline{0.791} &       0.383       \\
+    Machine Tool Wear     & \underline{0.097} & \underline{0.061} &  \textbf{0.093}   &  \textbf{0.058}   &       0.108       &       0.065       &       0.106       &       0.064       \\
+    UJIIndoorLoc (long.)  &  \textbf{0.143}   &  \textbf{0.064}   &       0.286       &       0.090       & \underline{0.185} & \underline{0.074} &       0.186       & \underline{0.074} \\
+    UJIIndoorLoc (lat.)   &       0.284       & \underline{0.119} &       0.306       &       0.126       &  \textbf{0.234}   &  \textbf{0.113}   & \underline{0.236} &  \textbf{0.113}   \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 The hypothesis of complementarity is therefore not confirmed. C1 helps the
 scalar-error baseline, but inside the candidate-scoring architecture the
-accuracy gain is carried by \gls{rglcore} (C2): adding either measure or
-both changes its $\mathrm{MSE}$ by at most $9\,\%$ in the geometric mean, far
-below the margin of $20\,\%$ that the hypothesis predicted. The combination is
+accuracy gain is carried by \gls{rglcore} (C2): adding either measure or both
+changes its $\mathrm{MSE}$ by at most $9\,\%$ in the geometric mean, far below
+the margin of $20\,\%$ that the hypothesis predicted. The combination is
 nominally the best method, but its advantage ($0.96$) is of the size of the
 effect of either measure alone and consists of gains and losses beyond the
 margin on different targets; its ratio to \gls{ffbase} ($0.29$) is hardly below
@@ -173,13 +170,13 @@ observed.
 
 Two untested hypotheses may explain why the residual targets add little.
 \emph{Implicit redundancy:} the cross-entropy over the candidates is a proper
-scoring rule, so each layer of \gls{rglcore} already learns a complete
-regressor of $y$ (Section~\ref{sec:rgl-aggregation}). \emph{Target
-stationarity:} \gls{rglcore} trains every layer on the fixed $y$, whereas a
-deeper layer of \gls{rgl} is trained on a residual that moves every epoch
-while the layers below learn (Section~\ref{sec:exp-rgl}). The residual targets
-cost most on Machine Tool Wear and UJIIndoorLoc longitude ($151$ and $520$
-inputs); this fits either explanation and does not separate them.
+scoring rule, so each layer of \gls{rglcore} already learns a complete regressor
+of $y$ (Section~\ref{sec:rgl-aggregation}). \emph{Target stationarity:}
+\gls{rglcore} trains every layer on the fixed $y$, whereas a deeper layer of
+\gls{rgl} is trained on a residual that moves every epoch while the layers below
+learn (Section~\ref{sec:exp-rgl}). The residual targets cost most on Machine
+Tool Wear and UJIIndoorLoc longitude ($151$ and $520$ inputs); this fits either
+explanation and does not separate them.
 
 \paragraph{Output rule.}
 
@@ -189,38 +186,39 @@ readout of the last layer as output, and those with residual targets
 (Section~\ref{sec:exp-rgl}). The sum is no free choice: it is what makes the
 residual targets a decomposition of the error (a cascade whose layers all
 predict $y$ has no counterpart of it), so the effect of the residual targets
-cannot be separated from that of the output rule by construction. Two
-alternative readings are nevertheless addressed by the numbers. The output of
-\gls{rglcore} and \gls{rglnores} is a single readout, so the difference
-is not an ensemble effect of averaging several layers. An undamped sum that
-amplifies variance would predict that the residual variants are worse than the
-\gls{rglcore}; they are not ($1.00$ and $0.96$). Whether residual targets would
-hurt a model with a damped sum or a different output rule is not tested. The
-comparison has further limits: one depth only, and effective ranks of the
-candidate-scoring variants from the first seed only. The evidence that C1
-lowers the error rests on the scalar-error pair \gls{ffbase} $\to$
-\gls{ffresda}, not on the candidate-scoring family.
+cannot be separated from that of the output rule by construction, and a mean of
+the layer readouts of \gls{rglcore} was not evaluated. Two alternative readings
+are nevertheless addressed by the numbers. The output of \gls{rglcore} and
+\gls{rglnores} is a single readout, so the difference is not an ensemble effect
+of averaging several layers. An undamped sum that amplifies variance would
+predict that the residual variants are worse than the \gls{rglcore}; they are
+not ($1.00$ and $0.96$). Whether residual targets would hurt a model with a
+damped sum or a different output rule is not tested. The comparison has further
+limits: one depth only, and effective ranks of the candidate-scoring variants
+from the first seed only. The evidence that C1 lowers the error rests on the
+scalar-error pair \gls{ffbase} $\to$ \gls{ffresda}, not on the candidate-scoring
+family.
 
 \paragraph{Question 4a: Comparison with mini-batch Adam-Base.}
 
-\gls{adambase} receives a global error signal in every layer and, like the
-candidate-scoring methods, is trained with mini-batches of $32$. The
-$\mathrm{MSE}$ of \gls{rglcore} is $0.95$ times that of
-\gls{adambase} in the geometric mean ($0.98$ in the median), that of the
-\gls{rgl} $0.91$ times ($0.93$), both within the margin; \gls{rglcore} is
-lower on $9$ of $14$ targets and \gls{rgl} on $10$ of $14$. Beyond the
-margin, both are far better on the heating load ($0.47$ and $0.53$), Wine
-Quality ($0.77$ and $0.71$) and Machine Tool Wear ($0.52$ and $0.63$), and worse
-on Airfoil ($1.79$ and $1.29$) and Auto MPG ($1.53$ and $1.24$); \gls{rgl}
-is in addition worse on UJIIndoorLoc longitude ($1.79$). No seed of
-\gls{adambase} fails on a single target; the largest spread remains on Diabetes
-($0.64$ to $1.01$). Both candidate-scoring networks thus reach the accuracy of
-backpropagation on average (about $105\,\%$ of the gap between \gls{ffbase} and
-\gls{adambase} closed on the logarithmic scale for \gls{rglcore}, $108\,\%$
-for \gls{rgl}, about $20\,\%$ for \gls{ffresda}, Table~\ref{tab:exp-ladder}
-in Appendix~\ref{app:mse-ratios}), but they are better on some targets and worse
-on others, so that the difference to \gls{adambase} in the geometric mean is no
-ranking.
+\gls{adambase} is a reference regime: it receives a global error signal in every
+layer and, like the candidate-scoring methods, is trained with mini-batches of
+$32$, but it differs from them in the objective and from the scalar-error
+methods in the update rule. The $\mathrm{MSE}$ of \gls{rglcore} is $0.95$ times
+that of \gls{adambase} in the geometric mean ($0.98$ in the median), that of the
+\gls{rgl} $0.91$ times ($0.93$), both within the margin; \gls{rglcore} is lower
+on $9$ of $14$ targets and \gls{rgl} on $10$ of $14$. Beyond the margin, both
+are far better on the heating load ($0.47$ and $0.53$), Wine Quality ($0.77$ and
+$0.71$) and Machine Tool Wear ($0.52$ and $0.63$), and worse on Airfoil ($1.79$
+and $1.29$) and Auto MPG ($1.53$ and $1.24$); \gls{rgl} is in addition worse on
+UJIIndoorLoc longitude ($1.79$). No seed of \gls{adambase} fails on a single
+target; the largest spread remains on Diabetes ($0.64$ to $1.01$). Both
+candidate-scoring networks thus reach the accuracy of backpropagation on average
+(about $105\,\%$ of the gap between \gls{ffbase} and \gls{adambase} closed on
+the logarithmic scale for \gls{rglcore}, $108\,\%$ for \gls{rgl}, about $20\,\%$
+for \gls{ffresda}, Table~\ref{tab:exp-ladder} in Appendix~\ref{app:mse-ratios}),
+but they are better on some targets and worse on others, so that the difference
+to \gls{adambase} in the geometric mean is no ranking.
 
 \paragraph{Overall ranking.}
 
@@ -230,39 +228,43 @@ followed by \gls{rglnoskip} ($0.373$), \gls{rglcore} ($0.380$) and
 \gls{rglnores} ($0.382$), which are level, then \gls{ffresda} ($0.516$) and
 \gls{ffbase} ($0.568$). Exceptions are Diabetes, where the two scalar-error
 methods ($0.746$) beat all four candidate-scoring methods, and Auto MPG, where
-\gls{ffresda} ($0.342$) beats all four. \gls{adambase} is level with the
-candidate-scoring methods in the mean \gls{nrmse} ($0.386$) and within the
-margin of them in the $\mathrm{MSE}$. No history of the test error over the
+\gls{ffresda} ($0.342$) beats all four. The Diabetes outlier may be an
+overfitting effect of the mini-batch methods, a plausible but untested
+hypothesis: the fit set is small ($n_{\mathrm{fit}} = 354$) and all of them
+train for a fixed $200$ epochs without early stopping. \gls{adambase} is level
+with the candidate-scoring methods in the mean \gls{nrmse} ($0.386$) and within
+the margin of them in the $\mathrm{MSE}$. No history of the test error over the
 epochs was recorded (Section~\ref{sec:exp-discussion}).
 
 \subsection{Lazy Depth and Dimensional Collapse}
 \label{sec:exp-depth}
+
 This subsection asks the layer-wise part of the fourth question: do the two
 remedies change how the depth of a forward-only network is used and how its
-representations collapse? Two different quantities are measured. The
-layer-wise error ratio $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ quantifies lazy
-depth, i.e., whether the deeper layers improve on the first. The effective rank
-of the covariance spectrum is a geometric diagnostic of how widely a
-representation is spread over the directions of its space; it quantifies
-collapse, but it is neither a sufficient predictor of lazy depth nor a measure
-of whether the directions that remain are useful. The two must not be equated:
-in end-to-end backpropagation, the effective rank of \gls{adambase} falls
-sharply with depth ($12.1 \to 8.8 \to 5.3$) without lazy depth (median error
-ratio $2.16$), plausibly because the global gradient aligns the few remaining
-directions with the layers that follow. In greedy local training, no downstream
-gradient performs this alignment, so a spectral collapse can become a
-structural bottleneck instead of harmless compression; whether it does is
-decided by the error ratio, not by the rank.
+representations collapse? Two different quantities are measured. The layer-wise
+error ratio $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$ quantifies lazy depth, i.e.,
+whether the deeper layers improve on the first. The effective rank of the
+covariance spectrum is a geometric diagnostic of how widely a representation is
+spread over the directions of its space; it quantifies collapse, but it is
+neither a sufficient predictor of lazy depth nor a measure of whether the
+directions that remain are useful. The two must not be equated: in end-to-end
+backpropagation, the effective rank of \gls{adambase} falls sharply with depth
+($12.1 \to 8.8 \to 5.3$) without lazy depth (median error ratio $2.16$),
+plausibly because the global gradient aligns the few remaining directions with
+the layers that follow. In greedy local training, no downstream gradient
+performs this alignment, so a spectral collapse can become a structural
+bottleneck instead of harmless compression; whether it does is decided by the
+error ratio, not by the rank.
 
 The layer-wise error ratios were computed for all methods; for the variants
 without residual targets, the error of layer $k$ is that of its own readout. The
 covariance spectra were computed for all methods; those of the four
-candidate-scoring variants stem from the first seed. The comparison from \gls{ffbase} to \gls{ffresda}
-isolates C1 and is the basis of the statements about its mechanism. Since
-Section~\ref{sec:exp-performance} shows that C1 adds no reliable gain to the
-accuracy inside the candidate-scoring architecture, the properties of the
-\gls{rgl} found here are not attributed to the residual cascade targets. The
-error ratios are averaged over the seeds per target.
+candidate-scoring variants stem from the first seed. The comparison from
+\gls{ffbase} to \gls{ffresda} isolates C1 and is the basis of the statements
+about its mechanism. Since Section~\ref{sec:exp-performance} shows that C1 adds
+no reliable gain to the accuracy inside the candidate-scoring architecture, the
+properties of the \gls{rgl} found here are not attributed to the residual
+cascade targets. The error ratios are averaged over the seeds per target.
 
 Figure~\ref{fig:exp-error-ratio} shows $\mathrm{MSE}^{(1)}/\mathrm{MSE}^{(L)}$
 for all methods and targets, and Figure~\ref{fig:exp-depth-collapse}\,(b)
@@ -303,18 +305,18 @@ ratio is large on the smooth targets (\gls{rgl}: heating load $6.39$, Airfoil
 $2.59$, Bike Sharing $2.01$; \gls{rglcore}: heating load $7.20$), whereas on
 Diabetes, Wine Quality and UJIIndoorLoc it stays at or below $1$ for the
 \gls{rgl} ($0.95$, $0.94$, and $0.98$ and $1.00$ for the two coordinates). On
-Diabetes, the third layer of \gls{rgl} is worse than the first, which is
-what is expected if a deeper layer fits the noise that the shallower layers
-leave. Lazy depth is therefore reduced on the smooth targets, not eliminated,
-and since it is reduced about equally without the residual targets, the skip
-connections or both, this is not an effect of C1. The ratios of the
-single-component variants differ on single targets, most clearly on UJIIndoorLoc
-longitude ($1.67$ for \gls{rglcore}, $0.42$ for \gls{rglnores}), where the
-error of the output of \gls{rglnores} is $4.0$ times that of the
-\gls{rglcore} (Table~\ref{tab:exp-ablation}). Figure~\ref{fig:exp-overlay} shows
-the same effect over the layers: the test curves of \gls{ffresda} are flat after
-layer 1, whereas those of \gls{rgl} still decrease from layer 1 to layer 2
-on several targets (e.g., heating load, Airfoil, Bike Sharing).
+Diabetes, the third layer of \gls{rgl} is worse than the first, which is what is
+expected if a deeper layer fits the noise that the shallower layers leave. Lazy
+depth is therefore reduced on the smooth targets, not eliminated, and since it
+is reduced about equally without the residual targets, the skip connections or
+both, this is not an effect of C1. The ratios of the single-component variants
+differ on single targets, most clearly on UJIIndoorLoc longitude ($1.67$ for
+\gls{rglcore}, $0.42$ for \gls{rglnores}), where the error of the output of
+\gls{rglnores} is $4.0$ times that of the \gls{rglcore}
+(Table~\ref{tab:exp-ablation}). Figure~\ref{fig:exp-overlay} shows the same
+effect over the layers: the test curves of \gls{ffresda} are flat after layer 1,
+whereas those of \gls{rgl} still decrease from layer 1 to layer 2 on several
+targets (e.g., heating load, Airfoil, Bike Sharing).
 
 \begin{figure}[t]
   \centering
@@ -366,19 +368,19 @@ the residual cascade targets thus reduce the collapse but do not prevent that it
 grows with depth, in line with Section~\ref{sec:input-skip-connections}. For C1,
 this is the causal comparison of this subsection. The candidate-scoring variants
 fall less: $0.70$ for \gls{rglcore}, $0.76$ for both \gls{rglnores} and
-\gls{rglnoskip} and $0.84$ for \gls{rgl}. Most of the flat rank is thus
-already present without the measures of C1 (\gls{rglcore} lies above
-\gls{ffresda} and \gls{adambase}), and each measure raises the ratio further
-without a gain in accuracy beyond the margin. The ratio is partly a consequence
-of the lower rank of layer 1 ($9.3$ against $11.7$ for \gls{ffresda}): the rank
-of layer 3 of \gls{rglcore} ($6.5$) equals that of \gls{ffresda} ($6.5$) and
-is higher only for \gls{rgl} ($7.8$). The ranks of the variants stem from
-the first seed and their differences are small, so only the order of magnitude
-of the C1 effect is read, not the order of the three variants. Against the
-untrained network of the same initialization, training produces the collapse in
-the deeper layers for \gls{ffbase}, and for \gls{adambase} to a smaller degree;
-for \gls{ffresda}, the change in layer 3 is small ($-4\,\%$). For the
-candidate-scoring variants, no value at initialization is available.
+\gls{rglnoskip} and $0.84$ for \gls{rgl}. Most of the flat rank is thus already
+present without the measures of C1 (\gls{rglcore} lies above \gls{ffresda} and
+\gls{adambase}), and each measure raises the ratio further without a gain in
+accuracy beyond the margin. The ratio is partly a consequence of the lower rank
+of layer 1 ($9.3$ against $11.7$ for \gls{ffresda}): the rank of layer 3 of
+\gls{rglcore} ($6.5$) equals that of \gls{ffresda} ($6.5$) and is higher only
+for \gls{rgl} ($7.8$). The ranks of the variants stem from the first seed and
+their differences are small, so only the order of magnitude of the C1 effect is
+read, not the order of the three variants. Against the untrained network of the
+same initialization, training produces the collapse in the deeper layers for
+\gls{ffbase}, and for \gls{adambase} to a smaller degree; for \gls{ffresda}, the
+change in layer 3 is small ($-4\,\%$). For the candidate-scoring variants, no
+value at initialization is available.
 
 Rank and use of depth are not ordered alike across the methods, so the two
 phenomena are separable: the rank of \gls{adambase} falls further than that of
@@ -394,24 +396,23 @@ $0.302$ against $0.577$ for \gls{ffbase}), for single networks: the first seed
 ($42$, \gls{ffresda} and \gls{rgl}) and the second available seed ($43$,
 \gls{ffbase} and \gls{adambase}). The largest eigenvalue of layer 3 carries
 $49\,\%$, $45\,\%$ and $39\,\%$ of the variance for \gls{ffbase}, \gls{ffresda}
-and \gls{adambase}, whereas the spectra of \gls{rgl} decay smoothly without
-a knee, its three layers nearly coincide, and the largest eigenvalue carries
+and \gls{adambase}, whereas the spectra of \gls{rgl} decay smoothly without a
+knee, its three layers nearly coincide, and the largest eigenvalue carries
 $20\,\%$ in layer 3. The spectra of \gls{rglcore}, \gls{rglnores} and
 \gls{rglnoskip} (Figure~\ref{fig:exp-spectrum-variants}) look alike on this
-dataset, in line with the medians of
-Figure~\ref{fig:exp-depth-collapse}\,(a).
+dataset, in line with the medians of Figure~\ref{fig:exp-depth-collapse}\,(a).
 
-\Gls{rgl} has the flattest spectrum of all methods, but whether this causes
-the lower error is not shown. Because \gls{rglcore} already has a flatter
-rank than \gls{ffresda} and \gls{adambase}, the flat rank is mainly a property
-of the candidate-scoring architecture and not of the residual targets or skip
+\Gls{rgl} has the flattest spectrum of all methods, but whether this causes the
+lower error is not shown. Because \gls{rglcore} already has a flatter rank than
+\gls{ffresda} and \gls{adambase}, the flat rank is mainly a property of the
+candidate-scoring architecture and not of the residual targets or skip
 connections; these add a smaller increase on top. Which components of C2 keep
-the spectrum broad (training every layer on the target itself with a
-contrastive objective over a candidate grid, layer-normalized activities, the
-optimizer Adam) is a hypothesis that the present data cannot test, since C2 is
-not ablated. Spectra only show isotropy, not usefulness for the target. The
-methods also differ in normalization (L2, layer normalization, none), so
-differences of one or two units are not interpreted.
+the spectrum broad (training every layer on the target itself with a contrastive
+objective over a candidate grid, layer-normalized activities, the optimizer
+Adam) is a hypothesis that the present data cannot test, since C2 is not
+ablated. Spectra only show isotropy, not usefulness for the target. The methods
+also differ in normalization (L2, layer normalization, none), so differences of
+one or two units are not interpreted.
 
 \subsection{Computational Cost and Budget-Aware Analysis}
 \label{sec:exp-cost}
@@ -419,9 +420,9 @@ differences of one or two units are not interpreted.
 Table~\ref{tab:exp-cost} relates the error of every method to its budgets, as
 the median over the $14$ targets (definitions in
 Section~\ref{sec:exp-protocol}); it gives the exact figures for training,
-updates, inference and memory. The training of \gls{ffbase} needs $10.0$
-GFLOPs, that of \gls{adambase} $12.5$, and that of \gls{ffresda} $15.3$ ($1.22$
-times \gls{ffbase} in the median over the targets). The forward-only methods
+updates, inference and memory. The training of \gls{ffbase} needs $10.0$ GFLOPs,
+that of \gls{adambase} $12.5$, and that of \gls{ffresda} $15.3$ ($1.22$ times
+\gls{ffbase} in the median over the targets). The forward-only methods
 \gls{ffbase} and \gls{ffresda} therefore do not save training operations
 relative to backpropagation with mini-batches, although each of their updates is
 cheaper: they perform $292\,400$ updates, one per sample, against $9\,200$ for
@@ -440,9 +441,9 @@ pass that re-fits the candidate ranges once per epoch.
     per-epoch re-fit of the candidate ranges) and the median over the targets of
     this value relative to \acrshort{ffbase} (Rel.). Updates: optimizer steps of
     a run, one step of the candidate-scoring methods updates all layers.
-    Inference: operations per sample in kFLOPs. State: parameters,
-    optimizer state and buffers. Peak: peak heap of one update step. Measured
-    for the first seed.
+    Inference: operations per sample in kFLOPs. State: parameters, optimizer
+    state and buffers. Peak: peak heap of one update step. Measured for the
+    first seed.
   }
   \label{tab:exp-cost}
   \scriptsize
@@ -466,21 +467,21 @@ pass that re-fits the candidate ranges once per epoch.
 
 A method is on the frontier of error and training operations if no other method
 has both a lower error and fewer operations. \emph{Global frontier:}
-\gls{adambase} has a median \gls{nrmse} of $0.306$ at $12.5$ GFLOPs and
-$6.7$ kFLOPs of inference, and it dominates \gls{ffresda} and the
-\gls{rglcore}, whereas \gls{rgl}, \gls{rglnores} and \gls{rglnoskip} have
-slightly lower median errors ($0.301$, $0.303$ and $0.305$) at $5.4$ to $5.6$
-times the training operations. \gls{ffbase} needs $20\,\%$ fewer training
-operations at $1.8$ times the error. \emph{Frontier within the \gls{ff} family:}
-\gls{ffresda} lowers the $\mathrm{MSE}$ of \gls{ffbase} by $21\,\%$ for $22\,\%$
-more training operations, and \gls{rglcore} by $70\,\%$ for $7.8$ times the
-operations. In the geometric mean over the targets, \gls{rgl} needs about
-$11\,\%$ more training operations than \gls{rglcore} (the residual targets
-alone less than $1\,\%$, the skip connections alone $10\,\%$) and about $3\,\%$
-more inference operations, for an $\mathrm{MSE}$ ratio of $0.96$. The measures
-of C1 are thus paid for with a moderate increase of the operations and buy a
-gain that is inside the margin. Wall-clock time was not measured, so the
-\glspl{flop} only indicate the order of the training times.
+\gls{adambase} has a median \gls{nrmse} of $0.306$ at $12.5$ GFLOPs and $6.7$
+kFLOPs of inference, and it dominates \gls{ffresda} and the \gls{rglcore},
+whereas \gls{rgl}, \gls{rglnores} and \gls{rglnoskip} have slightly lower median
+errors ($0.301$, $0.303$ and $0.305$) at $5.4$ to $5.6$ times the training
+operations. \gls{ffbase} needs $20\,\%$ fewer training operations at $1.8$ times
+the error. \emph{Frontier within the \gls{ff} family:} \gls{ffresda} lowers the
+$\mathrm{MSE}$ of \gls{ffbase} by $21\,\%$ for $22\,\%$ more training
+operations, and \gls{rglcore} by $70\,\%$ for $7.8$ times the operations. In the
+geometric mean over the targets, \gls{rgl} needs about $11\,\%$ more training
+operations than \gls{rglcore} (the residual targets alone less than $1\,\%$, the
+skip connections alone $10\,\%$) and about $3\,\%$ more inference operations,
+for an $\mathrm{MSE}$ ratio of $0.96$. The measures of C1 are thus paid for with
+a moderate increase of the operations and buy a gain that is inside the margin.
+Wall-clock time was not measured, so the \glspl{flop} only indicate the order of
+the training times.
 
 \paragraph{Inference and memory.}
 
@@ -494,7 +495,7 @@ layer is formed from the activities of all candidates
 primary practical cost of C2, and neither measure of C1 lowers it. The memory is
 small for all methods: the peak per update step is $0.05$ to $0.21$ MiB in the
 median for the other methods and $1.5$ to $2.0$ MiB for the candidate-scoring
-methods (about $27$ times that of \gls{ffbase}), bounded by the activity array of
-one mini-batch of $B \times M \times n$ values
+methods (about $27$ times that of \gls{ffbase}), bounded by the activity array
+of one mini-batch of $B \times M \times n$ values
 (Section~\ref{sec:rgl-optimization}), and the model state is $137$ KiB for the
 \gls{rglcore} and $149$ KiB for \gls{rgl} against $26$ KiB for \gls{ffbase}.

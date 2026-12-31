@@ -9,9 +9,8 @@ greedily for its own objective, so additional layers contribute hardly anything
 (lazy depth) and the representations concentrate on few directions (dimensional
 collapse). It argued that this follows from the greedy, local structure and not
 from \gls{ff} as such, and proposed two distinct remedies for this one problem:
-C1 changes the structure of the targets and inputs (\gls{ffresda}),
-C2 changes the objective of every layer (\gls{rglcore}), and the
-\gls{rgl} combines both.
+C1 changes the structure of the targets and inputs (\gls{ffresda}), C2 changes
+the objective of every layer (\gls{rglcore}), and the \gls{rgl} combines both.
 
 The experiments on twelve tabular datasets with fourteen targets lead to three
 empirical verdicts. First, C1 works on its own, moderately, and this is the
@@ -25,30 +24,30 @@ against $20\,\%$ for C1), at about $7.8$ times the training operations of
 inference operations; it is evaluated as a bundled package, so it does not show
 which of its components matters. Third, the hypothesis that the two remedies
 complement each other is not confirmed: adding the skip connections, the
-residual targets or both to \gls{rglcore} changes its $\mathrm{MSE}$ by
-factors of $1.09$, $1.00$ and $0.96$, within the margin and with gains and
-losses of more than the margin on different targets, so within the
-candidate-scoring architecture the remedies are substitutes: C2 supplies what C1
-supplies to the scalar-error baseline and more. This does not make C1 wrong, but
-it restricts its use: a structural heuristic that helps a weak local objective
-need not help a stronger one. The combined \gls{rgl} has the lowest mean error
-($0.365$ against $0.380$ for \gls{rglcore}) and $0.91$ times the $\mathrm{MSE}$
-of the backpropagated network (\gls{rglcore}: $0.95$), both inside the margin of
-the evaluation, at $5.6$ and $5.4$ times its training operations. Lazy depth
-and the collapse of the effective rank are two different quantities: the
-effective rank of layer 3 relative to layer 1 falls in the order of the error
-($0.28$, $0.56$, $0.84$ for \gls{ffbase}, \gls{ffresda} and \gls{rgl}), whereas
-the deeper layers of all candidate-scoring variants remove only about $13\,\%$ to
-$14\,\%$ of the error of layer 1 in the median, far less than those of the
-backpropagated network ($54\,\%$), whose effective rank falls as well.
+residual targets or both to \gls{rglcore} changes its $\mathrm{MSE}$ by factors
+of $1.09$, $1.00$ and $0.96$, within the margin and with gains and losses of
+more than the margin on different targets, so within the candidate-scoring
+architecture the remedies are substitutes: C2 supplies what C1 supplies to the
+scalar-error baseline and more. This does not make C1 wrong, but it restricts
+its use: a structural heuristic that helps a weak local objective need not help
+a stronger one. The combined \gls{rgl} has the lowest mean error ($0.365$
+against $0.380$ for \gls{rglcore}) and $0.91$ times the $\mathrm{MSE}$ of the
+backpropagated network (\gls{rglcore}: $0.95$), both inside the margin of the
+evaluation, at $5.6$ and $5.4$ times its training operations. Lazy depth and the
+collapse of the effective rank are two different quantities: the effective rank
+of layer 3 relative to layer 1 falls in the order of the error ($0.28$, $0.56$,
+$0.84$ for \gls{ffbase}, \gls{ffresda} and \gls{rgl}), whereas the deeper layers
+of all candidate-scoring variants remove only about $13\,\%$ to $14\,\%$ of the
+error of layer 1 in the median, far less than those of the backpropagated
+network ($54\,\%$), whose effective rank falls as well.
 
 Against the published results of Liu et al. (\gls{ffr}), the candidate-scoring
-networks are not better on the three common datasets in general. The factors
-are $1.14$ and $1.12$ on Appliances Energy (within the protocol effects), $0.67$
-and $0.81$ on Machine Tool Wear, where they are nominally better, and $12$ for
-both on UJIIndoorLoc, on test sets that differ and where the backpropagated
-network has the same gap ($12.8$). The differences are partly protocol-related,
-in particular a random split of dependent samples and a larger, longer-trained
+networks are not better on the three common datasets in general. The factors are
+$1.14$ and $1.12$ on Appliances Energy (within the protocol effects), $0.67$ and
+$0.81$ on Machine Tool Wear, where they are nominally better, and $12$ for both
+on UJIIndoorLoc, on test sets that differ and where the backpropagated network
+has the same gap ($12.8$). The differences are partly protocol-related, in
+particular a random split of dependent samples and a larger, longer-trained
 network without regularization in \gls{ffr}. A conclusion about the methods
 requires a re-implementation of \gls{ffr} with identical splits, several seeds,
 equal width and budget, and a split by tool for Machine Tool Wear. The soft
@@ -62,8 +61,7 @@ within the local structure counteracts lazy depth and dimensional collapse in
 three layers and small tabular data (Section~\ref{sec:exp-discussion}). The
 thesis does not claim that the structural principles explain the accuracy of the
 candidate-scoring networks, that the reduced collapse causes the lower error, or
-that \gls{rglcore} or \gls{rgl} outperforms backpropagation or the
-\gls{ffr}.
+that \gls{rglcore} or \gls{rgl} outperforms backpropagation or the \gls{ffr}.
 
 \section{Outlook}
 \label{sec:conclusion-outlook}
@@ -77,8 +75,8 @@ that \gls{rglcore} or \gls{rgl} outperforms backpropagation or the
     methods of Chapter~\ref{chap:experiments}; one run). Every layer is trained
     for about $66$ epochs and then frozen, and the error is the mean squared
     error of a ridge readout on the layers so far (standardized target). Solid:
-    training data, dashed: test data; the thin line is the local goodness loss of
-    the current layer. The error falls after every newly added layer (test
+    training data, dashed: test data; the thin line is the local goodness loss
+    of the current layer. The error falls after every newly added layer (test
     error from about $0.14$ after layer 1 over $0.13$ to $0.11$ after layer 3).
   }
   \label{fig:outlook-frozen}
@@ -86,21 +84,20 @@ that \gls{rglcore} or \gls{rgl} outperforms backpropagation or the
 
 An observation from earlier experiments with residual cascade targets in a
 forward-only network, which exceeds the scope of this thesis, is that training
-the layers one after another and freezing them
-(Figure~\ref{fig:outlook-frozen}) also gave promising results: the error fell
-after every added layer. It may be worth pursuing because freezing makes the
-context and the residual target of the next layer stationary, which removes
-the non-stationarity of simultaneous training that is one of the two
-hypotheses for the limited benefit of the residual targets
-(Section~\ref{sec:exp-performance}), and because stage-wise fitting follows the
-boosting principle on which the residual targets are based. The price is the
-loss of layer parallelism and a longer sequential training. Whether this
-advantage carries over to the candidate-scoring architecture and to the
-protocol of this thesis is open.
+the layers one after another and freezing them (Figure~\ref{fig:outlook-frozen})
+also gave promising results: the error fell after every added layer. It may be
+worth pursuing because freezing makes the context and the residual target of the
+next layer stationary, which removes the non-stationarity of simultaneous
+training that is one of the two hypotheses for the limited benefit of the
+residual targets (Section~\ref{sec:exp-performance}), and because stage-wise
+fitting follows the boosting principle on which the residual targets are based.
+The price is the loss of layer parallelism and a longer sequential training.
+Whether this advantage carries over to the candidate-scoring architecture and to
+the protocol of this thesis is open.
 
 \begin{itemize}
-  \item \emph{Components of C2:} an ablation of the population code,
-        the contrastive objective over the candidate grid, the soft target, the
+  \item \emph{Components of C2:} an ablation of the population code, the
+        contrastive objective over the candidate grid, the soft target, the
         layer normalization and the optimizer, which the present comparison does
         not separate.
   \item \emph{Spectra of the candidate-scoring variants:} effective ranks over
@@ -112,6 +109,12 @@ protocol of this thesis is open.
         pay off in deeper networks or on smaller data, with frozen layers, or
         with a damped sum of the layer predictions, instead of adding no
         reliable gain as here.
+  \item \emph{Readout averaging:} an evaluation of \gls{rglcore} with a uniform
+        mean of the layer readouts, to separate the residual supervision from
+        the multi-layer aggregation.
+  \item \emph{Matched update rules:} a re-run of \gls{ffresda} with mini-batch
+        Adam and update budgets matched across the families, to decouple
+        optimizer effects from the structural and objective-level remedies.
   \item \emph{Causal link:} an intervention on the spectrum of the layers to
         test whether reduced collapse causes the lower error.
   \item \emph{Orthogonality:} a combination with the orthogonality-based

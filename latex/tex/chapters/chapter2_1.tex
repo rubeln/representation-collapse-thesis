@@ -63,18 +63,17 @@ time in a random order. A sample passes once through the network: before every
 layer, the input is extended by a constant bias component and normalized to unit
 length (Section~\ref{sec:ff-algorithm}), and the output neuron reads the
 normalized activity of the last hidden layer to produce the prediction. The
-difference between prediction and target is the scalar error, and it is
-the only quantity that is shared between the layers. Every hidden layer is then
-updated immediately from this error, using nothing but its own input and
-activity: it changes its weights so that its goodness, the sum of its squared
-activities as in the original \gls{ff}, is lowered if the prediction was too
-high and raised if it was too low, with a step proportional to the error. The
-output neuron is trained on the same error with the delta rule. To keep single
-updates from becoming too large, the update is clipped, and
-Chapter~\ref{chap:experiments} gives the learning rates and the clipping that
-are used. The update is local in the sense of \gls{ff}: no derivative crosses a
-layer boundary, and the error is a single number that is broadcast to all layers
-and not a gradient.
+difference between prediction and target is the scalar error, and it is the only
+quantity that is shared between the layers. Every hidden layer is then updated
+immediately from this error, using nothing but its own input and activity: it
+changes its weights so that its goodness, the sum of its squared activities as
+in the original \gls{ff}, is lowered if the prediction was too high and raised
+if it was too low, with a step proportional to the error. The output neuron is
+trained on the same error with the delta rule. To keep single updates from
+becoming too large, the update is clipped, and Chapter~\ref{chap:experiments}
+gives the learning rates and the clipping that are used. The update is local in
+the sense of \gls{ff}: no derivative crosses a layer boundary, and the error is
+a single number that is broadcast to all layers and not a gradient.
 
 Formally, let $\mathbf{u}^{(l)}$ denote the input of hidden layer $l$ after the
 bias component was appended and the vector was normalized to unit length, so
@@ -96,22 +95,19 @@ changed by Equation~\eqref{eq:ffbase-update},
 \begin{equation}
   \label{eq:ffbase-update}
   \Delta \mathbf{W}^{(l)}
-  = - \eta \, \tilde{\mathbf{d}}^{(l)} \mathbf{u}^{(l)\top},
-  \qquad
-  \mathbf{d}^{(l)} = 2\, e\, \mathbf{a}^{(l)},
-  \qquad
-  \tilde{\mathbf{d}}^{(l)}
-  = \min\!\Bigl( 1, \frac{c}{\lVert \mathbf{d}^{(l)} \rVert_2} \Bigr)\,
-    \mathbf{d}^{(l)} ,
+  = - \eta \, \tilde{\mathbf{d}}^{(l)} \mathbf{u}^{(l)\top}, \qquad \mathbf{d}^{(l)}
+  = 2\, e\, \mathbf{a}^{(l)}, \qquad \tilde{\mathbf{d}}^{(l)}
+  = \min\!\Bigl( 1, \frac{\xi}{\lVert \mathbf{d}^{(l)} \rVert_2} \Bigr)\, \mathbf{d}^{(l)} ,
 \end{equation}
-where $\eta$ is the learning rate and $c$ the norm to which the update is
+where $\eta$ is the learning rate and $\xi$ the norm to which the update is
 clipped. Without clipping, $\mathbf{d}^{(l)} \mathbf{u}^{(l)\top}$ equals
 $e\, \nabla_{\mathbf{W}^{(l)}} \mathcal{G}^{(l)}$, so that the update lowers the
 goodness for a prediction that is too high ($e > 0$) and raises it for one that
 is too low ($e < 0$), by a step proportional to $\lvert e \rvert$. The output
 neuron $\hat{y} = \mathbf{w}^\top \mathbf{h}^{(L)} + b$ is trained with the
-delta rule, $\Delta \mathbf{w} = - \eta_{\mathrm{out}}\, \operatorname{clip}(e, -c, c)\, \mathbf{h}^{(L)}$
-and $\Delta b = - \eta_{\mathrm{out}}\, \operatorname{clip}(e, -c, c)$.
+delta rule,
+$\Delta \mathbf{w} = - \eta_{\mathrm{out}}\, \operatorname{clip}(e, -\xi, \xi)\, \mathbf{h}^{(L)}$
+and $\Delta b = - \eta_{\mathrm{out}}\, \operatorname{clip}(e, -\xi, \xi)$.
 
 \gls{ffbase} is a weak learner on purpose. The contrast of \gls{ff} is gone, and
 the objective of every layer is the same: to move its goodness in the direction
@@ -144,26 +140,26 @@ Even if the construction of negative data for continuous targets is set aside,
 \gls{ff} for regression suffers from a second, more fundamental difficulty in
 its learning dynamics. In the experiments of this thesis, the error of
 \gls{ffbase} hardly decreased after the first epochs, and the layers added
-little to the prediction of the first one. Figure~\ref{fig:ff-training-mse}\,(top)
-shows this on California Housing: the error falls from about $0.7$ to $0.33$
-within the first $12$ epochs and then hardly declines any more, ending at $0.29$
-(training) and $0.30$ (test). The network trained with backpropagation, in
-contrast, keeps improving and ends at $0.14$ (training) and $0.22$ (test), about
-half of the training error of \gls{ffbase}. The linear probe of
-Figure~\ref{fig:ff-training-mse}\,(bottom) illustrates that the deeper layers did
-not change anything and that the first layer was by far the most significant:
-the probe on the first layer already lowers the test error from $0.40$ (input)
-to about $0.28$, whereas the second and third layer ($0.29$ and $0.30$) are not
-better, and neither is the output of the network ($0.30$). The training and test
-curves are close, so this is not overfitting, and an end-to-end network of the
-same architecture does not show it (Section~\ref{sec:exp-depth}). The figure is
-one run on one dataset and a linear probe only measures what is linearly
-decodable, so it illustrates and does not prove. The behavior is argued below to
-follow from the local, greedy, layer-wise training: since no global gradient
-reaches the layers, every layer solves its own task as early as possible, which
-skews its representation towards the few directions that suffice, and since
-later layers cannot restore what is lost, the skew accumulates into a
-low-dimensional subspace, \emph{dimensional collapse}.
+little to the prediction of the first one.
+Figure~\ref{fig:ff-training-mse}\,(top) shows this on California Housing: the
+error falls from about $0.7$ to $0.33$ within the first $12$ epochs and then
+hardly declines any more, ending at $0.29$ (training) and $0.30$ (test). The
+network trained with backpropagation, in contrast, keeps improving and ends at
+$0.14$ (training) and $0.22$ (test), about half of the training error of
+\gls{ffbase}. The linear probe of Figure~\ref{fig:ff-training-mse}\,(bottom)
+illustrates that the deeper layers did not change anything and that the first
+layer was by far the most significant: the probe on the first layer already
+lowers the test error from $0.40$ (input) to about $0.28$, whereas the second
+and third layer ($0.29$ and $0.30$) are not better, and neither is the output of
+the network ($0.30$). The training and test curves are close, so this is not
+overfitting, and an end-to-end network of the same architecture does not show it
+(Section~\ref{sec:exp-depth}). The figure is one run on one dataset and a linear
+probe only measures what is linearly decodable, so it illustrates and does not
+prove. The behavior is argued below to follow from the local, greedy, layer-wise
+training: since no global gradient reaches the layers, every layer solves its
+own task as early as possible, which skews its representation towards the few
+directions that suffice, and since later layers cannot restore what is lost, the
+skew accumulates into a low-dimensional subspace, \emph{dimensional collapse}.
 
 \paragraph{Lazy depth.}
 
@@ -178,8 +174,7 @@ to learn, and its own objective is already satisfied by few directions. This
 does not mean that dimensional collapse is always negative~\parencite{Huh2022},
 but forward-only frameworks were found to fail to scale to more than a handful
 of hidden layers without structural fixes~\parencite{Caillon2025}, which is also
-supported by the results shown in
-Chapter~\ref{chap:experiments}.
+supported by the results shown in Chapter~\ref{chap:experiments}.
 
 \paragraph{Greedy layer-wise training.}
 
@@ -216,22 +211,27 @@ target \parencite[Sec.~2.3]{NIPS2006}. A classification objective with $C$
 classes requires the representation to separate several classes and thereby uses
 more directions.
 
-\paragraph{Dimensional collapse.}
+\paragraph{Representation collapse and dimensional collapse.}
+
+In representation learning, \emph{representation collapse} is the umbrella term
+for the features of a layer losing their expressive variation. It ranges from a
+\emph{complete collapse}, in which all inputs are mapped to nearly the same
+constant vector, to a \emph{dimensional collapse}, in which the representations
+remain distinct but concentrate on a low-dimensional subspace of the layer
+\parencite{Jing2022}. This thesis focuses on the dimensional collapse.
 
 The representations of a layer form a cloud of points in a space with one
 dimension per unit, whose spread is described by the covariance matrix
 (Appendix~\ref{app:statistics}) \parencite{Zbontar2021}. If the cloud is spread
 widely along only a few directions and is almost flat along all others, the
 representations effectively occupy a subspace with fewer dimensions than the
-layer has units, which is called \emph{dimensional collapse}
-\parencite[Sec.~3]{Jing2022}. It differs from a \emph{complete collapse}, in
-which all representations coincide; the latter is prevented by the negative data
-of contrastive methods, including \gls{ff}, whereas the dimensional collapse
-remains possible \parencite[Sec.~1]{Jing2022}. It is diagnosed by a covariance
-spectrum with many values close to zero \parencite[Sec.~3]{Hua2021}. A direction
-that has lost its variation cannot be used by any later layer, and in
-regression, fine details of the target may be encoded in exactly the weak
-directions that are lost first \parencite{Hua2021}.
+layer has units \parencite[Sec.~3]{Jing2022}. The complete collapse is prevented
+by the negative data of contrastive methods, including \gls{ff}, whereas the
+dimensional collapse remains possible \parencite[Sec.~1]{Jing2022}. It is
+diagnosed by a covariance spectrum with many values close to zero
+\parencite[Sec.~3]{Hua2021}. A direction that has lost its variation cannot be
+used by any later layer, and in regression, fine details of the target may be
+encoded in exactly the weak directions that are lost first \parencite{Hua2021}.
 
 \paragraph{Dimensional collapse in contrastive learning.}
 

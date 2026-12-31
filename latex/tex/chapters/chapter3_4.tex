@@ -3,8 +3,8 @@
 
 Contrastive training yields a goodness landscape but not yet a prediction. This
 section reads out the prediction of a layer (Section~\ref{sec:rgl-readout}),
-defines the output of the network (Section~\ref{sec:rgl-aggregation}), summarizes the
-training (Section~\ref{sec:rgl-procedure}) and inference
+defines the output of the network (Section~\ref{sec:rgl-aggregation}),
+summarizes the training (Section~\ref{sec:rgl-procedure}) and inference
 (Section~\ref{sec:rgl-inference}), and ends with the bridge to the evaluation
 (Section~\ref{sec:rgl-bridge}).
 
@@ -47,8 +47,8 @@ of these passes.
 \subsection{Output of the Network}
 \label{sec:rgl-aggregation}
 
-In \gls{gl}, every layer is trained on the same target $y$ and is thus
-a complete regressor of $y$ that differs from the others only in what it sees;
+In \gls{gl}, every layer is trained on the same target $y$ and is thus a
+complete regressor of $y$ that differs from the others only in what it sees;
 there is no decomposition of the target. Since all $L$ local predictions
 estimate the same quantity, summing them would count $y$ $L$ times. The output
 is the local prediction of the last layer, which has processed the
@@ -57,30 +57,30 @@ representation of all layers below it,
   \label{eq:rgl-prediction}
   \hat{y}(\mathbf{x}) = r^{(L)}(\mathbf{x}).
 \end{equation}
-The local predictions of the layers below are not part of the output, but
-can be computed and compared on held-out data: the error of $r^{(k)}$ for
+The local predictions of the layers below are not part of the output, but can be
+computed and compared on held-out data: the error of $r^{(k)}$ for
 $k = 1,\ldots,L$ is the depth profile of the network. There is no guarantee that
 additional layers help on unseen data~\parencite{Hastie2009}, and \gls{gl}
 contains no mechanism that decides on this. The mean of the local predictions,
 $\frac{1}{L}\sum_{l=1}^{L} r^{(l)}$, which would make the network an ensemble of
 depth-wise predictors that share their lower layers, is a possible alternative
 output rule~\parencite{Hastie2009}; it is supported by the implementation but
-not used in the experiments, so that the output of \gls{gl} is a single
-readout and not an average.
+not used in the experiments, so that the output of \gls{gl} is a single readout
+and not an average.
 
 \paragraph{Why a complete regressor per layer.}
 
-\Gls{gl} is a remedy at the level of the objective. In \gls{ffbase}, a
-layer can satisfy its objective without a task that depends on the target: the
-single scalar error moves the goodness of every layer in the same direction
-(Section~\ref{sec:greedy-representation-learning}). In \gls{gl}, each
-layer solves a richer task: the cross-entropy over the candidates is a proper
-scoring rule, and a layer that ignores its context incurs a penalty
+\Gls{gl} is a remedy at the level of the objective. In \gls{ffbase}, a layer can
+satisfy its objective without a task that depends on the target: the single
+scalar error moves the goodness of every layer in the same direction
+(Section~\ref{sec:greedy-representation-learning}). In \gls{gl}, each layer
+solves a richer task: the cross-entropy over the candidates is a proper scoring
+rule, and a layer that ignores its context incurs a penalty
 (Section~\ref{sec:rgl-proper}), so that it is pushed to represent the
 distribution of the target given its input and not only one direction. That this
 prevents the collapse or makes deeper layers more useful is a plausible reading
-of the objective but not a result of this chapter: \gls{gl} assigns a
-deeper layer no task different from that of the first, and the normalization of
+of the objective but not a result of this chapter: \gls{gl} assigns a deeper
+layer no task different from that of the first, and the normalization of
 Equation~\eqref{eq:rgl-hand-over} does not restore a lost direction
 (Section~\ref{sec:relevance-ff}). Chapter~\ref{chap:experiments} measures its
 error and cost.
@@ -102,59 +102,68 @@ boundary. Figure~\ref{fig:rgl-algorithm} summarizes the training.
     $n^{(l)}$ for $l = 1,\ldots,L$, grid size $M$, number of bumps $K$,
     sharpness $\chi$, batch size $B$, number of epochs $E$, learning rate
     $\eta$.\\[0.3em]
-    \noindent\textbf{Output:} the parameters $\mathbf{W}^{(l)}$, $\mathbf{b}^{(l)}$ for $l = 1,\ldots,L$.
+    \noindent\textbf{Output:} the parameters $\mathbf{W}^{(l)}$,
+    $\mathbf{b}^{(l)}$ for $l = 1,\ldots,L$.
     \medskip
     \hrule
     \medskip
-    \begin{enumerate}[label=\arabic*., leftmargin=*, itemsep=0.8ex, topsep=0.4ex]
+    \begin{enumerate}[label=\arabic*., leftmargin=*, itemsep=0.8ex,
+      topsep=0.4ex]
       \item \textbf{Preparation.} Standardize inputs and target on the fit set
-        (Section~\ref{sec:rgl-preprocessing}). Fit the candidate range and the
-        grid of $M$ candidate values to $y$
-        (Equations~\eqref{eq:rgl-range}, \eqref{eq:rgl-grid}) and encode the
-        grid with the population code (Section~\ref{sec:rgl-bump}). Initialize
-        all $L$ layers; none of them is ever frozen.
+            (Section~\ref{sec:rgl-preprocessing}). Fit the candidate range and
+            the grid of $M$ candidate values to $y$
+            (Equations~\eqref{eq:rgl-range}, \eqref{eq:rgl-grid}) and encode the
+            grid with the population code (Section~\ref{sec:rgl-bump}).
+            Initialize all $L$ layers; none of them is ever frozen.
       \item \textbf{For each epoch} $e = 1,\ldots,E$:
-        \begin{enumerate}[label*=\arabic*., leftmargin=*, itemsep=0.8ex, topsep=0.6ex]
-          \item Set the learning rate $\eta_e$ of the epoch
-            (Equation~\eqref{eq:rgl-lr}). Shuffle $\mathcal{D}_{\mathrm{fit}}$
-            and split it into mini-batches of $B$ samples; the last batch may be
-            smaller.
-          \item \textbf{For each mini-batch}, the input $\mathbf{x}$ serves as
-            the context $\mathbf{u}^{(1)}$ of the first layer. Then, for
-            $l = 1,\ldots,L$ in this order:
-            \begin{enumerate}[label=(\roman*), leftmargin=2.2em, itemsep=0.6ex, topsep=0.6ex]
-              \item \emph{Score the candidates.} Compute the goodness of layer
-                $l$ for every one of the $M$ candidate values and turn it into
-                the distribution $\mathbf{p}^{(l)}$ over the grid with a softmax
-                of sharpness $\chi$.
-              \item \emph{Contrast.} Encode the true target $y$ as the soft
-                target distribution $\boldsymbol{\varpi}^{(l)}$
-                (Equation~\eqref{eq:rgl-target}); the candidates with a share
-                near zero are the negatives. Evaluate the loss
-                (Equation~\eqref{eq:rgl-loss}) and its gradient with respect to
-                $\mathbf{W}^{(l)}$ and $\mathbf{b}^{(l)}$
-                (Equation~\eqref{eq:rgl-grad-w}). The context $\mathbf{u}^{(l)}$
-                is treated as a constant, so the gradient stays inside the layer.
-              \item \emph{Hand over.} If $l < L$, form the context
-                $\mathbf{u}^{(l+1)}$ of the next layer from the activities and
-                the distribution $\mathbf{p}^{(l)}$ of step~(i)
-                (Equations~\eqref{eq:rgl-expected-activity},
-                \eqref{eq:rgl-hand-over}, \eqref{eq:rgl-context}).
-              \item \emph{Update.} Rescale the gradient of the layer to a global
-                norm of at most $5$ and change $\mathbf{W}^{(l)}$ and
-                $\mathbf{b}^{(l)}$ with one Adam step of rate $\eta_e$.
+            \begin{enumerate}[label*=\arabic*., leftmargin=*, itemsep=0.8ex,
+              topsep=0.6ex]
+              \item Set the learning rate $\eta_e$ of the epoch
+                    (Equation~\eqref{eq:rgl-lr}). Shuffle
+                    $\mathcal{D}_{\mathrm{fit}}$ and split it into mini-batches
+                    of $B$ samples; the last batch may be smaller.
+              \item \textbf{For each mini-batch}, the input $\mathbf{x}$ serves
+                    as the context $\mathbf{u}^{(1)}$ of the first layer. Then,
+                    for $l = 1,\ldots,L$ in this order:
+                    \begin{enumerate}[label=(\roman*), leftmargin=2.2em,
+                      itemsep=0.6ex, topsep=0.6ex]
+                      \item \emph{Score the candidates.} Compute the goodness of
+                            layer $l$ for every one of the $M$ candidate values
+                            and turn it into the distribution $\mathbf{p}^{(l)}$
+                            over the grid with a softmax of sharpness $\chi$.
+                      \item \emph{Contrast.} Encode the true target $y$ as the
+                            soft target distribution $\boldsymbol{\varpi}^{(l)}$
+                            (Equation~\eqref{eq:rgl-target}); the candidates
+                            with a share near zero are the negatives. Evaluate
+                            the loss (Equation~\eqref{eq:rgl-loss}) and its
+                            gradient with respect to $\mathbf{W}^{(l)}$ and
+                            $\mathbf{b}^{(l)}$ (Equation~\eqref{eq:rgl-grad-w}).
+                            The context $\mathbf{u}^{(l)}$ is treated as a
+                            constant, so the gradient stays inside the layer.
+                      \item \emph{Hand over.} If $l < L$, form the context
+                            $\mathbf{u}^{(l+1)}$ of the next layer from the
+                            activities and the distribution $\mathbf{p}^{(l)}$
+                            of step~(i)
+                            (Equations~\eqref{eq:rgl-expected-activity},
+                            \eqref{eq:rgl-hand-over}, \eqref{eq:rgl-context}).
+                      \item \emph{Update.} Rescale the gradient of the layer to
+                            a global norm of at most $5$ and change
+                            $\mathbf{W}^{(l)}$ and $\mathbf{b}^{(l)}$ with one
+                            Adam step of rate $\eta_e$.
+                    \end{enumerate}
             \end{enumerate}
-        \end{enumerate}
       \item \textbf{Result.} The parameters after the last epoch are the
-        network. No epoch, layer or depth is selected, and no validation data is
-        used.
+            network. No epoch, layer or depth is selected, and no validation
+            data is used.
     \end{enumerate}
     \medskip
     \hrule
   \end{minipage}
-  \caption{Training algorithm of \gls{gl}. All layers are updated in the
-    same loop for every mini-batch; the only thing a layer receives from the
-    layers below is its context, which is a constant for its own update.}
+  \caption{
+    Training algorithm of \gls{gl}. All layers are updated in the same loop for
+    every mini-batch; the only thing a layer receives from the layers below is
+    its context, which is a constant for its own update.
+  }
   \label{fig:rgl-algorithm}
 \end{figure}
 
@@ -174,32 +183,32 @@ on the grid, and reads out $r^{(l)}(\mathbf{x})$ by
 Equation~\eqref{eq:rgl-local-prediction}; the context of the next layer is
 formed from the same activities and the same distribution
 (Equation~\eqref{eq:rgl-expected-activity}). The prediction is the readout of
-the last layer (Equation~\eqref{eq:rgl-prediction}), transformed back to the original scale
-(Section~\ref{sec:rgl-preprocessing}). The true target is not used at inference.
-The price is the inference cost: the goodness of every layer is evaluated for
-all $M$ candidates, which is compared with the other methods in
+the last layer (Equation~\eqref{eq:rgl-prediction}), transformed back to the
+original scale (Section~\ref{sec:rgl-preprocessing}). The true target is not
+used at inference. The price is the inference cost: the goodness of every layer
+is evaluated for all $M$ candidates, which is compared with the other methods in
 Section~\ref{sec:exp-cost}.
 
 \subsection{Bridge to the Evaluation}
 \label{sec:rgl-bridge}
 
-\Gls{gl} consists of the Gaussian population code with $K = 16$
-components, the grid of $M = 41$ candidates with the softmax cross-entropy
-against a Gaussian soft target as the objective of every layer, layer
-normalization of the handed-over representation, and mini-batch Adam with a
-cosine learning-rate decay and gradient clipping; every layer is trained on $y$
-and the output is the readout of the last layer. It contains neither measure of
-C1. Unlike in \gls{ffbase}, every layer is trained with a proper scoring rule
-over candidate values, and unlike in \gls{ffresda}, every layer solves the
-complete regression problem.
+\Gls{gl} consists of the Gaussian population code with $K = 16$ components, the
+grid of $M = 41$ candidates with the softmax cross-entropy against a Gaussian
+soft target as the objective of every layer, layer normalization of the
+handed-over representation, and mini-batch Adam with a cosine learning-rate
+decay and gradient clipping; every layer is trained on $y$ and the output is the
+readout of the last layer. It contains neither measure of C1. Unlike in
+\gls{ffbase}, every layer is trained with a proper scoring rule over candidate
+values, and unlike in \gls{ffresda}, every layer solves the complete regression
+problem.
 
 \Gls{gl} stands on its own as the objective-level hypothesis of C2: that
 replacing the scalar-error rule by this bundled package yields a much stronger
 local regressor. It is evaluated as a package and not component by component.
 Chapter~\ref{chap:experiments} combines it with C1's residual cascade targets
 and input skip connections, which yields the combined \gls{rgl}, specifically to
-test whether the two hypotheses are complementary or redundant, not to improve
-a stepping stone. The layer-indexed notation of this chapter is chosen so
-that the combination changes only the target of a layer, the context, which
-receives the input in addition, and the output rule, which becomes the sum of
-the local predictions (Section~\ref{sec:exp-rgl}).
+test whether the two hypotheses are complementary or redundant, not to improve a
+stepping stone. The layer-indexed notation of this chapter is chosen so that the
+combination changes only the target of a layer, the context, which receives the
+input in addition, and the output rule, which becomes the sum of the local
+predictions (Section~\ref{sec:exp-rgl}).

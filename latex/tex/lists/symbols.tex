@@ -17,7 +17,7 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:p0}{name=\ensuremath{\alpha_0},
-	sort={a03},
+	sort={a09},
 	description={Quantile level of the candidate range, $\alpha_0 = \max(10^{-3}, 2/n_{\mathrm{fit}})$},
 	unit={},
 	type=symbolslist}
@@ -59,6 +59,12 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:bs}{name=\ensuremath{b},
+	sort={b01b},
+	description={Scalar bias of the linear output neuron or local head of layer $l$, $b^{(l)}$},
+	unit={},
+	type=symbolslist}
+
 \newglossaryentry{symb:B}{name=\ensuremath{B},
 	sort={b02},
 	description={Mini-batch size},
@@ -91,19 +97,19 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:chi}{name=\ensuremath{\chi},
-	sort={c05},
+	sort={c07},
 	description={Sharpness (inverse temperature) of the softmax over the grid},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:Cov}{name=\ensuremath{\operatorname{Cov}},
-	sort={c06},
+	sort={c05},
 	description={Sample covariance of paired values (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:Corr}{name=\ensuremath{\operatorname{Corr}},
-	sort={c07},
+	sort={c06},
 	description={Sample correlation of paired values (Appendix A.5)},
 	unit={},
 	type=symbolslist}
@@ -121,15 +127,15 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Dfit}{name=\ensuremath{\mathcal{D}_{\mathrm{fit}}},
-	sort={d03},
-	description={Fit set on which all weights are determined},
+\newglossaryentry{symb:dvec}{name=\ensuremath{\mathbf{d},\, \tilde{\mathbf{d}}},
+	sort={d02b},
+	description={Update direction of layer $l$ in FF-Base, $\mathbf{d}^{(l)} = 2\, e\, \mathbf{a}^{(l)}$, and its clipped version (Chapter 2)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Dval}{name=\ensuremath{\mathcal{D}_{\mathrm{val}}},
+\newglossaryentry{symb:Dfit}{name=\ensuremath{\mathcal{D}_{\mathrm{fit}}},
 	sort={d04},
-	description={Validation set},
+	description={Fit set on which all weights are determined},
 	unit={},
 	type=symbolslist}
 
@@ -140,31 +146,25 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:delta}{name=\ensuremath{\boldsymbol{\delta}_{i,m}},
-	sort={d06},
+	sort={d07},
 	description={Gradient of the loss of sample $i$ with respect to the pre-activation $\mathbf{z}_{i,m}$ of grid candidate $m$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:Delta}{name=\ensuremath{\Delta},
-	sort={d07},
+	sort={d08},
 	description={Spacing of the candidate grid of layer $l$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:dim}{name=\ensuremath{\dim(\cdot)},
-	sort={d08},
+	sort={d03},
 	description={Dimension of a vector (Appendix A.1)},
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:Deltaneg}{name=\ensuremath{\Delta_{\mathrm{neg}}},
-	sort={d09},
-	description={Distance of the negative samples $y \pm \Delta_{\mathrm{neg}}$ of FF-Base (Chapter 4)},
-	unit={},
-	type=symbolslist}
-
 \newglossaryentry{symb:Dgen}{name=\ensuremath{\mathcal{D}},
-	sort={d10},
+	sort={d06},
 	description={Generic dataset (Appendix A.5)},
 	unit={},
 	type=symbolslist}
@@ -172,7 +172,7 @@
 % --- e
 \newglossaryentry{symb:el}{name=\ensuremath{e},
 	sort={e01},
-	description={Local error of layer $l$},
+	description={Scalar error: the global error $e = \hat{y} - y$ of FF-Base (Chapter 2), the local error $e^{(l)} = r^{(l)} - t^{(l)}$ of layer $l$ with residual cascade targets, and $e_i$ for sample $i$},
 	unit={},
 	type=symbolslist}
 
@@ -190,7 +190,7 @@
 
 \newglossaryentry{symb:E}{name=\ensuremath{E},
 	sort={e04},
-	description={Number of training epochs},
+	description={Number of training epochs; $e \in \{1,\ldots,E\}$ indexes the epoch in the learning-rate schedule},
 	unit={},
 	type=symbolslist}
 
@@ -303,13 +303,13 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:K}{name=\ensuremath{K},
-	sort={k03},
+	sort={k02},
 	description={Number of components of the population code},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:kappa}{name=\ensuremath{\kappa},
-	sort={k02},
+	sort={k03},
 	description={Width of the Gaussian soft target in units of the grid spacing, $\kappa = 3/4$},
 	unit={},
 	type=symbolslist}
@@ -377,19 +377,19 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:mu}{name=\ensuremath{\mu(\mathbf{a})},
-	sort={m03},
+	sort={m04},
 	description={Mean over the units of an activity vector (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:muy}{name=\ensuremath{\mu_y},
-	sort={m04},
+	sort={m05},
 	description={Mean of the training targets},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:MSE}{name=\ensuremath{\mathrm{MSE}},
-	sort={m05},
+	sort={m03},
 	description={Mean squared error (Appendix A.5)},
 	unit={},
 	type=symbolslist}
@@ -404,6 +404,12 @@
 \newglossaryentry{symb:nfit}{name=\ensuremath{n_{\mathrm{fit}}},
 	sort={n02},
 	description={Number of samples in the fit set},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:ntest}{name=\ensuremath{n_{\mathrm{test}}},
+	sort={n02b},
+	description={Number of samples in the test set},
 	unit={},
 	type=symbolslist}
 
@@ -431,6 +437,30 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:RMSE}{name=\ensuremath{\mathrm{RMSE},\, \mathrm{MAE}},
+	sort={r04},
+	description={Root mean squared error and mean absolute error on the test set; $\mathrm{nMAE}$ is the MAE in units of $\tau_y$ (Chapter 4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:Tt}{name=\ensuremath{T},
+	sort={t04},
+	description={Number of regression targets of the evaluation, $T = 14$ (Chapter 4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:rho}{name=\ensuremath{\rho_{A \to B}},
+	sort={r07},
+	description={Geometric mean over the targets of the MSE ratio of a method $B$ to a method $A$ (Chapter 4)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:gammaB}{name=\ensuremath{\gamma_B},
+	sort={g04},
+	description={Share of the gap between FF-Base and Adam-Base that a method $B$ closes, on the logarithmic scale of the ratios $\rho$ (Chapter 4); distinct from the interpolation weight $\gamma$ of Appendix A.5},
+	unit={},
+	type=symbolslist}
+
 % --- o
 \newglossaryentry{symb:odot}{name=\ensuremath{\odot},
 	sort={o01},
@@ -445,13 +475,13 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:omega}{name=\ensuremath{\omega},
-	sort={o03},
+	sort={o04},
 	description={Width of the Gaussian components of the population code of layer $l$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:ok}{name=\ensuremath{o_k},
-	sort={o04},
+	sort={o03},
 	description={Orthonormal eigenvectors of a symmetric matrix (Appendix A.3)},
 	unit={},
 	type=symbolslist}
@@ -487,6 +517,12 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:Prob}{name=\ensuremath{\mathbb{P}},
+	sort={p05b},
+	description={Probability of an event (Appendix A.5)},
+	unit={},
+	type=symbolslist}
+
 \newglossaryentry{symb:varpi}{name=\ensuremath{\boldsymbol{\varpi}},
 	sort={p06},
 	description={Soft target distribution over the grid (Gaussian around the target, integrated over the grid cells) of the target of a layer, $\boldsymbol{\varpi} \in \mathbb{R}^{M}$, entries $\varpi_m$; $\varpi_{i,m} = \varpi_m(t^{(l)}_i)$ for sample $i$},
@@ -499,6 +535,12 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:nu}{name=\ensuremath{\nu_m},
+	sort={n07},
+	description={Mass of the Gaussian of the soft target in the cell of grid candidate $m$ before normalization},
+	unit={},
+	type=symbolslist}
+
 \newglossaryentry{symb:partial}{name=\ensuremath{\partial},
 	sort={p08},
 	description={Partial derivative (Appendix A.6)},
@@ -508,7 +550,7 @@
 % --- q
 \newglossaryentry{symb:q}{name=\ensuremath{q},
 	sort={q01},
-	description={Rank of the weight matrix of the first layer (linear skip-connection analysis)},
+	description={Rank of the weight matrix of the first layer (linear skip-connection analysis); in Chapter 4, the index of a target},
 	unit={},
 	type=symbolslist}
 
@@ -538,13 +580,13 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:varrho}{name=\ensuremath{\varrho_j},
-	sort={r05},
+	sort={r06},
 	description={Weight of the linear candidate channel of unit $j$},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:R}{name=\ensuremath{\mathbb{R}},
-	sort={r06},
+	sort={r05},
 	description={Set of real numbers, with $\mathbb{R}^{n}$ and $\mathbb{R}^{m \times n}$ for vectors and matrices of the given dimensions (Chapter 1)},
 	unit={},
 	type=symbolslist}
@@ -563,43 +605,43 @@
 	type=symbolslist}
 
 \newglossaryentry{symb:S2}{name=\ensuremath{\mathbf{S}^{(2)}},
-	sort={s03},
+	sort={s06},
 	description={Block of the weight matrix of the second layer that acts on the input passed on by the skip connection (linear skip-connection analysis)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:sigma}{name=\ensuremath{\sigma},
-	sort={s04},
+	sort={s07},
 	description={Sigmoid (logistic) function (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:Sigma}{name=\ensuremath{\boldsymbol{\Sigma}},
-	sort={s05},
+	sort={s08},
 	description={Square matrix, in particular the sample covariance matrix of a representation (Appendix A.1, A.5)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:Sigmaoff}{name=\ensuremath{\boldsymbol{\Sigma}^{\mathrm{off}}},
-	sort={s06},
+	sort={s09},
 	description={Off-diagonal part of a square matrix, with all diagonal entries set to zero (Appendix A.1)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:std}{name=\ensuremath{\operatorname{std}},
-	sort={s07},
+	sort={s03},
 	description={Sample standard deviation (Appendix A.5)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:softmax}{name=\ensuremath{\operatorname{softmax}},
-	sort={s08},
+	sort={s04},
 	description={Softmax function, which maps a vector to a probability distribution (Appendix A.4)},
 	unit={},
 	type=symbolslist}
 
 \newglossaryentry{symb:sk}{name=\ensuremath{s_k},
-	sort={s09},
+	sort={s05},
 	description={Singular values of a matrix (Appendix A.3), distinct from the population-code index $s$},
 	unit={},
 	type=symbolslist}
@@ -644,7 +686,7 @@
 % --- u
 \newglossaryentry{symb:ul}{name=\ensuremath{\mathbf{u}},
 	sort={u01},
-	description={Context of layer $l$: input vector without the code of the candidate value ($\mathbf{u}^{(1)} = \mathbf{x}$ and $\mathbf{u}^{(l)} = \mathbf{h}^{(l-1)}$ for $l > 1$ in the RGL-Core; $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)}; \mathbf{x}]$ with input skip connections)},
+	description={Context of layer $l$: input vector without the code of the candidate value (in FF-Base, the L2-normalized input with an appended bias component; in Chapter 3 $\mathbf{u}^{(1)} = \mathbf{x}$ and $\mathbf{u}^{(l)} = \mathbf{h}^{(l-1)}$ for $l > 1$ in the RGL-Core; $\mathbf{u}^{(l)} = [\mathbf{h}^{(l-1)}; \mathbf{x}]$ with input skip connections)},
 	unit={},
 	type=symbolslist}
 
@@ -679,12 +721,6 @@
 	unit={},
 	type=symbolslist}
 
-\newglossaryentry{symb:val}{name=\ensuremath{(\cdot)_{\mathrm{val}}},
-	sort={v07},
-	description={Quantity of the validation set, e.g.\ $\mathbf{x}_{\mathrm{val}}$},
-	unit={},
-	type=symbolslist}
-
 % --- w
 \newglossaryentry{symb:Wl}{name=\ensuremath{\mathbf{W}},
 	sort={w02},
@@ -704,6 +740,12 @@
 	unit={},
 	type=symbolslist}
 
+\newglossaryentry{symb:wvec}{name=\ensuremath{\mathbf{w}},
+	sort={w05},
+	description={Weight vector of the linear output neuron or local head of layer $l$, $\mathbf{w}^{(l)}$},
+	unit={},
+	type=symbolslist}
+
 % --- x
 \newglossaryentry{symb:x}{name=\ensuremath{\mathbf{x}},
 	sort={x01},
@@ -714,6 +756,12 @@
 \newglossaryentry{symb:xpos}{name=\ensuremath{\mathbf{x}^{+}, \mathbf{x}^{-}},
 	sort={x02},
 	description={Positive and negative sample (Forward-Forward)},
+	unit={},
+	type=symbolslist}
+
+\newglossaryentry{symb:xi}{name=\ensuremath{\xi},
+	sort={x03},
+	description={Norm to which the update of FF-Base is clipped (Chapter 2)},
 	unit={},
 	type=symbolslist}
 
@@ -744,7 +792,7 @@
 
 \newglossaryentry{symb:yhatk}{name=\ensuremath{\hat{y}^{(k)}},
 	sort={y05},
-	description={Prediction of the network truncated after layer $k$ (sum of the first $k$ local predictions with residual cascade targets, mean of the first $k$ without)},
+	description={Prediction of the network truncated after layer $k$ (sum of the first $k$ local predictions with residual cascade targets)},
 	unit={},
 	type=symbolslist}
 

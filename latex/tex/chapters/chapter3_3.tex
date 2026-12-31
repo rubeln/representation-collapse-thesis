@@ -20,12 +20,12 @@ computes the goodness
 $\mathcal{G}^{(l)}_m(\mathbf{x}) = \mathcal{G}^{(l)}(\mathbf{x}, v^{(l)}_m)$ of
 every grid candidate for every sample. What is required of them is a ranking:
 for the same input, the candidates around the target have to obtain a higher
-goodness than all others, whereas the absolute level is irrelevant. To express this as a
-single differentiable loss over all negatives at once, the goodness values of
-one input are converted into a distribution over the grid by the softmax
-function (Appendix~\ref{app:elementary})~\parencite{Bridle1990}, which turns
-arbitrary scores into probabilities and is the standard choice for scoring a set
-of candidates. Its inverse temperature $\chi > 0$ is the
+goodness than all others, whereas the absolute level is irrelevant. To express
+this as a single differentiable loss over all negatives at once, the goodness
+values of one input are converted into a distribution over the grid by the
+softmax function (Appendix~\ref{app:elementary})~\parencite{Bridle1990}, which
+turns arbitrary scores into probabilities and is the standard choice for scoring
+a set of candidates. Its inverse temperature $\chi > 0$ is the
 \emph{sharpness}~\parencite{Ackley1985},
 \begin{equation}
   \label{eq:rgl-softmax}
@@ -39,16 +39,14 @@ distribution $\boldsymbol{\varpi}^{(l)}(t^{(l)}_i)$
 (Equation~\eqref{eq:rgl-target}) and this distribution,
 \begin{equation}
   \label{eq:rgl-loss}
-  \ell^{(l)}_i
-  = - \sum_{m=1}^{M} \varpi^{(l)}_m\bigl( t^{(l)}_i \bigr)\, \log p^{(l)}_m\bigl( \mathbf{x}_i \bigr),
+  \ell^{(l)}_i = - \sum_{m=1}^{M} \varpi^{(l)}_m\bigl( t^{(l)}_i \bigr)\, \log p^{(l)}_m\bigl( \mathbf{x}_i \bigr),
 \end{equation}
 and the loss $\mathcal{L}^{(l)} = \frac{1}{B} \sum_{i=1}^{B} \ell^{(l)}_i$ of a
 mini-batch of $B$ samples is the mean over its samples. The loss is small if the
 candidates around the target receive a much higher goodness than all other
 candidates of the same input. For a one-hot target distribution, it reduces to
 $-\log p^{(l)}_{\iota}$ of the nearest candidate. For a sample $i$, the
-abbreviations
-$\mathcal{G}^{(l)}_{i,m} = \mathcal{G}^{(l)}_m(\mathbf{x}_i)$,
+abbreviations $\mathcal{G}^{(l)}_{i,m} = \mathcal{G}^{(l)}_m(\mathbf{x}_i)$,
 $p^{(l)}_{i,m} = p^{(l)}_m(\mathbf{x}_i)$ and
 $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 
@@ -57,11 +55,11 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
   \includegraphics[width=\textwidth]{img/rgl/fig_rgl_softmax_target.pdf}
   \caption{
     Target distribution and layer distribution for one sample of layer 1 that is
-    not part of the fit set of this illustration. Setting: $M = 41$,
-    $\chi = 4$, $E = 100$ epochs, $B = 32$; a single layer is trained on the
-    Diabetes Progression dataset, with $10\,\%$ of the data held out so that the
-    sample is unseen. The grid values are standardized target values. (a) Soft
-    target distribution $\boldsymbol{\varpi}^{(l)}$ (Equation~\eqref{eq:rgl-target})
+    not part of the fit set of this illustration. Setting: $M = 41$, $\chi = 4$,
+    $E = 100$ epochs, $B = 32$; a single layer is trained on the Diabetes
+    Progression dataset, with $10\,\%$ of the data held out so that the sample
+    is unseen. The grid values are standardized target values. (a) Soft target
+    distribution $\boldsymbol{\varpi}^{(l)}$ (Equation~\eqref{eq:rgl-target})
     for the target $t^{(l)}$, with its mean $\sum_m \varpi^{(l)}_m v^{(l)}_m$
     (diamond) and, for comparison, the former one-hot target. (b)--(d)
     Distribution $\mathbf{p}^{(l)}(\mathbf{x})$ after initialization, after
@@ -72,8 +70,8 @@ $\varpi^{(l)}_{i,m} = \varpi^{(l)}_m(t^{(l)}_i)$ are used in the following.
 \end{figure}
 
 Figure~\ref{fig:rgl-softmax-target} shows that the distribution
-$\mathbf{p}^{(l)}$, nearly flat after initialization and the first epoch,
-moves its mass towards the region of the target after training (Diabetes
+$\mathbf{p}^{(l)}$, nearly flat after initialization and the first epoch, moves
+its mass towards the region of the target after training (Diabetes
 Progression~\parencite{Efron2004}), but remains clearly broader than the target
 distribution, which is expected for an input that explains only part of the
 target; its readout is the local prediction of the layer
@@ -201,14 +199,13 @@ others,
   \ell^{(l)}_i = \sum_{m=1}^{M} \varpi^{(l)}_{i,m} \log\Bigl( 1 + \sum_{m' \neq m} \exp\bigl( \chi\,(\mathcal{G}^{(l)}_{i,m'} - \mathcal{G}^{(l)}_{i,m}) \bigr) \Bigr).
 \end{equation}
 For a one-hot target distribution with the nearest candidate
-$\iota = \iota^{(l)}(t^{(l)}_i)$, only the term $m = \iota$ remains. For a single
-negative candidate, this term equals
+$\iota = \iota^{(l)}(t^{(l)}_i)$, only the term $m = \iota$ remains. For a
+single negative candidate, this term equals
 $\operatorname{softplus}\bigl( \chi(\mathcal{G}^{-} - \mathcal{G}^{+}) \bigr)$
 (Appendix~\ref{app:elementary}), which is the pairwise logistic
 loss~\parencite{LeeSong2023} and the symmetric form of the \gls{ff} loss.
 Equation~\eqref{eq:rgl-loss} generalizes it to $M - 1$ negatives and a soft
-positive share. In contrast to
-the loss of the original \gls{ff}
+positive share. In contrast to the loss of the original \gls{ff}
 (Equation~\eqref{eq:ff-loss})~\parencite{hinton2022forward}, which compares each
 goodness with a threshold $\theta$, the softmax is invariant to an addition of
 the same constant to all goodness values of an input~\parencite{Bridle1990}. The
@@ -218,9 +215,9 @@ the readout evaluates at inference (Section~\ref{sec:rgl-readout}).
 
 \paragraph{Delimitation from related formulations.}
 
-\Gls{gl} keeps the defining properties of \gls{ff}: squared-activity
-goodness, contrast between positive and negative data of the same input, and
-local training~\parencite{hinton2022forward}. It evaluates the goodness of $M$
+\Gls{gl} keeps the defining properties of \gls{ff}: squared-activity goodness,
+contrast between positive and negative data of the same input, and local
+training~\parencite{hinton2022forward}. It evaluates the goodness of $M$
 candidates per input instead of two data in two forward passes (inexpensive
 owing to the factorization of Section~\ref{sec:rgl-readout}), has no threshold,
 and uses all other grid candidates as negatives. Each layer can be read as a
@@ -267,8 +264,9 @@ The mean of this distribution is the conditional expectation of the mean of the
 target distribution,
 $\sum_m \bar{\varpi}^{(l)}_m(\mathbf{x})\, v^{(l)}_m = \mathbb{E}\bigl[ \sum_m \varpi^{(l)}_m(t^{(l)})\, v^{(l)}_m \mid \mathbf{x} \bigr]$.
 By Equation~\eqref{eq:rgl-discretization-error}, it deviates from the
-conditional expectation of the restricted target by at most $0.37\,\Delta^{(l)}$,
-and by much less if the targets are not at the boundary of the range,
+conditional expectation of the restricted target by at most
+$0.37\,\Delta^{(l)}$, and by much less if the targets are not at the boundary of
+the range,
 $\bigl\lvert \sum_m \bar{\varpi}^{(l)}_m(\mathbf{x})\, v^{(l)}_m - \mathbb{E}[\tilde{t}^{(l)} \mid \mathbf{x}] \bigr\rvert \le 0.37\,\Delta^{(l)}$.
 
 This has two consequences. First, the conditional expectation is the minimizer
@@ -276,18 +274,18 @@ of the mean squared error~\parencite{Hastie2009}, which motivates the readout by
 the mean (Section~\ref{sec:rgl-readout}). The readout reproduces the conditional
 expectation of the target up to the deviation of
 Equation~\eqref{eq:rgl-discretization-error}, which is the price of the
-discretization (Section~\ref{sec:rgl-negatives}).
-Second, the shortcut that was identified for \gls{ff} with sampled negatives is
-not optimal: a layer that ignores $\mathbf{x}$ incurs the non-negative penalty
+discretization (Section~\ref{sec:rgl-negatives}). Second, the shortcut that was
+identified for \gls{ff} with sampled negatives is not optimal: a layer that
+ignores $\mathbf{x}$ incurs the non-negative penalty
 $\mathbb{E}_{\mathbf{x}}\, D_{\mathrm{KL}}(\bar{\boldsymbol{\varpi}}^{(l)}(\mathbf{x}) \,\|\, \mathbf{p}^{(l)})$,
-which vanishes only if the target distribution does not
-depend on $\mathbf{x}$. These statements hold for the population minimizer of a
-model with sufficient capacity, not necessarily for a finite width, a finite fit
-set, or a finite number of updates. They also refer to a given context: the
-context of a deeper layer changes while the layers below it learn
-(Section~\ref{sec:rgl-procedure}), so that the minimizer moves, and the
-statement describes the optimum for the state of the layers below at one
-instant, not the convergence of the simultaneous training.
+which vanishes only if the target distribution does not depend on $\mathbf{x}$.
+These statements hold for the population minimizer of a model with sufficient
+capacity, not necessarily for a finite width, a finite fit set, or a finite
+number of updates. They also refer to a given context: the context of a deeper
+layer changes while the layers below it learn (Section~\ref{sec:rgl-procedure}),
+so that the minimizer moves, and the statement describes the optimum for the
+state of the layers below at one instant, not the convergence of the
+simultaneous training.
 
 \subsection{Local Gradient Computation}
 \label{sec:rgl-gradient}
@@ -297,8 +295,8 @@ $\mathcal{L}^{(l)}$ of a mini-batch of $B$ samples must follow from quantities
 of the layer alone. The goodness depends only on the activity of this layer, and
 the context $\mathbf{u}^{(l)}$, the codes
 $\boldsymbol{\varphi}^{(l)}(v^{(l)}_m)$ and the target distribution
-$\boldsymbol{\varpi}^{(l)}$ are constants. The derivative of the
-goodness of a candidate with respect to its pre-activation is, using
+$\boldsymbol{\varpi}^{(l)}$ are constants. The derivative of the goodness of a
+candidate with respect to its pre-activation is, using
 Equation~\eqref{eq:rgl-goodness},
 \begin{equation}
   \label{eq:rgl-dG}
@@ -314,9 +312,9 @@ entries of $\boldsymbol{\varpi}^{(l)}$ sum to one~\parencite{Bridle1990},
   \label{eq:rgl-dL}
   \frac{\partial \ell^{(l)}_i}{\partial \mathcal{G}^{(l)}_{i,m}} = \chi \bigl( p^{(l)}_{i,m} - \varpi^{(l)}_{i,m} \bigr).
 \end{equation}
-For a candidate with $p^{(l)}_{i,m} < \varpi^{(l)}_{i,m}$, i.e., one to which the
-layer assigns less probability than its share of the target, this derivative is
-negative, so that its goodness is raised; for every candidate with
+For a candidate with $p^{(l)}_{i,m} < \varpi^{(l)}_{i,m}$, i.e., one to which
+the layer assigns less probability than its share of the target, this derivative
+is negative, so that its goodness is raised; for every candidate with
 $p^{(l)}_{i,m} > \varpi^{(l)}_{i,m}$, it is positive, so that its goodness is
 lowered. For the negative candidates, whose share is practically zero, the
 goodness is lowered in proportion to the probability that the layer assigns to
@@ -331,7 +329,7 @@ of candidate $m$. The gradients of the weights and of the bias are then
   \label{eq:rgl-grad-w}
   \begin{aligned}
     \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}_{\mathrm{ctx}}}  & = \frac{1}{B} \sum_{i=1}^{B} \Bigl( \sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m} \Bigr) \bigl( \mathbf{u}^{(l)}_i \bigr)^{\top}, \\
-    \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}_{\mathrm{cand}}} & = \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m}\, \boldsymbol{\varphi}^{(l)}(v^{(l)}_m)^{\top}, \\
+    \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{W}^{(l)}_{\mathrm{cand}}} & = \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m}\, \boldsymbol{\varphi}^{(l)}(v^{(l)}_m)^{\top},        \\
     \frac{\partial \mathcal{L}^{(l)}}{\partial \mathbf{b}^{(l)}}                 & = \frac{1}{B} \sum_{i=1}^{B} \sum_{m=1}^{M} \boldsymbol{\delta}^{(l)}_{i,m}.
   \end{aligned}
 \end{equation}
@@ -376,8 +374,10 @@ for every layer. The learning rate is constant within an epoch and decays over
 the epochs along a cosine from $\eta$ towards $\eta_{\min} = 10^{-4}$,
 \begin{equation}
   \label{eq:rgl-lr}
-  \eta_e = \eta_{\min} + \frac{1}{2} \bigl( \eta - \eta_{\min} \bigr) \Bigl( 1 + \cos\frac{\pi (e - 1)}{E} \Bigr),
-  \qquad e = 1,\ldots,E,
+  \eta_e
+  = \eta_{\min}
+    + \frac{1}{2} \bigl( \eta - \eta_{\min} \bigr) \Bigl( 1 + \cos\frac{\pi (e - 1)}{E} \Bigr), \qquad e
+  = 1,\ldots,E,
 \end{equation}
 so that the first epoch uses $\eta$, and the last one a rate close to
 $\eta_{\min}$. Mini-batch Adam with this schedule and the clipping of the
@@ -390,7 +390,7 @@ The training is deliberately simple. The number of epochs $E$ is fixed in
 advance and the same for every layer, the parameters after the last epoch are
 kept, and no layer is frozen before that (Section~\ref{sec:rgl-procedure}). Only
 the fit set enters the training, and nothing is selected on held-out data, so
-that no validation set is held out. \Gls{gl} thereby consists of the
-population code, the contrastive scoring against the soft target, the layer
-normalization and mini-batch Adam with the learning-rate schedule and the
-gradient clipping, and relies on no further training enhancements.
+that no validation set is held out. \Gls{gl} thereby consists of the population
+code, the contrastive scoring against the soft target, the layer normalization
+and mini-batch Adam with the learning-rate schedule and the gradient clipping,
+and relies on no further training enhancements.

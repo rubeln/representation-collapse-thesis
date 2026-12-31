@@ -234,10 +234,15 @@ thus similar goodness values, and the soft target of
 Equation~\eqref{eq:rgl-target} lets the loss penalize a distribution that places
 its mass on a candidate near the target less than one that places it far away,
 which a one-hot target does not. The ordinal structure is nevertheless
-encouraged by the target and the code and not enforced. The soft target is a
-fixed component of \gls{gl} and not an afterthought; it is not ablated
-against a one-hot target or other target discretization methods in this thesis
-as no other method is proven to be superior. So its contribution to the accuracy
-of \gls{gl} is not isolated. The third drawback remains: a layer cannot
-predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, which is, however,
-determined by the data.
+encouraged by the target and the code and not enforced. The Gaussian soft target
+of Equation~\eqref{eq:rgl-target} is the histogram loss with a Gaussian
+smoothing (HL-Gauss) of \textcite{Imani2018, Farebrother2024}. It was chosen
+because \textcite{Imani2026} report that this cross-entropy against a smoothed
+label vector can improve regression over the squared error and attribute the
+improvement to better optimization rather than to the additional modeling of the
+distribution; this is the motivation for the choice, not a result of this
+thesis. The soft target is a fixed component of \gls{gl} and is not ablated
+against a one-hot target or other target discretizations, so its contribution to
+the accuracy of \gls{gl} is not isolated. The third drawback remains: a layer
+cannot predict beyond its range $[v^{(l)}_{\min}, v^{(l)}_{\max}]$, which is,
+however, determined by the data.

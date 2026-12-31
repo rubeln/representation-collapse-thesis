@@ -74,9 +74,9 @@ uses the contrastive objective of Chapter~\ref{chap:rgl}: its core, the
 \gls{rglcore}, is C2, and the three further members add the measures of C1 to
 it, \gls{rglnores} the input skip connections, \gls{rglnoskip} the residual
 cascade targets, and \gls{rgl} both. The names \gls{rglnores} and
-\gls{rglnoskip} stem from their reading as ablations of \gls{rgl}, from
-which they were designed; Table~\ref{tab:exp-methods} lists them in these three
-groups with their configuration.
+\gls{rglnoskip} stem from their reading as ablations of \gls{rgl}, from which
+they were designed; Table~\ref{tab:exp-methods} lists them in these three groups
+with their configuration.
 
 No \gls{ff} implementation for scalar regression is available to compare
 against: Hinton's \gls{ff} is a classification algorithm
@@ -96,17 +96,17 @@ methods are implemented in the code base accompanying this thesis.
   \footnotesize
   \begin{tabular}{@{}lp{0.8\textwidth}@{}}
     \toprule
-    Method               & Description                                                                                                                                                                                                                                                                                                                                                                                 \\
+    Method               & Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \\
     \midrule
-    \acrshort{adambase}  & MLP with a linear output neuron, mini-batches of $32$, Adam ($10^{-3}$), $200$ epochs                                                                                                                                                                                                                                                                                                       \\
+    \acrshort{adambase}  & MLP with a linear output neuron, mini-batches of $32$, Adam ($10^{-3}$), $200$ epochs                                                                                                                                                                                                                                                                                                                                                                                       \\
     \midrule
-    \acrshort{ffbase}    & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8 \cdot 10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8 \cdot 10^{-3}$); one sample per update, $200$ epochs                                                                                                                       \\
-    \acrshort{ffresda}   & C1: as \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs                                                                                                                                                                                                                              \\
+    \acrshort{ffbase}    & Goodness update of every layer scaled by the global scalar error, L2-normalized inputs with a bias neuron, learning rate $8 \cdot 10^{-4}$, update clipped to norm $1$; linear output neuron with delta rule ($8 \cdot 10^{-3}$); one sample per update, $200$ epochs                                                                                                                                                                                                       \\
+    \acrshort{ffresda}   & C1: as \acrshort{ffbase} with input skip connections and one linear head per layer on the residual of the shallower layers; same hyperparameters, $200$ epochs                                                                                                                                                                                                                                                                                                              \\
     \midrule
     \acrshort{rglcore}   & C2 (Chapter~\ref{chap:rgl}): $M = 41$ candidates, $K = 16$ components of the population code, $\chi = 4$, soft target ($\kappa = 3/4$), layer normalization, Adam ($3 \cdot 10^{-3}$ with cosine decay to $10^{-4}$, gradient norm clipped to $5$), mini-batches of $32$, $E = 200$ epochs; every layer is trained on $y$, the output is the readout of the last layer; all layers are trained simultaneously on the entire training portion, no selection on held-out data \\
-    \acrshort{rglnores}  & \acrshort{rglcore} with the input $\mathbf{x}$ concatenated to the context of the layers $l > 1$; output: last layer                                                                                                                                                                                                                                                                              \\
-    \acrshort{rglnoskip} & \acrshort{rglcore} with residual cascade targets; context of the layers $l > 1$ is only the representation of the preceding layer; output: sum                                                                                                                                                                                                                                              \\
-    \acrshort{rgl}       & C1 and C2 combined, i.e., \acrshort{rglcore} with residual cascade targets and input skip connections (Section~\ref{sec:exp-rgl}); output: sum                                                                                                                                                                                                                                              \\
+    \acrshort{rglnores}  & \acrshort{rglcore} with the input $\mathbf{x}$ concatenated to the context of the layers $l > 1$; output: last layer                                                                                                                                                                                                                                                                                                                                                        \\
+    \acrshort{rglnoskip} & \acrshort{rglcore} with residual cascade targets; context of the layers $l > 1$ is only the representation of the preceding layer; output: sum                                                                                                                                                                                                                                                                                                                              \\
+    \acrshort{rgl}       & C1 and C2 combined, i.e., \acrshort{rglcore} with residual cascade targets and input skip connections (Section~\ref{sec:exp-rgl}); output: sum                                                                                                                                                                                                                                                                                                                              \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -114,8 +114,8 @@ methods are implemented in the code base accompanying this thesis.
 \subsection{The Combined RGL and the Single-Component Variants}
 \label{sec:exp-rgl}
 
-\Gls{rgl} is \gls{rglcore} of Chapter~\ref{chap:rgl} to which the two
-measures of Section~\ref{sec:solution} are added. Its equations are those of
+\Gls{rgl} is \gls{rglcore} of Chapter~\ref{chap:rgl} to which the two measures
+of Section~\ref{sec:solution} are added. Its equations are those of
 Chapter~\ref{chap:rgl}, which is written with a layer-indexed target, range and
 grid for this purpose, with three changes.
 
@@ -138,8 +138,8 @@ weights (no weights are changed by it); the learned weights stay valid because
 the code of a grid candidate depends only on its relative position in the range
 (Section~\ref{sec:rgl-bump}). The residual is generally narrower for a deeper
 layer, so that its grid is finer, and it is mapped to the grid with the soft
-target assignment of Section~\ref{sec:rgl-negatives}. Second, the context of the layers
-$l > 1$ is the concatenation of Equation~\eqref{eq:sol-context} with the
+target assignment of Section~\ref{sec:rgl-negatives}. Second, the context of the
+layers $l > 1$ is the concatenation of Equation~\eqref{eq:sol-context} with the
 representation of Equation~\eqref{eq:rgl-hand-over}, so that the input reaches
 every layer directly. Third, the layer predictions are summed,
 \begin{equation}
@@ -155,9 +155,9 @@ update, and is then updated, so that no gradient crosses a layer boundary.
 
 The argument of Section~\ref{sec:residual-cascade-targets} that a residual
 target removes from the successors what a layer can express assumes a linear
-read-out trained to its squared-error optimum. The readout of \gls{rgl} is
-the mean of the candidates under a softmax over goodness values, and its layers
-are trained with a cross-entropy for a fixed number of epochs, so that
+read-out trained to its squared-error optimum. The readout of \gls{rgl} is the
+mean of the candidates under a softmax over goodness values, and its layers are
+trained with a cross-entropy for a fixed number of epochs, so that
 Equations~\eqref{eq:sol-orthogonality} and~\eqref{eq:sol-head-converged} do not
 follow for it; that residual targets reduce the collapse in the
 candidate-scoring architecture is a motivation, not a consequence, and the
@@ -173,17 +173,19 @@ every layer is trained on the target $y$ with its own grid, which is the same
 for all layers. Since all layers then predict $y$, summing their predictions
 would count $y$ $L$ times, and the output is the readout of the last layer
 (Equation~\eqref{eq:rgl-prediction}), which is the layer that has seen the most
-processed representation; the mean of the layer readouts, which the code also
-supports, is not used for the reported results. \gls{rglnoskip} keeps the residual targets
-and omits the input from the context of every layer but the first. The
-\gls{rglcore} omits both. All four use the same training code, widths,
-hyperparameters, seeds and splits. The two variants without residual targets
-(\gls{rglcore} and \gls{rglnores}) share the readout of the last layer as output
-rule, and the two with residual targets (\gls{rglnoskip} and \gls{rgl}) the sum,
-which is what makes the residual targets a decomposition of the error
-(Equation~\eqref{eq:exp-rgl-residual}). Within the design the effect of the
-residual targets therefore cannot be separated from the change of the output
-rule, which Section~\ref{sec:exp-performance} discusses.
+processed representation. \gls{rglnoskip} keeps the residual targets and omits
+the input from the context of every layer but the first. The \gls{rglcore} omits
+both. All four use the same training code, widths, hyperparameters, seeds and
+splits. The two variants without residual targets (\gls{rglcore} and
+\gls{rglnores}) share the readout of the last layer ($r^{(L)}$) as output rule,
+because every layer predicts the full target $y$, and the two with residual
+targets (\gls{rglnoskip} and \gls{rgl}) the sum $\sum_{l=1}^{L} r^{(l)}$, which
+is what makes the residual targets a decomposition of the error
+(Equation~\eqref{eq:exp-rgl-residual}). The two factors are thus coupled by
+construction. A uniform mean of the layer readouts of \gls{rglcore}, which the
+code supports, was not evaluated, so the effect of the residual targets cannot
+be separated from that of the multi-layer aggregation
+(Section~\ref{sec:exp-performance}).
 
 \paragraph{Enhancements of Adam.}
 
@@ -212,8 +214,13 @@ are fitted on the same number of samples (Section~\ref{sec:rgl-preprocessing}).
 \gls{adambase} and the four candidate-scoring methods use the same mini-batch
 size of $32$, so that their difference is not a difference of batch size;
 \gls{ffbase} and \gls{ffresda} update after every sample and keep their own
-local update rule instead of Adam. The hyperparameters were fixed during the
-development of each method and not tuned per dataset.
+local update rule instead of Adam. The comparisons therefore differ in their
+control: \gls{ffbase} $\to$ \gls{ffresda} shares the update rule and is the only
+one that changes C1 alone; \gls{ffbase} $\to$ \gls{rglcore} is a bundled package
+comparison (objective, soft target, population code, layer normalization and
+mini-batch Adam change together); \gls{adambase} is a reference regime, not a
+ceteris-paribus ablation of the optimizer or update rule. The hyperparameters
+were fixed during the development of each method and not tuned per dataset.
 
 \paragraph{Prediction error.}
 
@@ -275,19 +282,18 @@ states how much the deeper layers add to the first. A value close to $1$ is the
 signature of lazy depth, a value above $1$ means that the deeper layers improve
 the prediction, and a value below $1$ that they are worse than the first layer.
 Probe, readout and truncated cascade are not the same quantity, so the ratios of
-the different groups of methods must be compared with care. Dimensional
-collapse is quantified by the effective rank of the covariance spectrum of the
+the different groups of methods must be compared with care. Dimensional collapse
+is quantified by the effective rank of the covariance spectrum of the
 representation that a layer hands to its successor
 (Appendix~\ref{app:matrices}), i.e., after L2 normalization for \gls{ffbase} and
-\gls{ffresda}, after layer normalization for \gls{rgl}, and after the
-\gls{relu} for \gls{adambase}. The effective rank is a geometric diagnostic of
-the spread of a representation over the directions of its space and not a
-measure of lazy depth or of the usefulness of the directions
-(Section~\ref{sec:exp-depth}). The error ratios are averaged per target over
-the available seeds, and the effective rank is the median over the datasets of
-the mean over the seeds; the spectra of the four candidate-scoring variants are
-from the first seed ($42$). The layer-wise error ratios and the effective ranks
-exist for all methods.
+\gls{ffresda}, after layer normalization for \gls{rgl}, and after the \gls{relu}
+for \gls{adambase}. The effective rank is a geometric diagnostic of the spread
+of a representation over the directions of its space and not a measure of lazy
+depth or of the usefulness of the directions (Section~\ref{sec:exp-depth}). The
+error ratios are averaged per target over the available seeds, and the effective
+rank is the median over the datasets of the mean over the seeds; the spectra of
+the four candidate-scoring variants are from the first seed ($42$). The
+layer-wise error ratios and the effective ranks exist for all methods.
 
 \paragraph{Cost and budget.}
 
@@ -297,12 +303,12 @@ instrumented NumPy arrays and multiplying with the number of updates; for the
 candidate-scoring methods, they include the forward pass that re-fits the
 candidate ranges in every epoch, and for all methods they exclude the evaluation
 passes that some implementations run during training. The number of
-\emph{updates} is the number
-of optimizer steps of a run: one per sample for \gls{ffbase} and \gls{ffresda},
-one per mini-batch for \gls{adambase} and the candidate-scoring methods, where
-one step updates all layers. The \emph{inference operations} are the
-\glspl{flop} of the prediction of one sample. In addition, the size of the model
-state and the peak heap of one update are reported. The \glspl{flop} do not
-depend on the seed and were recorded for the first seed. The budget-aware
-comparison relates the median \gls{nrmse} over the targets to these budgets
-(Section~\ref{sec:exp-cost}). Wall-clock time is not reported.
+\emph{updates} is the number of optimizer steps of a run: one per sample for
+\gls{ffbase} and \gls{ffresda}, one per mini-batch for \gls{adambase} and the
+candidate-scoring methods, where one step updates all layers. The
+\emph{inference operations} are the \glspl{flop} of the prediction of one
+sample. In addition, the size of the model state and the peak heap of one update
+are reported. The \glspl{flop} do not depend on the seed and were recorded for
+the first seed. The budget-aware comparison relates the median \gls{nrmse} over
+the targets to these budgets (Section~\ref{sec:exp-cost}). Wall-clock time is
+not reported.

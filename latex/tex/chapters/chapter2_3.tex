@@ -4,11 +4,11 @@
 Section~\ref{sec:problem} traced lazy depth to two causes: every layer optimizes
 only its own objective and has no incentive to provide information useful only
 to subsequent layers, and information that a layer discards cannot be recovered
-by them. This section presents the two measures of C1 that follow
-from the boosting direction of Section~\ref{sec:alternatives}. \emph{Residual
-cascade targets} transfer the boosting principle to the layers and keep every
-layer relevant without a global error signal, and \emph{input skip connections}
-keep information about the input from being lost along the layers. Both are
+by them. This section presents the two measures of C1 that follow from the
+boosting direction of Section~\ref{sec:alternatives}. \emph{Residual cascade
+targets} transfer the boosting principle to the layers and keep every layer
+relevant without a global error signal, and \emph{input skip connections} keep
+information about the input from being lost along the layers. Both are
 introduced as principles for layers with a local prediction and then applied to
 \gls{ffbase} of Section~\ref{sec:ffbase}, which yields \gls{ffresda}
 (Section~\ref{sec:ffrct}). They leave the local objective untouched, so they
@@ -35,14 +35,14 @@ al.~\parencite{Liu2026} is one: each layer is divided into bins that output a
 high goodness for a range of target values, and the subsequent layer repeats
 this for finer intervals, so that deeper layers refine the prediction and cannot
 become irrelevant. Liu et al. also draw the connection to collapse: they term
-the failure of a naive per-layer squared-error baseline (FF-MSE) \emph{representation
-collapse under greedy regression}, in which the activations collapse to
-redundant features and the hidden layers regress the target in essentially the
-same way, and they confirm it with the per-layer training losses of this
-baseline~\parencite{Liu2026}. Their remedy acts on the objective of every layer
-(ordinal competitive goodness), not on the targets and inputs, and they do not
-relate the collapse to the spectrum of the representations, as it is done in
-this thesis with the effective rank.
+the failure of a naive per-layer squared-error baseline (FF-MSE)
+\emph{representation collapse under greedy regression}, in which the activations
+collapse to redundant features and the hidden layers regress the target in
+essentially the same way, and they confirm it with the per-layer training losses
+of this baseline~\parencite{Liu2026}. Their remedy acts on the objective of
+every layer (ordinal competitive goodness), not on the targets and inputs, and
+they do not relate the collapse to the spectrum of the representations, as it is
+done in this thesis with the effective rank.
 
 \paragraph{Definition of the residual targets.}
 
@@ -261,19 +261,19 @@ updated simultaneously from one forward sweep, and nothing is frozen:
 \gls{ffbase} is the special case without both measures: a single output neuron
 on the last layer, one global error for all layers, and the input reaching the
 first layer only. The pair \gls{ffbase} $\to$ \gls{ffresda} therefore differs in
-exactly the two measures of this section, which makes it the cleanest test of
-C1 (Chapter~\ref{chap:experiments}).
+exactly the two measures of this section, which makes it the cleanest test of C1
+(Chapter~\ref{chap:experiments}).
 
 \paragraph{Position of C1.}
 
 C1 is a complete, minimal structural hypothesis and not a stepping stone to be
-upgraded into a later method: it needs no negative data, no
-candidate values and no change of the objective, and leaves the goodness update
-of \gls{ffbase} untouched. Its limits are visible from its construction: the
-skip connections leave the collapse within a layer untouched, the residual
-targets presuppose that every layer can learn a useful part of the residual, and
-the objective of every layer is still a weak update by a scalar error.
-C2 attacks the same problem from the other side, at the objective of every
-layer (Chapter~\ref{chap:rgl}); the two are independent hypotheses.
+upgraded into a later method: it needs no negative data, no candidate values and
+no change of the objective, and leaves the goodness update of \gls{ffbase}
+untouched. Its limits are visible from its construction: the skip connections
+leave the collapse within a layer untouched, the residual targets presuppose
+that every layer can learn a useful part of the residual, and the objective of
+every layer is still a weak update by a scalar error. C2 attacks the same
+problem from the other side, at the objective of every layer
+(Chapter~\ref{chap:rgl}); the two are independent hypotheses.
 Chapter~\ref{chap:experiments} tests each on its own baseline and then their
 combination, as a test of whether the two are complementary.

@@ -1,34 +1,34 @@
 \chapter{Candidate-Grid Contrastive Scoring with Population Coding}
 \label{chap:rgl}
+
 \usetikzlibrary{arrows.meta, positioning, calc}
-This chapter presents C2, an \emph{objective-level} remedy for the
-problem of Chapter~\ref{chap:limitations}. C1 left the local
-objective untouched; the objective of \gls{ffbase}, however, is weak, since a
-layer is told only by how much and in which direction a single scalar error
-should move its goodness (Equation~\eqref{eq:ffbase-update}), and the original
-\gls{ff} contrast of positive against negative data carries little information
-about a continuous target. C2 replaces the local objective: every
-layer is trained to rank the true target value above a grid of competing
-candidate values of the same input with a proper scoring rule, and thereby
-becomes a standalone probabilistic regressor of the target. The resulting
-method, \gls{gl}, retains the defining properties of \gls{ff}, namely a
-goodness function, a contrast between positive and negative data and strictly
-local updates~\parencite{hinton2022forward}, and solves the first problem of
-Chapter~\ref{chap:limitations} by constructing the negative data from the
-candidates.
+This chapter presents C2, an \emph{objective-level} remedy for the problem of
+Chapter~\ref{chap:limitations}. C1 left the local objective untouched; the
+objective of \gls{ffbase}, however, is weak, since a layer is told only by how
+much and in which direction a single scalar error should move its goodness
+(Equation~\eqref{eq:ffbase-update}), and the original \gls{ff} contrast of
+positive against negative data carries little information about a continuous
+target. C2 replaces the local objective: every layer is trained to rank the true
+target value above a grid of competing candidate values of the same input with a
+proper scoring rule, and thereby becomes a standalone probabilistic regressor of
+the target. The resulting method, \gls{gl}, retains the defining properties of
+\gls{ff}, namely a goodness function, a contrast between positive and negative
+data and strictly local updates~\parencite{hinton2022forward}, and solves the
+first problem of Chapter~\ref{chap:limitations} by constructing the negative
+data from the candidates.
 
 Hinton's original \gls{ff} classifies a sample by appending every possible label
 and selecting the label with the highest goodness~\cite{hinton2022forward}. The
-\gls{gl} transfers this to the continuum: a layer receives the input (or
-the representation of its predecessor) together with a \emph{candidate value}
-$v$ and assesses whether $v$ is a plausible target, so that for a fixed input
-the goodness is a function of the candidate, the \emph{goodness landscape}.
-Training shapes it so that the candidates around the target obtain a higher
-goodness than the other candidates of the same input; these serve as negative
-data, so nothing is sampled. At inference, the prediction is the goodness-weighted mean of the
+\gls{gl} transfers this to the continuum: a layer receives the input (or the
+representation of its predecessor) together with a \emph{candidate value} $v$
+and assesses whether $v$ is a plausible target, so that for a fixed input the
+goodness is a function of the candidate, the \emph{goodness landscape}. Training
+shapes it so that the candidates around the target obtain a higher goodness than
+the other candidates of the same input; these serve as negative data, so nothing
+is sampled. At inference, the prediction is the goodness-weighted mean of the
 candidates~\parencite{Rothe2016} and thus not restricted to the grid. The grid
-is inspired by the binning of Liu et al.~\parencite{Liu2026}. \Gls{gl}
-rests on three components:
+is inspired by the binning of Liu et al.~\parencite{Liu2026}. \Gls{gl} rests on
+three components:
 \begin{enumerate}
   \item \emph{Gaussian population coding} with $K = 16$ components: the
         candidate is encoded by the joint activity of $K$ Gaussian
@@ -45,13 +45,12 @@ rests on three components:
         decay of the learning rate and gradient clipping
         (Section~\ref{sec:rgl-optimization}).
 \end{enumerate}
-The chapter presents \gls{gl} on its own: every layer is trained on the
-target $y$ itself and sees only the representation of its predecessor; the
-measures of C1 are not part of it. All layers are trained at the
-same time for a fixed number of epochs and none is frozen
-(Sections~\ref{sec:rgl-procedure} and~\ref{sec:rgl-inference}).
-Section~\ref{sec:rgl-bridge} states how Chapter~\ref{chap:experiments} tests the
-combination with C1.
+The chapter presents \gls{gl} on its own: every layer is trained on the target
+$y$ itself and sees only the representation of its predecessor; the measures of
+C1 are not part of it. All layers are trained at the same time for a fixed
+number of epochs and none is frozen (Sections~\ref{sec:rgl-procedure}
+and~\ref{sec:rgl-inference}). Section~\ref{sec:rgl-bridge} states how
+Chapter~\ref{chap:experiments} tests the combination with C1.
 
 \begin{figure}[H]
   \centering
@@ -89,23 +88,24 @@ combination with C1.
     \draw[->] (L3.south) -- node[lab, right, pos=0.4] {$r^{(L)}$} (Y.north);
     \node[tnode, text=gray] (R) at (5.2,-2.9)
       {local predictions $r^{(1)}, r^{(2)}$ (not part of the output)};
-    \draw[->, gray] (L1.south) -- node[lab, left, pos=0.4] {$r^{(1)}$} (R.north west);
-    \draw[->, gray] (L2.south) -- node[lab, left, pos=0.4] {$r^{(2)}$} (R.north);
+    \draw[->, gray] (L1.south) -- node[lab, left, pos=0.4] {$r^{(1)}$} (R.north
+      west);
+    \draw[->, gray] (L2.south) -- node[lab, left, pos=0.4] {$r^{(2)}$}
+      (R.north);
   \end{tikzpicture}
   \caption{
-    Structure of \gls{gl}. Every layer scores pairs of an input and a
-    candidate value $v$ by its goodness $\mathcal{G}^{(l)}$, where the input is
+    Structure of \gls{gl}. Every layer scores pairs of an input and a candidate
+    value $v$ by its goodness $\mathcal{G}^{(l)}$, where the input is
     $\mathbf{x}$ for layer 1 and the representation $\mathbf{h}^{(l-1)}$ of the
     predecessor for the layers above. Every layer is trained on the same target
     $y$, and its local prediction $r^{(l)}$ is read out from its goodness
     landscape. The representation $\mathbf{h}^{(l)}$ passed to the next layer
     does not depend on the true target; it averages the activity of the layer
-    over all candidates. All layers are updated in the same training
-    step, and the representations are formed in this step from the current
-    weights of the layers below and are constants for the layer that receives
-    them. The network output is the local prediction of the last layer. The
-    dots stand for omitted layers. The number of units $n^{(l)}$ can be chosen
-    freely for every layer.
+    over all candidates. All layers are updated in the same training step, and
+    the representations are formed in this step from the current weights of the
+    layers below and are constants for the layer that receives them. The network
+    output is the local prediction of the last layer. The dots stand for omitted
+    layers. The number of units $n^{(l)}$ can be chosen freely for every layer.
   }
   \label{fig:rgl-overview}
 \end{figure}
@@ -127,8 +127,7 @@ Chapter~\ref{chap:experiments}, in which they differ from layer to layer. The
 sections follow the order in which the components are needed: data, candidates
 and contrast (Section~\ref{sec:rgl-data}), the structure of a layer
 (Section~\ref{sec:rgl-layer}), local training (Section~\ref{sec:rgl-training}),
-and readout, output, procedure and inference
-(Section~\ref{sec:rgl-cascade}).
+and readout, output, procedure and inference (Section~\ref{sec:rgl-cascade}).
 
 \input{chapters/chapter3_1}
 

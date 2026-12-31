@@ -33,17 +33,24 @@
   der Forward-Forward-Basislinie um etwa 21\,\% (12 von 14 Zielgrößen besser)
   und ist der saubere kausale Test. Beitrag 2 senkt ihn um etwa 70\,\% (13 von
   14) und erreicht den Fehler von Backpropagation (das 0,95-Fache von dessen
-  mittlerem quadratischem Fehler), bei einem etwa 45-fachen Inferenzaufwand
-  gegenüber der Basislinie. Die Experimente bestätigen die Komplementaritäts-
+  mittlerem quadratischem Fehler, innerhalb der Toleranz), bei einem etwa
+  45-fachen Inferenzaufwand gegenüber der Basislinie; es ist als gebündeltes
+  Paket bewertet, das Backpropagation-Netz mit Mini-Batches dient als
+  Referenz und nicht als Ablation des Optimierers. Die Experimente bestätigen
+  die Komplementaritäts-
   hypothese nicht: Die Maßnahmen von Beitrag 1 verändern den Fehler der Goodness
   Landscape um höchstens 9\,\%, innerhalb der Toleranz der Auswertung, mit
   Gewinnen und Verlusten auf unterschiedlichen Zielgrößen; sie wirken als
-  Substitute. Der effektive Rang der Schichten der kombinierten Methode nimmt
+  Substitute. Dabei ist der Effekt der Residual-Cascade-Targets mit der
+  Ausgaberegel (Ausgabe der letzten Schicht gegenüber der Summe) vermengt. Der effektive Rang der Schichten der kombinierten Methode nimmt
   mit der Tiefe kaum noch ab (Schicht 3 bei 84\,\% von Schicht 1), bleibt aber
   niedrig; der effektive Rang ist ein Diagnosewert der spektralen Streuung und
   kein Maß für Lazy Depth, und ob der Gewinn durch den verringerten Kollaps
   verursacht wird, ist nicht gezeigt. Der flache Rang ist bereits bei der
-  Goodness Landscape allein vorhanden (Schicht 3 bei 70\,\% von Schicht 1).}
+  Goodness Landscape allein vorhanden (Schicht 3 bei 70\,\% von Schicht 1).
+  Gegenüber den veröffentlichten Ergebnissen von Liu et al. sind die Netze nur
+  auf Machine Tool Wear nominell besser; wegen des abweichenden Protokolls ist
+  das kein Ranking.}
 
 % Kurze (maximal halbseitige) Beschreibung, worum es in der Arbeit geht auf Englisch
 \newcommand{\hsmaabstracten}{Forward-only learning procedures such as the
@@ -71,13 +78,20 @@
   squared error of the Forward-Forward baseline by about 21\,\% (better on 12 of
   14 targets) and is the clean causal test. Contribution 2 lowers it by about
   70\,\% (13 of 14) and reaches the error of backpropagation (0.95 times its
-  mean squared error), at an inference cost about 45 times that of the
-  baseline. The experiments do not confirm the hypothesis of complementarity:
+  mean squared error, within the margin), at an inference cost about 45 times
+  that of the baseline; it is evaluated as a bundled package, and the
+  mini-batch backpropagation network is a reference regime, not an ablation of
+  the optimizer. The experiments do not confirm the hypothesis of
+  complementarity:
   adding the measures of Contribution 1 to the goodness landscape changes its
   error by at most 9\,\%, within the margin of the evaluation, with gains and
-  losses on different targets, so the remedies act as substitutes. The
+  losses on different targets, so the remedies act as substitutes. The effect of
+  the residual targets is confounded with the output rule (readout of the last
+  layer versus the sum of the layer readouts). The
   effective rank of the layers of the combined method hardly decreases with
   depth any more (layer 3 at 84\,\% of layer 1) but remains low; effective rank
   is a diagnostic of spectral spread, not of lazy depth, and whether the gain is
   caused by the reduced collapse is not established. The flat rank is already
-  present in the goodness landscape alone (layer 3 at 70\,\% of layer 1).}
+  present in the goodness landscape alone (layer 3 at 70\,\% of layer 1).
+  Against the published results of Liu et al., the networks are nominally better
+  only on Machine Tool Wear; because the protocol differs, this is no ranking.}

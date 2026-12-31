@@ -130,8 +130,8 @@ preceding layer (Equation~\eqref{eq:rgl-hand-over}) for the others,
 \end{equation}
 so that $d^{(1)} = d$ and $d^{(l)} = n^{(l-1)}$. It is produced in the same
 training step from the current weights of the layer below. A direct connection
-of the input to every layer, as in C1, is not part of the
-\gls{gl} and is examined in Chapter~\ref{chap:experiments}.
+of the input to every layer, as in C1, is not part of the \gls{gl} and is
+examined in Chapter~\ref{chap:experiments}.
 
 \subsection{Pre-Activation and Goodness}
 \label{sec:rgl-goodness}
@@ -139,10 +139,10 @@ of the input to every layer, as in C1, is not part of the
 Given the context and the code of the candidate, the layer has to produce one
 number that states how well the pair fits. This number is the goodness, the
 quantity that \gls{ff} contrasts between positive and negative data. Hinton's
-goodness, the squared activity of a layer, was kept for \gls{gl}
-because it is computed from the activity of the layer alone and thereby permits
-purely local training~\parencite{hinton2022forward}. The activity is produced by
-a single layer of \gls{relu} units that receives the context and the code of the
+goodness, the squared activity of a layer, was kept for \gls{gl} because it is
+computed from the activity of the layer alone and thereby permits purely local
+training~\parencite{hinton2022forward}. The activity is produced by a single
+layer of \gls{relu} units that receives the context and the code of the
 candidate side by side. Its weights are divided into one block for each of them,
 because the context is the same for all candidates of a sample and the code of a
 candidate is the same for all samples. This division is exploited when the grid
@@ -162,12 +162,13 @@ vector} $\mathbf{b}^{(l)} \in \mathbb{R}^{n^{(l)}}$, which is initialized with
 zero. It lets the layer shift the activity of a unit independently of the
 candidate block: the components of the code sum to an almost constant value
 inside the range (about $1.9$), so that without a bias, the candidate block
-would have to supply the offset of the unit and thus couple it to the
-candidate. The pre-activation for the pair $(\mathbf{x}, v)$ is
+would have to supply the offset of the unit and thus couple it to the candidate.
+The pre-activation for the pair $(\mathbf{x}, v)$ is
 \begin{equation}
   \label{eq:rgl-preactivation}
   \mathbf{z}^{(l)}(\mathbf{x}, v)
-  = \mathbf{W}^{(l)} \bigl[ \,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\, \bigr] + \mathbf{b}^{(l)}
+  = \mathbf{W}^{(l)} \bigl[ \,\mathbf{u}^{(l)} ;\, \boldsymbol{\varphi}^{(l)}(v)\, \bigr]
+    + \mathbf{b}^{(l)}
   = \mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)}
     + \mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)
     + \mathbf{b}^{(l)} .
@@ -194,21 +195,21 @@ $v \mapsto \mathcal{G}^{(l)}(\mathbf{x}, v)$ is the \emph{goodness landscape} of
 layer $l$ for this input. Its shape is controlled by two parts of
 Equation~\eqref{eq:rgl-preactivation}. The context term
 $\mathbf{W}^{(l)}_{\mathrm{ctx}} \mathbf{u}^{(l)} + \mathbf{b}^{(l)}$ depends on
-the sample, but not on the candidate, and selects which units are active. The candidate term
-$\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$ depends on the
-candidate, but not on the sample, and shifts the activity of every unit as a
-function of $v$. The landscape is the superposition of both effects, and the
-\gls{relu} is where they interact: a unit is strongly active only if the context
-and the candidate term together push its pre-activation above zero. The bumps
-alone therefore do not determine the goodness. If, for example, a unit has large
-weights on the bumps around a value $v^{*}$ and the context of a sample puts it
-close to its threshold, only candidates near $v^{*}$ activate it. Other units do
-the same for other values, and the goodness is high at those candidates for
-which many units that are active in the context are also tuned to the candidate.
-This is how the landscape obtains its peak at the true value. The training
-objective of Section~\ref{sec:rgl-training} aims at a landscape in which the
-true target obtains a higher goodness than the other candidates of the same
-input.
+the sample, but not on the candidate, and selects which units are active. The
+candidate term $\mathbf{W}^{(l)}_{\mathrm{cand}} \boldsymbol{\varphi}^{(l)}(v)$
+depends on the candidate, but not on the sample, and shifts the activity of
+every unit as a function of $v$. The landscape is the superposition of both
+effects, and the \gls{relu} is where they interact: a unit is strongly active
+only if the context and the candidate term together push its pre-activation
+above zero. The bumps alone therefore do not determine the goodness. If, for
+example, a unit has large weights on the bumps around a value $v^{*}$ and the
+context of a sample puts it close to its threshold, only candidates near $v^{*}$
+activate it. Other units do the same for other values, and the goodness is high
+at those candidates for which many units that are active in the context are also
+tuned to the candidate. This is how the landscape obtains its peak at the true
+value. The training objective of Section~\ref{sec:rgl-training} aims at a
+landscape in which the true target obtains a higher goodness than the other
+candidates of the same input.
 
 \subsection{Hand-Over of the Representation}
 \label{sec:rgl-hand-over}
@@ -222,8 +223,7 @@ probability that the layer itself assigns to it
 (Equation~\eqref{eq:rgl-softmax}),
 \begin{equation}
   \label{eq:rgl-expected-activity}
-  \langle \mathbf{a} \rangle^{(l)}(\mathbf{x})
-  = \sum_{m=1}^{M} p^{(l)}_m(\mathbf{x})\, \mathbf{a}^{(l)}\bigl( \mathbf{x}, v^{(l)}_m \bigr),
+  \langle \mathbf{a} \rangle^{(l)}(\mathbf{x}) = \sum_{m=1}^{M} p^{(l)}_m(\mathbf{x})\, \mathbf{a}^{(l)}\bigl( \mathbf{x}, v^{(l)}_m \bigr),
 \end{equation}
 and normalizes it,
 \begin{equation}
@@ -237,8 +237,8 @@ activity, so that the next layer cannot read the goodness of its predecessor but
 has to form its own. It also keeps the scale of the next context independent of
 the weights of layer $l$, which change during training; since no gradient
 connects the layers, this is what keeps the activities of consecutive layers
-well conditioned, and it is the third component of C2. In contrast
-to Equation~\eqref{eq:layer-norm}, the mean is subtracted in addition, yielding
+well conditioned, and it is the third component of C2. In contrast to
+Equation~\eqref{eq:layer-norm}, the mean is subtracted in addition, yielding
 components of zero mean and unit variance. Layer $l + 1$ treats
 $\mathbf{h}^{(l)}$ as a constant (stop-gradient), also with respect to the
 weights $\mathbf{p}^{(l)}$, so no error flows back into layer $l$, but
@@ -255,8 +255,8 @@ the candidate-free activity is one the layer was never trained on. Every term of
 Equation~\eqref{eq:rgl-expected-activity}, in contrast, is an activity for a
 real candidate, and the weighting by $\mathbf{p}^{(l)}$ concentrates the average
 on the candidates that the layer considers plausible, without using the target.
-The activities of all candidates are computed for the goodness anyway, so that
-a training step needs only the weighted sum, and at inference, the weighted sum
+The activities of all candidates are computed for the goodness anyway, so that a
+training step needs only the weighted sum, and at inference, the weighted sum
 adds a pass over the $M$ candidates to the evaluation of the grid
 (Section~\ref{sec:rgl-readout}). The alternatives (the unweighted mean over the
 grid or the evaluation at the readout $r^{(l)}$) are not compared, so it remains

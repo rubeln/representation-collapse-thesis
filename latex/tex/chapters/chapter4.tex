@@ -16,19 +16,22 @@
 % these files with a script (no training).
 \chapter{Experimental Evaluation}
 \label{chap:experiments}
+
 This chapter evaluates the two remedies of Chapters~\ref{chap:limitations}
 and~\ref{chap:rgl}, separately and in combination. C1 is represented by
 \gls{ffresda}, which adds exactly the residual cascade targets and the input
 skip connections to the scalar-error baseline \gls{ffbase}. C2 is represented by
-\gls{gl}, which is called \glsentryshort{rglcore} in this chapter. The two
-contributions are independent hypotheses against the same problem: C1 changes
-the structure of targets and inputs, C2 the local objective. \Gls{rgl}
-combines both and is an empirical test of whether they are complementary, not
-an optimized version of \gls{ffresda}. \gls{rglnores} and \gls{rglnoskip} add
-only one measure of C1 to \gls{rglcore}, which completes a $2 \times 2$
-design (Table~\ref{tab:exp-methods}). \gls{adambase}, a network of the same
-shape trained with backpropagation and Adam optimizer, is the reference with a
-global error signal. Four questions are addressed.
+\gls{gl}, which is called \glsentryshort{rglcore} in this chapter. The name
+switch stems from GL's original role as an ablation of the combined RGL without
+input skip connections and residual cascade targets. The two contributions are
+independent hypotheses against the same problem: C1 changes the structure of
+targets and inputs, C2 the local objective. \Gls{rgl} combines both and is an
+empirical test of whether they are complementary, not an optimized version of
+\gls{ffresda}. \gls{rglnores} and \gls{rglnoskip} add only one measure of C1 to
+\gls{rglcore}, which completes a $2 \times 2$ design
+(Table~\ref{tab:exp-methods}). \gls{adambase}, a network of the same shape
+trained with backpropagation and Adam optimizer, is the reference with a global
+error signal. Four questions are addressed.
 \begin{enumerate}
   \item \emph{Does C1 work alone?} Does the step from \gls{ffbase} to
         \gls{ffresda}, which changes nothing else, lower the error
@@ -39,20 +42,20 @@ global error signal. Four questions are addressed.
         with the population code, layer normalization, optimizer and update
         size, so it tests the package, not a single component.
   \item \emph{Do the two contributions complement each other?} This is a
-        falsifiable hypothesis: if they were complementary, adding the
-        measures of C1 to \gls{rglcore} would lower its error by more than
-        the margin of Section~\ref{sec:exp-protocol} (\gls{rglnores},
-        \gls{rglnoskip}, \gls{rgl}); if not, they are redundant or substitutes.
+        falsifiable hypothesis: if they were complementary, adding the measures
+        of C1 to \gls{rglcore} would lower its error by more than the margin of
+        Section~\ref{sec:exp-protocol} (\gls{rglnores}, \gls{rglnoskip},
+        \gls{rgl}); if not, they are redundant or substitutes.
   \item \emph{How do both remedies compare with \gls{adambase}} in accuracy,
         effective rank, lazy depth, and computation and memory budget
         (Sections~\ref{sec:exp-performance}, \ref{sec:exp-depth}
         and~\ref{sec:exp-cost})?
 \end{enumerate}
 No \gls{ff} network was expected to outperform \gls{adambase}; this expectation
-is tested, not assumed.
-Section~\ref{sec:exp-ffr} compares the results with \gls{ffr} of Liu et
-al.~\parencite{Liu2026}, Section~\ref{sec:exp-discussion} discusses the
-limitations, and the conclusions follow in Chapter~\ref{chap:conclusion}.
+is tested, not assumed. Section~\ref{sec:exp-ffr} compares the results with
+\gls{ffr} of Liu et al.~\parencite{Liu2026}, Section~\ref{sec:exp-discussion}
+discusses the limitations, and the conclusions follow in
+Chapter~\ref{chap:conclusion}.
 
 \input{chapters/chapter4_1}
 

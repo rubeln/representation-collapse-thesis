@@ -1,17 +1,18 @@
 \chapter{Lazy Depth in Forward-Forward Regression and a Structural Remedy}
 \label{chap:limitations}
 
-This chapter introduces the problem of \emph{lazy depth} and presents the
-first of two remedies. This thesis defines lazy depth as follows: when a network for
-regression is trained layer by layer from local objectives, as in \gls{ff}, the layers added to it hardly improve the prediction, and the
-representations of the deeper layers concentrate on few directions. The two
-remedies attack it at different points. \emph{C1}, the subject of
-this chapter, is a structural and target-level remedy: it changes \emph{what}
-each layer predicts (the part of the target that the preceding layers have not
-explained, \emph{residual cascade targets}) and what it sees (the input
-in addition to the representation of its predecessor, \emph{input skip
-connections}). It is applied to the simplest \gls{ff} network for regression,
-which is trained with a scalar error, and yields \gls{ffresda}.
+This chapter introduces the problem of \emph{lazy depth} and presents the first
+of two remedies. This thesis defines lazy depth as follows: when a network for
+regression is trained layer by layer from local objectives, as in \gls{ff}, the
+layers added to it hardly improve the prediction, and the representations of the
+deeper layers concentrate on few directions. The two remedies attack it at
+different points. \emph{C1}, the subject of this chapter, is a structural and
+target-level remedy: it changes what each layer predicts (the part of the target
+that the preceding layers have not explained, \emph{residual cascade targets})
+and what it sees (the input in addition to the representation of its
+predecessor, \emph{input skip connections}). It is applied to the simplest
+\gls{ff} network for regression, which is trained with a scalar error, and
+yields \gls{ffresda}.
 
 Section~\ref{sec:problem} identifies two problems, namely the construction of
 negative data for a continuous target and the learning dynamics of greedy,
@@ -19,10 +20,10 @@ layer-wise training, introduces the scalar-error baseline \gls{ffbase}, and
 explains why lazy depth is a consequence of the local structure.
 Section~\ref{sec:alternatives} derives requirements for a remedy and identifies
 the boosting principle as the most suitable direction.
-Section~\ref{sec:solution} presents the two measures of C1 and the
-method \gls{ffresda} that results from them. The chapter is self-contained in
-the sense that C1 needs neither the candidate scoring nor any other
-component of Chapter~\ref{chap:rgl}.
+Section~\ref{sec:solution} presents the two measures of C1 and the method
+\gls{ffresda} that results from them. The chapter is self-contained in the sense
+that C1 needs neither the candidate scoring nor any other component of
+Chapter~\ref{chap:rgl}.
 
 \input{chapters/chapter2_1}
 

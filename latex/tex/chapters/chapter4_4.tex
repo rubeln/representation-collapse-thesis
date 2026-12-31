@@ -18,75 +18,75 @@ effective, not which of them is responsible. Third, the hypothesis that the two
 remedies are complementary is not confirmed: adding the input skip connections,
 the residual targets or both to \gls{rglcore} changes its $\mathrm{MSE}$ by
 factors of $1.09$, $1.00$ and $0.96$, all within the margin, with improvements
-and deteriorations of more than the margin on different targets
-(Airfoil and UJIIndoorLoc latitude against Machine Tool Wear and UJIIndoorLoc
-longitude). The remedies are substitutes and not complements: the candidate
-scoring supplies what C1 supplies to the scalar-error baseline and more, and
-C1 adds no reliable gain to it. \Gls{rgl} is nominally the best method in
-the mean error, but the principles of C1 are not credited with this: the
-ablation compares complete output rules (the readout of the last layer without,
-the sum with residual targets, Section~\ref{sec:exp-rgl}), so it does not
-isolate the residual targets alone, although neither an ensemble effect (the
-output of \gls{rglcore} is a single readout) nor an amplification of the
-variance by the sum (the residual variants are not worse) is visible in the
-numbers (Section~\ref{sec:exp-performance}). The lesson is methodological: a
-structural heuristic that helps a weak local objective need not help a stronger
-one, and has to be tested on it.
+and deteriorations of more than the margin on different targets (Airfoil and
+UJIIndoorLoc latitude against Machine Tool Wear and UJIIndoorLoc longitude). The
+remedies are substitutes and not complements: the candidate scoring supplies
+what C1 supplies to the scalar-error baseline and more, and C1 adds no reliable
+gain to it. \Gls{rgl} is nominally the best method in the mean error, but the
+principles of C1 are not credited with this: the ablation compares complete
+output rules (the readout of the last layer without, the sum with residual
+targets, Section~\ref{sec:exp-rgl}), so it does not isolate the residual targets
+alone, although neither an ensemble effect (the output of \gls{rglcore} is a
+single readout) nor an amplification of the variance by the sum (the residual
+variants are not worse) is visible in the numbers
+(Section~\ref{sec:exp-performance}). The lesson is methodological: a structural
+heuristic that helps a weak local objective need not help a stronger one, and
+has to be tested on it.
 
 \paragraph{Lazy depth and dimensional collapse.}
 
 The evidence (Section~\ref{sec:exp-depth}) is positive but partial, and rank and
 lazy depth are two different quantities. For C1, the effective rank of layer 3
 relative to layer 1 rises from $0.28$ for \gls{ffbase} to $0.56$ for
-\gls{ffresda} while the error falls, but the error ratio of the first layer stays
-at about $1$ ($0.88$ and $1.04$ in the median), so C1 lowers the collapse in
-rank and error without a visible change in the use of depth. The candidate-scoring
-variants have a flatter rank ($0.70$ for \gls{rglcore}, $0.76$ for
-\gls{rglnores} and \gls{rglnoskip}, $0.84$ for \gls{rgl}), so most of the flat
-rank is present without C1, which adds a smaller increase on top; part of the
-higher ratio stems from the lower rank of layer 1. The deeper layers of all four
-candidate-scoring variants are used more than those of the scalar-error methods
-(median ratio $1.15$ to $1.16$, geometric mean $1.24$ to $1.41$), concentrated on
-the smooth targets; lazy depth remains on noise-dominated targets, and the
-absolute rank is low ($9.3$ of $64$ in layer 1). The use of depth is about equal
-with and without the residual targets and the skip connections, so it is not
-attributed to C1. Which component of the bundled C2 produces the flat rank is
-the open point of the fourth question. The backpropagated network has an equally
-low and
-decreasing rank ($12.1$, $8.8$, $5.3$) without lazy depth, so low rank alone does
-not predict lazy depth, and the effective rank is read as a diagnostic of
-spectral spread and not as an explanation of the error.
+\gls{ffresda} while the error falls, but the error ratio of the first layer
+stays at about $1$ ($0.88$ and $1.04$ in the median), so C1 lowers the collapse
+in rank and error without a visible change in the use of depth. The
+candidate-scoring variants have a flatter rank ($0.70$ for \gls{rglcore}, $0.76$
+for \gls{rglnores} and \gls{rglnoskip}, $0.84$ for \gls{rgl}), so most of the
+flat rank is present without C1, which adds a smaller increase on top; part of
+the higher ratio stems from the lower rank of layer 1. The deeper layers of all
+four candidate-scoring variants are used more than those of the scalar-error
+methods (median ratio $1.15$ to $1.16$, geometric mean $1.24$ to $1.41$),
+concentrated on the smooth targets; lazy depth remains on noise-dominated
+targets, and the absolute rank is low ($9.3$ of $64$ in layer 1). The use of
+depth is about equal with and without the residual targets and the skip
+connections, so it is not attributed to C1. Which component of the bundled C2
+produces the flat rank is the open point of the fourth question. The
+backpropagated network has an equally low and decreasing rank ($12.1$, $8.8$,
+$5.3$) without lazy depth, so low rank alone does not predict lazy depth, and
+the effective rank is read as a diagnostic of spectral spread and not as an
+explanation of the error.
 
 \paragraph{Cost and the FFR.}
 
 No forward-only method is cheaper to train than mini-batch backpropagation with
-competitive accuracy (Section~\ref{sec:exp-cost}): \gls{adambase} needs
-$12.5$ GFLOPs, \gls{ffbase} $10.0$, whereas \gls{rglcore} needs about $5.4$
-and \gls{rgl} $5.6$ times the training operations of \gls{adambase};
-combining the contributions costs \gls{rglcore} about $11\,\%$ more training
-operations and $3\,\%$ more inference for a gain of $4\,\%$ in the
-$\mathrm{MSE}$, which is inside the margin. The inference of the candidate
-scoring costs about $45$ times that of \gls{ffbase}, the primary practical cost
-of C2. Possible advantages of forward-only training, such as updates without a
-backward pass, are not seen in operation counts or memory on these networks.
-Against \gls{ffr} (Section~\ref{sec:exp-ffr}), \gls{rglcore} and the
-\gls{rgl} are nominally behind on Appliances Energy (factors $1.14$ and $1.12$,
-within the protocol effects), ahead on Machine Tool Wear ($0.67$ and $0.81$) and
-far behind on UJIIndoorLoc ($12$ for both, as for \gls{adambase}); because the
-comparison uses published numbers under a different protocol, it is no ranking.
+competitive accuracy (Section~\ref{sec:exp-cost}): \gls{adambase} needs $12.5$
+GFLOPs, \gls{ffbase} $10.0$, whereas \gls{rglcore} needs about $5.4$ and
+\gls{rgl} $5.6$ times the training operations of \gls{adambase}; combining the
+contributions costs \gls{rglcore} about $11\,\%$ more training operations and
+$3\,\%$ more inference for a gain of $4\,\%$ in the $\mathrm{MSE}$, which is
+inside the margin. The inference of the candidate scoring costs about $45$ times
+that of \gls{ffbase}, the primary practical cost of C2. Possible advantages of
+forward-only training, such as updates without a backward pass, are not seen in
+operation counts or memory on these networks. Against \gls{ffr}
+(Section~\ref{sec:exp-ffr}), \gls{rglcore} and the \gls{rgl} are nominally
+behind on Appliances Energy (factors $1.14$ and $1.12$, within the protocol
+effects), ahead on Machine Tool Wear ($0.67$ and $0.81$) and far behind on
+UJIIndoorLoc ($12$ for both, as for \gls{adambase}); because the comparison uses
+published numbers under a different protocol, it is no ranking.
 
 \paragraph{Preferred variant.}
 
 \Gls{rglcore} is the variant to prefer on accuracy and budget together: its
 accuracy is within the margin of the lowest in the candidate-scoring family (the
 \gls{rgl} has the lowest mean \gls{nrmse}, $0.365$ against $0.380$, and an
-$\mathrm{MSE}$ ratio of $0.96$), and it is the cheapest of the four in
-training operations and memory. \Gls{rgl} is kept as the combined variant
-because the thesis asked whether the contributions complement each other, and on
-these data the gain is too small and too unevenly distributed over the targets
-to say that they do. The residual cascade would have to improve a different
-regime, for example deeper networks or smaller datasets, to be worth its cost
-with candidate scoring.
+$\mathrm{MSE}$ ratio of $0.96$), and it is the cheapest of the four in training
+operations and memory. \Gls{rgl} is kept as the combined variant because the
+thesis asked whether the contributions complement each other, and on these data
+the gain is too small and too unevenly distributed over the targets to say that
+they do. The residual cascade would have to improve a different regime, for
+example deeper networks or smaller datasets, to be worth its cost with candidate
+scoring.
 
 \paragraph{Limitations.}
 
@@ -95,25 +95,29 @@ with candidate scoring.
         variation, and differences below the margin of
         Section~\ref{sec:exp-protocol} are not interpreted. \gls{ffbase} has
         only three seeds on the two UJIIndoorLoc targets. The layer-wise error
-        ratios are averaged over the seeds, whereas the spectra of \gls{rgl}
-        and the cost measurements rest on one seed.
+        ratios are averaged over the seeds, whereas the spectra of \gls{rgl} and
+        the cost measurements rest on one seed.
   \item \emph{No selection on held-out data:} the candidate-scoring variants and
         \gls{adambase} are trained for a fixed number of epochs on the entire
         training portion; no test-error history was recorded, so overfitting in
         late epochs cannot be excluded.
   \item \emph{Tuning and attribution:} hyperparameters were not tuned
-        systematically. The step from \gls{ffbase} to \gls{rglcore} changes
-        the objective, the population code, the layer normalization, the
-        optimizer and the update size at once, and the components of
-        C2 are not ablated individually. The $2 \times 2$ design
-        ablates C1, but the output rule differs with and without
-        residual targets (readout of the last layer instead of the sum), so the
-        effect of the residual targets is confounded with the output rule.
-  \item \emph{Asymmetric rules and budgets:} \gls{ffbase} and \gls{ffresda}
-        update per sample with a custom local rule, the candidate-scoring
-        variants and \gls{adambase} use Adam with mini-batches; the budget-aware
-        analysis reports but does not equalize this. Wall-clock times were not
-        measured.
+        systematically. The step from \gls{ffbase} to \gls{rglcore} changes the
+        objective, the population code, the layer normalization, the optimizer
+        and the update size at once, and the components of C2 are not ablated
+        individually.
+  \item \emph{Confounded output rule:} in the $2 \times 2$ design, \gls{rglcore}
+        and \gls{rglnores} output the readout of the last layer and
+        \gls{rglnoskip} and \gls{rgl} the sum of the layer readouts, which the
+        residual targets require. The effect of the residual targets is
+        therefore confounded with the output rule; a uniform mean of the layer
+        readouts of \gls{rglcore} was not evaluated.
+  \item \emph{Asymmetric update rules and budgets:} \gls{ffbase} and
+        \gls{ffresda} update per sample with a custom local rule, the
+        candidate-scoring variants and \gls{adambase} use mini-batch Adam; the
+        budget-aware analysis reports but does not equalize this, and
+        \gls{adambase} is a reference regime, not an ablation of the optimizer.
+        Wall-clock times were not measured.
   \item \emph{Collapse analysis:} it rests on the effective rank of three layers
         and one example dataset for the spectra; it shows isotropy, not
         usefulness for the target, and no causal link from rank to error is

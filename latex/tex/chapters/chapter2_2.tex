@@ -30,13 +30,14 @@ components, so local training is preserved (first requirement). Because every
 component is fitted to a remaining error, it stays relevant as long as an error
 remains, which counteracts the missing incentive behind lazy depth (second
 requirement), and the residuals of a continuous target are continuous (third
-requirement). AdaNet~\parencite{Cortes2017} adaptively grows a network by adding subnetworks.
-Boosting does not prevent the loss of information about the input along the
-layers, which is why Section~\ref{sec:solution} complements it by a second
-measure.
+requirement). AdaNet~\parencite{Cortes2017} adaptively grows a network by adding
+subnetworks. Boosting does not prevent the loss of information about the input
+along the layers, which is why Section~\ref{sec:solution} complements it by a
+second measure.
 
 \subsection{Alternative Training Approaches Without Backpropagation}
 \label{sec:alternatives-backprop}
+
 \Gls{dfa} sends the output error to every hidden layer via fixed random feedback
 connections~\parencite{NIPS2016_DFA}, and \gls{tp} gives every layer a target
 computed backwards from the output~\parencite{Lee2015_TP}. Both start from a
@@ -64,8 +65,7 @@ Energy-based models for regression score pairs of input and candidate target
 value and avoid the discretization~\parencite{Gustafsson2020}. They are trained
 end to end on a single global loss and do not address the layer-wise dynamics
 behind lazy depth. Scoring candidate values is, however, the starting point of
-C2 (Chapter~\ref{chap:rgl}), which transfers it to locally trained
-layers.
+C2 (Chapter~\ref{chap:rgl}), which transfers it to locally trained layers.
 
 Cascade-Correlation~\parencite{Fahlman1990} grows a network one hidden unit at a
 time; each new unit receives the inputs and outputs of all earlier units, is
